@@ -1,0 +1,60 @@
+interface User{
+    id: number,
+    sso_id: string,
+    nickname: string,
+    preferences: object
+}
+
+interface Course{
+    id: number,
+    owner_id: number,
+    title: string,
+    description: string,
+
+}
+
+interface Exercise_Sheet{
+    id: number,
+    title: string,
+    course_id: number
+}
+
+interface Exercise{
+    id: number,
+    sheet_id: number,
+    title: string,
+    description: string,
+    solution: string
+}
+
+type Mood = {
+    name: string,
+    color: string,
+    meaning: string
+}
+
+/*     { name: "perfect", color: "teal", meaning: "Sehr gut / Alles klar" } |
+    { name: "good", color: "green", meaning: "Gut" } |
+    { name: "satisfactory", color: "yellow", meaning: "Befriedigend / Einige Herausforderungen"}  |
+    { name: "sufficient", color: "amber", meaning: "Ausreichend / Großteil geschafft" } | 
+    { name: "failed", color: "red", meaning: "Durchgefallen / Das meißte nicht geschafft" } */
+
+interface Exercise_Log{
+    student_id: number,
+    exercise_id: number,
+    correct: boolean,
+    answers: {mood: Mood},
+    notes: string
+}
+
+interface Study_Log{
+    id: number,
+    student_id: number,
+    exercise_id: number,
+    sheet_id: number,
+    start: Date, // SQL datetime
+    end: Date, // SQL datetime
+    duration: number // seconds from start to end
+}
+
+export type {User, Course, Exercise_Sheet, Exercise, Exercise_Log, Study_Log}

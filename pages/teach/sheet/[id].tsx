@@ -1,0 +1,96 @@
+import { useEffect, useState } from "react";
+import Head from "next/head";
+import { useRouter } from "next/router";
+import { Exercise, Exercise_Sheet } from "../../../types/db";
+import { GetServerSideProps, NextPage } from "next";
+
+interface idProps {
+  id: string
+}
+
+
+export const getServerSideProps: GetServerSideProps<idProps> = async (context) => {
+  const { id } = context.params as { id: string };
+  return { props: { id } };
+}
+
+const Sheet:NextPage<idProps> = () => {
+  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
+  const router = useRouter()
+  const sheet_id = Number(router.query.id)
+  const exercise_create_slug = `/teach/create_exercise/${sheet_id}`
+  const [sheet, setSheet] = useState<Exercise_Sheet>()
+  const [exercises, setExercises] = useState<Exercise[]>([])
+
+  //TODO: Get sheet
+  useEffect(() => {
+    const fetchSheet = async () => {
+      try {
+        const response = await fetch(rootURL+`/api/sheet/${sheet_id}`)
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+        const data = await response.json()
+        setSheet(data.sheet)
+
+      } catch (err) {
+        console.error('Error loading sheet: ', err)
+      }
+    }
+
+    const fetchExercises = async () => {
+      try {
+        const response = await fetch(rootURL+`/api/exercise/bySheet?sheet_id=${sheet_id}`)
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+        const data = await response.json()
+        setExercises(data.exercises)
+
+      } catch (err) {
+        console.error('Error loading exercises: ', err)
+      }
+    }
+
+    fetchSheet();
+    fetchExercises();
+  }, [sheet_id])
+
+  //TODO: Get Exercises
+
+  return (
+    <div className="container">
+      <Head>
+        <title>seas sheet - {sheet && sheet.title}</title>
+        <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL +"/favicon.ico"} />
+      </Head>
+
+      <div className="grid gap-3 grid-cols-2">
+        <div className="col-span-2 text-3xl font-bold text-center">
+          {sheet ? sheet.title : "Sheet does not exist"}
+        </div>
+        <h3 className="col-span-2 text-xl">Exercises</h3>
+        {exercises.length > 0 ? <table className="col-span-2">
+          <tr>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Solution</th>
+          </tr>
+          {
+            exercises.map(e => {
+              return (<tr className="hover:bg-gray-200 border-t-2 border-gray-200" key={e.id}>
+                <td className="p-2 border-r-2 border-gray-200">{e.title}</td>
+                <td className="p-2 border-r-2 border-gray-200">{e.description}</td>
+                <td className="p-2">{e.solution}</td>
+              </tr>)
+            })
+          }
+        </table> : <p className="col-span-2">No exercises yet.</p>}
+        <a className="btn" href={rootURL + exercise_create_slug}>Add Exercise</a>
+        <a className="btn secondary" href={rootURL + "/teach"}>Back</a>
+      </div>
+    </div>
+  )
+}
+
+export default Sheet

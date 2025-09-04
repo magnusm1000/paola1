@@ -1,0 +1,164 @@
+import React, { useEffect, useState, useSyncExternalStore } from 'react'
+import { Exercise_Log, Exercise_Sheet, Study_Log } from '../types/db'
+import { FullExerciseLog } from '../types/logs';
+
+interface SheetOverviewProps {
+    logs: Study_Log[]
+}
+
+type Unit = "logs" | "minutes"
+
+const units: Unit[] = ["logs", "minutes"];
+
+const getValue = (exerciseLogs: Study_Log[], unit: Unit) => {
+    var value: number = 0
+    switch (unit) {
+        case 'logs':
+            value = exerciseLogs.length
+            break
+        case 'minutes':
+            for (let log of exerciseLogs) {
+                value += log.duration / 60
+            }
+            break
+
+    }
+    return value
+
+}
+
+const moods = [
+    { name: "perfect", color: "teal", meaning: "Sehr gut / Alles klar", short: "top" },
+    { name: "good", color: "green", meaning: "Gut", short: "good" },
+    { name: "satisfactory", color: "yellow", meaning: "Befriedigend / Einige Herausforderungen", short: "okay" },
+    { name: "sufficient", color: "amber", meaning: "Ausreichend / Großteil geschafft", short: "fair" },
+    { name: "failed", color: "red", meaning: "Durchgefallen / Das meiste nicht geschafft", short: "fail" },
+    { name: "neutral", color: "grey", meaning: "Durchgefallen / Das meiste nicht geschafft", short: "unset" }
+];
+
+const SheetOverview = ({ logs }: SheetOverviewProps) => {
+    const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
+    //const sheetIDs = [...new Set(logs.map((log)=>log.sheet_id))]
+    const [sheet, setSheet] = useState<Exercise_Sheet>()
+    const [fullExerciseLogs, setFullExerciseLogs] = useState<FullExerciseLog[]>([])
+    const [values, setValues] = useState<number[]>([])
+    const [unit, setUnit] = useState<Unit>('minutes')
+
+    useEffect(() => {
+        const sheetID = logs.length && logs[logs.length - 1].sheet_id
+        const fetchSheet = async () => {
+            try {
+                const response = await fetch(`${rootURL}/api/sheet/${sheetID}`)
+                  if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`)
+                }
+                const data = await response.json()
+                setSheet(data.sheet)
+
+            } catch (err) {
+                console.error('Error loading sheet: ', err)
+            }
+        }
+
+        const fetchExercises = async () => {
+            try {
+                const response = await fetch(`${rootURL}/api/exercise/withLogs/${sheetID}`)
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`)
+                }
+                const data = await response.json()
+                setFullExerciseLogs(data.fullExerciseLogs)
+
+            } catch (err) {
+                console.error('Error loading exercises: ', err)
+            }
+        }
+
+        fetchSheet();
+        fetchExercises();
+
+    }, [logs])
+
+    useEffect(() => {
+        if (fullExerciseLogs) {
+            setValues(fullExerciseLogs.map((log) => getValue(log.logs, unit)))
+        }
+    }, [unit, fullExerciseLogs])
+
+    const getMoodColor = (log: Exercise_Log | undefined) => {
+        if (!log) return 'mood-neutral'
+        try {
+            const mood = log.answers.mood
+            if (!mood.color) return 'mood-neutral'
+            else return "mood-" + mood.name
+        } catch (e) {
+            console.log(e)
+            console.log('Something was wrong with this log: ' + JSON.stringify(log))
+            return 'mood-neutral'
+        }
+
+    }
+
+
+
+    const max = Math.max(...values)
+    const scaleMax = max + 5 - max % 5
+
+
+    return (
+        <div className='col-span-2 p-3 border-green-700 border-2 mb-3'>
+            <h2 className='text-xl font-bold text-center'>{sheet ? sheet.title : "Sheet Overview"}</h2>
+            <div className='flex justify-evenly'>
+                {units.map((unitOption, i) =>
+                    <button
+                        className={'cursor-pointer text-green-700 hover:font-semibold' + (unit === unitOption ? ' font-semibold' : '')}
+                        onClick={() => setUnit(unitOption)}
+                    >
+                        {unitOption}
+                    </button>
+                )}
+            </div>
+            {values ?
+                <div className={'mt-3'}>
+                    {values.map((value, i) => {
+                        const progressPercentage = (value / scaleMax) * 100
+                        return (
+                            <div className='h-5 bg-stone-400 w-full flex flex-col relative mb-3 mt-8' key={i}>
+                                <div className='text-sm text-center absolute h-4 left-1 top-0 m-0 p-0'>
+                                    <p className='text-stone-200'>{Math.round(value)}</p>
+                                </div>
+                                <div>
+                                    <div className='text-green absolute bottom-5 left-0'>{fullExerciseLogs[i].exercise.title}</div>
+                                </div>
+                                <div
+                                    className={'h-5 mt-auto ' + getMoodColor(fullExerciseLogs[i].log)}
+                                    style={{ width: `${Math.min(progressPercentage, 100)}%` }}
+                                ></div>
+
+                            </div>
+                        )
+                    }
+                    )}
+
+                </div>
+                :
+                <div className='flex justify-around mt-3'>
+                    <div className='w-8 bg-stone-400 h-64 flex flex-col relative mb-5 animate-pulse'></div>
+                    <div className='w-8 bg-stone-400 h-64 flex flex-col relative mb-5 animate-pulse'></div>
+                    <div className='w-8 bg-stone-400 h-64 flex flex-col relative mb-5 animate-pulse'></div>
+                    <div className='w-8 bg-stone-400 h-64 flex flex-col relative mb-5 animate-pulse'></div>
+                    <div className='w-8 bg-stone-400 h-64 flex flex-col relative mb-5 animate-pulse'></div>
+                </div>
+            }
+            <div className='text-center'>{unit} / exercise</div>
+            <div className="flex flex-row flex-wrap justify-around">{moods.map(mood =>
+                <div className={"mood-" + mood.name + " text-white rounded-full px-2 text-sm"} key={mood.short}>{mood.short}</div>
+            )}
+            </div>
+
+        </div>
+
+    )
+}
+
+export default SheetOverview

@@ -1,0 +1,135 @@
+import Head from "next/head";
+import { useEffect, useState } from "react";
+import { Study_Log, User } from "../../types/db"; //User wurde ergäntz AE
+import ProgressBar from "../../utils/progressBar";
+import Timeline from "../../utils/timeline";
+import SheetOverview from "../../utils/sheetOverview";
+import { X } from "react-feather";
+
+export default function Home() {
+  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
+  const [logs, setLogs] = useState<Study_Log[]>([])
+  const [allTimeSeconds, setAllTimeSeconds] = useState(0)
+  const [nextGoal, setNextGoal] = useState(420)
+  const [sheetView, setSheetView] = useState<boolean>(true)
+  const [denied, setDenied] = useState<string>('')
+
+  const personName = "Armin123"; //useState<string>('User');//"User_SSO:id"; //"Armin"; // AE TODO Dynamisch mit SSO login setzen
+   // AE ToDo Dynamische Anpassung der eigenen Ziele ermöglichen
+  //const goals = [900, 1800, 3600, 7200, 14400, 28800] // Seconds
+  const goals = [9, 18, 360, 720, 1440, 2880]
+
+  useEffect(() => {
+    const fetchLogs = async () => {
+      try {
+        const response = await fetch(`${rootURL}/api/study_log/byOwner`)
+        if (!response.ok) {
+          throw new Error(`HTTP errors! status: ${response.status}`)
+        }
+        const data = await response.json()
+        setLogs(data.logs)
+
+        console.log(logs)
+        console.log(logs.length)
+
+      } catch (err) {
+        console.error('Error loading exercises: ', err)
+      }
+    }
+
+    fetchLogs()
+  }, [])
+
+  useEffect(() => {
+    if (logs.length > 0) {
+      const allDurations = logs.map((log) => log.duration)
+
+      console.log("Number of Logs: ", allDurations.length)
+      let allSeconds = allDurations.reduce((allSeconds, moreSeconds) => allSeconds + moreSeconds)
+      setAllTimeSeconds(allSeconds)
+
+      for (const goal of goals) {
+        if (goal > (allSeconds)) {
+          setNextGoal(goal)
+          break
+        }
+      }
+    }
+  }, [logs])
+
+  /*/ NEU
+  useEffect(() => {
+    const fetchPersonName = async () => {
+      // Simulieren Sie einen API-Aufruf, um den Namen der Person abzurufen
+      const response = await fetch('/api/getPersonName');
+      const data = await response.json();
+     // setPersonName(data.name);
+    };
+
+    fetchPersonName();
+  }, []);
+  /*/
+
+  return (
+    <div className="container">
+      <Head>
+        <title>Dashboard - seas</title>
+        <link rel="icon" href={rootURL + "/favicon.ico"} />
+      </Head>
+
+      <div className="grid gap-4 grid-cols-2">
+        <div className="col-span-2 text-3xl font-bold text-center">
+          Look, {personName}! how far you got...
+        </div>
+        {
+          sheetView ?
+            <><SheetOverview logs={logs}></SheetOverview>
+            <div className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold col-span-2" onClick={()=>setSheetView(false)}>Weekly Overview</div></> :
+            <><div className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold col-span-2" onClick={()=>setSheetView(true)}>Sheet Overview</div>
+            <Timeline logs={logs}></Timeline></>
+        }
+        <h2 className="text-xl font-bold text-center col-span-2">Gamifikation</h2>
+        {/*TODO Dynamsiche Zielsetzung der Zeit*/}
+        <ProgressBar goal={nextGoal} achieved={allTimeSeconds} unit={{ label: `Minutes (level ${goals.indexOf(nextGoal) + 1})`, divisor: 60 }}></ProgressBar>
+        {/*TODO Dynamsiche Zielsetzung */}
+        <ProgressBar goal={3} achieved={[...new Set(logs.map((log) => log.exercise_id))].length} unit={{ label: "Exercises", divisor: 1 }}></ProgressBar>
+
+
+        {/* <div className="col-span-2">
+            {logs.map((l) => 
+              <p>{l.id} - {l.sheet_id} - {l.exercise_id} - {l.duration}</p>
+            )}
+          </div> */}
+
+        {nextGoal > 3600 ?
+          <a className="btn" href={rootURL + "/self_assessment/ranking"}>Ranking</a> :
+          <button 
+            className="btn disabled cursor-not-allowed" 
+            title="Learn at some time to qualify"
+            onClick={()=>setDenied("Eager to compare your own learning to your fellow students'? Learn at least one hour to qualify for ranking.")}
+          >
+            Ranking
+          </button>
+        }
+        {logs[logs.length - 1] ?
+          <a className="btn secondary" href={`${rootURL}/self_assessment/sheet/${logs[logs.length - 1].sheet_id}`}>Learn on, champ!</a> :
+          <button 
+            className="btn secondary disabled cursor-not-allowed" 
+            title="Scan the code on your exercise sheet to start learning" 
+            onClick={()=>setDenied("Scan the code on your exercise sheet to start learning")}
+          >
+            Learn on, champ!
+          </button>
+        }
+        <a className="btn secondary" href={rootURL ? rootURL : "."}>Back</a>
+      </div>
+      {denied &&
+                <div className='fixed top-1/3 left-0 w-full h-3/5 bg-stone-500 text-white'>
+                    <div className="h-full relative flex flex-col max-w-[500px] m-auto p-5 justify-center items-center overflow-y-auto">
+                        <X color="white" className="absolute top-3 right-3" onClick={() => setDenied('')} />
+                        <div className="text-white text-lg whitespace-pre-wrap text-left">{denied}</div>
+                    </div>
+                </div>}
+    </div>
+  )
+}

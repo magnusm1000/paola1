@@ -1,0 +1,40 @@
+import { NextApiRequest, NextApiResponse } from "next"
+import { getPool } from "../../../utils/db"
+
+export default async function POST(req: NextApiRequest, res: NextApiResponse){
+    const {sheet_id, title, description, solution} = req.body
+
+    if (!sheet_id || !title || !description || !solution) {
+        return res.status(400).json({error: "Sheet identifier, title, description and solution are required"})
+    }
+
+    if (typeof sheet_id !== 'number' || typeof title !== 'string' || typeof description !== 'string' || typeof solution !== 'string'){
+        return res.status(400).json({error: "One of the given values is of incorrect datatype."})
+    }
+
+    const pool = getPool()
+    let conn
+
+    try {
+        conn = await pool.getConnection()
+
+        const result = await conn.query(
+            "INSERT INTO exercise (sheet_id, title, description, solution) VALUES (?, ?, ?, ?)",
+            [sheet_id, title, description, solution]
+        )
+        
+        if(result.affectedRows === 1) {
+            res.status(200).json({
+                message: "Exercise created successfully",
+                exercise_id: result.insertId.toString()
+            })
+        } else {
+            res.status(500).json({error: "Failed to create exercise"})
+        }
+    } catch (err) {
+        console.error('Error inserting into database: ', err)
+        res.status(500).json({error: 'Internal Server Error'})
+    } finally {
+        if (conn) conn.release()
+    }
+}

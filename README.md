@@ -1,0 +1,89 @@
+# seas
+
+## Name
+SEAS Self Assessment Project
+
+## Description
+SEAS Self Assessment Project is to give students a means of collecting learning data and improving their Learning.
+
+## Installation
+You can start the frontend for development with `npm run dev` (after `npm install`) but it should be deployed using the provided dockerfile.
+
+Compile Styles with `npx tailwindcss -i ./styles/input.css -o ./styles/output.css --watch`
+
+Push a fresh docker image with `docker build -t sj4jc/seas:version --push .`
+Or alternatively `docker buildx build --platform linux/amd64 -t sj4jc/seas:latest --push .`
+
+connect to the production server with ssh `ssh -p 12345 user@hostname.tld -i ~/.ssh/privateKeyFile`
+
+## Usage
+Track your learning with our timer and discover other features as you go
+
+## Support
+Send an [email to me](mailto:simeon@sj4jc.de)
+
+## Roadmap
+
+### Primary features (Now)
+- [x] Lehrendenansicht
+  - [x] Create
+    - [x] course
+    - [x] exercise_sheet
+    - [x] exercise
+    - [ ] (question)
+  - [ ] (Vorschläge: als Erklärung könnten Sie … angeben)
+- [ ] QR Code Generator
+- [x] Timer (Start / Stop über Button oder Scan des QR Codes)
+  - [x] Erfasst die Lernzeit für einzelne Aufgaben (oder das Übungsblatt)
+  - [x] Ampel nach Beendigung - Abfrage - grün: gut - gelb: gab Probleme - rot: nicht verstanden
+- [x] Login über LMU SSO
+  - [x] Authentication with JWT and / or Session Management
+    - There is no Authentication between backend and frontend. The user is not known to the frontend and only authenticated with sso Headers from the shibboleth provider 
+- [x] Lösungen (Lösungsschritte / Lösungshinweise / Kontrollergebnisse)
+  - [x] Lösungen je nach Zeit anzeigen
+    - Wenn ein Nutzer mehr als fünf Minuten an einer Aufgabe erfasst hat, wird das Hilfe-Icon, hinter dem sich die Lösungen verbergen, grün hervorgehoben. Andernfalls ist es ausgegraut.
+  - [x] Möglichkeit zum Abgleichen / Abhaken (habe ich das richtig gelöst?)
+    - Es gibt eine Selbsteinschätzung / Bewertung und Lösungsvorschläge. Somit ist ein Abgleich möglich.
+  - [x] Abgabe der Lösungen integrieren
+    - [x] MVP: Link zur Abgabe einbauen
+    - Der Link zur Abgabe ist derzeit ein Dummy
+      - [ ] Link zum Übungsblattmodell hinzufügen.
+- [ ] Rückmeldung (in irgendeiner Form textuell)
+- [x] Lerndatenansicht / Dashboard
+  - [x] MVP
+  - [ ] Genauere Aufschlüsselung (Tag / Woche / Monat / Semester)
+    - für die erste Studie und den kurzfristigen Test ist eine Langzeitübersicht überflüssig
+    - [x] Übersicht pro Blatt mit Farbcodierung nach der Selbsteinschätzung
+    - [ ] Aufgabe (onClick) aufgeschlüsselt mit Selbsteinschätzung(Freitext) und Gegenüberstellung zur Musterlösung.
+  - [ ] (Ranking -> Secondary features)
+ 
+### Secondary features (Next)
+- Benachrichtigungen (Pushbenachrichtigungen und Rückmeldung direkt in der Applikation):
+  - Leg es weg!
+  - Wir haben dich vermisst!
+- Ranking (Vergleich mit anderen über Platzierungen)
+- Zeitvorgaben zu Aufgaben hinzufügen
+- Rückmeldung anhand von langfristigen Daten (z.B. "Du lernst immer nur Mittwochs ...", "Du hast meistens Probleme mit der letzen Aufgabe...")
+- add visuals to this README
+
+### Tertiary features (Later)
+- Soziales Netzwerk
+  - interner Chat
+  - Intelligente Gruppen- / Tandembildung
+- Nutzergruppen
+  - Dozenten können Zugriff auf ihre Kurse an z.B. Übungsleiter/Studis über Nutzer-ID oder Nickname erteilen.
+- Eingebaute Quizzes
+  - vertiefende / Verständnisfragen (wahrscheinlich Auswahlfragen) <= Asynchrones ARS?
+- ähnliche Aufgaben zur Vertiefung
+- Chatbot der Fragen unter Angabe von Quellen beantwortet.
+- Gating (Aufgaben werden nacheinander zu bestimmten Zeiten freigeschaltet um tägliche Teilnahme zu motivieren)
+
+## Authors and acknowledgment
+Owner: [Simeon Weigel](sj4jc.com)
+
+
+## License
+???
+
+## Project status
+in development

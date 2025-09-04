@@ -1,0 +1,61 @@
+import { User } from '../../../types/db';
+import { getPool } from '../../../utils/db';
+
+const pool = getPool()
+
+async function getUserBySSO(ssoLogin: string): Promise<User | null>{
+    let user: User|null = null
+    let conn
+    try{
+        conn = await pool.getConnection()
+        const rows = await conn.query("SELECT * FROM user WHERE sso_id = ?", [ssoLogin])
+        user = rows[0] ? rows[0] : null
+    }catch (err){
+        console.log('ERROR: ', err)
+    } finally {
+        if (conn) conn.release()
+    }
+
+    return user
+}
+
+async function createUser(ssoLogin: string): Promise<User | null>{
+    let conn
+    try{
+        conn = await pool.getConnection()
+        const db_response = await conn.query(
+            "INSERT INTO user (sso_id) VALUES (?) ",
+            [ssoLogin]
+        )
+
+        if (db_response.affectedRows === 1){
+            const user: User = {
+                id: Number(db_response.insertId),
+                sso_id: ssoLogin,
+                nickname: "",
+                preferences: {}
+            }
+            return user
+        }
+
+    } catch (err) {
+        console.log('ERROR inserting user into database: '+err) 
+    } finally {
+        if (conn) conn.release()
+    }
+    return null
+}
+
+async function getUser(ssoLogin: string) {
+
+    let user = await getUserBySSO(ssoLogin);
+
+    if (!user) {
+      user = await createUser(ssoLogin);
+    }
+
+    return user
+
+}
+
+export default getUser

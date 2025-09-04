@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --default-color: #15803d;
+    --active-color: #16a34a;
+    --light-text-color: #57534e;
+    --light-background-color: #fafaf9;
+    /*  wheat;*/
+    --disabled-gray: #a8a29e;
+}
+
+* {
+    color: var(--light-text-color);
+}
+
+body {
+    background-color: var(--light-background-color);
+}
+
+.btn {
+    border: 2px solid var(--default-color);
+    height: 48px;
+    width: auto;
+    padding: 10px 20px;
+    max-width: 100%;
+    color: white;
+    background-color: var(--default-color);
+    text-align: center;
+    align-content: center;
+}
+
+.btn:hover {
+    border: 2px solid var(--active-color);
+    background-color: var(--active-color);
+}
+
+.btn.secondary {
+    background-color: transparent;
+    color: var(--default-color);
+}
+
+.btn:disabled,
+.btn[disabled],
+.btn.disabled {
+    border: 2px solid var(--disabled-gray);
+    background-color: var(--disabled-gray);
+    color: white;
+    cursor: not-allowed;
+}
+
+.container {
+    min-height: 100vh;
+    max-width: 500px;
+    margin: auto;
+    padding: 0 0.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.mood-perfect {
+    background-color: #14b8a6;
+}
+
+.mood-good {
+    background-color: #22c55e;
+}
+
+.mood-satisfactory {
+    background-color: #eab308;
+}
+
+.mood-sufficient {
+    background-color: #f59e0b;
+}
+
+.mood-failed {
+    background-color: #ef4444;
+}
+
+.mood-neutral {
+    background-color: #737373;
+}

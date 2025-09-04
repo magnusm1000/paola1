@@ -1,0 +1,36 @@
+- course
+  - id
+  - owner_id (user > id)
+  - title
+  - description
+- exercise_sheet
+  - id
+  - title
+  - course_id
+- exercise
+  - id
+  - sheet_id
+  - title (string, e.g. “H2 - Aussagenlogik”)
+  - description (Text, problem as text / possibly with hints)
+  - solution (Text, possibly markdown including links)
+- sub_exercise ?
+- study_log
+  - id
+  - student_id
+  - exercise_id (will only be set if the exercise is specified)
+  - sheet_id
+  - start (timestamp)
+  - end (timestamp)
+  - duration (int, minutes rounded)
+- exercise_log
+  - student_id
+  - exercise_id
+  - correct (boolean)
+  - answers (array, answers to further questions specified by teachers)
+  - notes
+- user
+  - id
+  - sso_id
+  - more sso data?
+  - nickname
+  - preferences (object)
