@@ -5,6 +5,7 @@ import ProgressBar from "../../utils/progressBar";
 import Timeline from "../../utils/timeline";
 import SheetOverview from "../../utils/sheetOverview";
 import { X } from "react-feather";
+import Navbar from "../components/navbar";
 
 export default function Home() {
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
@@ -14,8 +15,10 @@ export default function Home() {
   const [sheetView, setSheetView] = useState<boolean>(true)
   const [denied, setDenied] = useState<string>('')
 
-  const personName = "Armin123"; //useState<string>('User');//"User_SSO:id"; //"Armin"; // AE TODO Dynamisch mit SSO login setzen
-   // AE ToDo Dynamische Anpassung der eigenen Ziele ermöglichen
+  // AE TODO Dynamisch mit SSO login setzen
+  const personName = "Armin"; //useState<string>('User');//"User_SSO:id"; //"Armin"; 
+   
+  // AE ToDo Dynamische Anpassung der eigenen Ziele ermöglichen
   //const goals = [900, 1800, 3600, 7200, 14400, 28800] // Seconds
   const goals = [9, 18, 360, 720, 1440, 2880]
 
@@ -76,9 +79,9 @@ export default function Home() {
         <title>Dashboard - seas</title>
         <link rel="icon" href={rootURL + "/favicon.ico"} />
       </Head>
-
+        <Navbar   />
       <div className="grid gap-4 grid-cols-2">
-        <div className="col-span-2 text-3xl font-bold text-center">
+                  <div className="col-span-2 text-3xl font-bold text-center">
           Look, {personName}! how far you got...
         </div>
         {
@@ -91,7 +94,7 @@ export default function Home() {
         <h2 className="text-xl font-bold text-center col-span-2">Gamifikation</h2>
         {/*TODO Dynamsiche Zielsetzung der Zeit*/}
         <ProgressBar goal={nextGoal} achieved={allTimeSeconds} unit={{ label: `Minutes (level ${goals.indexOf(nextGoal) + 1})`, divisor: 60 }}></ProgressBar>
-        {/*TODO Dynamsiche Zielsetzung */}
+        {/*TODO Dynamsiche Zielsetzung  */}
         <ProgressBar goal={3} achieved={[...new Set(logs.map((log) => log.exercise_id))].length} unit={{ label: "Exercises", divisor: 1 }}></ProgressBar>
 
 
@@ -122,7 +125,9 @@ export default function Home() {
           </button>
         }
         <a className="btn secondary" href={rootURL ? rootURL : "."}>Back</a>
+          
       </div>
+    
       {denied &&
                 <div className='fixed top-1/3 left-0 w-full h-3/5 bg-stone-500 text-white'>
                     <div className="h-full relative flex flex-col max-w-[500px] m-auto p-5 justify-center items-center overflow-y-auto">
@@ -130,6 +135,7 @@ export default function Home() {
                         <div className="text-white text-lg whitespace-pre-wrap text-left">{denied}</div>
                     </div>
                 </div>}
+                  
     </div>
   )
 }

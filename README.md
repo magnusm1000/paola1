@@ -1,20 +1,20 @@
-# seas
+# paola
 
 ## Name
-SEAS Self Assessment Project
+Paola 
 
-## Description
-SEAS Self Assessment Project is to give students a means of collecting learning data and improving their Learning.
+## Beschreibung
+Paola ist ein Prototyp zur Erfassung von Daten aus dem traditiollen und Selbstlern-Kontext. Es basiert auf dem SEAS Self Assessment Project [Simeon Weigel](sj4jc.com).
 
 ## Installation
 You can start the frontend for development with `npm run dev` (after `npm install`) but it should be deployed using the provided dockerfile.
 
 Compile Styles with `npx tailwindcss -i ./styles/input.css -o ./styles/output.css --watch`
+# Update Data
+->Push a fresh docker image with `docker build -t sj4jc/seas:version --push .`
+->Or alternatively `docker buildx build --platform linux/amd64 -t sj4jc/seas:latest --push .`
 
-Push a fresh docker image with `docker build -t sj4jc/seas:version --push .`
-Or alternatively `docker buildx build --platform linux/amd64 -t sj4jc/seas:latest --push .`
-
-connect to the production server with ssh `ssh -p 12345 user@hostname.tld -i ~/.ssh/privateKeyFile`
+->connect to the production server with ssh `ssh -p 12345 user@hostname.tld -i ~/.ssh/privateKeyFile`
 
 ## Usage
 Track your learning with our timer and discover other features as you go
@@ -24,6 +24,20 @@ Send an [email to me](mailto:simeon@sj4jc.de)
 
 ## Roadmap
 
+### Features
+
+# Dateneingabe ermöglichen
+- [] Umfrage
+- [] initiale Umfrage, welche die Einstellungen speichert
+
+- [] ARS Komponenten
+  - [] MC Fragen
+  - [] Freitext
+
+- [] Interface
+
+
+#### Aus SEAS Projekt offen
 ### Primary features (Now)
 - [x] Lehrendenansicht
   - [x] Create
@@ -79,11 +93,11 @@ Send an [email to me](mailto:simeon@sj4jc.de)
 - Gating (Aufgaben werden nacheinander zu bestimmten Zeiten freigeschaltet um tägliche Teilnahme zu motivieren)
 
 ## Authors and acknowledgment
-Owner: [Simeon Weigel](sj4jc.com)
+Owner: [Armin Egetenmeier](https://www.tel.ifi.lmu.de/team/mitarbeitende/armin-egetenmeier/index.html)
 
 
 ## License
-???
+Nur für Forschungszwecke einzusetzen
 
 ## Project status
 in development
