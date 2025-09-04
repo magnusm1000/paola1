@@ -1,4 +1,5 @@
-// INFO: Depricated Database?
+// INFO: Depricated Database? Bitte prüfen
+
 import mariadb from 'mariadb'
 /*
 const credentials = {

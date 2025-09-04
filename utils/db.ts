@@ -1,5 +1,6 @@
 import mariadb from 'mariadb'
 
+// ToDo: Create a connection pool
 //TODO: check if global or globalThis should be used.
 /*const pool = mariadb.createPool({
     host: process.env.DB_HOST || "vahitahi.pms.ifi.lmu.de",
