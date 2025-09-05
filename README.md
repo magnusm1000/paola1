@@ -6,7 +6,16 @@ Paola
 ## Beschreibung
 Paola ist ein Prototyp zur Erfassung von Daten aus dem traditiollen und Selbstlern-Kontext. Es basiert auf dem SEAS Self Assessment Project [Simeon Weigel](sj4jc.com).
 
+
+## Einrichtung/Dependencies
+NodeJS benötigt (https://nodejs.org/en/) Prüfen über ´node -v´ und ´npm -v´ in Kommandozeile (nicht Terminal VS Code) -- (Chocolatery hier auch anklicken)
+
+
+Datenbank einrichten
+Das geht z.B. über HeidiSQL und dann bestehende database mit Datensatz (oder nur structure) importieren
+
 ## Installation
+
 You can start the frontend for development with `npm run dev` (after `npm install`) but it should be deployed using the provided dockerfile.
 
 Compile Styles with `npx tailwindcss -i ./styles/input.css -o ./styles/output.css --watch`
