@@ -16,7 +16,7 @@ type Unit = "logs" | "minutes"
 
 const units: Unit[] = ["logs", "minutes"];
 
-
+// Beispielhafte Stimmungen und Ergebnisse um Funktionalität zu zeigen
 
 const moods = [
   { name: "perfect", color: "teal", meaning: "Sehr gut / Alles klar", short: "top" },

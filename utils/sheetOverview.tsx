@@ -45,7 +45,13 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
     const [unit, setUnit] = useState<Unit>('minutes')
 
     useEffect(() => {
-        const sheetID = logs.length && logs[logs.length - 1].sheet_id
+        const sheetID = logs.length>0 ? logs[logs.length - 1].sheet_id : null;
+
+ // Nur Anfragen senden, wenn eine gültige sheetID vorhanden ist
+         if (sheetID) {
+            console.log("Fetching data for sheetID:", sheetID);
+
+
         const fetchSheet = async () => {
             try {
                 const response = await fetch(`${rootURL}/api/sheet/${sheetID}`)
@@ -62,6 +68,7 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
 
         const fetchExercises = async () => {
             try {
+                
                 const response = await fetch(`${rootURL}/api/exercise/withLogs/${sheetID}`)
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`)
@@ -73,10 +80,10 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
                 console.error('Error loading exercises: ', err)
             }
         }
-
+       
         fetchSheet();
         fetchExercises();
-
+    }
     }, [logs])
 
     useEffect(() => {

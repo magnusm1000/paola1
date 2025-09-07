@@ -1,21 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { User } from "./types/db";
 
+process.env.NEXT_PUBLIC_ROOT_URL = ""; // Hinweise AE: WORKAROUND - um Frontend nutzen zu können
 export async function middleware(req: NextRequest) {
     const ssoLogin = req.headers.get('REMOTE_USER')
     console.log("User ("+ssoLogin+") requested "+req.url)
     if(req.url.includes('localhost')){ // Set Dummy User for Dev Environment
         const user: User = {
             id: 1,
-            sso_id: 'dummy',
-            nickname: 'sim',
+            sso_id: 'armin@mu.de',//'dummy',
+            nickname: 'lmu',// 'sim',
             preferences: {}
         }
         req.headers.set('user', JSON.stringify(user))
         return NextResponse.next()
     }
     const apiURL = 'http://' + process.env.NEXT_PUBLIC_ROOT_URL + '/api/user/getbySSO'
-    console.log(apiURL)
+    console.log('API URL: ' + apiURL)
     try {
         const user = await fetch(process.env.NEXT_PUBLIC_ROOT_URL + '/api/user/getbySSO', {
             method: 'POST',

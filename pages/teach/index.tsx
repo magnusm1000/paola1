@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 export default function Home() {
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
 
- // const rootURL = "";
   const [courses, setCourses] = useState<Course[]>([])
   const [selectedCourse, setSelectedCourse] = useState(0)
   const [sheets, setSheets] = useState<Exercise_Sheet[]>([])
@@ -80,8 +79,9 @@ export default function Home() {
               </ul> : <p>No sheets yet.</p>
             }
           </div>
-          <a className="btn" href={rootURL +"/teach/create_sheet"}>Add Sheet</a>
           
+          <a className="btn" href={rootURL +'/teach/create_course'}>Create Course</a>
+          <a className="btn" href={rootURL +"/teach/create_sheet"}>Add Sheet</a>
           <a className="btn secondary" href={rootURL ? rootURL : "."}>Back</a>
         </div>
     </div>

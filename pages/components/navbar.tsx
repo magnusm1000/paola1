@@ -1,31 +1,40 @@
-import React from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 
-// Einfache Navigationsleiste - Links setzen auf Seiten, die noch erstellt werden müssen
-const Navbar: React.FC = () => {
+const navLinks = [
+  { href: '/', label: 'Dashboard' },
+  { href: '/self_assessment', label: 'Self-Assessment' },
+  { href: '/teach', label: 'Lehre' },
+  { href: '/survey', label: 'Umfrage' }, 
+  { href: '/', label: 'Profil' }, // ToDo: Placeholder for future profile page
+];
+
+const Navbar = () => {
+  const router = useRouter();
+
   return (
-    <nav className="navbar fixed-bottom bg-body-tertiary">
-        <form className="container-fluid justify-content-center gap-2">
-    
-    <button className="btn btn-outline-success" type="button"><Link href="/">Home</Link></button>
-    <button className="btn btn-sm btn-outline-secondary" type="button"><Link href="/about">Über uns </Link></button>
-    <button className="btn btn-sm btn-outline-secondary" type="button"><Link href="/contact">Kontakt</Link></button>
-   
-  </form>
+    // Immer am unteren Rand fixiert, größer (h-20) und mit einem deutlicheren Schatten
+    <nav className="fixed  top-0 left-0 z-50 w-full border-t bg-white shadow-t-lg">
+      {/* Zentrierter Inhalt mit erhöhter Höhe */}
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-around px-4">
+        {navLinks.map((link) => {
+          const isActive = router.pathname.startsWith(link.href);
+          
+          return (
+            <Link key={link.href} href={link.href}>
+              <Link 
+  key={link.href} 
+  href={link.href} 
+  className={`...`} 
+  title={link.label}>
+  <span>{link.label}</span>
+</Link>
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 };
 
 export default Navbar;
-// Über Icons arbeiten
-/*        <Link href="/" passHref>
-          <button className="btn btn-outline-success me-2" type="button">
-            <i className="bi bi-house text-white"></i>
-          </button>
-        </Link> 
-        
-        // Hinweis auf Änderung!
-         <button type="button" className="btn btn-primary position-relative">
-  Alerts <span className="position-absolute top-0 start-100 translate-middle badge border border-light rounded-circle bg-danger p-2"><span className="visually-hidden">unread messages</span></span>
-</button>
-        */

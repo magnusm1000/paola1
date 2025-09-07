@@ -13,6 +13,9 @@ NodeJS benötigt (https://nodejs.org/en/) Prüfen über ´node -v´ und ´npm -v
 
 Datenbank einrichten
 Das geht z.B. über HeidiSQL und dann bestehende database mit Datensatz (oder nur structure) importieren
+ggf. Neue Datenstruktur erstellen und neu verbinden
+
+npm install survey-core survey-react-ui
 
 ## Installation
 
@@ -110,3 +113,11 @@ Nur für Forschungszwecke einzusetzen
 
 ## Project status
 in development
+
+
+### Typische Fehler
+
+# In Dev Modus... undefined/
+user wird nicht angegeben
+.env.local Datei erstellen mit Inhalt:
+'NEXT_PUBLIC_ROOT_URL=http://localhost:3000'

@@ -15,7 +15,7 @@ export default function Home() {
   const [sheetView, setSheetView] = useState<boolean>(true)
   const [denied, setDenied] = useState<string>('')
 
-  // AE TODO Dynamisch mit SSO login setzen
+  // AEF TODO Dynamisch mit SSO login setzen
   const personName = "Armin"; //useState<string>('User');//"User_SSO:id"; //"Armin"; 
    
   // AE ToDo Dynamische Anpassung der eigenen Ziele ermöglichen
@@ -76,7 +76,7 @@ export default function Home() {
   return (
     <div className="container">
       <Head>
-        <title>Dashboard - seas</title>
+        <title>Dashboard - Paola</title>
         <link rel="icon" href={rootURL + "/favicon.ico"} />
       </Head>
         <Navbar   />

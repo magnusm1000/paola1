@@ -92,7 +92,7 @@ export default function CreateSheet() {
               </tbody></table>): (
                 <p className="text-center">No courses yet.</p>
               )}
-            <div className='py-4'><a className="btn secondary" href={rootURL +'/teach/create_course'}>Create Course</a></div>
+            
             <a className="btn secondary" onClick={() => window.history.back()}>Back</a> 
           </div>)}
           {message && <p className="msg">{message}</p>}

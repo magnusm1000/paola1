@@ -9,6 +9,9 @@ import MoodBarometer from "../../../utils/moodBarometer";
 import { FullExerciseLog } from "../../../types/logs";
 import axios from 'axios';
 import { X } from 'react-feather';
+import Navbar from "../../components/navbar";
+import SheetDropdown from "../../components/SheetDropdown"; // <-- Import der neuen Komponente
+
 
 interface idProps {
   id: string
@@ -86,12 +89,13 @@ const Sheet: NextPage<idProps> = () => {
         <title>{sheet ? sheet.title : message}</title>
         <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/favicon.ico"} />
       </Head>
-
+      <Navbar />
       <div className="grid gap-5 grid-cols-2">
         <div className="col-span-2 text-3xl font-bold text-center">
-          <p className="text-xl font-normal">track your learning...</p>
-          {sheet ? sheet.title : message}
-        </div>
+          <p className="text-xl font-normal">Sammle deine Lerndaten...</p>
+          {"Aktuelle Woche: "}{sheet ? sheet.title : message} 
+          
+          </div>
 
         {sheet && <Timer takingTime={takingTime} setTakingTime={setTakingTime} setQuestioning={setQuestioning} sheet_id={sheet.id}></Timer>}
         {fullExerciseLogs.length > 0 ? <table className="col-span-2">
@@ -124,6 +128,7 @@ const Sheet: NextPage<idProps> = () => {
           }
         </table> : <p className="col-span-2">No exercises yet.</p>}
         <a className="btn" href={rootURL + "/self_assessment"}>Dashboard</a>
+        <SheetDropdown currentSheetId={Number(router.query.id)} /> {/* <-- HIER EINGEFÜGT */}
         <a className="btn secondary cursor-not-allowed" href="https://moodle.lmu.de/" target="_blank">Hand in Solution</a>
         <a className="btn secondary" onClick={() => window.history.back()}>Back</a> 
       </div>
