@@ -118,11 +118,12 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
             <div className='flex justify-evenly'>
                 {units.map((unitOption, i) =>
                     <button
-                        className={'cursor-pointer text-green-700 hover:font-semibold' + (unit === unitOption ? ' font-semibold' : '')}
-                        onClick={() => setUnit(unitOption)}
-                    >
-                        {unitOption}
-                    </button>
+    key={unitOption} // <--- HIER key hinzufügen
+    className={'cursor-pointer text-green-700 hover:font-semibold' + (unit === unitOption ? ' font-semibold' : '')}
+    onClick={() => setUnit(unitOption)}
+  >
+    {unitOption}
+  </button>
                 )}
             </div>
             {values ?
@@ -159,8 +160,13 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
             }
             <div className='text-center'>{unit} / exercise</div>
             <div className="flex flex-row flex-wrap justify-around">{moods.map(mood =>
-                <div className={"mood-" + mood.name + " text-white rounded-full px-2 text-sm"} key={mood.short}>{mood.short}</div>
-            )}
+                <div
+    key={mood.short} // <--- HIER key hinzufügen
+    className={"mood-" + mood.name + " text-white rounded-full px-2 text-sm"}
+  >
+    {mood.short}
+  </div>
+    )}
             </div>
 
         </div>

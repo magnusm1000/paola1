@@ -20,6 +20,12 @@ export default async function getLogsByOwner(req: NextApiRequest, res: NextApiRe
             conn = await pool.getConnection()
             const logs = await conn.query("SELECT * FROM study_log WHERE student_id = ?", [user.id])
 
+            // Change the query to sum the duration
+          //  const result = await conn.query("SELECT SUM(duration) AS total_duration FROM study_log WHERE student_id = ?", [user.id]);
+
+            // The result will be an array with one object: [{ total_duration: 1234 }]
+          //  const totalDuration = result[0].total_duration;
+          //  console.log(`Total duration for user ${user.id}: ${totalDuration} seconds`);
             res.status(200).json({ logs: logs })
         } catch (err) {
             console.log('Error: ' + err)

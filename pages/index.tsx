@@ -13,7 +13,7 @@ export default function Home() {
     <div className="container pb-5">
         <Head>
             <title>Paola</title>
-            <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL +"/favicon.ico"} />
+            <link rel="icon" href="/favicon.ico" />
         </Head>
          
 
@@ -22,11 +22,15 @@ export default function Home() {
             Willkommen bei Paola!
 
           </div>
-          <a className="btn" href={process.env.NEXT_PUBLIC_ROOT_URL +"/self_assessment"}>Student</a>
-          <a className="btn secondary" href={process.env.NEXT_PUBLIC_ROOT_URL +"/teach"}>Teacher</a>
-          <a className="btn secondary" href={process.env.NEXT_PUBLIC_ROOT_URL +"/survey"}>Umfrage</a>
+          <Link  className="btn" href="/self_assessment">Student</Link >
+          <Link  className="btn secondary" href="/teach">Teacher</Link >
+          <Link  className="btn secondary" href="/survey">Umfrage</Link >
         </div>
 
     </div>
   ) 
 }
+
+// <Link  className="btn" href={process.env.NEXT_PUBLIC_ROOT_URL +"/self_assessment"}>Student</Link >
+//          <Link  className="btn secondary" href={process.env.NEXT_PUBLIC_ROOT_URL +"/teach"}>Teacher</Link >
+//          <Link  className="btn secondary" href={process.env.NEXT_PUBLIC_ROOT_URL +"/survey"}>Umfrage</Link >

@@ -6,6 +6,7 @@ import Timeline from "../../utils/timeline";
 import SheetOverview from "../../utils/sheetOverview";
 import { X } from "react-feather";
 import Navbar from "../components/navbar";
+// import SheetDropdown from '../components/SheetDropdown';
 
 export default function Home() {
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
@@ -14,6 +15,7 @@ export default function Home() {
   const [nextGoal, setNextGoal] = useState(420)
   const [sheetView, setSheetView] = useState<boolean>(true)
   const [denied, setDenied] = useState<string>('')
+//  const [currentSheetId, setCurrentSheetId] = useState<number>(); // NEU: state für die sheetId
 
   // AEF TODO Dynamisch mit SSO login setzen
   const personName = "Armin"; //useState<string>('User');//"User_SSO:id"; //"Armin"; 
@@ -31,6 +33,9 @@ export default function Home() {
         }
         const data = await response.json()
         setLogs(data.logs)
+ // Hier die verfügbaren sheet_ids loggen
+            const uniqueSheetIds = [...new Set(data.logs.map((log: { sheet_id: any; }) => log.sheet_id))];
+            console.log("Eindeutige verfügbare Sheet IDs:", uniqueSheetIds);
 
         console.log(logs)
         console.log(logs.length)
@@ -50,6 +55,12 @@ export default function Home() {
       console.log("Number of Logs: ", allDurations.length)
       let allSeconds = allDurations.reduce((allSeconds, moreSeconds) => allSeconds + moreSeconds)
       setAllTimeSeconds(allSeconds)
+
+      // NEU: Setzen der aktuellen sheetId
+     // const lastLog = logs[logs.length - 1];
+    //  if (lastLog) {
+    //    setCurrentSheetId(lastLog.sheet_id);
+    //  }
 
       for (const goal of goals) {
         if (goal > (allSeconds)) {
@@ -84,6 +95,12 @@ export default function Home() {
                   <div className="col-span-2 text-3xl font-bold text-center">
           Look, {personName}! how far you got...
         </div>
+        {/* NEU: Einbindung des SheetDropdown 
+    {currentSheetId && (
+        <div className="col-span-2 flex justify-center">
+            <SheetDropdown currentSheetId={currentSheetId} />
+        </div>
+    )}*/}
         {
           sheetView ?
             <><SheetOverview logs={logs}></SheetOverview>
