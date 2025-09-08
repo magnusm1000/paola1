@@ -2,18 +2,7 @@ html,
 body {
   padding: 0;
   margin: 0;
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    Segoe UI,
-    Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    Fira Sans,
-    Droid Sans,
-    Helvetica Neue,
-    sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
 }
 
 a {
@@ -21,7 +10,178 @@ a {
   text-decoration: none;
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
 }
 
+.survey-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.survey-title {
+  text-align: center;
+  font-size: 2em;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.survey-description {
+  text-align: center;
+  font-size: 1em;
+  color: #666;
+  margin-bottom: 40px;
+}
+
+.sd-question {
+  background-color: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.sd-title {
+  font-size: 1.4em;
+  color: #444;
+  margin-bottom: 15px;
+}
+
+.sd-question__content {
+  margin-top: 15px;
+}
+
+.sv-nav {
+  display: flex;
+  justify-content: flex-end;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-color: #fff;
+  border-top: 1px solid #eee;
+  padding: 15px 20px;
+  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
+  z-index: 1000;
+}
+
+.sv-btn {
+  font-size: 1em;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-left: 10px;
+  border: none;
+  color: #fff;
+}
+
+.sv-btn--next {
+  background-color: #007bff;
+}
+
+.sv-btn--prev {
+  background-color: #6c757d;
+}
+
+.sv-btn--complete {
+  background-color: #28a745;
+}
+
+/* Versteckt das SVG-Häkchen, um nur das Kästchen anzuzeigen */
+.sv-checkbox__svg {
+  display: none;
+}
+
+/* Stile für das Kästchen (den Container) */
+.sv-checkbox {
+  font-size: 1em;
+}
+
+/* Stile für das Kästchen-Element selbst */
+.sv-checkbox__box {
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 3px;
+  border: 2px solid #555;
+  background-color: #f0f0f0;
+  position: relative;
+  margin-right: 0.5em;
+}
+
+/* Stile für das Kästchen, wenn es ausgewählt ist */
+.sv-checkbox--checked .sv-checkbox__box {
+  background-color: #007bff;
+  border-color: #007bff;
+}
+
+/* Erzeugt den farbigen Punkt im Kästchen bei Auswahl (anstelle des Häkchens) */
+.sv-checkbox--checked .sv-checkbox__box::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  background-color: #fff;
+  border-radius: 2px;
+}
+
+/* Stilisiert den Text neben dem Kästchen */
+.sv-checkbox__label {
+  user-select: none;
+}
+/* Versteckt das SVG-Häkchen, um nur das Kästchen anzuzeigen */
+.sv-checkbox__svg {
+  display: none;
+}
+
+/* Stile für das Kästchen (den Container) */
+.sv-checkbox {
+  font-size: 1em;
+}
+
+/* Stile für das Kästchen-Element selbst */
+.sv-checkbox__box {
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 3px;
+  border: 2px solid #555;
+  background-color: #f0f0f0;
+  position: relative;
+  margin-right: 0.5em;
+}
+
+/* Stile für das Kästchen, wenn es ausgewählt ist */
+.sv-checkbox--checked .sv-checkbox__box {
+  background-color: #007bff;
+  border-color: #007bff;
+}
+
+/* Erzeugt den farbigen Punkt im Kästchen bei Auswahl (anstelle des Häkchens) */
+.sv-checkbox--checked .sv-checkbox__box::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  background-color: #fff;
+  border-radius: 2px;
+}
+
+/* Stilisiert den Text neben dem Kästchen */
+.sv-checkbox__label {
+  user-select: none;
+}
+/* Erhöht den Abstand zwischen den Radio-Button-Optionen */
+.sv-item--radio {
+  margin-bottom: 10px; /* Passen Sie diesen Wert an, um den vertikalen Abstand zu steuern */
+}
+
+/* Stellt sicher, dass das Label neben dem Radio-Button liegt */
+.sv-item--radio .sv-item__control-label {
+  display: flex;
+  align-items: center;
+}

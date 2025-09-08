@@ -2,36 +2,27 @@
 import { Model } from 'survey-core';
 import { Survey } from 'survey-react-ui';
 import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
 
 function SurveyPage() {
     const [surveyModel, setSurveyModel] = useState<Model | null>(null);
-
+    const router = useRouter();
+    
     useEffect(() => {
         const fetchSurvey = async () => {
             try {
                 // API-Route aufrufen, um die Umfragedaten zu laden
                 const response = await fetch('/api/survey/questions');
-                const { title, description, questions } = await response.json();
-
-                // Jede Frage in ein eigenes Seiten-Objekt umwandeln
-                const surveyPages = questions.map((question: any, index: number) => ({
-                    name: `page${index + 1}`,
-                    elements: [question]
-                }));
-
-                // Das vollständige Umfrage-JSON-Objekt neu erstellen
-                const surveyJson = {
-                    title: title || "Umfrage",
-                    description: description || "",
-                    pages: surveyPages,
-                    showQuestionNumbers: "off",
-                    pageNextText: "Weiter",
-                    pagePrevText: "Zurück",
-                    completeText: "Umfrage abschließen"
-                };
-
-                // Ein neues Survey-Modell mit den umgewandelten Daten erstellen
+                
+                // === HIER IST DIE WICHTIGSTE KORREKTUR ===
+                // Holen Sie sich das gesamte JSON-Objekt
+                const surveyJson = await response.json();
+                
+                // Wir verwenden das JSON-Objekt direkt, da die API bereits das
+                // korrekte SurveyJS-Format zurückgibt.
                 const survey = new Model(surveyJson);
+                // === ENDE DER KORREKTUR ===
+
                 setSurveyModel(survey);
             } catch (error) {
                 console.error("Fehler beim Laden der Umfrage:", error);
@@ -43,7 +34,7 @@ function SurveyPage() {
 
     const handleSurveyComplete = useCallback(async (sender: any) => {
         console.log("Survey results: ", sender.data);
-
+        
         try {
             const response = await fetch('/api/survey/submit/', {
                 method: 'POST',
@@ -55,12 +46,14 @@ function SurveyPage() {
             const result = await response.json();
             console.log('API Response:', result);
             alert("Vielen Dank für Ihr Feedback!\nDie Ergebnisse wurden erfolgreich übermittelt.");
-
+            
+            router.push('/');
+            
         } catch (error) {
             console.error("Fehler beim Senden der Umfragedaten:", error);
             alert("Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.");
         }
-    }, []);
+    }, [router]);
 
     useEffect(() => {
         if (surveyModel) {
