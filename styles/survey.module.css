@@ -1,0 +1,45 @@
+/* Gesamtes Layout */
+.sv_main {
+  background: #f9fafb; /* helles Grau */
+  padding: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  font-family: 'Inter', sans-serif;
+}
+
+/* Fragen-Titel */
+.sv_q_title {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #111827; /* fast schwarz */
+  margin-bottom: 0.5rem;
+}
+
+/* Navigation Buttons */
+.sv_nav .sv_next_btn,
+.sv_nav .sv_complete_btn {
+  background-color: #2563eb !important; /* Blau */
+  color: white !important;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.sv_nav .sv_next_btn:hover,
+.sv_nav .sv_complete_btn:hover {
+  background-color: #1e40af !important; /* dunkleres Blau */
+}
+
+/* Zurück-Button */
+.sv_nav .sv_prev_btn {
+  background-color: #e5e7eb !important; /* hellgrau */
+  color: #111827 !important;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  font-weight: 500;
+}
+
+.sv_nav .sv_prev_btn:hover {
+  background-color: #d1d5db !important;
+}

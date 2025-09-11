@@ -47,7 +47,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         res.status(200).json({
             title: title ||"Feedback zur Anwendung",
-            description: "Bitte beantworten Sie die folgenden Fragen.",
+            description: "Bitte beantworten Sie die folgende Frage.",
             pages: surveyPages,
             showQuestionNumbers: "off",
             pageNextText: "Weiter",

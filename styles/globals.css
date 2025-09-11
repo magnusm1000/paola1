@@ -89,10 +89,10 @@ a {
   background-color: #28a745;
 }
 
-/* Versteckt das SVG-Häkchen, um nur das Kästchen anzuzeigen */
+/* Versteckt das SVG-Häkchen, um nur das Kästchen anzuzeigen
 .sv-checkbox__svg {
   display: none;
-}
+}*/
 
 /* Stile für das Kästchen (den Container) */
 .sv-checkbox {

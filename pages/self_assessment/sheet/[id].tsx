@@ -100,9 +100,9 @@ const Sheet: NextPage<idProps> = () => {
         {sheet && <Timer takingTime={takingTime} setTakingTime={setTakingTime} setQuestioning={setQuestioning} sheet_id={sheet.id}></Timer>}
         {fullExerciseLogs.length > 0 ? <table className="col-span-2">
           <tr>
-            <th>Exercise</th>
-            <th>More</th>
-            <th>Actions</th>
+            <th>Aufgabe</th>
+            <th>Mehr</th>
+            <th>Aktionen</th>
           </tr>
           {
             fullExerciseLogs.map(log => {
