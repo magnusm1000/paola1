@@ -14,7 +14,7 @@ const exerciseToFullExerciseLog = async (exercise: Exercise, conn: PoolConnectio
         exercise_id: exercise.id,
         exercise: exercise,
         log: exerciseLog,
-        logs: logs
+        logs: logs 
     }
     // console.log("Full Exercise Log: ", JSON.stringify(fullExerciseLog))
     return fullExerciseLog

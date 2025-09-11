@@ -48,6 +48,7 @@ interface Exercise_Log{
 }
 
 interface Study_Log{
+    start_time: Date
     id: number,
     student_id: number,
     exercise_id: number,

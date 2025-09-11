@@ -1,4 +1,4 @@
-import { NextApiRequest, NextApiResponse } from "next"
+/*import { NextApiRequest, NextApiResponse } from "next"
 import { getPool } from "../../../utils/db"
 import { User } from "../../../types/db"
 import getUser from "../helpers/getUser"
@@ -55,5 +55,67 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
 
     } else {
         res.status(403).json({ sheets: false, error: "User authentication failed" })
+    }
+}
+*/
+
+import { NextApiRequest, NextApiResponse } from "next";
+import { getPool } from "../../../utils/db";
+import { User } from "../../../types/db";
+import getUser from "../helpers/getUser";
+import { PoolConnection } from "mariadb";
+
+export default async function createStudyLog(req: NextApiRequest, res: NextApiResponse) {
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Method Not Allowed' });
+    }
+
+    const { exercise_id, duration } = req.body;
+
+    if (typeof exercise_id !== 'number' || typeof duration !== 'number') {
+        return res.status(400).json({ error: "exercise_id and duration (in minutes) are required and must be numbers." });
+    }
+
+    let user: User | null = null;
+    try {
+        const remoteUser = req.headers['remote-user'];
+        if (remoteUser && typeof remoteUser === 'string') {
+            user = await getUser(remoteUser);
+        } else {
+            user = await getUser("armin@lmu.de"); // Fallback for local development
+        }
+    } catch (error) {
+        console.error("Authentication error:", error);
+        return res.status(500).json({ error: 'User authentication failed' });
+    }
+
+    if (!user) {
+        return res.status(403).json({ error: "User not found" });
+    }
+
+    const pool = getPool();
+    let conn: PoolConnection | undefined;
+
+    try {
+        conn = await pool.getConnection();
+        const durationInSeconds = duration * 60;
+
+        // For manual entries, we can set start_time and end_time to the same value (e.g., NOW())
+        // and just record the duration.
+        const result = await conn.query(
+            "INSERT INTO study_log (student_id, exercise_id, start_time, end_time, duration) VALUES (?, ?, NOW(), NOW(), ?)",
+            [user.id, exercise_id, durationInSeconds]
+        );
+
+        if (result.affectedRows === 1) {
+            res.status(201).json({ message: "Study time logged successfully." });
+        } else {
+            res.status(500).json({ error: "Failed to log study time." });
+        }
+    } catch (err) {
+        console.error('Error inserting into database: ', err);
+        res.status(500).json({ error: 'Internal Server Error' });
+    } finally {
+        if (conn) conn.release();
     }
 }

@@ -62,6 +62,7 @@ function SurveyPage() {
     }, [surveyModel, handleSurveyComplete]);
 
     if (!surveyModel) {
+        <div className="spinner-border"></div>
         return <div>Umfrage wird noch geladen...</div>;
     }
 

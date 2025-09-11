@@ -9,6 +9,9 @@ interface TimerProps {
     setTakingTime: Dispatch<SetStateAction<FullExerciseLog | undefined>>
     sheet_id: number
     setQuestioning: Dispatch<SetStateAction<number>>
+    selectedLog: FullExerciseLog | undefined
+    setLastUpdated: React.Dispatch<React.SetStateAction<Date>>; // <-- Add this line
+    totalDuration: number;
 }
 
 const dummyLog = (studentID: number, exerciseID: number) => {
@@ -24,7 +27,7 @@ const dummyLog = (studentID: number, exerciseID: number) => {
     return dummyLog
 }
 
-const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning }: TimerProps) => {
+const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLog, setLastUpdated }: TimerProps) => {
     const [startTime, setStartTime] = useState(Date.now())
     const [seconds, setSeconds] = useState(0)
     const [minutes, setMinutes] = useState(0)
@@ -95,7 +98,9 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning }: TimerPro
             <div className="font-mono text-xl">
                 {hours > 0 && hours + ":"}{minutes >= 10 ? minutes : "0" + minutes}:{seconds >= 10 ? seconds : "0" + seconds}
             </div>
-            <div>{exerciseLog ? exerciseLog.exercise.title : "Start an exercise!"}</div>
+            <div>{(selectedLog ? selectedLog.exercise.title : 
+           // exerciseLog ? exerciseLog.exercise.title : 
+            "Start an exercise!")}</div>
             <div className="col-span-2 flex max-w-36 m-auto justify-evenly">
                 {exerciseLog ?
                     <Play color="green" onClick={() => setTakingTime(exerciseLog)} className="cursor-pointer" /> :
@@ -114,7 +119,8 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning }: TimerPro
                             onClick={() => {
                                 setQuestioning(exerciseLog.exercise.id)
                                 let changedLog = exerciseLog
-                                changedLog.log = dummyLog(exerciseLog.student_id, exerciseLog.exercise_id)
+                                changedLog.log = dummyLog(exerciseLog.student_id,// exerciseLog.exercise_id)
+                                             exerciseLog.exercise.id)
                                 setExerciseLog(changedLog)
                                 takingTime && setTakingTime(undefined)
                             }}
@@ -144,4 +150,116 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning }: TimerPro
     )
 }
 
-export default Timer
+export default Timer 
+
+
+/*
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { FullExerciseLog } from "../types/logs";
+import axios from "axios";
+import { Play, Square } from "react-feather";
+
+interface TimerProps {
+    takingTime: FullExerciseLog | undefined,
+    setTakingTime: Dispatch<SetStateAction<FullExerciseLog | undefined>>,
+    setQuestioning: Dispatch<SetStateAction<number>>,
+    sheet_id: number,
+    selectedLog: FullExerciseLog | undefined,
+    setLastUpdated: Dispatch<SetStateAction<Date>>,
+    totalDuration: number,
+    fullExerciseLogs: FullExerciseLog[],
+}
+
+const Timer = ({ takingTime, setTakingTime, setQuestioning, sheet_id, selectedLog, setLastUpdated, totalDuration, fullExerciseLogs }: TimerProps) => {
+    const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
+    const [duration, setDuration] = useState(0);
+    const [showTaskSelection, setShowTaskSelection] = useState(false);
+
+    useEffect(() => {
+        let interval: NodeJS.Timeout | undefined;
+        if (takingTime) {
+            interval = setInterval(() => {
+                setDuration(prev => prev + 1)
+            }, 1000)
+        }
+        return () => {
+            if (interval) clearInterval(interval)
+        }
+    }, [takingTime])
+
+
+    const stopTakingTime = async (log: FullExerciseLog, dur: number) => {
+        const data = {
+            start: log.logs[0]?.start_time || new Date(), // This needs to be tracked properly
+            end: new Date(),
+            duration: dur,
+            exercise_id: log.exercise_id
+        }
+
+        try {
+            await axios.post(rootURL + '/api/study_log/update', data);
+            setTakingTime(undefined);
+            setDuration(0);
+            setLastUpdated(new Date());
+
+        } catch (err) {
+            console.error('Error saving studyLog: ', err)
+        }
+    }
+
+    const handleStartClick = (log: FullExerciseLog) => {
+        setTakingTime(log);
+        setShowTaskSelection(false);
+    }
+
+    const formatTime = (seconds: number) => {
+        const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
+        const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        return `${h}:${m}:${s}`;
+    }
+
+    const currentDuration = takingTime ? duration : totalDuration;
+    const displayTime = formatTime(currentDuration);
+
+    return (
+        <div className="col-span-2 p-3 text-white bg-green-500 rounded-md shadow-lg flex justify-between items-center">
+            <div>
+                <p className="text-lg font-semibold">{takingTime ? `Timing: ${takingTime.exercise.title}` : "Total Time Spent"}</p>
+                <p className="text-4xl font-bold">{displayTime}</p>
+            </div>
+            <div className="relative">
+                {!takingTime ? (
+                    <button onClick={() => setShowTaskSelection(!showTaskSelection)} className="bg-white text-green-500 p-3 rounded-full shadow-md">
+                        <Play size={24} />
+                    </button>
+                ) : (
+                    <button onClick={() => stopTakingTime(takingTime, duration)} className="bg-white text-green-500 p-3 rounded-full shadow-md">
+                        <Square size={24} />
+                    </button>
+                )}
+                {showTaskSelection && (
+                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-xl z-10">
+                        <p className="p-2 text-sm text-gray-500">Start timer for:</p>
+                        {fullExerciseLogs.map(log => (
+                            <a
+                                key={log.exercise.id}
+                                href="#"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    handleStartClick(log);
+                                }}
+                                className="block px-4 py-2 text-sm text-gray-700 hover:bg-green-100"
+                            >
+                                {log.exercise.title}
+                            </a>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
+    )
+}
+
+export default Timer;
+*/
