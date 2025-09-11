@@ -201,7 +201,10 @@ import SheetDropdown from '../../components/SheetDropdown';
 interface idProps {
   id: string
 }
-
+// Testzwecke
+const mySheets = [{ id: 3, title: 'Sheet A' }, { id: 2, title: 'Aufgabenblatt B' }];
+// const currentId = 1;
+let currentId = 0; // Aktualisieren der currentId basierend auf der URL
 
 export const getServerSideProps: GetServerSideProps<idProps> = async (context) => {
   const { id } = context.params as { id: string };
@@ -257,7 +260,7 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
 
   useEffect(() => {
     const sheetID = Number(router.query.id)
-
+    currentId = sheetID; // Aktualisieren der currentId basierend auf der URL
     const fetchSheet = async () => {
       try {
         const response = await fetch(`${rootURL}/api/sheet/${sheetID}`)
@@ -325,7 +328,7 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
       <div className="grid gap-5 grid-cols-2">
         <div className="col-span-2 text-3xl font-bold text-center">
           <p className="text-xl font-normal">track your learning...</p>
-                       
+                        <SheetDropdown currentSheetId={currentId} sheets={mySheets} />
              {sheet ? sheet.title : message}
         </div>
 

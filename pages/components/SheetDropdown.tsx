@@ -25,30 +25,30 @@ const SheetDropdown: React.FC<SheetDropdownProps> = ({ currentSheetId, sheets })
   }
 
   return (
-    <div className="relative inline-block text-left">
+    <div className="relative inline-block text-left w-full">
       <div>
         <button
           type="button"
           className="inline-flex justify-center w-full rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none"
           onClick={() => setDropdownOpen(!dropdownOpen)}
         >
-          Wechseln zu anderem Sheet
+          Blatt wechseln
           <ChevronDown className="-mr-1 ml-2 h-5 w-5" aria-hidden="true" />
         </button>
       </div>
 
       {dropdownOpen && (
-        <div className="origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none">
+        <div className="mt-2 w-fumt-2 w-full rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5">
           <div className="py-1">
             {otherSheets.map(sheet => (
-              <Link
+              <a
                 key={sheet.id}
-                href={`/sheet/${sheet.id}`}
+                href={`/self_assessment/sheet/${sheet.id}`}
                 onClick={() => setDropdownOpen(false)}
                 className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
               >
                 {sheet.title}
-              </Link>
+              </a>
             ))}
           </div>
         </div>
@@ -58,17 +58,3 @@ const SheetDropdown: React.FC<SheetDropdownProps> = ({ currentSheetId, sheets })
 };
 
 export default SheetDropdown;
-
-/* Bootstrap Dropdown Beispiel
-<div className="dropdown">
-  <a className="btn btn-secondary dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Dropdown link
-  </a>
-
-  <ul className="dropdown-menu">
-    <li><a className="dropdown-item" href="#">Action</a></li>
-    <li><a className="dropdown-item" href="#">Another action</a></li>
-    <li><a className="dropdown-item" href="#">Something else here</a></li>
-  </ul>
-</div>
-*/
