@@ -64,8 +64,8 @@ import { getPool } from "../../../utils/db";
 import { User } from "../../../types/db";
 import getUser from "../helpers/getUser";
 import { PoolConnection } from "mariadb";
-
-export default async function createStudyLog(req: NextApiRequest, res: NextApiResponse) {
+// createStudyLog oder handler
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method Not Allowed' });
     }
@@ -103,7 +103,7 @@ export default async function createStudyLog(req: NextApiRequest, res: NextApiRe
         // For manual entries, we can set start_time and end_time to the same value (e.g., NOW())
         // and just record the duration.
         const result = await conn.query(
-            "INSERT INTO study_log (student_id, exercise_id, start_time, end_time, duration) VALUES (?, ?, NOW(), NOW(), ?)",
+            "INSERT INTO study_log (student_id, exercise_id, start, end, duration) VALUES (?, ?, NOW(), NOW(), ?)",
             [user.id, exercise_id, durationInSeconds]
         );
 

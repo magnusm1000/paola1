@@ -1,6 +1,6 @@
 import axios from "axios"
 import React, { Dispatch, SetStateAction, useEffect, useState } from "react"
-import { Check, CheckCircle, CheckSquare, HelpCircle, Pause, Play, X } from "react-feather"
+import { Check, CheckCircle, CheckSquare, HelpCircle, Pause, Play, StopCircle, X } from "react-feather"
 import { Exercise, Exercise_Log } from "../types/db"
 import { FullExerciseLog } from "../types/logs"
 
@@ -28,28 +28,34 @@ const dummyLog = (studentID: number, exerciseID: number) => {
 }
 
 const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLog, setLastUpdated }: TimerProps) => {
-    const [startTime, setStartTime] = useState(Date.now())
+    const [startTime, setStartTime] = useState<number | null>(null)
     const [seconds, setSeconds] = useState(0)
     const [minutes, setMinutes] = useState(0)
     const [hours, setHours] = useState(0)
     const [exerciseLog, setExerciseLog] = useState<FullExerciseLog | undefined>(undefined)
+    // exerciseLog immer auf selectedLog setzen, wenn selectedLog sich ändert
+    useEffect(() => {
+        setExerciseLog(selectedLog);
+    }, [selectedLog]);
     const [denied, setDenied] = useState<boolean>(false)
     const [previousDuration, setPreviousDuration] = useState<number>(0)
 
     const [hint, setHint] = useState<boolean>(false)
 
 
-    const getTime = (start: number) => {
-        const time = Date.now() - start
+    const getTime = (start: number | null) => {
+        const base = start ?? Date.now();
+        const time = Date.now() - base;
         setHours(Math.floor(time / (1000 * 60 * 60)))
         setMinutes(Math.floor((time / (1000 * 60)) % 60))
         setSeconds(Math.floor((time / 1000) % 60))
     }
 
     const logTime = async (exercise_id: number) => {
-        const end = Date.now()
-        const time = end - startTime
-        const duration = Math.floor(time / 1000)
+    const end = Date.now()
+    const base = startTime ?? end;
+    const time = end - base;
+    const duration = Math.floor(time / 1000)
 
 
         const data = {
@@ -77,21 +83,27 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
     }
 
     useEffect(() => {
+        let interval: NodeJS.Timeout | undefined;
         if (takingTime) {
-            let start = Date.now()
-            setStartTime(start)
-            var interval = setInterval(() => getTime(start), 1000)
-            setExerciseLog(takingTime)
-            if(takingTime.logs.length > 0){
-                const allDurations = takingTime.logs.map((log) => log.duration)
-                let allSeconds = allDurations.reduce((allSeconds, moreSeconds) => allSeconds + moreSeconds)
-                setPreviousDuration(allSeconds)
+            if (startTime === null) {
+                const now = Date.now();
+                setStartTime(now);
+                interval = setInterval(() => getTime(now), 1000);
+            } else {
+                interval = setInterval(() => getTime(startTime), 1000);
             }
-            return () => clearInterval(interval)
+            setExerciseLog(takingTime);
+            if (takingTime.logs.length > 0) {
+                const allDurations = takingTime.logs.map((log) => log.duration);
+                let allSeconds = allDurations.reduce((allSeconds, moreSeconds) => allSeconds + moreSeconds);
+                setPreviousDuration(allSeconds);
+            }
         } else {
-            if (exerciseLog) logTime(exerciseLog.exercise.id)
+            if (exerciseLog && startTime !== null) logTime(exerciseLog.exercise.id);
+            setStartTime(null);
         }
-    }, [takingTime])
+        return () => interval && clearInterval(interval);
+    }, [takingTime]);
     //ToDo: only show three dots and the final time after stopping the timer. Workaround for the bug and maybe less distracting.
     return (
         <div className="col-span-2 text-center border-stone-600 border-2 rounded-full p-3 gap-3">
@@ -100,18 +112,31 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
             </div>
             <div>{(selectedLog ? selectedLog.exercise.title : 
            // exerciseLog ? exerciseLog.exercise.title : 
-            "Start an exercise!")}</div>
+            "Starte eine Aufgabe!")}</div>
             <div className="col-span-2 flex max-w-36 m-auto justify-evenly">
-                {exerciseLog ?
-                    <Play color="green" onClick={() => setTakingTime(exerciseLog)} className="cursor-pointer" /> :
-                    <Play className="cursor-not-allowed" color="gray" />}
-                {takingTime ?
-                    <Pause color="green" onClick={() => setTakingTime(undefined)} className="cursor-pointer" /> :
-                    <Pause className="cursor-not-allowed" color="grey" />}
+                {/* Start/Stop Button */}
+                {!takingTime ? (
+                    selectedLog ?
+                        <Play color="green" size={48} onClick={() => {
+                            setTakingTime(selectedLog);
+                        }} className="cursor-pointer" />
+                        : <Play className="cursor-not-allowed" color="gray" size={48} />
+                ) : (
+                    <StopCircle color="red" size={48} onClick={() => setTakingTime(undefined)} className="cursor-pointer" />
+                )}
+
+                {/* Abschluss-Button */}
+                {takingTime && (
+                    <CheckCircle color="green" size={48} className="ml-4 cursor-pointer" onClick={() => {
+                        setTakingTime(undefined);
+                        setStartTime(null);
+                        setLastUpdated(new Date());
+                    }} />
+                )}
 
                 {exerciseLog ?
                     exerciseLog.log ?
-                        <CheckSquare />
+                        <CheckSquare size={48} />
                         :
                         <Check
                             className="cursor-pointer ml-4"
@@ -126,24 +151,24 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
                             }}
                         />
                     :
-                    <Check color="grey" className="mcursor-not-allowed ml-4" />}
-                {exerciseLog && (minutes > 0 || previousDuration+seconds > 60 || hours > 0) ?
-                    <HelpCircle onClick={() => setHint(true)} color={exerciseLog ? 'green' : 'gray'} className="cursor-pointer ml-2" /> :
-                    <HelpCircle color='gray' onClick={() => setDenied(true)} className="cursor-pointer ml-2" />
+                    <Check color="grey" size={48} className="mcursor-not-allowed ml-4" />} 
+                {exerciseLog && (minutes > 0 || previousDuration+seconds > 0 || hours > 0) ?
+                    <HelpCircle onClick={() => setHint(true)} color={exerciseLog ? 'green' : 'gray'} size={48} className="cursor-pointer ml-2" /> :
+                    <HelpCircle color='gray' onClick={() => setDenied(true)} size={48} className="cursor-pointer ml-2" />
                 }
             </div>
             {hint &&
                 <div className='fixed top-1/3 left-0 w-full h-3/5 bg-green-700 text-white'>
                     <div className="h-full relative flex flex-col max-w-[500px] m-auto p-5 justify-center items-center overflow-y-auto">
-                        <X color="white" className="absolute top-3 right-3" onClick={() => setHint(false)} />
+                        <X color="white" size={48} className="absolute top-3 right-3" onClick={() => setHint(false)} />
                         <div className="text-white text-lg whitespace-pre-wrap text-left">{exerciseLog?.exercise.solution}</div>
                     </div>
                 </div>}
             {denied &&
                 <div className='fixed top-1/3 left-0 w-full h-3/5 bg-stone-500 text-white'>
                     <div className="h-full relative flex flex-col max-w-[500px] m-auto p-5 justify-center items-center overflow-y-auto">
-                        <X color="white" className="absolute top-3 right-3" onClick={() => setDenied(false)} />
-                        <div className="text-white text-lg whitespace-pre-wrap text-left">Learn at least one minute to unlock a hint/solution.</div>
+                        <X color="white" size={48} className="absolute top-3 right-3" onClick={() => setDenied(false)} />
+                        <div className="text-white text-lg whitespace-pre-wrap text-left">Learn at least one second to unlock a hint/solution.</div>
                     </div>
                 </div>}
         </div>
@@ -231,7 +256,7 @@ const Timer = ({ takingTime, setTakingTime, setQuestioning, sheet_id, selectedLo
             <div className="relative">
                 {!takingTime ? (
                     <button onClick={() => setShowTaskSelection(!showTaskSelection)} className="bg-white text-green-500 p-3 rounded-full shadow-md">
-                        <Play size={24} />
+                        <Play size={48} />
                     </button>
                 ) : (
                     <button onClick={() => stopTakingTime(takingTime, duration)} className="bg-white text-green-500 p-3 rounded-full shadow-md">

@@ -17,7 +17,7 @@ export default function Home() {
   const [denied, setDenied] = useState<string>('')
 //  const [currentSheetId, setCurrentSheetId] = useState<number>(); // NEU: state für die sheetId
 
-  // AEF TODO Dynamisch mit SSO login setzen
+  // AE TODO Dynamisch mit SSO login setzen
   const personName = "Armin"; //useState<string>('User');//"User_SSO:id"; //"Armin"; 
    
   // AE ToDo Dynamische Anpassung der eigenen Ziele ermöglichen
@@ -132,7 +132,7 @@ export default function Home() {
           </button>
         }
         {logs[logs.length - 1] ?
-          <a className="btn secondary" href={`${rootURL}/self_assessment/sheet/${logs[logs.length - 1].sheet_id}`}>Learn on, champ!</a> :
+          <a className="btn secondary" href={`${rootURL}/self_assessment/sheet/${logs[logs.length - 1].sheet_id}`}>Weitere Aufgabe eintragen!</a> :
           <button 
             className="btn secondary disabled cursor-not-allowed" 
             title="Scan the code on your exercise sheet to start learning" 

@@ -3,19 +3,59 @@ import { useRouter } from 'next/router';
 import { ChevronDown } from 'react-feather';
 import Link from 'next/link';
 
+//Testweisee studentId
+const studentId = 0; // ToDo: Später aus Authentifizierung ziehen
+
+
+// Definieren Sie den Typ für ein Sheet-Objekt
+interface Sheet {
+  id: number;
+  title: string;
+}
+
 interface SheetDropdownProps {
   currentSheetId: number;
+  // studentId: number; 
   sheets: { id: number; title: string }[];
 }
 
 const SheetDropdown: React.FC<SheetDropdownProps> = ({ currentSheetId, sheets }) => {
   const router = useRouter();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+const [sheet, setSheets] = useState<Sheet[]>([]);
+const [isLoading, setIsLoading] = useState(true);
 
+  useEffect(() => {
+    const fetchSheets = async () => {
+      // Stellen Sie sicher, dass eine studentId vorhanden ist
+      console.log("StudentId in SheetDropdown: ", studentId);
+      if (!studentId) {
+          setIsLoading(false);
+          return;
+      }
+      try {
+        const response = await fetch(`/api/user/${studentId}`); // ToDo: Korrigieren der API-Route
+        console.log("Response from /api/user/[id]: ", response);
+        if (!response.ok) {
+          throw new Error('Fehler beim Laden der Sheets.');
+        }
+        const data = await response.json();
+        setSheets(data.sheets);
+      } catch (error) {
+        console.error("Fehler:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchSheets();
+  }, [studentId]); // Fügen Sie studentId zur Dependency-Liste hinzu
 
   // Blendet den Button aus, wenn keine Sheets vorhanden sind oder nur eines
-  if (!sheets || sheets.length <= 1) {
-    return null;
+  //if (!sheets || sheets.length <= 1) {
+  //  return null;
+ //}
+   if (isLoading || sheets.length <= 1) {
+      return null;
   }
 
   // Filtert das aktuell aktive Sheet aus der Liste

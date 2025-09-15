@@ -197,14 +197,30 @@ import { FullExerciseLog } from "../../../types/logs";
 import axios from 'axios';
 import { X } from 'react-feather';
 import SheetDropdown from '../../components/SheetDropdown';
+//import { User } from '../../../types/db';
+//import getUser from '../../../helpers/getUser';
 
 interface idProps {
   id: string
 }
 // Testzwecke
 const mySheets = [{ id: 3, title: 'Sheet A' }, { id: 2, title: 'Aufgabenblatt B' }];
+const fetchSheets = async (studentId: any) => {
+  try {
+    const response = await fetch(`/api/user/${studentId}`);
+    if (!response.ok) {
+      throw new Error('Failed to fetch sheets');
+    }
+    const data = await response.json();
+    return data.sheets; // Assuming the API returns a 'sheets' array
+  } catch (error) {
+    console.error("Error fetching sheets:", error);
+    return []; // Return an empty array on error
+  }
+};
+
 // const currentId = 1;
-let currentId = 0; // Aktualisieren der currentId basierend auf der URL
+let currentId = 1; // Aktualisieren der currentId basierend auf der URL erfolgt später
 
 export const getServerSideProps: GetServerSideProps<idProps> = async (context) => {
   const { id } = context.params as { id: string };
@@ -287,32 +303,30 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
 
   }, [router.isReady, questioning, lastUpdated])
 
-  const handleSaveTime = async (e: FormEvent, log: FullExerciseLog) => {
-    e.preventDefault();
-    const duration = parseInt(manualDuration, 10);
-    if (isNaN(duration) || duration < 0) {
-        alert("Please enter a valid duration.");
-        return;
-    }
-
-    try {
-        await axios.post(`${rootURL}/api/study_log/create`, {
-            exercise_id: log.exercise.id,
-            duration: duration
-        });
-        
-        setLastUpdated(new Date()); // Trigger re-fetch
-        setEditingLog(undefined); // Close editing form
-
-    } catch (err) {
-        console.error("Failed to save time:", err);
-        if (axios.isAxiosError(err)) {
-            alert(`Error: ${err.response?.data?.error || err.message}`);
-        } else {
-            alert("An unexpected error occurred.");
-        }
-    }
+const handleSaveTime = async (e: FormEvent, log: FullExerciseLog) => {
+  e.preventDefault();
+  const duration = parseInt(manualDuration, 10);
+  if (isNaN(duration) || duration < 0) {
+      alert("Please enter a valid duration.");
+      return;
   }
+
+  try {
+      await axios.post(`${rootURL}/api/study_log/create`, {
+          exercise_id: log.exercise.id,
+          duration: duration
+      });
+      setLastUpdated(new Date()); // Trigger re-fetch
+      setEditingLog(undefined); // Close editing form
+  } catch (err) {
+      console.error("Failed to save time:", err);
+      if (axios.isAxiosError(err)) {
+          alert(`Error: ${err.response?.data?.error || err.message}`);
+      } else {
+          alert("An unexpected error occurred.");
+      }
+  }
+};
 
   if (!hasMounted) {
     return <div className="container text-center">Loading...</div>; // or a loading spinner
@@ -328,7 +342,7 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
       <div className="grid gap-5 grid-cols-2">
         <div className="col-span-2 text-3xl font-bold text-center">
           <p className="text-xl font-normal">track your learning...</p>
-                        <SheetDropdown currentSheetId={currentId} sheets={mySheets} />
+                        <SheetDropdown currentSheetId={currentId} sheets={mySheets} /> {/** MySheets */}
              {sheet ? sheet.title : message}
         </div>
 

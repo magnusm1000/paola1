@@ -3,6 +3,8 @@ import React from 'react';
 import Navbar from  './components/navbar';
 import Link from 'next/link';
 import SurveyPage from "./survey";
+import dynamic from "next/dynamic";
+const SurveyComponent = dynamic(() => import("./components/Survey"), { ssr: false });
 
 // process.env.NEXT_PUBLIC_ROOT_URL = ""; // Hinweise AE: WORKAROUND - um Frontend nutzen zu können
 // ToDo - SSO Login einbauen!
@@ -25,8 +27,9 @@ export default function Home() {
           <Link  className="btn" href="/self_assessment">Student</Link >
           <Link  className="btn secondary" href="/teach">Teacher</Link >
           <Link  className="btn secondary" href="/survey">Umfrage</Link >
+          
         </div>
-
+{/* <SurveyComponent /> ggf. wieder entfernen (aktuell nötig um die Umfrage-Seite zu testen) */}
     </div>
   ) 
 }

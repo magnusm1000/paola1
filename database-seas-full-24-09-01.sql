@@ -65,7 +65,7 @@ CREATE TABLE `exercise` (
 --
 
 INSERT INTO `exercise` (`id`, `sheet_id`, `title`, `description`, `solution`) VALUES
-(1, 3, 'Download', 'Add a download Button for the QR Code', 'get the QR Code from a backend API and hand it to the user as a .png / .svg / .jpg file download'),
+(1, 3, 'Download', 'Add a download Button for the QR Code', 'Hier steht dann der Text, welcher eingespeist wird oder eine geeingnete Verlinkung'),
 (2, 3, 'Download', 'Add a download Button for the QR Code', 'get the QR Code from a backend API and hand it to the user as a .png / .svg / .jpg file download'),
 (3, 3, 'Download', 'Add a download Button for the QR Code', 'get the QR Code from a backend API and hand it to the user as a .png / .svg / .jpg file download'),
 (4, 3, 'Download', 'Add a download Button for the QR Code', 'get the QR Code from a backend API and hand it to the user as a .png / .svg / .jpg file download'),

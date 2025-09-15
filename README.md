@@ -39,12 +39,14 @@ Send an [email to me](mailto:simeon@sj4jc.de)
 ### Features
 
 # Dateneingabe ermöglichen
-- [] Umfrage
-- [] initiale Umfrage, welche die Einstellungen speichert
+- [ ] Umfrage
+- [ ] initiale Umfrage, welche die Einstellungen speichert bei User
+- [ ] weitere Umfragen ergänzen... Frontend für Tutoren?
 
-- [] ARS Komponenten
-  - [] MC Fragen
-  - [] Freitext
+- [ ] ARS Komponenten (Umfrage hinter QR Code/PIN verstecken)
+- [ ] Zugang zu Daten
+  - [ ] MC Fragen
+  - [ ] Freitext
 
 - [] Interface
 
