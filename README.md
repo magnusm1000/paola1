@@ -48,8 +48,25 @@ Send an [email to me](mailto:simeon@sj4jc.de)
   - [ ] MC Fragen
   - [ ] Freitext
 
-- [] Interface
+- [ ] Interface Timer
+  - [ ] Abständer zwischen Icons vergrößern
+  - [ ] Eindeutige Icons/Text nutzen
+  - [ ] Blatt wechsel Option einbauen
 
+- [ ] Dashboard
+  - [ ] aktuelle Wochenübersicht (Zeit, nach Woche / Monat)
+  - [ ] Sheet overview
+
+  - [ ] log File einträge entfernen
+  - [ ]
+  - [ ] zusammenfassung "schwierige Themen"
+
+- [ ] Gamifikation
+  - [ ] Badges einbinden (welche? Wo sichtbar?)
+
+# Bugs
+- [ ] Zeit bei SeAs wird immer neu gestartet
+  -[ ] Pause/Stop Funktion
 
 #### Aus SEAS Projekt offen
 ### Primary features (Now)

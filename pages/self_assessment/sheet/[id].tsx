@@ -312,10 +312,24 @@ const handleSaveTime = async (e: FormEvent, log: FullExerciseLog) => {
   }
 
   try {
-      await axios.post(`${rootURL}/api/study_log/create`, {
-          exercise_id: log.exercise.id,
-          duration: duration
-      });
+       if (log.log && log.exercise.id) {
+          // Update bestehenden Log
+          await axios.post(`${rootURL}/api/study_log/update`, {
+              log_id: log.exercise.id,
+              duration: duration
+          });
+      } else {
+          // Neuen Log anlegen
+          await axios.post(`${rootURL}/api/study_log/create`, {
+              exercise_id: log.exercise.id,
+              duration: duration
+          });
+      }
+      // ToDo: update funktion einbinden
+     // await axios.post(`${rootURL}/api/study_log/create`, {
+     //     exercise_id: log.exercise.id,
+     //     duration: duration
+     // });
       setLastUpdated(new Date()); // Trigger re-fetch
       setEditingLog(undefined); // Close editing form
   } catch (err) {

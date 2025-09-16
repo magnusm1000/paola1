@@ -29,7 +29,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         conn = await pool.getConnection();
         console.log(`Fetching sheets for student ID: ${studentId}`);
         // Führen Sie die Abfrage aus
-        const rows = await conn.query(
+        const [rows] = await conn.query(
             `SELECT DISTINCT es.id, es.title
             FROM study_log sl
             INNER JOIN exercise_sheet es ON sl.sheet_id = es.id
