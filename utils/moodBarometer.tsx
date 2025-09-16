@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Dispatch, FormEvent, SetStateAction, useState } from 'react';
+import { Dispatch, FormEvent, SetStateAction, useEffect, useState } from 'react';
 import { Check, X } from 'react-feather';
 
 // Mood barometer - ToDo... erneuter Zugriff ermöglichen!
@@ -22,6 +22,23 @@ const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
         { name: "sufficient", color: "amber", meaning: "Ausreichend / Großteil geschafft" },
         { name: "failed", color: "red", meaning: "Durchgefallen / Das meiste nicht geschafft" }
     ]
+
+    useEffect(() => {
+        if (selectedMood > 0) {
+            // Trigger page refresh or re-fetch logic when a new mood is selected
+            const refreshPage = async () => {
+                try {
+                    const response = await axios.get(`${rootURL}/api/exercise_log/${exerciseID}`);
+                    if (response.status === 200) {
+                        console.log('Page refreshed with new data:', response.data);
+                    }
+                } catch (error) {
+                    console.error('Error refreshing page:', error);
+                }
+            };
+            refreshPage();
+        }
+    }, [selectedMood]);
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) =>{
         e.preventDefault()

@@ -1,4 +1,4 @@
-/*import { NextApiRequest, NextApiResponse } from "next"
+import { NextApiRequest, NextApiResponse } from "next"
 import { getPool } from "../../../utils/db"
 import { User } from "../../../types/db"
 import getUser from "../helpers/getUser"
@@ -7,6 +7,7 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
     const { exercise_id, sheet_id, start, end, duration } = req.body
 
     if (!exercise_id || !sheet_id || !start || !end) {
+        console.log("Missing parameters:", { exercise_id, sheet_id, start, end, duration })
         return res.status(400).json({ error: "start, end and exercise_id are required" })
     }
 
@@ -57,15 +58,15 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
         res.status(403).json({ sheets: false, error: "User authentication failed" })
     }
 }
-*/
 
+/* // Alternative Implementation
 import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
 import { User } from "../../../types/db";
 import getUser from "../helpers/getUser";
 import { PoolConnection } from "mariadb";
 // createStudyLog oder handler
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+export default async function createStudyLog(req: NextApiRequest, res: NextApiResponse) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method Not Allowed' });
     }
@@ -98,7 +99,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     try {
         conn = await pool.getConnection();
-        const durationInSeconds = duration * 60;
+        let durationInSeconds = duration * 60;
 
         // For manual entries, we can set start_time and end_time to the same value (e.g., NOW())
         // and just record the duration.
@@ -119,3 +120,4 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (conn) conn.release();
     }
 }
+*/

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import 'survey-core/survey-core.css';
 import { Model } from 'survey-core'
 import { Survey } from 'survey-react-ui'
@@ -15,8 +15,9 @@ const surveyJson = {
   }]
 };
 
-export default function SurveyComponent() {
+export default function SurveyComponent({ onValidation }: { onValidation?: (isValid: boolean) => void }) {
   const survey = new Model(surveyJson);
+
   const alertResults = useCallback((sender: Model) => {
     const results = JSON.stringify(sender.data);
     alert(results);
@@ -27,6 +28,14 @@ export default function SurveyComponent() {
   }, []);
 
   survey.onComplete.add(alertResults);
+
+  // Notify parent component about validation
+  useEffect(() => {
+    if (onValidation) {
+      const isValid = surveyJson.elements.length > 0; // Example validation logic
+      onValidation(isValid);
+    }
+  }, [onValidation]);
 
   return (
     <Survey model={survey} />

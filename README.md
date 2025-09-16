@@ -138,5 +138,5 @@ in development
 
 # In Dev Modus... undefined/
 user wird nicht angegeben
-.env.local Datei erstellen mit Inhalt:
+.env.local Datei erstellen (global, Datei im Projektverzeichnis) mit Inhalt:
 'NEXT_PUBLIC_ROOT_URL=http://localhost:3000'

@@ -83,17 +83,17 @@ export default function Home() {
     fetchPersonName();
   }, []);
   /*/
-
+// ToDo Text dynamisch anpassen AE
   return (
-    <div className="container">
+    <div className="container mt-24">{/* Damit der Inhalt nicht hinter der Navbar verschwindet*/}
       <Head>
         <title>Dashboard - Paola</title>
         <link rel="icon" href={rootURL + "/favicon.ico"} />
       </Head>
         <Navbar   />
-      <div className="grid gap-4 grid-cols-2">
-                  <div className="col-span-2 text-3xl font-bold text-center">
-          Look, {personName}! how far you got...
+      <div className="grid gap-5 grid-cols-2">
+                  <div className="col-span-2 text-4xl text-center">
+          Hallo, {personName}! Du hast schon {Math.floor(allTimeSeconds / 60)} Minuten gelernt.
         </div>
         {/* NEU: Einbindung des SheetDropdown 
     {currentSheetId && (
@@ -131,14 +131,14 @@ export default function Home() {
             Ranking
           </button>
         }
-        {logs[logs.length - 1] ?
-          <a className="btn secondary" href={`${rootURL}/self_assessment/sheet/${logs[logs.length - 1].sheet_id}`}>Weitere Aufgabe eintragen!</a> :
+        {logs[logs.length - 1] ? // Aktuell wird nur die letzte SheetId unterstützt
+          <a className="btn secondary" href={`${rootURL}/self_assessment/sheet/${logs[logs.length - 1].sheet_id}`}>Zeiten eintragen!</a> :
           <button 
             className="btn secondary disabled cursor-not-allowed" 
             title="Scan the code on your exercise sheet to start learning" 
             onClick={()=>setDenied("Scan the code on your exercise sheet to start learning")}
           >
-            Learn on, champ!
+            Zeiten eintragen!
           </button>
         }
         <a className="btn secondary" href={rootURL ? rootURL : "."}>Back</a>
