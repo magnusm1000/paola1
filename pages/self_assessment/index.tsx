@@ -138,7 +138,7 @@ export default function Home() {
             title="Scan the code on your exercise sheet to start learning" 
             onClick={()=>setDenied("Scan the code on your exercise sheet to start learning")}
           >
-            Zeiten eintragen!
+            Daten eintragen!
           </button>
         }
         <a className="btn secondary" href={rootURL ? rootURL : "."}>Back</a>

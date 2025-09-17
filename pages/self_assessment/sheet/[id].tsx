@@ -253,8 +253,8 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
                             <div className="flex justify-between items-center mb-3">
                                 <span>
                                     {log.log && log.log.answers && log.log.answers.mood
-                                        ? `Einschätzung: ${log.log.answers.mood.name}`
-                                        : "Bisher keine Stimmung angegeben."
+                                        ? `Selbsteinschätzung: ${log.log.answers.mood.name}`
+                                        : "Bisher keine Selbsteinschätzung angegeben."
                                     }
                                 </span>
                                 {log.log && (

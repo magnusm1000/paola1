@@ -37,11 +37,29 @@ Send an [email to me](mailto:simeon@sj4jc.de)
 ## Roadmap
 
 ### Features
+# Tutor Tracking 
+- [ ] Quiz/Umfrage mit Code zugänglich (Marker für Tutorium - Zeit+Code)
+- [ ] Update für QR Code Nutzung
+  - [ ] Filter nach Gruppem für GATE ermöglichen
+
+# HomeScreen
+- [ ] Wichtige Daten mit ProgressBar zugänglich
+  - [ ] Hausaufgaben Blatt (Zeit/Einschätzung / Reflexion)
+  - [ ] eigene Lernziele (nach Auswahl)
+  - [ ] Vor-/Nachbereitung (Zeit/ Einschätzung)
+  - [ ] Weitere Aufgaben Pop-Quizze einbauen (Verständnis, richtig/falsch)
+  - [ ] Reflexionsfrage (Hast Du deine Ziele für die Woche erreicht?)
 
 # Dateneingabe ermöglichen
-- [ ] Umfrage
+- [x] Umfrage Grundfunktionen
+- [ ] Umfragen zu eigenen Lernzielen (Eingabemöglichkeiten entsprechend freigeschalten)
+    - [ ] Anpassung möglich (über Profil, Änderung tracken + Umfrage "Warum")
+    - [ ] 
 - [ ] initiale Umfrage, welche die Einstellungen speichert bei User
 - [ ] weitere Umfragen ergänzen... Frontend für Tutoren?
+- [ ] Reflexionsfragen (zum Abschluss)
+    - [ ] Notification (ausschaltbar? Zuordnbar)
+- [ ] Lernziele (SMARTe Lernziele)
 
 - [ ] ARS Komponenten (Umfrage hinter QR Code/PIN verstecken)
 - [ ] Zugang zu Daten
@@ -57,16 +75,34 @@ Send an [email to me](mailto:simeon@sj4jc.de)
   - [ ] aktuelle Wochenübersicht (Zeit, nach Woche / Monat)
   - [ ] Sheet overview
 
-  - [ ] log File einträge entfernen
-  - [ ]
-  - [ ] zusammenfassung "schwierige Themen"
+  - [ ] log File Übersicht/Einträge entfernen
+  - [ ] Reflexionsfragen nach Eingabe von Daten ()
+  - [ ] zusammenfassung "schwierige Themen" für Übersicht
 
 - [ ] Gamifikation
   - [ ] Badges einbinden (welche? Wo sichtbar?)
+  - [ ] (sozialer Vergleich) bei Aufgaben/Aktivitäten: 
+    - [ ] Info zum Durschnittswert, wie lange Bearbeitung gebraucht hat/ wie schwer das gefallen ist
+
+- [ ] Kalender 
+  - [ ] Funktion zur Planung
+  - [ ] Funktion zu
+
+# Datenbank
+- [ ] Datenbank prüfen/vereinfachen
+- [ ] Erweiterungen mitdenken
+  - [ ] Weitere Aufgaben ergänzen
+
+# Dashboard
 
 # Bugs
 - [ ] Zeit bei SeAs wird immer neu gestartet
   -[ ] Pause/Stop Funktion
+  - [ ] Keine Ausgabe der (bisheigen) Zeit /Mood
+  - [ ] Update von Mood/Zeit wird nicht angegeben/ sichtbar (vgl. Icons)
+
+# Updates
+- [ ] Sicherheit -Injektions vermeiden / Server-Client prüfen
 
 #### Aus SEAS Projekt offen
 ### Primary features (Now)
