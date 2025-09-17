@@ -1,7 +1,7 @@
 # paola
 
 ## Name
-Paola 
+Pao(o)la - Personal Analytics in offline (and online) Learning Activities
 
 ## Beschreibung
 Paola ist ein Prototyp zur Erfassung von Daten aus dem traditiollen und Selbstlern-Kontext. Es basiert auf dem SEAS Self Assessment Project [Simeon Weigel](sj4jc.com).
@@ -35,12 +35,39 @@ Track your learning with our timer and discover other features as you go
 Send an [email to me](mailto:simeon@sj4jc.de)
 
 ## Roadmap
+Keep it simple - einfache Umsetzung des Tools! Nicht das Tool überladen und die Features organische einbauen in Lehrveranstaltung!
+Wie kommen die Nutzer leicht zur
 
+
+
+ - Ablauf im Tutorium: Am Ende Reflexion (über [QR] Code) zur eigenen Bewertung der Aufgaben (Feedback: lief gut) ...nur zugänglich für Personen im Tutorium, da sonst keine eindeutige Einschätzung möglich
 ### Features
+# Anpassungen
+- [ ] Dashboard - 3 Gliedrig [Zeit, Mood, Reflexion]
+  - [ ] Zeit ohne Farben, Mood über Daumensymnole, Reflexion über Haken/Daumen
+  - [ ] Übersicht über aktuelle Woche, Monat, aktuelles Blatt
+  - [ ] Text: Eingabe Mood -> Selbsteinschätzung 
+  - [ ] Bild: Statt Haken--> Mood eingabe anzeigen (Daumen)
+  - [ ] Dashboard für Zeit einstellen
+  - [ ] Lernziele optional angeben (über Formularansatz)
+  - [ ] Hints: Link zur aktuellen Foliensatz (ggf. Seitenanzahl, was hilfreich ist)
+    - [ ] logging nötig, wie oft wurde das angeklickt über API Call (wie oft wurde das angeklickt)
+    - [ ] Badges auf Beteiligung (mit Hinweis auf nächsten Badge + was hierzu nötig ist)
+
+## @Sven
+  - [ ] QR Code in GATE generieren lassen (dynamische Erstellung)
+  - [ ] 
+
+
+# Zugang zur Datenerhebung (Wie kommt man zum Tracking... über GATE, Moodle, PDF, offline allgemeiner Zugang)
+- [ ] über Link in Moodle --> verlinkt auf die Übersichtsseite (Dateneingabe)
+- [ ] über Link/QR Code in GATE --> verlinkt auf aktuelle Woche ggf. passende Aufgabe direkt markiert
+
 # Tutor Tracking 
 - [ ] Quiz/Umfrage mit Code zugänglich (Marker für Tutorium - Zeit+Code)
 - [ ] Update für QR Code Nutzung
   - [ ] Filter nach Gruppem für GATE ermöglichen
+  - [ ] Tracking der offenen Fragen (über QR Code in Tutorium, wann/wie oft zugänglich, Option dies abzuhaken - wenn beantwortet: sonst Sammlung für Klausurvorbereitung!)
 
 # HomeScreen
 - [ ] Wichtige Daten mit ProgressBar zugänglich
@@ -52,6 +79,7 @@ Send an [email to me](mailto:simeon@sj4jc.de)
 
 # Dateneingabe ermöglichen
 - [x] Umfrage Grundfunktionen
+- [ ] Umsetzung der wöchentlichen Umfrage (Tracking der offenen Fragen )
 - [ ] Umfragen zu eigenen Lernzielen (Eingabemöglichkeiten entsprechend freigeschalten)
     - [ ] Anpassung möglich (über Profil, Änderung tracken + Umfrage "Warum")
     - [ ] 
@@ -81,6 +109,8 @@ Send an [email to me](mailto:simeon@sj4jc.de)
 
 - [ ] Gamifikation
   - [ ] Badges einbinden (welche? Wo sichtbar?)
+      - [ ] auf Beteiligung an Umfragen/ Aufgaben (erste Nutzung, 4x bronze, 8x silber, 10x gold, 13x Platin)
+      - [ ] Vorschau auf "nächsten Badge" (+ Info was nötig ist)
   - [ ] (sozialer Vergleich) bei Aufgaben/Aktivitäten: 
     - [ ] Info zum Durschnittswert, wie lange Bearbeitung gebraucht hat/ wie schwer das gefallen ist
 
@@ -103,6 +133,10 @@ Send an [email to me](mailto:simeon@sj4jc.de)
 
 # Updates
 - [ ] Sicherheit -Injektions vermeiden / Server-Client prüfen
+
+## Teacher Dashboard (November)
+- [ ] Durchscnnittswerte anzeigen (Dauer pro Aufgabe, "Was ist schwierig?")
+- [ ] Übersichten 
 
 #### Aus SEAS Projekt offen
 ### Primary features (Now)
@@ -168,6 +202,9 @@ Nur für Forschungszwecke einzusetzen
 
 ## Project status
 in development
+
+
+### Studienablauf und Ideen
 
 
 ### Typische Fehler

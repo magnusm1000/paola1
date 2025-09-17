@@ -204,7 +204,7 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
       <div className="grid gap-5 grid-cols-2">
         <div className="col-span-2 text-3xl font-bold text-center">
           <p className="text-xl font-normal">track your learning...</p>
-                        <SheetDropdown currentSheetId={currentId} sheets={mySheets} /> {/** MySheets */}
+                       {/* <SheetDropdown currentSheetId={currentId} sheets={mySheets} /> * MySheets */}
              {sheet ? sheet.title : message}
         </div>
 
@@ -301,7 +301,7 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
           </tbody>
         </table> : <p className="col-span-2">No exercises yet.</p>}
         <a className="btn" href={rootURL + "/self_assessment"}>Dashboard</a>
-        <a className="btn secondary cursor-not-allowed" href="https://moodle.lmu.de/" target="_blank">Hand in Solution</a>
+       {/* <a className="btn secondary cursor-not-allowed" href="https://moodle.lmu.de/" target="_blank">Hand in Solution</a> */}{/* ggf. Link auf GATE sezten */}
         <a className="btn secondary" onClick={() => window.history.back()}>Back</a> 
          <SheetDropdown currentSheetId={Number(router.query.id)} sheets={sheets} />
    
