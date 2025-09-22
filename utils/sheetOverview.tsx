@@ -167,11 +167,9 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
     {mood.short}
   </div>
     )}
-            </div>
-
-        </div>
-
-    )
+   </div>
+  </div>
+   )
 }
 
 export default SheetOverview

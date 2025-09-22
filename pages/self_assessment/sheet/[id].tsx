@@ -17,7 +17,7 @@ interface idProps {
   id: string
 }
 // Testzwecke
-const mySheets = [{ id: 3, title: 'Sheet A' }, { id: 2, title: 'Aufgabenblatt B' }];
+//const mySheets = [{ id: 3, title: 'Sheet A' }, { id: 2, title: 'Aufgabenblatt B' }];
 const fetchSheets = async (studentId: any) => {
   try {
     const response = await fetch(`/api/user/${studentId}`);
@@ -195,7 +195,7 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
   }
 
   return (
-    <div className="container relative">
+    <div className="relative">
       <Head>
         <title>{sheet ? sheet.title : message}</title>
         <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/favicon.ico"} />
@@ -203,8 +203,8 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
 
       <div className="grid gap-5 grid-cols-2">
         <div className="col-span-2 text-3xl font-bold text-center">
-          <p className="text-xl font-normal">track your learning...</p>
-                       {/* <SheetDropdown currentSheetId={currentId} sheets={mySheets} /> * MySheets */}
+         {/*  <p className="text-xl font-normal">track your learning...</p>
+                       <SheetDropdown currentSheetId={currentId} sheets={mySheets} /> * MySheets */}
              {sheet ? sheet.title : message}
         </div>
 
@@ -223,7 +223,7 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
             <tr>
               <th>Aufgabe</th>
               <th>Mehr</th>
-              <th>Aktion</th>
+              <th>Aktionen</th>
             </tr>
           </thead>
           <tbody>
@@ -259,7 +259,7 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
                                 </span>
                                 {log.log && (
                                     <button onClick={() => setQuestioning(log.exercise.id)} className="btn secondary">
-                                        Change mood
+                                        ändern
                                     </button>
                                 )}
                             </div>

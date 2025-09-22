@@ -4,6 +4,7 @@ import Link from 'next/link';
 import dynamic from "next/dynamic";
 const SurveyComponent = dynamic(() => import("./components/Survey"), { ssr: false });
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './components/ui/card';
+import { BadgeCard } from './components/badge-card';
 import { Input } from './components/ui/input';
 import { Button } from './components/ui/button';
  //const [allTimeSeconds, setAllTimeSeconds] = useState(0)
@@ -24,7 +25,7 @@ export default function Home() {
   }, []);
 
   return(
-    <div className="container pb-5 mx-auto flex min-h-screen flex-col">
+    <div className="pb-5 mx-auto flex min-h-screen flex-col">
       
         <Head>
             <title>Paola</title>
@@ -32,20 +33,26 @@ export default function Home() {
         </Head>
          
    <main className="max-w-7xl mx-auto flex min-h-screen flex-col">
-        <div className="mx-auto grid w-full max-w-lg gap-6">
+        <div className="mx-auto grid w-full max-w-lg gap-y-12">
+          <div className="h-4"></div>
          <Card>
             <CardHeader>
-                 <CardTitle className="col-span-2 text-3xl font-bold text-center">Willkommen zurück, {name}!</CardTitle>
+                 <CardTitle className="col-span-2 text-3xl font-bold text-center gap-y-12">Willkommen zurück, {name}!</CardTitle>
               <CardDescription>
-                   {/*   Du hast schon {Math.floor(allTimeSeconds / 60)} Minuten gelernt diese Woche.*/}
-                Scanne einen QR-Code oder geb einen Code ein, um teilzunehmen.
+                   {/*   Du hast schon {Math.floor(allTimeSeconds / 60)} Minuten gelernt diese Woche.
+                Scanne einen QR-Code oder geb einen Code ein, um teilzunehmen.*/}
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-20">
              </CardContent>
                  
           </Card>
-        <div className="grid gap-3 gap-0 grid-cols-2">
+           <div className="h-4"></div>
+          <BadgeCard name={name} />
+ <div className="h-4"></div>
+        <div className="grid gap-3 gap-0 grid-cols-2 h-80">
+
+
 
           <Link  className="btn secondary" href="/self_assessment">Student</Link >
           <Link  className="btn" href="/teach">Teacher</Link >

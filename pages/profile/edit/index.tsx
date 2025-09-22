@@ -23,7 +23,7 @@ export default function EditProfilePage() {
     } else {
       setName('Max Mustermann');
     }
-
+// Datenbank Anbindung ToDo AE
     const savedGamificationState = localStorage.getItem('showGamification');
     if (savedGamificationState !== null) {
       setShowGamification(JSON.parse(savedGamificationState));
@@ -45,7 +45,7 @@ export default function EditProfilePage() {
   };
 
   return (
-    <div className="flex w-full flex-col">
+    <div className="container flex-col">
        <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:h-16 sm:px-6">
         <h1 className="text-lg font-semibold md:text-xl">Profil bearbeiten</h1>
       </header>
@@ -63,11 +63,13 @@ export default function EditProfilePage() {
               </div>
             </CardContent>
           </Card>
+          <div className="h-4"></div>
            <Card>
             <CardHeader>
               <CardTitle>Einstellungen</CardTitle>
-              <CardDescription>Passen Sie Ihre App-Einstellungen an.</CardDescription>
+                <CardDescription>Passen Sie Ihre App-Einstellungen an.</CardDescription>
             </CardHeader>
+            <div className="h-4"></div>
             <CardContent className="space-y-6">
               <div className="flex items-center justify-between">
                 <Label htmlFor="gate-connection" className="flex flex-col space-y-1">

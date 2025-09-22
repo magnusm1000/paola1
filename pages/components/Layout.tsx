@@ -12,7 +12,7 @@ const Layout = ({ children }: LayoutProps) => {
       <div style={{ position: 'fixed', top: 0, width: '100%', zIndex: 50, backgroundColor: 'white' }}>
          <MainNav /> {/* Schritt A */}
       </div>
-      <main style={{ paddingTop: '80px' }}>{children}</main> {/* Adjust padding to match Navbar height */}
+      <main style={{ paddingTop: '80px' }}>{children}</main> 
       
     </>
   );

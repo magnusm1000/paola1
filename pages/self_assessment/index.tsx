@@ -5,6 +5,10 @@ import ProgressBar from "../../utils/progressBar";
 import Timeline from "../../utils/timeline";
 import SheetOverview from "../../utils/sheetOverview";
 import { X } from "react-feather";
+// Daumenbewertung eintragen/anzeigen
+import { Check, ThumbsUp, ThumbsDown, Minus } from 'lucide-react';
+
+
 //import Navbar from "../components/navbar";
 // import SheetDropdown from '../components/SheetDropdown';
 

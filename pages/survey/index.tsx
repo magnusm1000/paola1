@@ -70,14 +70,14 @@ function SurveyPage() {
     if (!surveyModel) {
         return (
             <Layout>
-                <div className="mt-6">Umfrage wird noch geladen...</div>
+                <div className="container w-50%">Umfrage wird noch geladen...</div>
             </Layout>
         );
     }
 
     return (
         <Layout>
-            <div className="mt-6">
+            <div className="container">
                 <Survey model={surveyModel} />
             </div>
         </Layout>

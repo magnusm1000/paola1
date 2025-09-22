@@ -67,7 +67,7 @@ export default function InputPage() {
 
 
   return (
-    <div className="flex w-full flex-col">
+    <div className="container w-full flex-col">
       <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:h-16 sm:px-6">
         <h1 className="text-lg font-semibold md:text-xl">Dateneingabe</h1>
       </header>

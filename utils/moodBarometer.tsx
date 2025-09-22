@@ -1,13 +1,44 @@
 import axios from 'axios';
 import { Dispatch, FormEvent, SetStateAction, useEffect, useState } from 'react';
-import { Check, X } from 'react-feather';
+import { X } from 'react-feather';
+//import { Button } from '../components/ui/button';
 
 // Mood barometer - ToDo... erneuter Zugriff ermöglichen!
+// Mood = Selbsteinschätzung
+// Daumenbewertung eintragen/anzeigen
+import { Check, ThumbsUp, ThumbsDown, Minus } from 'lucide-react';
+
 interface MoodBarometerProps {
     exerciseID: number,
     endAction: Dispatch<SetStateAction<number>>
 
 }
+
+/*const RatingControl = ({ rating, onRate }: { rating: Rating, onRate: (newRating: Rating) => void }) => {
+  const ratingOptions: { value: Rating; icon: React.ReactNode }[] = [
+    { value: 'thumbs-up-2', icon: <div className="flex"><ThumbsUp className="h-5 w-5 text-green-600" /><ThumbsUp className="h-5 w-5 text-green-600" /></div> },
+    { value: 'thumbs-up-1', icon: <ThumbsUp className="h-5 w-5 text-green-500" /> },
+    { value: 'neutral', icon: <Minus className="h-5 w-5 text-gray-500" /> },
+    { value: 'thumbs-down-1', icon: <ThumbsDown className="h-5 w-5 text-orange-500" /> },
+    { value: 'thumbs-down-2', icon: <div className="flex"><ThumbsDown className="h-5 w-5 text-red-600" /><ThumbsDown className="h-5 w-5 text-red-600" /></div> },
+  ];
+
+  return (
+    <div className="flex items-center gap-2">
+      {ratingOptions.map(opt => (
+        <Button
+          key={opt.value}
+          variant={rating === opt.value ? 'secondary' : 'ghost'}
+          size="icon"
+          onClick={() => onRate(opt.value)}
+          className={`rounded-full transition-transform transform hover:scale-110 ${rating === opt.value ? 'border-2 border-primary' : ''}`}
+        >
+          {opt.icon}
+        </Button>
+      ))}
+    </div>
+  );
+};*/
 
 const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
@@ -77,7 +108,7 @@ const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
 
     return (
         <div className='container'>
-            <X size={32} onClick={()=>endAction(0)} color='white' className='absolute top-5 left-5'/>
+            <X size={64} onClick={()=>endAction(0)} color='white' className='absolute top-5 left-0'/>
             <form className='col-span-2 grid grid-cols-1 gap-5' onSubmit={(e)=>handleSubmit(e)}>
                 <p className='col-span-2 text-center text-3xl text-white'>How would you rate your performance on this exercise?
                 </p>
