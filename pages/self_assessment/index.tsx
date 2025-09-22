@@ -5,7 +5,7 @@ import ProgressBar from "../../utils/progressBar";
 import Timeline from "../../utils/timeline";
 import SheetOverview from "../../utils/sheetOverview";
 import { X } from "react-feather";
-import Navbar from "../components/navbar";
+//import Navbar from "../components/navbar";
 // import SheetDropdown from '../components/SheetDropdown';
 
 export default function Home() {
@@ -83,17 +83,16 @@ export default function Home() {
     fetchPersonName();
   }, []);
   /*/
-// ToDo Text dynamisch anpassen AE
+// ToDo Text dynamisch anpassen AE /// Du hast schon {Math.floor(allTimeSeconds / 60)} Minuten gelernt.
   return (
     <div className="container mt-24">{/* Damit der Inhalt nicht hinter der Navbar verschwindet*/}
       <Head>
         <title>Dashboard - Paola</title>
         <link rel="icon" href={rootURL + "/favicon.ico"} />
       </Head>
-        <Navbar   />
-      <div className="grid gap-5 grid-cols-2">
+         <div className="grid gap-5 grid-cols-2">
                   <div className="col-span-2 text-4xl text-center">
-          Hallo, {personName}! Du hast schon {Math.floor(allTimeSeconds / 60)} Minuten gelernt.
+          Hallo, {personName}! 
         </div>
         {/* NEU: Einbindung des SheetDropdown 
     {currentSheetId && (

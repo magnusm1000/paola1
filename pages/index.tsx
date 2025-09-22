@@ -1,38 +1,64 @@
 import Head from "next/head";
-import React from 'react';
-//import Navbar from  './components/navbar';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-//import SurveyPage from "./survey";
 import dynamic from "next/dynamic";
 const SurveyComponent = dynamic(() => import("./components/Survey"), { ssr: false });
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './components/ui/card';
+import { Input } from './components/ui/input';
+import { Button } from './components/ui/button';
+ //const [allTimeSeconds, setAllTimeSeconds] = useState(0)
 
 // process.env.NEXT_PUBLIC_ROOT_URL = ""; // Hinweise AE: WORKAROUND - um Frontend nutzen zu können
 // ToDo - SSO Login einbauen!
 // Navbar eingebaut
 // Access yourself <SurveyComponent /> {/* Ensure SurveyComponent is executed first */}
 export default function Home() {
+
+ const [name, setName] = useState('Max');
+// Aus Datenbank holen ToDo & speichern
+  useEffect(() => {
+    const savedName = localStorage.getItem('userName');
+    if (savedName) {
+      setName(savedName);
+    }
+  }, []);
+
   return(
-    <div className="container pb-5">
+    <div className="container pb-8 mx-auto flex min-h-screen flex-col">
       
         <Head>
             <title>Paola</title>
             <link rel="icon" href="/favicon.ico" />
         </Head>
          
+   <main className="flex flex-1 flex-col gap-4 p-4 sm:gap-8 sm:p-6 md:p-8">
+        <div className="mx-auto grid w-full max-w-lg gap-6">
+         <Card>
+            <CardHeader>
+                 <CardTitle className="col-span-2 text-3xl font-bold text-center">Willkommen zurück, {name}!</CardTitle>
+              <CardDescription>
+                   {/*   Du hast schon {Math.floor(allTimeSeconds / 60)} Minuten gelernt diese Woche.*/}
+                Scanne einen QR-Code oder geb einen Code ein, um teilzunehmen.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-20">
+             </CardContent>
+                 
+          </Card>
+        <div className="grid gap-3 gap-0 grid-cols-2">
 
-        <div className="grid gap-3 grid-cols-2">
-          <div className="col-span-2 text-3xl font-bold text-center">
-            Willkommen bei Paola!
-
-          </div>
-          <Link  className="btn" href="/self_assessment">Student</Link >
-          <Link  className="btn secondary" href="/teach">Teacher</Link >
-          <Link  className="btn secondary" href="/survey">Umfrage</Link >
-        
+          <Link  className="btn secondary" href="/self_assessment">Student</Link >
+          <Link  className="btn" href="/teach">Teacher</Link >
+          <Link  className="btn" href="/survey">Umfrage</Link >
+          <Link  className="btn secondary" href="/input_qr">Code eingeben</Link >
+          <Link  className="btn secondary" href="/profile/edit">Profil bearbeiten</Link >
+          <Link  className="btn secondary" href="/under_construction">Neues Feature</Link >
         </div>
-{/* <SurveyComponent /> ggf. wieder entfernen (aktuell nötig um die Umfrage-Seite zu testen) */}
-    </div>
-  ) 
+        </div>
+        </main>
+           </div>
+      
+  );   
 }
 
 // <Link  className="btn" href={process.env.NEXT_PUBLIC_ROOT_URL +"/self_assessment"}>Student</Link >
