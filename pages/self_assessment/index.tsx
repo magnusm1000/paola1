@@ -18,7 +18,9 @@ export default function Home() {
 //  const [currentSheetId, setCurrentSheetId] = useState<number>(); // NEU: state für die sheetId
 
   // AE TODO Dynamisch mit SSO login setzen
-  const personName = "Armin"; //useState<string>('User');//"User_SSO:id"; //"Armin"; 
+ 
+  const [personName, setName] = useState('Max');
+   //const personName = "Armin"; //useState<string>('User');//"User_SSO:id"; //"Armin"; 
    
   // AE ToDo Dynamische Anpassung der eigenen Ziele ermöglichen
   //const goals = [900, 1800, 3600, 7200, 14400, 28800] // Seconds
@@ -39,6 +41,7 @@ export default function Home() {
 
         console.log(logs)
         console.log(logs.length)
+ 
 
       } catch (err) {
         console.error('Error loading exercises: ', err)
@@ -70,6 +73,13 @@ export default function Home() {
       }
     }
   }, [logs])
+// ToDo AE: Name aus Datenbank holen
+  useEffect(() => {
+    const savedName = localStorage.getItem('userName');
+    if (savedName) {
+      setName(savedName);
+    }
+  }, []);
 
   /*/ NEU
   useEffect(() => {
@@ -107,18 +117,19 @@ export default function Home() {
             <><div className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold col-span-2" onClick={()=>setSheetView(true)}>Sheet Overview</div>
             <Timeline logs={logs}></Timeline></>
         }
+{/* // Gamification and nicht nötige Buttons entfernt A
         <h2 className="text-xl font-bold text-center col-span-2">Gamifikation</h2>
-        {/*TODO Dynamsiche Zielsetzung der Zeit*/}
+        {/*TODO Dynamsiche Zielsetzung der Zeit
         <ProgressBar goal={nextGoal} achieved={allTimeSeconds} unit={{ label: `Minutes (level ${goals.indexOf(nextGoal) + 1})`, divisor: 60 }}></ProgressBar>
-        {/*TODO Dynamsiche Zielsetzung  */}
+        {/*TODO Dynamsiche Zielsetzung 
         <ProgressBar goal={3} achieved={[...new Set(logs.map((log) => log.exercise_id))].length} unit={{ label: "Exercises", divisor: 1 }}></ProgressBar>
 
 
-        {/* <div className="col-span-2">
+         <div className="col-span-2">
             {logs.map((l) => 
               <p>{l.id} - {l.sheet_id} - {l.exercise_id} - {l.duration}</p>
             )}
-          </div> */}
+          </div>
 
         {nextGoal > 3600 ?
           <a className="btn" href={rootURL + "/self_assessment/ranking"}>Ranking</a> :
@@ -130,8 +141,9 @@ export default function Home() {
             Ranking
           </button>
         }
+        */}
         {logs[logs.length - 1] ? // Aktuell wird nur die letzte SheetId unterstützt
-          <a className="btn secondary" href={`${rootURL}/self_assessment/sheet/${logs[logs.length - 1].sheet_id}`}>Zeiten eintragen!</a> :
+          <a className="btn " href={`${rootURL}/self_assessment/sheet/${logs[logs.length - 1].sheet_id}`}>Zeiten eintragen!</a> :
           <button 
             className="btn secondary disabled cursor-not-allowed" 
             title="Scan the code on your exercise sheet to start learning" 
@@ -140,7 +152,7 @@ export default function Home() {
             Daten eintragen!
           </button>
         }
-        <a className="btn secondary" href={rootURL ? rootURL : "."}>Back</a>
+        <a className="btn secondary" href={rootURL ? rootURL : "."}>Zurück</a>
           
       </div>
     

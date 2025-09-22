@@ -24,14 +24,14 @@ export default function Home() {
   }, []);
 
   return(
-    <div className="container pb-8 mx-auto flex min-h-screen flex-col">
+    <div className="container pb-5 mx-auto flex min-h-screen flex-col">
       
         <Head>
             <title>Paola</title>
             <link rel="icon" href="/favicon.ico" />
         </Head>
          
-   <main className="flex flex-1 flex-col gap-4 p-4 sm:gap-8 sm:p-6 md:p-8">
+   <main className="max-w-7xl mx-auto flex min-h-screen flex-col">
         <div className="mx-auto grid w-full max-w-lg gap-6">
          <Card>
             <CardHeader>

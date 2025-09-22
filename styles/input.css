@@ -52,7 +52,7 @@ body {
 
 .container {
     min-height: 100vh;
-    max-width: 500px;
+    max-width: 5000px;
     margin: auto;
     padding: 0 0.5rem;
     display: flex;
