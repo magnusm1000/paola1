@@ -1,5 +1,5 @@
 // pages/survey/index.tsx
-import { Model } from 'survey-core';
+import { Model, SurveyModel } from 'survey-core';
 import { Survey } from 'survey-react-ui';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
@@ -42,12 +42,12 @@ function SurveyPage() {
             });
             const result = await response.json();
             console.log('API Response:', result);
-            alert("Vielen Dank für Ihr Feedback!\nDie Ergebnisse wurden erfolgreich übermittelt.");
+            alert("Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.");
 
             router.push('/');
         } catch (error) {
             console.error("Fehler beim Senden der Umfragedaten:", error);
-            alert("Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.");
+            alert("Ein Fehler ist aufgetreten. Bitte später erneut versuchen.");
         }
     }, [router]);
 

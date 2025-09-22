@@ -8,6 +8,7 @@ import { Label } from '../../components/ui/label';
 import { Button } from '../../components/ui/button';
 import { Switch } from '../../components/ui/switch';
 import { useToast } from '../../../hooks/use-toast';
+import { User } from '../../../types/db';
 
 export default function EditProfilePage() {
   const [name, setName] = useState('');
@@ -15,7 +16,10 @@ export default function EditProfilePage() {
   const [dataShared, setDataShared] = useState(true);
   const [showGamification, setShowGamification] = useState(true);
   const { toast } = useToast();
+  const [user, setUser] = useState<User | null>(null);
 
+  // SELECT    JSON_VALUE(preferences,'$.gamification') AS savedGamificationState FROM     user WHERE     id=0;
+  
   useEffect(() => {
     const savedName = localStorage.getItem('userName');
     if (savedName) {
@@ -23,18 +27,53 @@ export default function EditProfilePage() {
     } else {
       setName('Max Mustermann');
     }
-// Datenbank Anbindung ToDo AE
-    const savedGamificationState = localStorage.getItem('showGamification');
-    if (savedGamificationState !== null) {
-      setShowGamification(JSON.parse(savedGamificationState));
+  }, []);
+
+  useEffect(() => {
+    const sso_id = localStorage.getItem('sso_id');
+    if (sso_id) {
+      fetch(`/api/user/get?sso_id=${sso_id}`)
+        .then((res) => res.json())
+        .then((data) => {
+          setUser(data.user);
+          if (data.user && data.user.preferences) {
+            try {
+              const preferences = JSON.parse(data.user.preferences as unknown as string);
+              setShowGamification(preferences.gamification === 1);
+            } catch (e) {
+                console.error("Failed to parse preferences", e)
+            }
+          }
+        });
     }
   }, []);
 
   const handleGamificationChange = (checked: boolean) => {
     setShowGamification(checked);
-    localStorage.setItem('showGamification', JSON.stringify(checked));
-  };
+    if (user) {
+        let preferences = {gamification: 0};
+        try {
+            if (user.preferences) {
+                preferences = JSON.parse(user.preferences as unknown as string)
+            }
+        } catch(e) {
+            console.error("Failed to parse preferences", e)
+        }
 
+        preferences.gamification = checked ? 1 : 0;
+
+        fetch(`/api/user/update`, {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+            ...user,
+            preferences: JSON.stringify(preferences),
+            }),
+        });
+    }
+  };
   const handleSave = () => {
     localStorage.setItem('userName', name);
     toast({

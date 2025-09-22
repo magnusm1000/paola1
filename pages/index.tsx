@@ -5,9 +5,13 @@ import dynamic from "next/dynamic";
 const SurveyComponent = dynamic(() => import("./components/Survey"), { ssr: false });
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './components/ui/card';
 import { BadgeCard } from './components/badge-card';
+import getUser from './api/helpers/getUser';
 import { Input } from './components/ui/input';
 import { Button } from './components/ui/button';
- //const [allTimeSeconds, setAllTimeSeconds] = useState(0)
+import { Survey } from 'survey-react-ui';
+import { SurveyList } from './components/survey-list';
+
+//const [allTimeSeconds, setAllTimeSeconds] = useState(0)
 
 // process.env.NEXT_PUBLIC_ROOT_URL = ""; // Hinweise AE: WORKAROUND - um Frontend nutzen zu können
 // ToDo - SSO Login einbauen!
@@ -50,8 +54,23 @@ export default function Home() {
            <div className="h-4"></div>
           <BadgeCard name={name} />
  <div className="h-4"></div>
-        <div className="grid gap-3 gap-0 grid-cols-2 h-80">
 
+
+  <Card>
+            <CardHeader>
+                 <CardTitle className="col-span-3 text-2xl text-left gap-y-4">Aufgaben der aktuellen Woche!</CardTitle>
+              <CardDescription>
+                   Hier findest du einen Überblick über aktuellen Aktivitäten.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-20">
+              <SurveyList />
+             </CardContent>
+                 
+          </Card>
+          <div className="h-4"></div>
+        <div className="grid gap-3 gap-0 grid-cols-2 h-80">
+                
 
 
           <Link  className="btn secondary" href="/self_assessment">Student</Link >

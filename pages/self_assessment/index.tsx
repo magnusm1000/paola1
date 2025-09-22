@@ -147,7 +147,7 @@ export default function Home() {
         }
         */}
         {logs[logs.length - 1] ? // Aktuell wird nur die letzte SheetId unterstützt
-          <a className="btn " href={`${rootURL}/self_assessment/sheet/${logs[logs.length - 1].sheet_id}`}>Zeiten eintragen!</a> :
+          <a className="btn " href={`${rootURL}/self_assessment/sheet/${logs[logs.length - 1].sheet_id}`}>Daten eintragen!</a> :
           <button 
             className="btn secondary disabled cursor-not-allowed" 
             title="Scan the code on your exercise sheet to start learning" 
