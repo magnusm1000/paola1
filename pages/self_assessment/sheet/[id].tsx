@@ -8,7 +8,7 @@ import { GetServerSideProps, NextPage } from "next";
 import MoodBarometer from "../../../utils/moodBarometer";
 import { FullExerciseLog } from "../../../types/logs";
 import axios from 'axios';
-import { X } from 'react-feather';
+// import { X } from 'react-feather';
 import SheetDropdown from '../../components/SheetDropdown';
 //import { User } from '../../../types/db';
 //import getUser from '../../../helpers/getUser';

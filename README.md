@@ -1,7 +1,7 @@
 # paola
 
 ## Name
-Pao(o)la - Personal Analytics in offline (and online) Learning Activities
+Pao(o)la - Personal Analytics for offline (and online) Learning Activities
 
 ## Beschreibung
 Paola ist ein Prototyp zur Erfassung von Daten aus dem traditiollen und Selbstlern-Kontext. Es basiert auf dem SEAS Self Assessment Project [Simeon Weigel](sj4jc.com).
@@ -10,13 +10,28 @@ Paola ist ein Prototyp zur Erfassung von Daten aus dem traditiollen und Selbstle
 ## Einrichtung/Dependencies
 NodeJS benötigt (https://nodejs.org/en/) Prüfen über ´node -v´ und ´npm -v´ in Kommandozeile (nicht Terminal VS Code) -- (Chocolatery hier auch anklicken)
 
+weiteres:
+npm install lucide-react
+npm install @radix-ui/react-slot
+npm install class-variance-authority
+npm install @radix-ui/react-accordion
+npm install --save-dev @types/recharts
+npm install  @radix-ui/react-tooltip
+@radix-ui/react-toast
+@radix-ui/react-tabs
+@radix-ui/react-switch
+@radix-ui/react-menubar
+
+npm install @radix-ui/react-dialog @radix-ui/react-separator @radix-ui/react-select @radix-ui/react-scroll-area @radix-ui/react-radio-group @radix-ui/react-progress @radix-ui/react-popover @radix-ui/react-label @radix-ui/react-label @radix-ui/react-dropdown-menu @radix-ui/react-dialog @radix-ui/react-checkbox
+
 
 Datenbank einrichten
 Das geht z.B. über HeidiSQL und dann bestehende database mit Datensatz (oder nur structure) importieren
 ggf. Neue Datenstruktur erstellen und neu verbinden
 
 npm install survey-core survey-react-ui
-
+npm install tailwindcss postcss autoprefixer
+npx tailwindcss init -p
 ## Installation
 
 You can start the frontend for development with `npm run dev` (after `npm install`) but it should be deployed using the provided dockerfile.
