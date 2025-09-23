@@ -12,6 +12,8 @@ import { X } from 'react-feather';
 import SheetDropdown from '../../components/SheetDropdown';
 //import { User } from '../../../types/db';
 //import getUser from '../../../helpers/getUser';
+import RatingBarometer from "../../../utils/ratingBarometer";
+import { Rat } from "lucide-react";
 
 interface idProps {
   id: string
@@ -241,9 +243,17 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
                         ? <button title="stop / pause other exercise first" disabled><Play color="gray" fill="gray" className="cursor-not-allowed" /></button>
                         : <Play color="green" fill="green" onClick={() => setTakingTime(log)} />
                     }
+                    {/*
+                      <RatingBarometer exerciseID={questioning} endAction={(newRating) => {
+              setQuestioning(0);
+              if (newRating) { // only refetch if rating was actually submitted
+                  setLastUpdated(new Date());
+              }
+          }}></RatingBarometer>
+                    }
                     {log.log?
                       <CheckSquare className="ml-4"></CheckSquare>:<Square onClick={() => setQuestioning(log.exercise.id)} color="green" className="ml-4"></Square>
-                    }
+                    */}
                   </td>
                 </tr>
                 {log.exercise.id === selectedExercise && (
@@ -308,12 +318,20 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
       </div>
       {questioning ?
         <div className='fixed top-0 left-0 w-full h-full bg-green-700 text-white'>
+          <RatingBarometer exerciseID={questioning} endAction={(newRating) => {
+              setQuestioning(0);
+              if (newRating) { // only refetch if rating was actually submitted
+                  setLastUpdated(new Date());
+              }
+          }}></RatingBarometer>
+          {/* MoodBarometer Übrig lassen für evtl. spätere Nutzung */}
+          {/* <RatingBarometer exerciseID={questioning} endAction={(newRating) => {
           <MoodBarometer exerciseID={questioning} endAction={(newMood) => {
               setQuestioning(0);
               if (newMood) { // only refetch if mood was actually submitted
                   setLastUpdated(new Date());
               }
-          }}></MoodBarometer>
+          }}></MoodBarometer>*/}
         </div>
         :<></>
       }

@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react'
 import { Exercise_Log, Exercise_Sheet, Study_Log } from '../types/db'
 import { FullExerciseLog } from '../types/logs';
+import { Check, X, ThumbsUp, ThumbsDown, Minus } from 'lucide-react';
+import { Button } from '../pages/components/ui/button';
 
 interface SheetOverviewProps {
     logs: Study_Log[]
@@ -26,6 +28,11 @@ const getValue = (exerciseLogs: Study_Log[], unit: Unit) => {
     return value
 
 }
+
+
+
+// TODO: Ersetzen Sie diese Beispieldaten durch einen Datenbankaufruf.
+// Beispiel: import { getSheetData, updateSheetRating } from '@/services/sheetService';
 
 const moods = [
     { name: "perfect", color: "teal", meaning: "Sehr gut / Alles klar", short: "top" },
@@ -114,7 +121,7 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
 
     return (
         <div className='col-span-2 p-3 border-green-700 border-2 mb-3'>
-            <h2 className='text-xl font-bold text-center'>{sheet ? sheet.title : "Sheet Overview"}</h2>
+            <h2 className='text-xl font-bold text-center'>{sheet ? sheet.title : "Übersicht Übungsaufgaben"}</h2>
             <div className='flex justify-evenly'>
                 {units.map((unitOption, i) =>
                     <button
@@ -142,7 +149,7 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
                                     className={'h-5 mt-auto ' + getMoodColor(fullExerciseLogs[i].log)}
                                     style={{ width: `${Math.min(progressPercentage, 100)}%` }}
                                 ></div>
-
+                                  
                             </div>
                         )
                     }

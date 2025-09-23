@@ -28,7 +28,7 @@ export default function Home() {
    
   // AE ToDo Dynamische Anpassung der eigenen Ziele ermöglichen
   //const goals = [900, 1800, 3600, 7200, 14400, 28800] // Seconds
-  const goals = [9, 18, 360, 720, 1440, 2880]
+  // const goals = [9, 18, 360, 720, 1440, 2880]
 
   useEffect(() => {
     const fetchLogs = async () => {
@@ -69,15 +69,16 @@ export default function Home() {
     //    setCurrentSheetId(lastLog.sheet_id);
     //  }
 
-      for (const goal of goals) {
+  /*    for (const goal of goals) {
         if (goal > (allSeconds)) {
           setNextGoal(goal)
           break
         }
-      }
+      }*/
     }
   }, [logs])
-// ToDo AE: Name aus Datenbank holen
+  
+// Name aus lokalem Speicher/DB holen
   useEffect(() => {
     const savedName = localStorage.getItem('userName');
     if (savedName) {
@@ -99,16 +100,16 @@ export default function Home() {
   /*/
 // ToDo Text dynamisch anpassen AE /// Du hast schon {Math.floor(allTimeSeconds / 60)} Minuten gelernt.
   return (
-    <div className="container mt-24">{/* Damit der Inhalt nicht hinter der Navbar verschwindet*/}
+    <div className="mx-auto p-4 col-span-2">
       <Head>
         <title>Dashboard - Paola</title>
         <link rel="icon" href={rootURL + "/favicon.ico"} />
       </Head>
          <div className="grid gap-5 grid-cols-2">
-                  <div className="col-span-2 text-4xl text-center">
+               {/*    <div className="col-span-2 text-4xl text-center">
           Hallo, {personName}! 
         </div>
-        {/* NEU: Einbindung des SheetDropdown 
+        NEU: Einbindung des SheetDropdown 
     {currentSheetId && (
         <div className="col-span-2 flex justify-center">
             <SheetDropdown currentSheetId={currentSheetId} />
