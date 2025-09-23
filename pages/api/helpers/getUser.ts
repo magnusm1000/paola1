@@ -4,12 +4,14 @@ import { getPool } from '../../../utils/db';
 const pool = getPool()
 
 async function getUserBySSO(ssoLogin: string): Promise<User | null>{
+    console.log("Getting user by SSO:", ssoLogin);
     let user: User|null = null
     let conn
     try{
         conn = await pool.getConnection()
         const rows = await conn.query("SELECT * FROM user WHERE sso_id = ?", [ssoLogin])
         user = rows[0] ? rows[0] : null
+        console.log("Fetched user by SSO:", user?.nickname);
     }catch (err){
         console.log('ERROR: ', err)
     } finally {
@@ -33,7 +35,8 @@ async function createUser(ssoLogin: string): Promise<User | null>{
                 id: Number(db_response.insertId),
                 sso_id: ssoLogin,
                 nickname: "",
-                preferences: {}
+                preferences: {"gamification": "true","gate": "true","data_sharing": "true"},
+                is_tutor: 0
             }
             return user
         }
@@ -47,7 +50,7 @@ async function createUser(ssoLogin: string): Promise<User | null>{
 }
 
 async function getUser(ssoLogin: string) {
-
+console.log("getUser called with SSO:", ssoLogin);
     let user = await getUserBySSO(ssoLogin);
 
     if (!user) {

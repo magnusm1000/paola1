@@ -61,7 +61,7 @@ const TaskManager: React.FC = () => {
   return (
     <div className="task-manager-container">
       <h2 className='font-bold'>Offene Fragen / unklare Themen</h2>
-
+<div className="h-4"></div>
       <div className="add-task-section">
         <input
           type="text"

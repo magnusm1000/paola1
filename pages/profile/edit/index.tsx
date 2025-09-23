@@ -93,7 +93,7 @@ export default function EditProfilePage() {
           <Card>
             <CardHeader>
               <CardTitle>Persönliche Informationen</CardTitle>
-              <CardDescription>Aktualisieren Sie Ihre Kontoinformationen.</CardDescription>
+              <CardDescription>Aktualisieren Sie Ihren Namen.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">

@@ -2,7 +2,8 @@ interface User{
     id: number,
     sso_id: string,
     nickname: string,
-    preferences: object
+    preferences: object,
+    is_tutor: number
 }
 
 interface Course{
@@ -58,4 +59,12 @@ interface Study_Log{
     duration: number // seconds from start to end
 }
 
-export type {User, Course, Exercise_Sheet, Exercise, Exercise_Log, Study_Log}
+interface Survey_question{
+    id: number,
+    survey_name: string,
+    survey_description: string,
+    question_json: string,
+    active: number
+}
+
+export type {User, Course, Exercise_Sheet, Exercise, Exercise_Log, Study_Log, Survey_question, Mood};

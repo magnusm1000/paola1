@@ -11,7 +11,7 @@ import { Button } from './components/ui/button';
 import { Survey } from 'survey-react-ui';
 import { SurveyList } from './components/survey-list';
 import TaskManager from './components/taskmanager'; // Passe den Pfad an
-
+import { Survey_question } from '../types/db';
 
 //const [allTimeSeconds, setAllTimeSeconds] = useState(0)
 
@@ -20,15 +20,100 @@ import TaskManager from './components/taskmanager'; // Passe den Pfad an
 // Navbar eingebaut
 // Access yourself <SurveyComponent /> {/* Ensure SurveyComponent is executed first */}
 export default function Home() {
+  const [name, setName] = useState('');
 
- const [name, setName] = useState('Max');
-// Aus Datenbank holen ToDo & speichern
   useEffect(() => {
+    // 1. Try to load name from localStorage for fast initial render (optional)
+    const savedName = localStorage.getItem('userName');
+    if (savedName) {
+      setName(savedName);
+    }
+    
+    // 2. Fetch the most current name from the database
+    async function fetchUserName() {
+      try {
+        // Adjust the API route path if necessary. It should not be '/api/helper/getUser'
+        // unless you created that folder structure. A common path is '/api/user' or similar.
+        console.log("Fetching user name from API...");
+        const response = await fetch('/api/user/get'); // Call the API route
+        if (response.ok) {
+          const data = await response.json();
+          // Assuming the API returns a 'user' object with a 'nickname' property
+          setName(data.user.nickname);
+          // Optional: save the new name to localStorage for future fast loads
+          localStorage.setItem('userName', data.user.nickname);
+        } else {
+          console.error('Failed to fetch user data from API');
+        }
+      } catch (error) {
+        console.error('Network or fetching error:', error);
+      }
+    }
+    
+    fetchUserName();
+  }, []);
+    
+/*
+ const [name, setName] = useState('Max'); // Default name
+   useEffect(() => {
     const savedName = localStorage.getItem('userName');
     if (savedName) {
       setName(savedName);
     }
   }, []);
+
+// Aus Datenbank holen ToDo & speichern
+ // useEffect(() => {
+    //const savedName = localStorage.getItem('userName');
+    //if (savedName) {
+    //  setName(savedName);
+    //}
+  // useEffect für den Benutzernamen
+  useEffect(() => {
+    async function fetchUserName() {
+      try {
+        const response = await fetch('/api/helper/getUser'); // Call the API route
+        console.log('API Response:', response);
+        if (response.ok) {
+          const data = await response.json();
+          setName(data.user.nickname);
+        } else {
+          console.error('Failed to fetch user data from API');
+        }
+      } catch (error) {
+        console.error('Network or fetching error:', error);
+      }
+    }
+    fetchUserName();
+  }, []);
+
+/*
+ const [surveys, setSurveys] = useState<Survey[]>([]);
+
+  useEffect(() => {
+    async function fetchSurveys() {
+      try {
+      
+        const response = await fetch('/api/survey/survey'); // Call the API route
+         console.log('API Response:', response);
+        if (response.ok) {
+          const data: Survey[] = await response.json();
+          //console.log('Fetched surveys:', data);
+          setSurveys(data);
+        } else {
+          console.error('Failed to fetch surveys from API');
+          setSurveys([]);
+        }
+      } catch (error) {
+        console.error('Network or fetching error:', error);
+        setSurveys([]);
+      }
+    }
+
+    fetchSurveys();
+  }, []);
+
+*/
 
   return(
     <div className="pb-5 mx-auto flex min-h-screen flex-col">

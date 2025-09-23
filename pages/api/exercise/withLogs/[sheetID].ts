@@ -38,7 +38,7 @@ export default async function GetExercisesWithLogsBySheet(req: NextApiRequest, r
             const exercises: Exercise[] = await conn.query("SELECT * FROM `exercise` WHERE sheet_id = ?", [sheetID])
             const fullExerciseLogs: FullExerciseLog[] = await Promise.all(exercises.map((e) => exerciseToFullExerciseLog(e, conn, user)))
             res.status(200).json({ fullExerciseLogs: fullExerciseLogs })
-            console.log(`Fetched ${fullExerciseLogs.length} exercises of sheet ${sheetID} with Logs for user ${user.id}.`)
+            console.log(`Fetched ${fullExerciseLogs.length} exercises of sheet ${sheetID} with Logs for user ${user.id}: ${user.nickname}.`)
         } else {
             res.status(403).json({ fullExerciseLogs: false, error: "User authentication failed" })
         }
