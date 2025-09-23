@@ -11,6 +11,7 @@ import { Button } from '../components/ui/button';
 import Link from 'next/link';
 import { ListChecks } from 'lucide-react';
 import { useEffect, useState } from 'react';
+//import { getSurveys } from '../services/surveyService';
 
 // TODO: Ersetzen Sie diese Beispieldaten durch einen Datenbankaufruf.
 // Beispiel: import { getSurveys } from '@/services/surveyService';
@@ -18,8 +19,8 @@ import { useEffect, useState } from 'react';
 const initialSurveys = [
   { id: '1', title: 'Aktuelles Übungsblatt', progress: 0, href: '#' },
   { id: '2', title: 'Wöchentliche Umfrage', progress: 40, href: '#' },
-  { id: '3', title: 'Reflexionsfragen', progress: 90, href: '#' },
-  { id: '4', title: 'Offene Fragen', progress: 25, href: '/api/survey/questions?name=offeneFrage' },
+  { id: '3', title: 'Reflexionsfragen', progress: 90, href: '#' }
+ // { id: '4', title: 'Offene Fragen', progress: 25, href: '/api/survey/questions?name=offeneFrage' },
 ];
 
 // ToDo: Falls 100% erreicht, ausblenden und ans Ende der Liste setzen

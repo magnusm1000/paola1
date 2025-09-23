@@ -10,6 +10,8 @@ import { Input } from './components/ui/input';
 import { Button } from './components/ui/button';
 import { Survey } from 'survey-react-ui';
 import { SurveyList } from './components/survey-list';
+import TaskManager from './components/taskmanager'; // Passe den Pfad an
+
 
 //const [allTimeSeconds, setAllTimeSeconds] = useState(0)
 
@@ -65,14 +67,15 @@ export default function Home() {
             </CardHeader>
             <CardContent className="grid gap-20">
               <SurveyList />
+                        <div className="h-4"></div>
+            <TaskManager />
+ <div className="h-4"></div>
              </CardContent>
                  
           </Card>
           <div className="h-4"></div>
         <div className="grid gap-3 gap-0 grid-cols-2 h-80">
-                
-
-
+       
           <Link  className="btn secondary" href="/self_assessment">Student</Link >
           <Link  className="btn" href="/teach">Teacher</Link >
           <Link  className="btn" href="/survey">Umfrage</Link >
