@@ -29,7 +29,7 @@ export default function Home() {
       setName(savedName);
     }
     
-    // 2. Fetch the most current name from the database
+    // 2. Fetch the current name from the database
     async function fetchUserName() {
       try {
         // Adjust the API route path if necessary. It should not be '/api/helper/getUser'

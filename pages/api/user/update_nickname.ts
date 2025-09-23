@@ -13,8 +13,8 @@ export default async function updateUser(req: NextApiRequest, res: NextApiRespon
 
     try {
         await pool.query(
-            'UPDATE users SET nickname = ?, preferences = ? WHERE id = ?',
-            [userToUpdate.nickname, userToUpdate.preferences, userToUpdate.id]
+            'UPDATE user SET nickname = ? WHERE id = ?',
+            [userToUpdate.nickname, userToUpdate.id]
         );
         res.status(200).json({ user: userToUpdate });
         console.log("User updated: ", userToUpdate);

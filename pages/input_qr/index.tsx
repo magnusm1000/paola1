@@ -125,7 +125,7 @@ export default function InputPage() {
                 <div className="space-y-2">
                   <Input id="survey-code" placeholder="Umfrage-Code eingeben" />
                 </div>
-                <Button className="w-full">Weiter</Button>
+                <Button className="w-full sm:w-48">Weiter</Button>
               </div>
               
             </CardContent>
