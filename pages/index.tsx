@@ -12,6 +12,7 @@ import { Survey } from 'survey-react-ui';
 import { SurveyList } from './components/survey-list';
 import TaskManager from './components/taskmanager'; // Passe den Pfad an
 import { Survey_question } from '../types/db';
+import styles from "../../styles/Home.module.css";
 
 //const [allTimeSeconds, setAllTimeSeconds] = useState(0)
 
@@ -124,20 +125,9 @@ export default function Home() {
         </Head>
          
    <main className="max-w-7xl mx-auto flex min-h-screen flex-col">
-        <div className="mx-auto grid w-full max-w-lg gap-y-12">
-          <div className="h-4"></div>
-         <Card>
-            <CardHeader>
-                 <CardTitle className="col-span-2 text-3xl font-bold text-center gap-y-12">Willkommen zurück, {name}!</CardTitle>
-              <CardDescription>
-                   {/*   Du hast schon {Math.floor(allTimeSeconds / 60)} Minuten gelernt diese Woche.
-                Scanne einen QR-Code oder geb einen Code ein, um teilzunehmen.*/}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-20">
-             </CardContent>
-                 
-          </Card>
+        <div className="mx-auto w-full max-w-lg gap-y-12">
+          <h1 className="text-2xl text-left gap-y-4 font-headline" >Willkommen zurück, {name}!</h1>
+        
            <div className="h-4"></div>
           <BadgeCard name={name} />
  <div className="h-4"></div>
@@ -158,7 +148,8 @@ export default function Home() {
              </CardContent>
                  
           </Card>
-          <div className="h-4"></div>
+
+       {/*   <div className="h-4"></div>
         <div className="grid gap-3 gap-0 grid-cols-2 h-80">
        
           <Link  className="btn secondary" href="/self_assessment">Student</Link >
@@ -167,7 +158,7 @@ export default function Home() {
           <Link  className="btn secondary" href="/input_qr">Code eingeben</Link >
           <Link  className="btn secondary" href="/profile/edit">Profil bearbeiten</Link >
           <Link  className="btn secondary" href="/under_construction">Neues Feature</Link >
-        </div>
+        </div> */}
         </div>
         </main>
            </div>

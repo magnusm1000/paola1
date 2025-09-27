@@ -78,7 +78,7 @@ export default async function createStudyLog(req: NextApiRequest, res: NextApiRe
 
     let user: User | null = null;
     try {
-        const remoteUser = req.headers['remote-user'];
+        const remoteUser = req.headers['EPPN'];
       
     const user = await getAuthenticatedUser(req);
 

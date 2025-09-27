@@ -9,7 +9,7 @@ export default async function DELETE(req: NextApiRequest, res: NextApiResponse) 
     let conn;
     const { course_id } = req.body;
     
-    // Authentifizierung des Nutzers über den 'remote-user' Header
+    // Authentifizierung des Nutzers über den 'EPPN' Header
    
        const user = await getAuthenticatedUser(req);
    

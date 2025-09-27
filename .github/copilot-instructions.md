@@ -33,7 +33,7 @@ Paola is a Next.js application written in TypeScript. It serves as a data collec
 
 ### Authentication
 
-Authentication is handled via an external Shibboleth SSO provider, which is expected to be in front of the application in a production environment. The authenticated user's identifier is passed in the `remote-user` request header.
+Authentication is handled via an external Shibboleth SSO provider, which is expected to be in front of the application in a production environment. The authenticated user's identifier is passed in the `EPPN` request header.
 
 When developing locally or when the header is not present, API routes often fall back to a hardcoded user (e.g., `armin@lmu.de` in `pages/api/course/create.ts`). Be mindful of this pattern when working on authentication-dependent features.
 
@@ -53,7 +53,7 @@ const pool = getPool();
 let conn;
 try {
     conn = await pool.getConnection();
-    const user = await getUser(req.headers['remote-user']);
+    const user = await getUser(req.headers['EPPN']);
     // ... perform query using conn
     const result = await conn.query("INSERT INTO ...", [/* params */]);
     // ... handle result

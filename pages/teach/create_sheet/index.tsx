@@ -32,8 +32,8 @@ export default function CreateSheet() {
       }
   }
 
-
-  const user = 0
+// ToDo dynamisch!! Annahme: Die user_id ist verfügbar. Hier wird sie hartcodiert.
+   const user = 0
 
   useEffect(() => {
     const fetchCourses = async () => {

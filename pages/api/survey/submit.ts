@@ -1,5 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
+import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary    
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (req.method !== 'POST') {
@@ -10,9 +11,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     try {
         const pool = getPool();
         conn = await pool.getConnection();
-
-        // Annahme: Die user_id ist verfügbar. Hier wird sie hartcodiert.
-        const userId = 0; 
+        const userId = await getAuthenticatedUser(req);   
+        // ToDo dynamisch!! Annahme: Die user_id ist verfügbar. Hier wird sie hartcodiert.
+       //const userId = 0; 
 
         // SQL-Abfrage, um das Ergebnis zu speichern
         await conn.execute(

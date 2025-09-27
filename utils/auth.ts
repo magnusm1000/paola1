@@ -5,7 +5,7 @@ import { User } from '../types/db';
 export async function getAuthenticatedUser(req: IncomingMessage): Promise<User | null> {
   let user: User | null = null;
   try {
-    const remoteUser = req.headers['remote-user'];
+    const remoteUser = req.headers['EPPN'];
     if (remoteUser && typeof remoteUser === 'string') {
       user = await getUser(remoteUser);
     } else {

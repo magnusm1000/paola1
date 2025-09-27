@@ -3,7 +3,7 @@ import { User } from "./types/db";
 
 process.env.NEXT_PUBLIC_ROOT_URL = ""; // Hinweise AE: WORKAROUND - um Frontend nutzen zu können
 export async function middleware(req: NextRequest) {
-    const ssoLogin = req.headers.get('REMOTE_USER')
+    const ssoLogin = req.headers.get('EPPN') //get('REMOTE_USER')
     console.log("User ("+ssoLogin+") requested "+req.url)
     if(req.url.includes('localhost')){ // Set Dummy User for Dev Environment
         const user: User = {

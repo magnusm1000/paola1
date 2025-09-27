@@ -197,7 +197,7 @@ const CreateSheet: NextPage<idProps> = ({ sheet_id }) => {
     try {
       const response = await axios.get(`${rootURL}/api/sheet/access/${sheet_id}`, {
         headers: {
-          'remote-user': 'armin@lmu.de', // Beispiel-Benutzer, ersetzen Sie dies durch die tatsächliche Benutzer-ID
+          'EPPN': 'armin@lmu.de', // Beispiel-Benutzer, ersetzen Sie dies durch die tatsächliche Benutzer-ID
         },
       });
       return response.status === 200;

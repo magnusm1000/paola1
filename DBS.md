@@ -13,7 +13,6 @@
   - title (string, e.g. “H2 - Aussagenlogik”)
   - description (Text, problem as text / possibly with hints)
   - solution (Text, possibly markdown including links)
-- sub_exercise ?
 - study_log
   - id
   - student_id

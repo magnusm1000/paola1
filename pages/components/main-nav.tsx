@@ -47,7 +47,7 @@ export function MainNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-white shadow-t-lg">
+    <nav className="fixed top-0 left-0 z-50 w-full border-t bg-white shadow-t-lg">
       <div className="flex h-16 items-center justify-around">
         {navItems.map((item) => (
           <Link

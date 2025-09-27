@@ -6,9 +6,40 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../co
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
+//import { Toast } from '../components/ui/toast';
 
 export default function InputPage() {
   const router = useRouter();
+  const [code, setCode] = useState('');
+    //const  toast = Toast; // Pürfen des Codes ToDo
+
+  const handleSubmit = async () => {
+    if (code.length !== 6) {
+      alert({ title: 'Bitte 6-stelligen Code eingeben', variant: 'destructive' });
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/validate_code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+
+      const data = await res.json();
+console.log("Response from validate_code API:", data);
+      if (data.valid) {
+        alert("Code gültig");
+        router.push(`/survey/${data.surveyId}`);
+      } else {
+        alert("Ungültiger Code");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Fehler beim Prüfen des Codes");
+    }
+  };
 
   return (
     <div className="container w-full flex-col">
@@ -31,16 +62,20 @@ export default function InputPage() {
             </CardHeader>
             <CardContent className="grid gap-6">
               {/* Eingabefeld nur für Zahlen, max 6 Stellen */}
-              <div className="space-y-4">
-                <Input
-                  id="survey-code"
-                  type="tel"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={6}
-                  placeholder="6-stelligen Code eingeben"
-                /> 
-                <Button className="w-full sm:w-48" variant="outline">Weiter</Button>
+               <div className="space-y-4">
+      <Input
+        id="survey-code"
+        type="tel"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        maxLength={6}
+        placeholder="6-stelligen Code eingeben"
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+      />
+     
+    
+                <Button onClick={handleSubmit}  className="w-full sm:w-48" variant="outline">Weiter</Button>
                    </div>
               
             </CardContent>

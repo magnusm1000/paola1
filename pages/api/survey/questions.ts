@@ -17,7 +17,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // Dynamischer Aufruf: Holt den Umfragenamen aus dem URL-Query-Parameter.
         // Beispiel-URL: /api/survey/questions?name=Feedback%20zur%20Anwendung
         const surveyName = req.query.name || 'Feedback zur Anwendung'; // Setzen Sie hier einen Standardnamen, falls keiner übergeben wird
-
+console.log("Angeforderter Umfragename:", req.query.name);
         // SQL-Abfrage, um alle Fragen für eine bestimmte Umfrage zu holen
         const rows = await conn.execute(
             'SELECT question_json FROM survey_questions WHERE survey_name = ?',
@@ -31,7 +31,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (Array.isArray(rows)) {
             // Dies ist der Normalfall, wenn die Abfrage ein Array zurückgibt
             questions = rows.map((row: any) => row.question_json);
-            console.log(`Es wurden ${questions.length} Fragen gefunden.`);
+            console.log(`Es wurden ${questions.length} Fragen gefunden in ${surveyName}.`);
         } else {
             // Dies ist der Fall, wenn nur eine Zeile zurückgegeben wird (ein einzelnes Objekt)
             // Wir erstellen ein Array mit diesem einen Objekt, um .map() zu ermöglichen
