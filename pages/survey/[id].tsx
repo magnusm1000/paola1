@@ -9,6 +9,7 @@ interface Survey {
   id: number;
   survey_name: string;
   description?: string;
+  code:number
 }
 
 export default function SurveyPage() {
@@ -56,7 +57,7 @@ export default function SurveyPage() {
   }
 
   return (
-    <div className="container w-full flex-col p-4">
+    <div className="w-full flex-col p-4">
       <Card>
         <CardHeader>
           <CardTitle>{survey.survey_name}</CardTitle>

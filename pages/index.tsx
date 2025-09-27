@@ -126,7 +126,7 @@ export default function Home() {
          
    <main className="max-w-7xl mx-auto flex min-h-screen flex-col">
         <div className="mx-auto w-full max-w-lg gap-y-12">
-          <h1 className="text-2xl text-left gap-y-4 font-headline" >Willkommen zurück, {name}!</h1>
+          <h1 className="text-lg font-bold w-full flex-col p-4">Willkommen zurück, {name}!</h1>
         
            <div className="h-4"></div>
           <BadgeCard name={name} />

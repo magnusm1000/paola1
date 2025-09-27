@@ -59,6 +59,14 @@ interface Study_Log{
     duration: number // seconds from start to end
 }
 
+interface Survey{
+    id: number,
+    survey_name: string,
+    description: string,
+    code: number,
+    active: number
+}
+
 interface Survey_question{
     id: number,
     survey_name: string,
@@ -83,4 +91,4 @@ interface Survey_results{
     submitted_at: number
 }
 
-export type {User, Course, Exercise_Sheet, Exercise, Exercise_Log, Study_Log, Survey_question, Survey_results, Mood};
+export type {User, Course, Exercise_Sheet, Exercise, Exercise_Log, Study_Log, Survey, Survey_question, Survey_results, Mood};

@@ -43,27 +43,15 @@ console.log("Response from validate_code API:", data);
 
   return (
     <div className="container w-full flex-col">
-      {/* Header mit Zurück-Button */}
       <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:h-16 sm:px-6">
         
-        <h1 className="text-lg font-semibold md:text-xl">Dateneingabe</h1>
+        <h1 className="text-lg font-semibold md:text-xl">Bitte QR-Code scannen oder Code eingeben:</h1>
       </header>
 
-      <main className="flex flex-1 flex-col gap-4 p-4 sm:gap-8 sm:p-6 md:p-8">
+      <main className=" flex-1 flex-col gap-4 p-4 sm:gap-8 sm:p-6 md:p-8">
         <div className="mx-auto grid w-full max-w-lg gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Scannen Sie den QR-Code </CardTitle>
-              
-              <CardDescription>
-                                oder              <div className="h-2"></div>
-                geben Sie den 6-stelligen Umfrage-Code ein, um teilzunehmen.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-6">
-              {/* Eingabefeld nur für Zahlen, max 6 Stellen */}
-               <div className="space-y-4">
-      <Input
+        
+      <Input className='w-full sm:w-48'
         id="survey-code"
         type="tel"
         inputMode="numeric"
@@ -75,25 +63,10 @@ console.log("Response from validate_code API:", data);
       />
      
     
-                <Button onClick={handleSubmit}  className="w-full sm:w-48" variant="outline">Weiter</Button>
-                   </div>
+                <Button onClick={handleSubmit}  className=" card w-full sm:w-auto" variant="outline">Weiter</Button>
+                 
               
-            </CardContent>
-            
-            <CardContent className="w-full sm:w-48 ">
-
-                
-                <Button
        
-          onClick={() => router.back()}
-          variant="outline" >
-          zurück
-        </Button>
-             
-              
-            </CardContent>
-            
-          </Card>
         </div>
       </main>
     </div>
@@ -101,6 +74,15 @@ console.log("Response from validate_code API:", data);
 }
 
 /*
+  <Button
+               onClick={() => router.back()}
+          variant="outline" >
+          zurück
+        </Button>
+
+
+
+
   return (
     <div className="container w-full flex-col">
       <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:h-16 sm:px-6">

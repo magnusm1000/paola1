@@ -2,6 +2,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
 import { title } from 'node:process';
+import { getSurveys} from './getSurveyName';
 // 'title' von 'process' zu importieren ist nicht notwendig und kann entfernt werden.
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -16,8 +17,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         // Dynamischer Aufruf: Holt den Umfragenamen aus dem URL-Query-Parameter.
         // Beispiel-URL: /api/survey/questions?name=Feedback%20zur%20Anwendung
-        const surveyName = req.query.name || 'Feedback zur Anwendung'; // Setzen Sie hier einen Standardnamen, falls keiner übergeben wird
-console.log("Angeforderter Umfragename:", req.query.name);
+        const surveys = await getSurveys();
+        const surveyName = req.query.name || surveys[0].survey_name; // Setzen Sie hier einen Standardnamen, falls keiner übergeben wird
+        console.log("Angeforderter Umfragename:", req.query);
         // SQL-Abfrage, um alle Fragen für eine bestimmte Umfrage zu holen
         const rows = await conn.execute(
             'SELECT question_json FROM survey_questions WHERE survey_name = ?',
