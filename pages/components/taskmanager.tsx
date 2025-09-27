@@ -59,9 +59,9 @@ const TaskManager: React.FC = () => {
   };
 
   return (
-    <div className="task-manager-container">
+    <div className="card p-4 shadow-sm">
       <h2 className='font-bold'>Offene Fragen / unklare Themen</h2>
-<div className="h-4"></div>
+<div className="card-content h-4"></div>
       <div className="add-task-section">
         <input
           type="text"
@@ -98,7 +98,7 @@ const TaskManager: React.FC = () => {
                   <span className="task-text">{task.text}</span>
                 </div>
                    <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
-                <button onClick={() => deleteTask(task.id)} className="delete-button">Delete</button>
+                <button onClick={() => deleteTask(task.id)} className="delete-button">Löschen</button>
              </Button>
        
                

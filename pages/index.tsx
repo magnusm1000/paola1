@@ -130,20 +130,19 @@ export default function Home() {
         
            <div className="h-4"></div>
           <BadgeCard name={name} />
- <div className="h-4"></div>
+        <div className="h-4"></div>
 
 
-  <Card>
+            <Card>
             <CardHeader>
-                 <CardTitle className="col-span-3 text-2xl text-left gap-y-4">Aufgaben der aktuellen Woche!</CardTitle>
-              <CardDescription>
+                 <CardTitle className="col-span-3 text-2xl text-center gap-y-4">Aufgaben der aktuellen Woche!</CardTitle>
+              <CardDescription className="text-center gap-y-4">
                    Hier findest du einen Überblick über aktuellen Aktivitäten.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-20">
+            <CardContent className="grid gap-6">
               <SurveyList />
-                        <div className="h-4"></div>
-            <TaskManager />
+              
  <div className="h-4"></div>
              </CardContent>
                  

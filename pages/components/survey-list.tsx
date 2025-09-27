@@ -12,6 +12,8 @@ import Link from 'next/link';
 import { ListChecks } from 'lucide-react';
 import { useEffect, useState } from 'react';
 //import { getSurveys } from '../services/surveyService';
+import TaskManager from '../components/taskmanager'; // Passe den Pfad an
+
 
 // TODO: Ersetzen Sie diese Beispieldaten durch einen Datenbankaufruf.
 // Beispiel: import { getSurveys } from '@/services/surveyService';
@@ -39,19 +41,12 @@ export function SurveyList() {
 
   return (
     
-    <Card className="shadow-sm">
-      <CardHeader>
-        <CardTitle className="font-headline"></CardTitle>
-        <CardDescription>
-          Wähle eine Aktivität aus, um zu beginnen oder fortzufahren.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-6">
+ 
+            <div className="grid space-y-4">
           {surveys.map((survey) => (
             <div
               key={survey.id}
-              className="flex flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
+              className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
             >
               <div className="flex items-center gap-4">
                 <div className="rounded-lg bg-primary/10 p-3">
@@ -61,22 +56,18 @@ export function SurveyList() {
                   <p className="font-medium">{survey.title}</p>
                 </div>
               </div>
-              <div className="hidden flex-1 space-y-1 sm:block">
-                  <p className="font-medium">{survey.title}</p>
-                </div>
               <div className="w-full sm:w-48">
               {/*  <ProgressBar value={survey.progress} className="h-2" />*/}
                 <p className="mt-1 text-xs text-muted-foreground">
                   {survey.progress}% abgeschlossen
                 </p>
               </div>
-              <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
+              <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
                 <Link href={survey.href}>Starten</Link>
               </Button>
             </div>
           ))}
+          <TaskManager />
         </div>
-      </CardContent>
-    </Card>
   );
 }

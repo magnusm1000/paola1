@@ -11,7 +11,7 @@ import { Badge } from '../components/ui/badge';
 
 export function BadgeCard({ name }: { name: string }) {
   return (
-    <Card className="w-full shadow-sm">
+    <Card className="card">
       <CardHeader>
         <div className="flex items-start gap-6">
           <Badge
@@ -20,10 +20,10 @@ export function BadgeCard({ name }: { name: string }) {
           >
             <Award className="h-10 w-10 text-primary" />
           </Badge>
-          <div className="flex-grow space-y-1">
-            <CardTitle className="text-2xl font-headline">Aktueller Meilenstein</CardTitle>
-            <CardDescription>Bereits 4 Umfragen abgeschlossen.</CardDescription>
-            <div className="pt-2">
+          <div className="card-grow space-y-1">
+            <CardTitle className="text-left text-2xl font-headline">Aktueller Meilenstein</CardTitle>
+            <CardDescription className=" text-left text-2xl">Bereits 4 Umfragen abgeschlossen.</CardDescription>
+            <div className="text-left pt-2">
                 <h3 className="font-semibold text-foreground">Nächster Meilenstein: Umfrage-Champion</h3>
                 <p className="text-sm text-muted-foreground">Benötigt: 8 abgeschlossene Umfragen</p>
             </div>
