@@ -7,7 +7,6 @@ import "../styles/survey.css";
 
 function MyApp({ Component, pageProps }: AppProps) {
   return (
-    // 2. Jede Seite (`Component`) wird mit dem Layout umhüllt.
     <Layout>
       <Component {...pageProps} />
     </Layout>

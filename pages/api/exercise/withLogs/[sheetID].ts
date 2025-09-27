@@ -4,6 +4,7 @@ import { Exercise, Exercise_Log, Study_Log, User } from "../../../../types/db";
 import { FullExerciseLog } from "../../../../types/logs";
 import getUser from "../../helpers/getUser";
 import { PoolConnection } from "mariadb";
+import { getAuthenticatedUser } from "../../../../utils/auth";  // Adjust the path as necessary
 
 const exerciseToFullExerciseLog = async (exercise: Exercise, conn: PoolConnection, user: User) => {
     const sqlResponse: Exercise_Log[] = await conn.query("SELECT * FROM `exercise_log` WHERE student_id = ? AND exercise_id = ?", [user.id, exercise.id])
@@ -23,12 +24,7 @@ const exerciseToFullExerciseLog = async (exercise: Exercise, conn: PoolConnectio
 export default async function GetExercisesWithLogsBySheet(req: NextApiRequest, res: NextApiResponse) {
     const { sheetID } = req.query
 
-    let user: User | null = null
-    if (req.headers['remote-user'] && typeof req.headers['remote-user'] === "string") {
-        user = await getUser(req.headers['remote-user'])
-    }else {
-        user = await getUser("armin@lmu.de")
-    }
+    const user = await getAuthenticatedUser(req);
 
     const pool = getPool()
     let conn: PoolConnection = await pool.getConnection()

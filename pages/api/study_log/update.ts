@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
 import getUser from '../helpers/getUser';
 import createLog from './create'; // Import the create function
-
+import { getAuthenticatedUser } from '../../../utils/auth';  // Adjust the path as necessary
 const pool = getPool();
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -18,12 +18,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     let user: any = null;
     try {
-        const remoteUser = req.headers['remote-user'];
-        if (remoteUser && typeof remoteUser === 'string') {
-            user = await getUser(remoteUser);
-        } else {
-            user = await getUser("armin@lmu.de"); // Fallback for local development
-        }
+       
+           const user = await getAuthenticatedUser(req);
+       
     } catch (error) {
         console.error("Authentication error:", error);
         return res.status(500).json({ error: 'User authentication failed' });

@@ -4,7 +4,7 @@ import { getPool } from '../../../utils/db';
 const pool = getPool()
 
 async function getUserBySSO(ssoLogin: string): Promise<User | null>{
-    console.log("Getting user by SSO:", ssoLogin);
+    // console.log("Getting user by SSO:", ssoLogin);
     let user: User|null = null
     let conn
     try{
@@ -50,7 +50,6 @@ async function createUser(ssoLogin: string): Promise<User | null>{
 }
 
 async function getUser(ssoLogin: string) {
-console.log("getUser called with SSO:", ssoLogin);
     let user = await getUserBySSO(ssoLogin);
 
     if (!user) {

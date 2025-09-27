@@ -2,6 +2,7 @@ import { NextApiRequest, NextApiResponse } from "next"
 import { getPool } from "../../../utils/db"
 import { User } from "../../../types/db"
 import getUser from "../helpers/getUser"
+import{ getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary
 
 export default async function POST(req: NextApiRequest, res: NextApiResponse) {
     const { exercise_id, sheet_id, start, end, duration } = req.body
@@ -20,12 +21,9 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
         return res.status(400).json({ error: "duration is required" })
     }
 
-    let user: User | null = null
-    if (req.headers['remote-user'] && typeof req.headers['remote-user'] === "string") {
-        user = await getUser(req.headers['remote-user'])
-    }else {
-        user = await getUser("armin@lmu.de")
-    }
+    
+        const user = await getAuthenticatedUser(req);
+    
 
     if (user) {
         const pool = getPool()
@@ -65,6 +63,7 @@ import { getPool } from "../../../utils/db";
 import { User } from "../../../types/db";
 import getUser from "../helpers/getUser";
 import { PoolConnection } from "mariadb";
+import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary    
 // createStudyLog oder handler
 export default async function createStudyLog(req: NextApiRequest, res: NextApiResponse) {
     if (req.method !== 'POST') {
@@ -80,11 +79,9 @@ export default async function createStudyLog(req: NextApiRequest, res: NextApiRe
     let user: User | null = null;
     try {
         const remoteUser = req.headers['remote-user'];
-        if (remoteUser && typeof remoteUser === 'string') {
-            user = await getUser(remoteUser);
-        } else {
-            user = await getUser("armin@lmu.de"); // Fallback for local development
-        }
+      
+    const user = await getAuthenticatedUser(req);
+
     } catch (error) {
         console.error("Authentication error:", error);
         return res.status(500).json({ error: 'User authentication failed' });

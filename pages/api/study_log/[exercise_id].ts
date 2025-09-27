@@ -3,6 +3,8 @@ import { getPool } from "../../../utils/db";
 import { error } from "console";
 import { User } from "../../../types/db";
 import getUser from "../helpers/getUser";
+import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary
+
 
 export default async function getLogByID(req: NextApiRequest, res: NextApiResponse) {
     let conn;
@@ -10,12 +12,9 @@ export default async function getLogByID(req: NextApiRequest, res: NextApiRespon
     const { exercise_id } = req.query
 
 
-    let user: User | null = null
-    if (req.headers['remote-user'] && typeof req.headers['remote-user'] === "string") {
-        user = await getUser(req.headers['remote-user'])
-    }else {
-        user = await getUser("armin@lmu.de")
-    }
+    
+        const user = await getAuthenticatedUser(req);
+    
 
     if (user) {
         try {

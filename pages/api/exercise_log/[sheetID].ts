@@ -2,6 +2,8 @@ import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
 import getUser from "../helpers/getUser";
 import { User } from "../../../types/db";
+import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary
+
 
 export default async function getLogsBySheet(req: NextApiRequest, res: NextApiResponse) {
     let conn;
@@ -10,12 +12,8 @@ export default async function getLogsBySheet(req: NextApiRequest, res: NextApiRe
     const sheet_id = Number(sheetID)
 
 
-    let user: User | null = null
-    if (req.headers['remote-user'] && typeof req.headers['remote-user'] === "string") {
-        user = await getUser(req.headers['remote-user'])
-    }else {
-        user = await getUser("armin@lmu.de")
-    }
+  const user = await getAuthenticatedUser(req);
+  
 
     if (user) {
         try {

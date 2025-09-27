@@ -2,17 +2,15 @@ import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
 import { User } from "../../../types/db";
 import getUser from "../helpers/getUser";
+import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary
+
 
 export default async function POST(req: NextApiRequest, res: NextApiResponse) {
     const pool = getPool()
     let conn;
     const { title, description } = req.body
-    let user: User | null = null
-    if (req.headers['remote-user'] && typeof req.headers['remote-user'] === "string") {
-        user = await getUser(req.headers['remote-user'])
-    }else {
-        user = await getUser("armin@lmu.de") // BACKUP falls keine eingabe von USER  vgl. sso:_id
-    }
+  const user = await getAuthenticatedUser(req);
+    
 
     if (user) {
         try {

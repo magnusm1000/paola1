@@ -2,16 +2,13 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db'
 import { Course, Exercise_Sheet, User } from '../../../types/db';
 import getUser from '../helpers/getUser';
+import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary
 
 export default async function GET(req: NextApiRequest, res: NextApiResponse) {
     const pool = getPool()
     let conn
-    let user: User | null = null
-    if (req.headers['remote-user'] && typeof req.headers['remote-user'] === "string") {
-        user = await getUser(req.headers['remote-user'])
-    }else {
-        user = await getUser("armin@lmu.de")
-    }
+    const user = await getAuthenticatedUser(req);
+   
 
     if (user) {
         try {

@@ -3,6 +3,8 @@ import { getPool } from "../../../utils/db"
 import { User } from "../../../types/db"
 import getUser from "../helpers/getUser"
 import { PoolConnection } from "mariadb"
+import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary
+
 
 export default async function POST(req: NextApiRequest, res: NextApiResponse) {
     const { exercise_id, answers, notes } = req.body
@@ -17,11 +19,8 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
 
     let user: User | null = null
     try {
-        if (req.headers['remote-user'] && typeof req.headers['remote-user'] === "string") {
-            user = await getUser(req.headers['remote-user'])
-        } else {
-            user = await getUser("armin@lmu.de") // Fallback for local development
-        }
+        user = await getAuthenticatedUser(req);
+       
     } catch (error) {
         console.error("Authentication error:", error);
         return res.status(500).json({ error: 'User authentication failed' });
@@ -98,12 +97,8 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
         return res.status(400).json({ error: "Invalid data types for exercise_id, answers or notes" })
     }
 
-    let user: User | null = null
-    if (req.headers['remote-user'] && typeof req.headers['remote-user'] === "string") {
-        user = await getUser(req.headers['remote-user'])
-    }else {
-        user = await getUser("armin@lmu.de")
-    }
+     const user = await getAuthenticatedUser(req);
+    
 
     if (user) {
         const pool = getPool()
