@@ -24,7 +24,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Prüfe in DB, ob der Code existiert
     //const survey = await pool.getConnection();
     conn = await pool.getConnection()
-        const [survey] = await conn.query("SELECT survey_name FROM survey_question WHERE code = ?", [code])
+        const [survey] = await conn.query("SELECT survey_name FROM survey WHERE code = ?", [code])
 
 
    // if (!survey) {

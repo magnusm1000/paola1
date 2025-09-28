@@ -69,15 +69,7 @@ interface Survey{
 
 interface Survey_question{
     id: number,
-    survey_name: string,
-    survey_description: string,
-    question_json: string,
-    active: number
-}
-
-interface Survey_question{
-    id: number,
-    survey_name: string,
+    survey_id: number,
     survey_description: string,
     question_json: string,
     active: number

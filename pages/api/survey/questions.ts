@@ -1,8 +1,9 @@
+/*
 // pages/api/survey/questions.ts
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
 import { title } from 'node:process';
-import { getSurveys} from './getSurvey';
+import { getSurveys} from '../helpers/getSurvey';
 // 'title' von 'process' zu importieren ist nicht notwendig und kann entfernt werden.
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -64,4 +65,60 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     } finally {
         if (conn) conn.release();
     }
+}*/
+// pages/api/survey/questions.ts
+import { NextApiRequest, NextApiResponse } from 'next';
+import { getPool } from '../../../utils/db';
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== 'GET') {
+    return res.status(405).json({ message: 'Method Not Allowed' });
+  }
+
+  const { id } = req.query;
+  if (!id) {
+    return res.status(400).json({ message: 'Survey ID ist erforderlich' });
+  }
+
+  let conn;
+  try {
+    const pool = getPool();
+    conn = await pool.getConnection();
+
+    // Hole die Fragen für die Umfrage anhand der ID
+    const [rows] = await conn.query(
+      'SELECT question_json FROM survey_questions WHERE survey_id = ?',
+      [id]
+    );
+
+    if (!rows || (rows as any[]).length === 0) {
+      return res.status(404).json({ message: 'Keine Fragen gefunden' });
+    }
+
+    const questions = (rows as any[]).map((row) => row.question_json);
+
+    const surveyPages = questions.map((question: any, index: number) => ({
+      name: `page${index + 1}`,
+      elements: [question],
+    }));
+
+    res.status(200).json({
+      title: "Feedback zur Anwendung",
+      description: "Bitte beantworten Sie die folgende Frage.",
+      pages: surveyPages,
+      showQuestionNumbers: "off",
+      pageNextText: "Weiter",
+      pagePrevText: "Zurück",
+      completeText: "Umfrage abschließen",
+    });
+  } catch (error) {
+    console.error("Fehler beim Abrufen der Fragen:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    res.status(500).json({
+      message: 'Fehler beim Abrufen der Umfragedaten.',
+      error: errorMessage,
+    });
+  } finally {
+    if (conn) conn.release();
+  }
 }

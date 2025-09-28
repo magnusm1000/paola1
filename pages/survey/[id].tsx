@@ -24,6 +24,7 @@ export default function SurveyPage() {
     async function fetchSurvey() {
       try {
         const res = await fetch(`/api/survey/${id}`);
+        console.log("Fetch survey response:", res);
         if (res.ok) {
           const data = await res.json();
           setSurvey(data);
