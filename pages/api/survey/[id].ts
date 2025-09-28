@@ -10,7 +10,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     conn = await pool.getConnection();
 
     const [rows] = await conn.query(
-      "SELECT id, survey_name, survey_description FROM survey WHERE id = ? LIMIT 1",
+      "SELECT id, survey_name, description FROM survey WHERE id = ? LIMIT 1",
       [id]
     );
 

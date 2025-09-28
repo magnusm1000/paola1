@@ -1,7 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
 import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary    
-import { getSurveys} from './getSurveyName';
+import { getSurveys} from './getSurvey';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (req.method !== 'POST') {

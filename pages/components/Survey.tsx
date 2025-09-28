@@ -5,8 +5,6 @@ import 'survey-core/survey-core.css';
 import { Model } from 'survey-core'
 import { Survey } from 'survey-react-ui'
 
-// const SURVEY_ID = 1;
-
 const surveyJson = {
   elements: [{
     name: "survey_key",
