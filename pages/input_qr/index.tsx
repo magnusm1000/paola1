@@ -28,7 +28,7 @@ export default function InputPage() {
       });
 
       const data = await res.json();
-console.log("Response from validate_code API:", data);
+      console.log("Response from validate_code API:", data);
       if (data.valid) {
         alert("Code gültig");
         router.push(`/survey/${data.surveyId}`);

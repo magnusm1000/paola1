@@ -1,4 +1,4 @@
-/*
+
 // pages/api/survey/questions.ts
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
@@ -19,11 +19,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // Dynamischer Aufruf: Holt den Umfragenamen aus dem URL-Query-Parameter.
         // Beispiel-URL: /api/survey/questions?name=Feedback%20zur%20Anwendung
         const surveys = await getSurveys();
-        const surveyName = req.query.name || surveys[0].survey_name; // Setzen Sie hier einen Standardnamen, falls keiner übergeben wird
-        console.log("Angeforderter Umfragename:", req.query, surveys[0].survey_name);
+        //console.log("Umfragen abgerufen:", surveys);
+        const surveyName = surveys.sort((a, b) => b.created_at - a.created_at)[0];
+
+       // const surveyName = surveys[0].id; // Setzen Sie hier einen Standardnamen, falls keiner übergeben wird
+        console.log("Angeforderter Umfragename:", req.query, surveys[0].id);
         // SQL-Abfrage, um alle Fragen für eine bestimmte Umfrage zu holen
         const rows = await conn.execute(
-            'SELECT question_json FROM survey_questions WHERE survey_name = ?',
+            'SELECT question_json FROM survey_questions WHERE survey_id = ?',
             [surveyName] // Hier wird der dynamische Name verwendet
         );
 
@@ -65,7 +68,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     } finally {
         if (conn) conn.release();
     }
-}*/
+}/*
 // pages/api/survey/questions.ts
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
@@ -121,4 +124,4 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   } finally {
     if (conn) conn.release();
   }
-}
+} */

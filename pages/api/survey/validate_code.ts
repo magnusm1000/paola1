@@ -33,6 +33,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
    // rows ist ein Array
     if ((survey as any[]).length === 0) {
+      console.log("No survey found for code:", code);
       return res.status(404).json({ valid: false });
     }
 

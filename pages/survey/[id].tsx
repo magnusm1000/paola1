@@ -1,77 +1,115 @@
+// pages/survey/[id].tsx
 'use client';
 
-import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
-import { Button } from '../components/ui/button';
+import { Model } from 'survey-core';
+import { Survey } from 'survey-react-ui';
+import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import Layout from '../components/Layout';
 
-interface Survey {
+interface SurveyData {
   id: number;
   survey_name: string;
   description?: string;
-  code:number
+  questions: any[];
 }
 
 export default function SurveyPage() {
   const router = useRouter();
-  const { id } = router.query; // surveyId aus der URL
-  const [survey, setSurvey] = useState<Survey | null>(null);
+  const pathname = usePathname(); // z.B. "/survey/1"
+  const surveyId = pathname?.split('/').pop(); // Extrahiere die ID
+
+  const [surveyModel, setSurveyModel] = useState<Model | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!id) return;
+    if (!surveyId) return;
 
-    async function fetchSurvey() {
+    const fetchSurvey = async () => {
+      setLoading(true);
       try {
-        const res = await fetch(`/api/survey/${id}`);
-        console.log("Fetch survey response:", res);
-        if (res.ok) {
-          const data = await res.json();
-          setSurvey(data);
-        } else {
-          setSurvey(null);
-        }
-      } catch (err) {
-        console.error('Fehler beim Laden der Umfrage:', err);
-        setSurvey(null);
+        console.log("Fetching survey with ID:", surveyId);
+        const res = await fetch(`/api/survey/${surveyId}`);
+
+
+      
+        if (!res.ok) throw new Error('Umfrage konnte nicht geladen werden');
+        const data: SurveyData = await res.json();
+
+        const surveyJSON = {
+          title: data.survey_name,
+          description: data.description ?? '',
+          pages: data.questions?.map((q, idx) => ({
+            name: `page${idx + 1}`,
+            elements: data.questions[idx] ? [data.questions[idx]] : [],
+          })) ?? [],
+          showQuestionNumbers: 'off',
+          pageNextText: 'Weiter',
+          pagePrevText: 'Zurück',
+          completeText: 'Umfrage abschließen',
+        };
+
+        const model = new Model(surveyJSON);
+        setSurveyModel(model);
+      } catch (error) {
+        console.error('Fehler beim Laden der Umfrage:', error);
+        setSurveyModel(null);
       } finally {
         setLoading(false);
       }
-    }
+    };
 
     fetchSurvey();
-  }, [id]);
+  }, [surveyId]);
 
-  if (loading) {
-    return <p className="p-4">Lade Umfrage...</p>;
-  }
+  // Callback beim Abschließen der Umfrage
+  const handleSurveyComplete = useCallback(
+    async (sender: any) => {
+      console.log('Survey results:', sender.data);
+      try {
+        const response = await fetch('/api/survey/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            surveyId: surveyId,
+            answers: sender.data,
+          }),
+        });
+        const result = await response.json();
+        console.log('API Response:', result);
+        alert('Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.');
+        router.push('/');
+      } catch (error) {
+        console.error('Fehler beim Senden der Umfragedaten:', error);
+        alert('Ein Fehler ist aufgetreten. Bitte später erneut versuchen.');
+      }
+    },
+    [router, surveyId]
+  );
 
-  if (!survey) {
+  useEffect(() => {
+    if (surveyModel) {
+      surveyModel.onComplete.add(handleSurveyComplete);
+    }
+  }, [surveyModel, handleSurveyComplete]);
+
+  if (loading) return <Layout><p className="p-4">Lade Umfrage...</p></Layout>;
+  if (!surveyModel)
     return (
-      <div className="p-4">
-        <p>Keine Umfrage gefunden.</p>
-        <Button variant="outline" onClick={() => router.push('/')}>
-          Zurück zur Startseite
-        </Button>
-      </div>
+      <Layout>
+        <div className="p-4">
+          <p>Keine Umfrage oder Fragen gefunden.</p>
+          <button onClick={() => router.push('/')}>Zurück zur Startseite</button>
+        </div>
+      </Layout>
     );
-  }
 
   return (
-    <div className="w-full flex-col p-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>{survey.survey_name}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p>{survey.description ?? 'Keine Beschreibung vorhanden.'}</p>
-          <div className="mt-4">
-            <Button variant="outline" onClick={() => router.push('/')}>
-              Zurück
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <Layout>
+      <div className="container">
+        <Survey model={surveyModel} />
+      </div>
+    </Layout>
   );
 }

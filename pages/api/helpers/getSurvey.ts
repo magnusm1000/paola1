@@ -10,7 +10,7 @@ export async function getSurveys(): Promise<Survey[]> {
     const pool = getPool();
     conn = await pool.getConnection();
     // Fetch only active surveys with their names and descriptions
-    const rows: Survey[] = await conn.query("SELECT * FROM survey WHERE active = 1");
+    const rows: Survey[] = await conn.query("SELECT * FROM survey ORDER BY created_at DESC LIMIT 1 WHERE active = 1");
     console.log('Fetched surveys from database:', rows);
     return rows;
   } catch (err) {
