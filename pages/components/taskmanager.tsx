@@ -1,7 +1,6 @@
 'use client';
-// src/components/taskmanager.tsx
+
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { Button } from '../components/ui/button';
 
 interface Task {
@@ -11,14 +10,9 @@ interface Task {
 }
 
 const TaskManager: React.FC = () => {
-  // Initialize tasks with an empty array.
-  // The tasks will be loaded from localStorage only on the client side.
   const [tasks, setTasks] = useState<Task[]>([]);
-  
-  // State for the new task input field
   const [newTaskText, setNewTaskText] = useState('');
 
-  // 🔄 Use useEffect to load tasks from localStorage after the component mounts
   useEffect(() => {
     const savedTasks = localStorage.getItem('tasks');
     if (savedTasks) {
@@ -26,19 +20,15 @@ const TaskManager: React.FC = () => {
     }
   }, []);
 
-  // 💾 Use useEffect to save tasks to localStorage whenever the tasks state changes
   useEffect(() => {
-    if (tasks.length > 0) { // Avoid saving empty array on initial render
-      localStorage.setItem('tasks', JSON.stringify(tasks));
-    }
+    localStorage.setItem('tasks', JSON.stringify(tasks));
   }, [tasks]);
 
-  // Funktion zum Hinzufügen einer neuen Aufgabe
   const addTask = () => {
     if (newTaskText.trim()) {
       const newTask: Task = {
         id: Date.now(),
-        text: newTaskText.trim(), // Trim whitespace from the input
+        text: newTaskText.trim(),
         completed: false,
       };
       setTasks([...tasks, newTask]);
@@ -46,62 +36,57 @@ const TaskManager: React.FC = () => {
     }
   };
 
-  // Funktion zum Umschalten des Erledigt-Status einer Aufgabe
   const toggleTaskCompletion = (id: number) => {
     setTasks(tasks.map(task =>
       task.id === id ? { ...task, completed: !task.completed } : task
     ));
   };
 
-  // Funktion zum Löschen einer Aufgabe
   const deleteTask = (id: number) => {
     setTasks(tasks.filter(task => task.id !== id));
   };
 
   return (
-    <div className="card p-4 shadow-sm">
-      <h2 className='font-bold'>Offene Fragen / unklare Themen</h2>
-<div className="card-content h-4"></div>
-      <div className="add-task-section">
+    <div className="container w-full flex-col">
+      <h2 className="text-lg font-semibold md:text-xl">Offene Fragen / unklare Themen</h2>
+      <div className="h-4"></div>
+
+      <div className="add-task-section flex-1 flex-col gap-4 p-4 sm:gap-8 sm:p-6 md:p-8">
         <input
           type="text"
           value={newTaskText}
           onChange={(e) => setNewTaskText(e.target.value)}
           placeholder="Frage/Thema,..."
-          onKeyDownCapture={(e) => {
-            if (e.key === 'Enter') {
-              addTask();
-            }
-          }}
+          onKeyDown={(e) => e.key === 'Enter' && addTask()}
+          className="border px-2 py-1 flex-1"
         />
-        <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
-                <button onClick={addTask}>Hinzufügen</button>
-         </Button>
-       
-        {/*<button onClick={addTask}>Hinzufügen</button>*/}
+        <Button onClick={addTask} variant="outline" size="sm">
+          Hinzufügen
+        </Button>
       </div>
-<div className="h-4"></div>
+
+      <div className="h-4"></div>
 
       <div className="task-list-section">
         {tasks.length === 0 ? (
           <p>Ergänze offene Fragen!</p>
         ) : (
-          <ul className="task-list">
+          <ul className="task-list space-y-2">
             {tasks.map(task => (
-              <li key={task.id} className={`task-item ${task.completed ? 'completed' : ''}`}>
-                <div className="task-item-content">
+              <li key={task.id} className="flex items-center justify-between border p-2 rounded">
+                <div className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={task.completed}
                     onChange={() => toggleTaskCompletion(task.id)}
                   />
-                  <span className="task-text">{task.text}</span>
+                  <span className={task.completed ? 'line-through text-gray-500' : ''}>
+                    {task.text}
+                  </span>
                 </div>
-                   <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
-                <button onClick={() => deleteTask(task.id)} className="delete-button">Löschen</button>
-             </Button>
-       
-               
+                <Button onClick={() => deleteTask(task.id)} className="card w-full sm:w-auto" variant="outline" size="sm">
+                  Löschen
+                </Button>
               </li>
             ))}
           </ul>

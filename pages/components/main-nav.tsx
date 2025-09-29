@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import {
-  Calendar,
+  ClipboardList,
   Home,
   LayoutDashboard,
   ListTodo,
@@ -42,7 +42,7 @@ export function MainNav() {
       onClick: handleAufgabenClick,
     },
     { href: '/input_qr', icon: PlusCircle, label: 'Eingabe' },
-    { href: '/teach', icon: Calendar, label: 'Lehrerfunktionen' },
+    { href: '/tasks', icon: ClipboardList, label: 'offene Fragen' },
     { href: '/self_assessment', icon: LayoutDashboard, label: 'Analytics' },
   ];
 

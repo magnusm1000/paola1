@@ -8,7 +8,7 @@ import {
 } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import Link from 'next/link';
-import { ListChecks } from 'lucide-react';
+import { ListChecks, ClipboardList } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import TaskManager from '../components/taskmanager'; 
 
@@ -82,7 +82,22 @@ export function SurveyList() {
               </Button>
             </div>
           ))}
-          <TaskManager />
+          <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
+            >
+              <div className="flex items-center gap-4">
+                <div className="rounded-lg bg-primary/10 p-3">
+                  <ClipboardList className="h-5 w-5 text-primary" />
+                </div>
+                <div className="flex-1 space-y-1 sm:hidden">
+                  <p className="font-medium">Offene Fragen</p>
+                </div>
+              </div>
+
+      <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
+                <Link href={'/tasks'}>Eintragen</Link>
+              </Button>
+            </div>
+         
         </div>
   );
 }
