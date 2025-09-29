@@ -1,48 +1,46 @@
-// pages/survey/[id].tsx
 'use client';
 
 import { Model } from 'survey-core';
 import { Survey } from 'survey-react-ui';
 import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { usePathname } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import Layout from '../components/Layout';
+import dynamic from 'next/dynamic';
+
+const SurveyComponent = dynamic(() => import("../components/Survey"), { ssr: false });
 
 interface SurveyData {
   id: number;
   survey_name: string;
   description?: string;
-  questions: any[];
+  question_json: any[];
 }
 
-export default function SurveyPage() {
+function SurveyPage() {
   const router = useRouter();
-  const pathname = usePathname(); // z.B. "/survey/1"
-  const surveyId = pathname?.split('/').pop(); // Extrahiere die ID
+  const pathname = usePathname();
+  const surveyId = pathname?.split('/').pop();
 
   const [surveyModel, setSurveyModel] = useState<Model | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isSurveyComponentValid, setIsSurveyComponentValid] = useState(false);
 
   useEffect(() => {
-    if (!surveyId) return;
+    if (!surveyId || !isSurveyComponentValid) return;
 
     const fetchSurvey = async () => {
       setLoading(true);
       try {
-        console.log("Fetching survey with ID:", surveyId);
         const res = await fetch(`/api/survey/${surveyId}`);
-
-
-      
         if (!res.ok) throw new Error('Umfrage konnte nicht geladen werden');
         const data: SurveyData = await res.json();
 
         const surveyJSON = {
           title: data.survey_name,
           description: data.description ?? '',
-          pages: data.questions?.map((q, idx) => ({
+          pages: data.question_json?.map((q, idx) => ({
             name: `page${idx + 1}`,
-            elements: data.questions[idx] ? [data.questions[idx]] : [],
+            elements: data.question_json[idx] ? [data.question_json[idx]] : [],
           })) ?? [],
           showQuestionNumbers: 'off',
           pageNextText: 'Weiter',
@@ -61,9 +59,8 @@ export default function SurveyPage() {
     };
 
     fetchSurvey();
-  }, [surveyId]);
+  }, [surveyId, isSurveyComponentValid]);
 
-  // Callback beim Abschließen der Umfrage
   const handleSurveyComplete = useCallback(
     async (sender: any) => {
       console.log('Survey results:', sender.data);
@@ -94,7 +91,18 @@ export default function SurveyPage() {
     }
   }, [surveyModel, handleSurveyComplete]);
 
-  if (loading) return <Layout><p className="p-4">Lade Umfrage...</p></Layout>;
+  // Erst SurveyComponent zur Validierung anzeigen
+  if (!isSurveyComponentValid) {
+    return (
+      <Layout>
+        <div className="mt-6">
+          <SurveyComponent onValidation={(isValid: boolean) => setIsSurveyComponentValid(isValid)} />
+        </div>
+      </Layout>
+    );
+  }
+
+  if (loading) return <Layout><p className="p-4">Umfrage wird noch geladen...</p></Layout>;
   if (!surveyModel)
     return (
       <Layout>
@@ -113,3 +121,5 @@ export default function SurveyPage() {
     </Layout>
   );
 }
+
+export default SurveyPage;

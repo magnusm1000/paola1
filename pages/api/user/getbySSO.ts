@@ -34,7 +34,7 @@ async function createUser(ssoLogin: string): Promise<User | null>{
                 id: Number(db_response.insertId),
                 sso_id: ssoLogin,
                 nickname: "",
-                preferences: {"gamification": "true","gate": "true","data_sharing": "true"},
+                preferences: "gamification: true, gate: true, data_sharing: true",//{"gamification": "true","gate": "true","data_sharing": "true"},
                 is_tutor: 0
             }
             return user

@@ -2,7 +2,7 @@
 // pages/api/survey/questions.ts
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
-import { title } from 'node:process';
+// import { title } from 'node:process';
 import { getSurveys} from '../helpers/getSurvey';
 // 'title' von 'process' zu importieren ist nicht notwendig und kann entfernt werden.
 
@@ -20,14 +20,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // Beispiel-URL: /api/survey/questions?name=Feedback%20zur%20Anwendung
         const surveys = await getSurveys();
         //console.log("Umfragen abgerufen:", surveys);
-        const surveyName = surveys.sort((a, b) => b.created_at - a.created_at)[0];
+        //const surveyName = surveys.sort((a, b) => b.created_at - a.created_at)[0];
 
-       // const surveyName = surveys[0].id; // Setzen Sie hier einen Standardnamen, falls keiner übergeben wird
-        console.log("Angeforderter Umfragename:", req.query, surveys[0].id);
-        // SQL-Abfrage, um alle Fragen für eine bestimmte Umfrage zu holen
+       const surveyId = surveys[0].id; // Setzen Sie hier einen Standardnamen, die aktuelleste Umfrage
+      // SQL-Abfrage, um alle Fragen für eine bestimmte Umfrage zu holen
         const rows = await conn.execute(
             'SELECT question_json FROM survey_questions WHERE survey_id = ?',
-            [surveyName] // Hier wird der dynamische Name verwendet
+            [surveyId] // Hier wird der dynamische Name verwendet
         );
 
         // Debugging: Protokollieren Sie das Ergebnis
@@ -37,7 +36,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (Array.isArray(rows)) {
             // Dies ist der Normalfall, wenn die Abfrage ein Array zurückgibt
             questions = rows.map((row: any) => row.question_json);
-            console.log(`Es wurden ${questions.length} Fragen gefunden in ${surveyName}.`);
+            console.log(`Es wurden ${questions.length} Fragen gefunden in Nummer${surveyId}.`);
         } else {
             // Dies ist der Fall, wenn nur eine Zeile zurückgegeben wird (ein einzelnes Objekt)
             // Wir erstellen ein Array mit diesem einen Objekt, um .map() zu ermöglichen
@@ -52,8 +51,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         }));
 
         res.status(200).json({
-            title: title ||"Feedback zur Anwendung",
-            description: "Bitte beantworten Sie die folgende Frage.",
+            title: surveys[0].survey_name ||"Feedback zur Anwendung",
+            description: surveys[0].description||"Bitte beantworten Sie die folgende Frage.",
             pages: surveyPages,
             showQuestionNumbers: "off",
             pageNextText: "Weiter",

@@ -1,6 +1,7 @@
 // pages/api/survey/[id].ts
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
+import { getSurveys} from '../helpers/getSurvey';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { id } = req.query;
@@ -15,32 +16,67 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   try {
     conn = await pool.getConnection();
-
+    const surveys = await getSurveys();
+    //const surveyId = surveys[0].id; // Setzen Sie hier einen Standardnamen, die aktuelleste Umfrage
     // Umfrage abrufen
     const [surveyRows] = await conn.query(
       'SELECT id, survey_name, description FROM survey WHERE id = ? LIMIT 1',
       [surveyId]
     );
-    const surveys = Array.isArray(surveyRows) ? surveyRows : [];
-    //console.log("Fetched surveys:", surveyRows);
+    // if (!Array.isArray(surveyRows) || surveyRows.length === 0) {
+    //        return res.status(404).json({ error: 'Umfrage nicht gefunden' });
+    //    }
+
     //if (surveys.length === 0) {
    //   return res.status(404).json({ error: 'Umfrage nicht gefunden' });
    // }
     //const survey = surveys[0];
 
     // Fragen abrufen
-    const [questionRows] = await conn.query(
+    const questionRows = await conn.execute(
       'SELECT question_json FROM survey_questions WHERE survey_id = ?',
-      [surveyRows.id]
+      [surveyId]
     );
-    console.log("Fetched questions:", questionRows);
+console.log('SQL Query Result (Rows):', surveyRows, questionRows);
+
+/*
+        let questions;
+        if (Array.isArray(questionRows)) {
+            // Dies ist der Normalfall, wenn die Abfrage ein Array zurückgibt
+            questions = questionRows.map((row: any) => row.question_json);
+            console.log(`Es wurden ${questions.length} Fragen gefunden in Nummer${surveyId}.`);
+        } else {
+            // Dies ist der Fall, wenn nur eine Zeile zurückgegeben wird (ein einzelnes Objekt)
+            // Wir erstellen ein Array mit diesem einen Objekt, um .map() zu ermöglichen
+            questions = [questionRows].map((row: any) => row.question_json);
+            console.log(`Es wurde nur ${questions.length} Fragen gefunden.`);
+
+        }
+
+        const surveyPages = questions.map((question: any, index: number) => ({
+            name: `page${index + 1}`,
+            elements: [question]
+        }));
+
+        res.status(200).json({
+            title: surveys[0].survey_name ||"Feedback zur Anwendung",
+            description: surveys[0].description||"Bitte beantworten Sie die folgende Frage.",
+            pages: surveyPages,
+            showQuestionNumbers: "off",
+            pageNextText: "Weiter",
+            pagePrevText: "Zurück",
+            completeText: "Umfrage abschließen"
+        }); */
+
+    
+    // console.log("Fetched questions:", questionRows);
     const questions = Array.isArray(questionRows)
       ? questionRows.map((row: any) => row.question_json)
       : [];
 
     return res.status(200).json({
       ...surveyRows,
-      questionRows,
+      question_json: questions,
     });
     
   } catch (error) {
