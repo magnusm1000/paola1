@@ -84,7 +84,7 @@ const TaskManager: React.FC = () => {
                     {task.text}
                   </span>
                 </div>
-                <Button onClick={() => deleteTask(task.id)} className="card w-full sm:w-auto" variant="outline" size="sm">
+                <Button onClick={() => deleteTask(task.id)} className="w-full sm:w-auto" variant="outline" size="sm">
                   Löschen
                 </Button>
               </li>

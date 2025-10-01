@@ -1,6 +1,6 @@
 import axios from "axios"
 import React, { Dispatch, SetStateAction, useEffect, useState } from "react"
-import { Check, CheckCircle, CheckSquare, HelpCircle, Pause, Play, StopCircle, X } from "react-feather"
+import { Check, CheckSquare, CheckCircle, HelpCircle, Pause, Play, StopCircle, X } from "react-feather"
 import { Exercise, Exercise_Log } from "../types/db"
 import { FullExerciseLog } from "../types/logs"
 
@@ -10,7 +10,7 @@ interface TimerProps {
     sheet_id: number
     setQuestioning: Dispatch<SetStateAction<number>>
     selectedLog: FullExerciseLog | undefined
-    setLastUpdated: React.Dispatch<React.SetStateAction<Date>>; // <-- Add this line
+    setLastUpdated: React.Dispatch<React.SetStateAction<Date>>;
     totalDuration: number;
 }
 
@@ -28,49 +28,67 @@ const dummyLog = (studentID: number, exerciseID: number) => {
 }
 
 const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLog, setLastUpdated }: TimerProps) => {
-    const [startTime, setStartTime] = useState<number | null>(null)
+    
+    // NEU: Hält fest, ob der Timer läuft oder pausiert ist
+    const [isRunning, setIsRunning] = useState<boolean>(false); 
+    // NEU: Speichert den Zeitpunkt, zu dem der aktuelle Zähler gestartet wurde
+    const [currentRunStart, setCurrentRunStart] = useState<number | null>(null); 
+    // NEU: Speichert die Zeit, die bereits vor dem aktuellen Start oder der Pause verstrichen ist (in Millisekunden)
+    const [elapsedTime, setElapsedTime] = useState<number>(0); 
+    
+    // Die Stunden/Minuten/Sekunden werden jetzt aus elapsedTime berechnet (siehe unten)
     const [seconds, setSeconds] = useState(0)
     const [minutes, setMinutes] = useState(0)
     const [hours, setHours] = useState(0)
+    
     const [exerciseLog, setExerciseLog] = useState<FullExerciseLog | undefined>(undefined)
+    const [denied, setDenied] = useState<boolean>(false)
+    const [previousDuration, setPreviousDuration] = useState<number>(0)
+    const [hint, setHint] = useState<boolean>(false)
+
     // exerciseLog immer auf selectedLog setzen, wenn selectedLog sich ändert
     useEffect(() => {
         setExerciseLog(selectedLog);
     }, [selectedLog]);
-    const [denied, setDenied] = useState<boolean>(false)
-    const [previousDuration, setPreviousDuration] = useState<number>(0)
 
-    const [hint, setHint] = useState<boolean>(false)
-
-
-    const getTime = (start: number | null) => {
-        const base = start ?? Date.now();
-        const time = Date.now() - base;
-        setHours(Math.floor(time / (1000 * 60 * 60)))
-        setMinutes(Math.floor((time / (1000 * 60)) % 60))
-        setSeconds(Math.floor((time / 1000) % 60))
+    // Funktion zur Berechnung und Aktualisierung der Anzeige
+    const updateTimeDisplay = (totalTimeMs: number) => {
+        const totalSeconds = Math.floor(totalTimeMs / 1000);
+        setHours(Math.floor(totalSeconds / 3600));
+        setMinutes(Math.floor((totalSeconds % 3600) / 60));
+        setSeconds(totalSeconds % 60);
     }
 
-    const logTime = async (exercise_id: number) => {
-    const end = Date.now()
-    const base = startTime ?? end;
-    const time = end - base;
-    const duration = Math.floor(time / 1000)
-
+    // Funktion zum Speichern der Logs
+    const logTime = async (exercise_id: number, durationSeconds: number) => {
+        // HIER ist die Dauer die gesamte, neu hinzugekommene Zeit (elapsedTime)
+        const durationInMinutes = Math.floor(durationSeconds / 60); 
 
         const data = {
             exercise_id: exercise_id,
             sheet_id: sheet_id,
-            start: startTime,
-            end: end,
-            duration: duration
+            // Wichtig: Start und Endzeitpunkt der aktuellen Messung
+            start: currentRunStart|| Date.now(), 
+            end: Date.now(),
+            duration: durationInMinutes // Achtung: Hier verwenden Sie Minuten, Ihre DB erwartet Sekunden (siehe Code unten)
         }
 
+        // BASIERT AUF IHREM VORHERIGEN CODE-AUSSCHNITT
+        // Wenn Sie möchten, dass die Dauer in Sekunden an die API gesendet wird:
+         const durationInSeconds = durationSeconds;
+         data.duration = durationInSeconds; // Verwenden Sie seconds statt minutes
+
         try {
-            const response = await axios.post(
+            await axios.post(
                 `${process.env.NEXT_PUBLIC_ROOT_URL}/api/study_log/create`,
                 data
             )
+            // Nach erfolgreichem Speichern: State zurücksetzen
+            setElapsedTime(0);
+            setCurrentRunStart(null);
+            
+            // WICHTIG: Die Parent-Komponente muss nach dem Speichern aktualisiert werden!
+            setLastUpdated(new Date());
 
         } catch (err) {
             if (err instanceof Error) {
@@ -78,62 +96,178 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
             } else {
                 console.error('unexpected error', err)
             }
-
         }
     }
-
+    
+    // ######################################################################
+    // HAUPT-LOGIK FÜR START / PAUSE / STOP
+    // ######################################################################
+    
     useEffect(() => {
         let interval: NodeJS.Timeout | undefined;
-        if (takingTime) {
-            if (startTime === null) {
+
+        // 1. Wenn ein Timer aktiv ist und läuft
+        if (takingTime && isRunning) {
+            // Startet oder setzt das Intervall fort
+            interval = setInterval(() => {
                 const now = Date.now();
-                setStartTime(now);
-                interval = setInterval(() => getTime(now), 1000);
+                
+                // Aktualisiere die verstrichene Zeit: bisherige Zeit + Zeit seit dem letzten Start
+                const totalTimeMs = elapsedTime + (now - (currentRunStart ?? now)); 
+                updateTimeDisplay(totalTimeMs);
+            }, 1000);
+            
+        } 
+        
+        // 2. Wenn kein Timer mehr aktiv ist (finales Stoppen / Abschluss)
+        else if (!takingTime && exerciseLog && (elapsedTime > 0 || (currentRunStart !== null))) {
+            // Dies wird nur einmal ausgelöst, wenn takingTime auf undefined gesetzt wird.
+            
+            // Berechne die gesamte verstrichene Zeit der letzten Messung
+            let finalTimeMs = elapsedTime;
+            if (currentRunStart !== null) {
+                finalTimeMs += (Date.now() - currentRunStart);
+            }
+            
+            // Speichere die Zeit (in Sekunden)
+            const finalDurationSeconds = Math.floor(finalTimeMs / 1000);
+            if (finalDurationSeconds > 0) {
+                 logTime(exerciseLog.exercise.id, finalDurationSeconds);
             } else {
-                interval = setInterval(() => getTime(startTime), 1000);
+                // Wenn die Dauer 0 war, setzen wir nur die States zurück
+                setElapsedTime(0);
+                setCurrentRunStart(null);
+                setLastUpdated(new Date());
             }
-            setExerciseLog(takingTime);
-            if (takingTime.logs.length > 0) {
-                const allDurations = takingTime.logs.map((log) => log.duration);
-                let allSeconds = allDurations.reduce((allSeconds, moreSeconds) => allSeconds + moreSeconds);
-                setPreviousDuration(allSeconds);
-            }
-        } else {
-            if (exerciseLog && startTime !== null) logTime(exerciseLog.exercise.id);
-            setStartTime(null);
+
+            // Setze alle Timer-relevanten States zurück
+            setIsRunning(false);
+            setExerciseLog(undefined);
+            setHours(0);
+            setMinutes(0);
+            setSeconds(0);
         }
+
+        // Cleanup: Intervall immer beenden
         return () => interval && clearInterval(interval);
-    }, [takingTime]);
-    //ToDo: only show three dots and the final time after stopping the timer. Workaround for the bug and maybe less distracting.
+
+    }, [takingTime, isRunning, currentRunStart, elapsedTime]); // Dependencies angepasst!
+
+
+    // Hilfsfunktion zum Starten oder Wiederaufnehmen
+    const handleStartClick = (log: FullExerciseLog) => {
+        setTakingTime(log);
+        setIsRunning(true);
+        setCurrentRunStart(Date.now()); // Der Zähler startet ab jetzt
+        
+        // Wenn Sie die Gesamt-Gespeicherte Zeit von der DB beim Start anzeigen wollen:
+        if (log.logs.length > 0) {
+            const allDurations = log.logs.map((log) => log.duration);
+            let allSeconds = allDurations.reduce((allSeconds, moreSeconds) => allSeconds + moreSeconds);
+            setPreviousDuration(allSeconds);
+        }
+    };
+    
+    // Funktion zum Pausieren
+    const handlePauseClick = () => {
+        if (!takingTime || !isRunning) return; // Nur pausieren, wenn er läuft
+
+        // 1. Berechne die Zeit, die seit dem letzten Start vergangen ist
+        const timeSinceStart = Date.now() - (currentRunStart ?? Date.now());
+        
+        // 2. Addiere diese Zeit zur bisherigen Gesamtzeit
+        const newElapsedTime = elapsedTime + timeSinceStart;
+        setElapsedTime(newElapsedTime);
+        
+        // 3. Setze den Startpunkt zurück und stoppe das Laufen
+        setCurrentRunStart(null);
+        setIsRunning(false);
+
+        updateTimeDisplay(newElapsedTime); // Aktualisiere die Anzeige ein letztes Mal
+    }
+    
+    // Funktion zum finalen Abschluss (Stoppen und Speichern)
+    const handleStopAndSave = () => {
+        // WICHTIG: takingTime auf undefined setzen triggert den useEffect, 
+        // der die finale Zeit berechnet und logTime aufruft.
+        setTakingTime(undefined);
+    }
+    
+    // ######################################################################
+    // RENDER-LOGIK
+    // ######################################################################
+    
+    // Die aktuell angezeigte Zeit ist die Summe aus elapsed und currentRun
+    const currentTotalTimeMs = isRunning && currentRunStart !== null 
+        ? elapsedTime + (Date.now() - currentRunStart) 
+        : elapsedTime;
+    
+    // Formatierte Zeit für die Anzeige
+    const displayHours = Math.floor(currentTotalTimeMs / (1000 * 60 * 60));
+    const displayMinutes = Math.floor((currentTotalTimeMs / (1000 * 60)) % 60);
+    const displaySeconds = Math.floor((currentTotalTimeMs / 1000) % 60);
+
+
     return (
         <div className="col-span-2 text-center border-stone-600 border-2 rounded-full p-3 gap-3">
             <div className="font-mono text-xl">
-                {hours > 0 && hours + ":"}{minutes >= 10 ? minutes : "0" + minutes}:{seconds >= 10 ? seconds : "0" + seconds}
+                {displayHours > 0 && displayHours + ":"}
+                {displayMinutes >= 10 ? displayMinutes : "0" + displayMinutes}:
+                {displaySeconds >= 10 ? displaySeconds : "0" + displaySeconds}
             </div>
-            <div>{(selectedLog ? selectedLog.exercise.title : 
-           // exerciseLog ? exerciseLog.exercise.title : 
+            <div className="text-lg">{(selectedLog ? selectedLog.exercise.title : 
             "Starte eine Aufgabe!")}</div>
-            <div className="col-span-2 flex max-w-36 m-auto justify-evenly">
-                {/* Start/Stop Button */}
+            
+            <div className="col-span-2 flex max-w-36 m-auto justify-evenly text-sm space-x-8">
+                {/* Start/Pause/Weiter Button */}
                 {!takingTime ? (
+                    // Timer ist inaktiv und muss neu gestartet werden
                     selectedLog ?
-                        <Play color="green" size={48} onClick={() => {
-                            setTakingTime(selectedLog);
-                        }} className="cursor-pointer" />
+                        <Play 
+                            color="green" 
+                            size={48} 
+                            onClick={() => handleStartClick(selectedLog)} 
+                            className="cursor-pointer" 
+                        />
                         : <Play className="cursor-not-allowed" color="gray" size={48} />
                 ) : (
-                    <StopCircle color="red" size={48} onClick={() => setTakingTime(undefined)} className="cursor-pointer" />
+                    // Timer läuft ODER ist pausiert
+                    isRunning ? (
+                        // Läuft -> Zeige Pause-Button
+                        <Pause 
+                            color="orange" 
+                            size={48} 
+                            onClick={handlePauseClick} 
+                            className="cursor-pointer" 
+                        />
+                    ) : (
+                        // Pausiert -> Zeige Weiter-Button
+                        <Play 
+                            color="green" 
+                            size={48} 
+                            onClick={() => {
+                                // Weiter-Klick: setzt das Laufen fort
+                                setIsRunning(true);
+                                setCurrentRunStart(Date.now());
+                            }} 
+                            className="cursor-pointer" 
+                        />
+                    )
                 )}
 
-                {/* Abschluss-Button */}
+                {/* Finaler Abschluss-Button (Speichern und Stoppen) */}
                 {takingTime && (
-                    <CheckCircle color="green" size={48} className="ml-4 cursor-pointer" onClick={() => {
-                        setTakingTime(undefined);
-                        setStartTime(null);
-                        setLastUpdated(new Date());
-                    }} />
+                    <CheckCircle 
+                        color="green" 
+                        size={48} 
+                        className="ml-4 cursor-pointer" 
+                        onClick={handleStopAndSave}
+                    />
                 )}
-
+                
+                {/* ... Rest des Codes (Check, HelpCircle, Hints, Denied) ... */}
+                
+                            {/* Aufgabe speichern */}
                 {exerciseLog ?
                     exerciseLog.log ?
                         <CheckSquare size={48} />
@@ -157,6 +291,7 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
                     <HelpCircle color='gray' onClick={() => setDenied(true)} size={48} className="cursor-pointer ml-2" />
                 }
             </div>
+                {/* Hinweise anzeigen */}
             {hint &&
                 <div className='fixed top-1/3 left-0 w-full h-3/5 bg-green-700 text-white'>
                     <div className="h-full relative flex flex-col max-w-[500px] m-auto p-5 justify-center items-center overflow-y-auto">
@@ -168,123 +303,11 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
                 <div className='fixed top-1/3 left-0 w-full h-3/5 bg-stone-500 text-white'>
                     <div className="h-full relative flex flex-col max-w-[500px] m-auto p-5 justify-center items-center overflow-y-auto">
                         <X color="white" size={48} className="absolute top-3 right-3" onClick={() => setDenied(false)} />
-                        <div className="text-white text-lg whitespace-pre-wrap text-left">Learn at least one second to unlock a hint/solution.</div>
+                        <div className="text-white text-lg whitespace-pre-wrap text-left">Hier werden die Hinweise angegeben nach einer Minuter Lernzeit.</div>
                     </div>
                 </div>}
         </div>
     )
 }
 
-export default Timer 
-
-
-/*
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
-import { FullExerciseLog } from "../types/logs";
-import axios from "axios";
-import { Play, Square } from "react-feather";
-
-interface TimerProps {
-    takingTime: FullExerciseLog | undefined,
-    setTakingTime: Dispatch<SetStateAction<FullExerciseLog | undefined>>,
-    setQuestioning: Dispatch<SetStateAction<number>>,
-    sheet_id: number,
-    selectedLog: FullExerciseLog | undefined,
-    setLastUpdated: Dispatch<SetStateAction<Date>>,
-    totalDuration: number,
-    fullExerciseLogs: FullExerciseLog[],
-}
-
-const Timer = ({ takingTime, setTakingTime, setQuestioning, sheet_id, selectedLog, setLastUpdated, totalDuration, fullExerciseLogs }: TimerProps) => {
-    const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
-    const [duration, setDuration] = useState(0);
-    const [showTaskSelection, setShowTaskSelection] = useState(false);
-
-    useEffect(() => {
-        let interval: NodeJS.Timeout | undefined;
-        if (takingTime) {
-            interval = setInterval(() => {
-                setDuration(prev => prev + 1)
-            }, 1000)
-        }
-        return () => {
-            if (interval) clearInterval(interval)
-        }
-    }, [takingTime])
-
-
-    const stopTakingTime = async (log: FullExerciseLog, dur: number) => {
-        const data = {
-            start: log.logs[0]?.start_time || new Date(), // This needs to be tracked properly
-            end: new Date(),
-            duration: dur,
-            exercise_id: log.exercise_id
-        }
-
-        try {
-            await axios.post(rootURL + '/api/study_log/update', data);
-            setTakingTime(undefined);
-            setDuration(0);
-            setLastUpdated(new Date());
-
-        } catch (err) {
-            console.error('Error saving studyLog: ', err)
-        }
-    }
-
-    const handleStartClick = (log: FullExerciseLog) => {
-        setTakingTime(log);
-        setShowTaskSelection(false);
-    }
-
-    const formatTime = (seconds: number) => {
-        const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
-        const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
-        const s = (seconds % 60).toString().padStart(2, '0');
-        return `${h}:${m}:${s}`;
-    }
-
-    const currentDuration = takingTime ? duration : totalDuration;
-    const displayTime = formatTime(currentDuration);
-
-    return (
-        <div className="col-span-2 p-3 text-white bg-green-500 rounded-md shadow-lg flex justify-between items-center">
-            <div>
-                <p className="text-lg font-semibold">{takingTime ? `Timing: ${takingTime.exercise.title}` : "Total Time Spent"}</p>
-                <p className="text-4xl font-bold">{displayTime}</p>
-            </div>
-            <div className="relative">
-                {!takingTime ? (
-                    <button onClick={() => setShowTaskSelection(!showTaskSelection)} className="bg-white text-green-500 p-3 rounded-full shadow-md">
-                        <Play size={48} />
-                    </button>
-                ) : (
-                    <button onClick={() => stopTakingTime(takingTime, duration)} className="bg-white text-green-500 p-3 rounded-full shadow-md">
-                        <Square size={24} />
-                    </button>
-                )}
-                {showTaskSelection && (
-                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-xl z-10">
-                        <p className="p-2 text-sm text-gray-500">Start timer for:</p>
-                        {fullExerciseLogs.map(log => (
-                            <a
-                                key={log.exercise.id}
-                                href="#"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    handleStartClick(log);
-                                }}
-                                className="block px-4 py-2 text-sm text-gray-700 hover:bg-green-100"
-                            >
-                                {log.exercise.title}
-                            </a>
-                        ))}
-                    </div>
-                )}
-            </div>
-        </div>
-    )
-}
-
-export default Timer;
-*/
+export default Timer

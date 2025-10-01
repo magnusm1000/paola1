@@ -5,10 +5,10 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from '../components/ui/card';
+  } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import Link from 'next/link';
-import { ListChecks, ClipboardList } from 'lucide-react';
+import { ListChecks, ClipboardList, Clock10Icon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import TaskManager from '../components/taskmanager'; 
 
@@ -82,6 +82,7 @@ export function SurveyList() {
               </Button>
             </div>
           ))}
+          
           <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
             >
               <div className="flex items-center gap-4">
@@ -93,11 +94,27 @@ export function SurveyList() {
                 </div>
               </div>
 
-      <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
+            <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
                 <Link href={'/tasks'}>Eintragen</Link>
-              </Button>
+            </Button>
             </div>
-         
+
+            
+                   <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
+            >
+              <div className="flex items-center gap-4">
+                <div className="rounded-lg bg-primary/10 p-3">
+                  <Clock10Icon className="h-5 w-5 text-primary" />
+                </div>
+                <div className="flex-1 space-y-1 sm:hidden">
+                  <p className="font-medium">Lernzeit</p>
+                </div>
+              </div>
+
+            <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
+                <Link href={'/self_assessment/sheet/3'}>Eintragen</Link>
+            </Button>
+            </div>
         </div>
   );
 }

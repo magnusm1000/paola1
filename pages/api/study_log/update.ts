@@ -10,25 +10,35 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(405).json({ error: 'Method Not Allowed' });
     }
 
-    const { log_exercise_id,sheet_id, duration } = req.body;
-
-    if (typeof log_exercise_id !== 'number' || typeof duration !== 'number') {
+    const { exercise_id,sheet_id, duration } = req.body;
+    if (typeof exercise_id !== 'number' || typeof duration !== 'number') {
         return res.status(400).json({ error: "log_id and duration (in minutes) are required and must be numbers." });
     }
 
     let user: any = null;
-    try {
-       
-           const user = await getAuthenticatedUser(req);
-       
-    } catch (error) {
-        console.error("Authentication error:", error);
-        return res.status(500).json({ error: 'User authentication failed' });
+    
+try {
+    user = await getAuthenticatedUser(req);
+    
+    // 1. Sicherheit: Prüfen, ob der Benutzer überhaupt authentifiziert wurde.
+    if (!user || typeof user.id === 'undefined') {
+        console.error("Authentication error: User object is missing or invalid.");
+        // Antwortet mit 401 Unauthorized, anstatt einen 500 Server-Fehler zu werfen.
+        return res.status(401).json({ error: 'User authentication failed' });
     }
 
-    if (!user) {
-        return res.status(403).json({ error: "User not found" });
-    }
+    // 2. Extrahieren der User ID (Hier sollte 0 stehen, wenn der User 'Armin5e' ist)
+   // const studentId = user.id;
+
+  //  console.log("User auth ID:", studentId); // Sollte 0 ausgeben für Dev modus
+
+    // 3. Nun können Sie studentId sicher verwenden
+    // ... Rest der Logik (z.B. Datenbank-Update mit studentId) ...
+
+} catch (error) {
+    console.error("General error in study_log/update:", error);
+    return res.status(500).json({ error: 'Internal server error' });
+}
 
     const pool = getPool();
     let conn: any;
@@ -38,9 +48,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // await axios.post('/api/study_log/update', { log_id, duration });
         const durationInSeconds = duration * 60;
         // Aktualisiere Dauer und Endzeitpunkt (optional auch Startzeitpunkt)
+        console.log("USER:" ,user.id)
         const result = await conn.query(
             "UPDATE study_log SET duration = ?, start = NOW(), end = NOW() WHERE exercise_id = ? AND student_id = ?",
-            [durationInSeconds, log_exercise_id, user.id]
+            [durationInSeconds, exercise_id, user.id]
         );
        //  console.log("Update result: ", durationInSeconds, log_id, user.id,req.body);
         if (result.affectedRows === 1) {
@@ -51,7 +62,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             const createReq = {
                 ...req,
                 body: {
-                    exercise_id: log_exercise_id,
+                    exercise_id: exercise_id,
                     sheet_id: sheet_id, // Adjust if sheet_id is required
                     start: Date.now(),
                     end: Date.now(),

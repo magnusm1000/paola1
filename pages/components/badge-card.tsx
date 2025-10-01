@@ -15,7 +15,7 @@ import { Badge } from '../components/ui/badge';
 
 export function BadgeCard({ name }: { name: string }) {
   return (
-    <Card className="card-content">
+    <Card className="card-content border-0">
       <CardHeader>
         <div className="flex items-start gap-6">
           <Badge
@@ -24,7 +24,7 @@ export function BadgeCard({ name }: { name: string }) {
           >
 
             <Award className="h-10 w-10 text-primary gap-y-4" color='#ffff00' />
-            <ChefHat className="h-10 w-10 text-primary" color='#ffff00' />
+            <ChefHat className="h-10 w-10 text-primary" color='#1e109eff' />
           </Badge>
           <div className="grid space-y-4">
             <CardTitle className="text-left text-2xl font-headline">Aktuelle Meilensteine: </CardTitle>

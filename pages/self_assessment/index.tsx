@@ -100,12 +100,52 @@ export default function Home() {
   /*/
 // ToDo Text dynamisch anpassen AE /// Du hast schon {Math.floor(allTimeSeconds / 60)} Minuten gelernt.
   return (
-    <div className="mx-auto p-4 col-span-2">
+    <div className="min-h-screen flex flex-col justify-center items-center p-4">
       <Head>
         <title>Dashboard - Paola</title>
         <link rel="icon" href={rootURL + "/favicon.ico"} />
       </Head>
-         <div className="grid gap-5 grid-cols-2">
+           <div className="w-full max-w-5xl mx-auto"> 
+      <div className="flex flex-col gap-6 pt-20"> 
+         {/* ======================================================= */}
+                {/* 1. BUTTON-REIHE (Sheet/Weekly Overview Umschalter) */}
+                {/* ======================================================= */}
+                <div className="flex justify-center w-full">
+                    {/* Der aktuelle Text dient als Button, der zum jeweils anderen View wechselt */}
+                    {sheetView ? (
+                        <div 
+                            className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold" 
+                            onClick={() => setSheetView(false)}
+                        >
+                            Weekly Overview anzeigen
+                        </div>
+                    ) : (
+                        <div 
+                            className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold" 
+                            onClick={() => setSheetView(true)}
+                        >
+                            Sheet Overview anzeigen
+                        </div>
+                    )}
+                </div>
+
+                {/* ======================================================= */}
+                {/* 2. INHALT-REIHE (SheetOverview / Timeline Card) */}
+                {/* ======================================================= */}
+                <div className="card-content bg-white p-6 shadow-xl rounded-lg border border-gray-200">
+                    <h2 className="text-2xl font-bold text-gray-800 mb-4 text-center">
+                        {sheetView ? 'Sheet Overview' : 'Weekly Overview'}
+                    </h2>
+                    
+                    {/* Anzeige der gewählten Komponente */}
+                    {sheetView ? (
+                        <SheetOverview logs={logs} />
+                    ) : (
+                        <Timeline logs={logs} />
+                    )}
+                </div>
+                
+              </div>
                {/*    <div className="col-span-2 text-4xl text-center">
           Hallo, {personName}! 
         </div>
@@ -115,13 +155,13 @@ export default function Home() {
             <SheetDropdown currentSheetId={currentSheetId} />
         </div>
     )}*/}
-        {
+        {/*
           sheetView ?
             <><SheetOverview logs={logs}></SheetOverview>
-            <div className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold col-span-2" onClick={()=>setSheetView(false)}>Weekly Overview</div></> :
-            <><div className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold col-span-2" onClick={()=>setSheetView(true)}>Sheet Overview</div>
+            <div className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold " onClick={()=>setSheetView(false)}>Weekly Overview</div></> :
+            <><div className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold " onClick={()=>setSheetView(true)}>Sheet Overview</div>
             <Timeline logs={logs}></Timeline></>
-        }
+        */}
 {/* // Gamification and nicht nötige Buttons entfernt A
         <h2 className="text-xl font-bold text-center col-span-2">Gamifikation</h2>
         {/*TODO Dynamsiche Zielsetzung der Zeit
@@ -147,7 +187,7 @@ export default function Home() {
           </button>
         }
         */}
-        {logs[logs.length - 1] ? // Aktuell wird nur die letzte SheetId unterstützt
+        {/*logs[logs.length - 1] ? // Aktuell wird nur die letzte SheetId unterstützt
           <a className="btn " href={`${rootURL}/self_assessment/sheet/${logs[logs.length - 1].sheet_id}`}>Daten eintragen!</a> :
           <button 
             className="btn secondary disabled cursor-not-allowed" 
@@ -156,10 +196,10 @@ export default function Home() {
           >
             Daten eintragen!
           </button>
-        }
-        <a className="btn secondary" href={rootURL ? rootURL : "."}>Zurück</a>
+        */}
+        {/*<a className="btn secondary" href={rootURL ? rootURL : "."}>Zurück</a>*/}
           
-      </div>
+     
     
       {denied &&
                 <div className='fixed top-1/3 left-0 w-full h-3/5 bg-stone-500 text-white'>
@@ -168,7 +208,7 @@ export default function Home() {
                         <div className="text-white text-lg whitespace-pre-wrap text-left">{denied}</div>
                     </div>
                 </div>}
-                  
+              </div>     
     </div>
   )
 }

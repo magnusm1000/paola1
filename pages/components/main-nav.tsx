@@ -5,8 +5,10 @@ import {
   ClipboardList,
   Home,
   LayoutDashboard,
-  ListTodo,
+  ClockPlusIcon,
+  ListTodoIcon,
   PlusCircle,
+  ScanQrCodeIcon,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '../../utils/utils';
@@ -36,14 +38,15 @@ export function MainNav() {
     { href: '/', icon: Home, label: 'Home' },
     {
       href: '/survey',
-      icon: ListTodo,
+      icon: ListTodoIcon,
       label: 'Aufgaben',
       notification: hasNewTask,
       onClick: handleAufgabenClick,
     },
-    { href: '/input_qr', icon: PlusCircle, label: 'Eingabe' },
+    { href: '/input_qr', icon: ScanQrCodeIcon, label: 'Code Eingabe' },
     { href: '/tasks', icon: ClipboardList, label: 'offene Fragen' },
-    { href: '/self_assessment', icon: LayoutDashboard, label: 'Analytics' },
+    { href: '/self_assessment/sheet/3', icon: ClockPlusIcon, label: 'Lernzeit' }, //Lernzeit ToDo
+    { href: '/self_assessment', icon: LayoutDashboard, label: 'Analysen' },
   ];
 
   return (

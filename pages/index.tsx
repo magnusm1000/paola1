@@ -131,8 +131,6 @@ export default function Home() {
            <div className="h-4"></div>
           <BadgeCard name={name} />
         <div className="h-4"></div>
-
-
             <Card>
             <CardHeader>
                  <CardTitle className="col-span-3 text-2xl text-center gap-y-4">Aufgaben der aktuellen Woche!</CardTitle>
@@ -142,10 +140,8 @@ export default function Home() {
             </CardHeader>
             <CardContent className="grid gap-6">
               <SurveyList />
-              
- <div className="h-4"></div>
+            <div className="h-4"></div>
              </CardContent>
-                 
           </Card>
 
        {/*   <div className="h-4"></div>

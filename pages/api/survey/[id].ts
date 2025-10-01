@@ -37,7 +37,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       'SELECT question_json FROM survey_questions WHERE survey_id = ?',
       [surveyId]
     );
-console.log('SQL Query Result (Rows):', surveyRows, questionRows);
+//console.log('SQL Query Result (Rows):', surveyRows, questionRows);
 
 /*
         let questions;

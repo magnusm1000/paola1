@@ -2,7 +2,7 @@ import {Dispatch, FormEvent, SetStateAction, useEffect, useState } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { Exercise, Exercise_Sheet } from "../../../types/db";
-import { ChevronDown, Watch, Play, Pause, Square, ChevronUp, CheckSquare, Clock,Check } from 'react-feather'
+import { ChevronDown, Watch, Play, Pause, Square, ChevronUp, CheckSquare, Clock,Check, User,ThumbsDown,ThumbsUp } from 'react-feather'
 import Timer from "../../../utils/timer";
 import { GetServerSideProps, NextPage } from "next";
 import MoodBarometer from "../../../utils/moodBarometer";
@@ -13,7 +13,8 @@ import SheetDropdown from '../../components/SheetDropdown';
 //import { User } from '../../../types/db';
 //import getUser from '../../../helpers/getUser';
 import RatingBarometer from "../../../utils/ratingBarometer";
-import { Rat } from "lucide-react";
+import { PersonStanding, Rat } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/card';
 
 interface idProps {
   id: string
@@ -41,6 +42,23 @@ export const getServerSideProps: GetServerSideProps<idProps> = async (context) =
   const { id } = context.params as { id: string };
   return { props: { id } };
 }
+/** Konvertiert Sekunden in ein lesbares Format (z.B. 1h 5m) */
+const formatDuration = (totalSeconds: number): string => {
+    if (totalSeconds === 0) return '0m';
+    
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+
+    let parts: string[] = [];
+    if (h > 0) parts.push(`${h}h`);
+    if (m > 0) parts.push(`${m}m`);
+    // Sekunden nur anzeigen, wenn es keine Stunden oder Minuten gibt, 
+    // oder wenn es die einzige Einheit ist (für kürzere Zeiten)
+    if (s > 0 && h === 0 && m === 0) parts.push(`${s}s`); 
+
+    return parts.join(' ');
+};
 
 const Sheet: NextPage<idProps> = () => {
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
@@ -130,7 +148,7 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
         }
         const data = await response.json();
         if (data.fullExerciseLogs) {
-          setFullExerciseLogs(data.fullExerciseLogs);
+          setFullExerciseLogs(data.fullExerciseLogs); // <-- Aktualisiert die Hauptdaten
         }
       } catch (err) {
         console.error("Error fetching latest logs:", err);
@@ -142,7 +160,33 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
 
   const handleSaveTime = async (e: FormEvent, log: FullExerciseLog) => {
     e.preventDefault();
+ const durationInMinutes = parseInt(manualDuration, 10);
+    
+    // Hier ist nur der entscheidende try-Block:
+    try {
+      const endpoint = log.log ? "update" : "create";
+      
+      // NEU: Axios POST Call
+      await axios.post(`${rootURL}/api/study_log/${endpoint}`, {
+        // Stellen Sie sicher, dass Ihre API 60x Minuten erwartet,
+        // oder senden Sie die Minuten und lassen die API die Umrechnung machen.
+         // Hier senden wir die **Minuten** und gehen davon aus, 
+         // dass die API die Speicherung der Zeit korrekt handhabt.
+         // Passen Sie dies an Ihre Backend-Logik an.
+        duration: durationInMinutes, 
+        // ... andere Felder (exercise_id, log_id)
+      });
 
+      // 1. Schließe die Bearbeitung und setze den State zurück
+      setEditingLog(undefined);
+      setManualDuration('');
+
+      // 2. Trigger den Neu-Ladevorgang des Haupt-States
+      setLastUpdated(new Date()); 
+      
+    } catch (err) {
+      // ...
+    }
     const duration = parseInt(manualDuration, 10);
     if (isNaN(duration) || duration < 0) {
       alert("Please enter a valid duration.");
@@ -180,9 +224,12 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
       const endpoint = log.log ? "update" : "create";
       await axios.post(`${rootURL}/api/study_log/${endpoint}`, payload);
 
+         setEditingLog(undefined);   // Schließt das Bearbeitungsformular
+      setManualDuration('');    // **WICHTIG: Setzt das manuelle Feld zurück**
+
       setLastUpdated(new Date()); // Trigger re-fetch
       setEditingLog(undefined); // Close editing form
-      router.reload(); // Reload the page to reflect changes
+     // router.reload(); // Reload the page to reflect changes
     } catch (err) {
       console.error("Failed to save time:", err);
       const errorMessage = axios.isAxiosError(err)
@@ -197,20 +244,18 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
   }
 
   return (
-    <div className="relative">
+    <div className="min-h-screen flex flex-col justify-center items-center text-3xl font-bold p-4">
       <Head>
         <title>{sheet ? sheet.title : message}</title>
         <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/favicon.ico"} />
       </Head>
-
-      <div className="grid gap-5 grid-cols-2">
-        <div className="col-span-2 text-3xl font-bold text-center">
-         {/*  <p className="text-xl font-normal">track your learning...</p>
-                       <SheetDropdown currentSheetId={currentId} sheets={mySheets} /> * MySheets */}
-             {sheet ? sheet.title : message}
-        </div>
-
-        {sheet && <Timer 
+  <div className="w-full max-w-5xl mx-auto"> 
+      <div className="grid gap-5 grid-cols-3 pt-20">
+        <Card className="border-0">
+            <CardHeader>
+                <CardTitle className="w-full text-2xl text-center gap-y-4">Aktuelle Zeiterfassung für {sheet ? sheet.title : message}</CardTitle>
+              <CardDescription className="text-left gap-y-4">
+            {sheet && <Timer 
             takingTime={takingTime} 
             setTakingTime={setTakingTime} 
             setQuestioning={setQuestioning} 
@@ -220,29 +265,68 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
             totalDuration={totalSheetDuration}
             /*fullExerciseLogs={fullExerciseLogs}*/
           />}
-        {fullExerciseLogs.length > 0 ? <table className="col-span-2">
+            </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-6">
+              
+            <div className="h-4"></div>
+     
+
+        {fullExerciseLogs.length > 0 ? <table className="w-full text-base">
           <thead>
             <tr>
-              <th>Aufgabe</th>
-              <th>Mehr</th>
-              <th>Aktionen</th>
+              <th>Aktivität</th>
+              <th>Status</th>
+             
             </tr>
           </thead>
           <tbody>
-          {
-            fullExerciseLogs.map(log => {
+          {fullExerciseLogs.map(log => {
               return (<>
-                <tr className={`border-t-2 border-gray-200 ${selectedLog?.exercise.id === log.exercise.id ? 'bg-green-200' : 'hover:bg-gray-200'}`} key={log.exercise.id} onClick={() => setSelectedLog(log)}>
+                <tr className={`border-t-2 border-gray-200 ${selectedLog?.exercise.id === log.exercise.id ? 'bg-green-200' : 'hover:bg-gray-200'}`} key={log.exercise.id} onClick={() => {setSelectedLog(log);setSelectedExercise(log.exercise.id);} }>
                   <td className="p-2 text-lg">{log.exercise.title}</td>
-                  <td className="p-2">{log.exercise.id === selectedExercise ? <ChevronUp  color="green" onClick={() => setSelectedExercise(0)} /> : <ChevronDown color="green" onClick={() => setSelectedExercise(log.exercise.id)} />}</td>
-                  <td className="p-2 flex flex-row">
-                    <Clock />
-                    {takingTime?.exercise.id === log.exercise.id
+                  <td className="p-2">
+                      {log.exercise.id === selectedExercise 
+                          ? <ChevronUp color="green" onClick={(e) => { e.stopPropagation(); setSelectedExercise(0) }} /> 
+                          // Wenn nicht aufgeklappt, anzeigen, aber Klick soll ignoriert werden, da Klick auf TR alles öffnet.
+                          : <ChevronDown color="green" />} 
+                  </td><td className="p-2 flex flex-row items-center mr-4">
+                 <Clock className="mr-4"/>
+                    <User className="ml-4 mr-4"/>
+                    <ThumbsDown className="ml-4"/>
+                    <ThumbsUp/>
+
+                    {/*
+                                  const totalDurationInSeconds = (log.logs || []).reduce((acc, currentLog) => acc + currentLog.duration, 0);
+
+              // 2. Bestimme die Farbe basierend auf den Log-Einträgen und der Dauer
+              let clockColor = 'gray'; // Standard: Grau (keine Zeit)
+              let logStatusIcon: React.ReactNode = <></>;
+              
+              // Wenn Zeit erfasst wurde (über Timer ODER manuell)
+              if (totalDurationInSeconds > 0) {
+                  // Wir nehmen an: Jede erfasste Zeit (egal ob manuell oder Timer) macht die Clock grün
+                  clockColor = 'green'; 
+              } 
+              // Erweiterte Logik für GELB (wenn nur ein Log-Eintrag ohne Dauer vorhanden wäre):
+              // else if (log.log) { // z.B. wenn nur Selbsteinschätzung gespeichert ist, aber keine Zeit
+              //     clockColor = 'amber';
+              // }
+              
+              // Status-Icon (Haken/Quadrat) basierend auf der Selbsteinschätzung (log.log)
+              if (log.log) {
+                  logStatusIcon = <CheckSquare className="ml-4" color="green" />;
+              } else {
+                  logStatusIcon = <Check onClick={() => setQuestioning(log.exercise.id)} color="gray" className="ml-4 cursor-pointer" />;
+              }
+              
+                    
+                    takingTime?.exercise.id === log.exercise.id
                       ? <Pause color='green' fill="green" onClick={() => setTakingTime(undefined)} />
                       : takingTime
                         ? <button title="stop / pause other exercise first" disabled><Play color="gray" fill="gray" className="cursor-not-allowed" /></button>
                         : <Play color="green" fill="green" onClick={() => setTakingTime(log)} />
-                    }
+                    /*}
                     {/*
                       <RatingBarometer exerciseID={questioning} endAction={(newRating) => {
               setQuestioning(0);
@@ -260,7 +344,7 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
                     <tr>
                         <td colSpan={3} className="p-4 bg-gray-50">
                             {/* Mood Line */}
-                            <div className="flex justify-between items-center mb-3">
+                            <div className="flex justify-between items-center text-sm">
                                 <span>
                                     {log.log && log.log.answers && log.log.answers.mood
                                         ? `Selbsteinschätzung: ${log.log.answers.mood.name}`
@@ -276,7 +360,7 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
 
                             {/* Time Line */}
                             {editingLog?.exercise.id === log.exercise.id ? (
-                                <form className="flex items-center" onSubmit={(e) => handleSaveTime(e, log)}>
+                                <form className="flex items-center text-sm" onSubmit={(e) => handleSaveTime(e, log)}>
                                     <input
                                         type="number"
                                         value={manualDuration}
@@ -289,9 +373,10 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
                                     <button type="button" className="btn secondary ml-2" onClick={() => setEditingLog(undefined)}>Abbruch</button>
                                 </form>
                             ) : (
-                                <div className="flex justify-between items-center">
+                                <div className="flex justify-between items-center text-sm">
                                     <span>
                                         {`benötigte Zeit: ${Math.round((log.logs || []).reduce((acc, currentLog) => acc + currentLog.duration, 0) / 60)} minutes`}
+                                      {/*`benötigte Zeit: ${formatDuration(totalDurationInSeconds)}`*/} 
                                     </span>
                                     <button onClick={() => {
                                         setEditingLog(log);
@@ -310,11 +395,13 @@ const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
           }
           </tbody>
         </table> : <p className="col-span-2">No exercises yet.</p>}
-        <a className="btn" href={rootURL + "/self_assessment"}>Dashboard</a>
-       {/* <a className="btn secondary cursor-not-allowed" href="https://moodle.lmu.de/" target="_blank">Hand in Solution</a> */}{/* ggf. Link auf GATE sezten */}
-        <a className="btn secondary" onClick={() => window.history.back()}>Back</a> 
+        {/* <a className="btn" href={rootURL + "/self_assessment"}>Dashboard</a>
+       <a className="btn secondary cursor-not-allowed" href="https://moodle.lmu.de/" target="_blank">Hand in Solution</a> */}{/* ggf. Link auf GATE sezten 
+        <a className="btn secondary" onClick={() => window.history.back()}>Back</a> */}
          <SheetDropdown currentSheetId={Number(router.query.id)} sheets={sheets} />
-   
+           </CardContent>
+          </Card>
+      </div>
       </div>
       {questioning ?
         <div className='fixed top-0 left-0 w-full h-full bg-green-700 text-white'>
