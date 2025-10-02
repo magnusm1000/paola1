@@ -30,19 +30,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         );
 
         // Debugging: Protokollieren Sie das Ergebnis
-        // console.log('SQL Query Result (Rows):', rows);
+       // console.log('SQL Query Result (Rows):', rows);
 
         let questions;
         if (Array.isArray(rows)) {
             // Dies ist der Normalfall, wenn die Abfrage ein Array zurückgibt
             questions = rows.map((row: any) => row.question_json);
-            console.log(`Es wurden ${questions.length} Fragen gefunden in Nummer${surveyId}.`);
+            console.log(`Es wurden ${questions.length} Fragen gefunden in Nummer ${surveyId}.`);
         } else {
             // Dies ist der Fall, wenn nur eine Zeile zurückgegeben wird (ein einzelnes Objekt)
             // Wir erstellen ein Array mit diesem einen Objekt, um .map() zu ermöglichen
             questions = [rows].map((row: any) => row.question_json);
             console.log(`Es wurde nur ${questions.length} Fragen gefunden.`);
-
+          
         }
 
         const surveyPages = questions.map((question: any, index: number) => ({

@@ -32,6 +32,7 @@ function SurveyPage() {
       setLoading(true);
       try {
         const res = await fetch(`/api/survey/${surveyId}`);
+        console.log("Test", surveyId )
         if (!res.ok) throw new Error('Umfrage konnte nicht geladen werden');
         const data: SurveyData = await res.json();
 
