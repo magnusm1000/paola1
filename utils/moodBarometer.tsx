@@ -5,7 +5,7 @@ import { X } from 'react-feather';
 
 // Mood barometer - ToDo... erneuter Zugriff ermöglichen!
 // Mood = Selbsteinschätzung
-// Daumenbewertung eintragen/anzeigen
+// Daumenbewertung eintragen/anzeigen -> Rating (w)
 import { Check, ThumbsUp, ThumbsDown, Minus } from 'lucide-react';
 
 interface MoodBarometerProps {

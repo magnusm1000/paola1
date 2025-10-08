@@ -36,13 +36,7 @@ export function MainNav() {
 
   const navItems = [
     { href: '/', icon: Home, label: 'Home' },
-    {
-      href: '/survey',
-      icon: ListTodoIcon,
-      label: 'Aufgaben',
-      notification: hasNewTask,
-      onClick: handleAufgabenClick,
-    },
+    //{ href: '/survey',  icon: ListTodoIcon,  label: 'Aufgaben',  notification: hasNewTask, onClick: handleAufgabenClick,    },
     { href: '/input_qr', icon: ScanQrCodeIcon, label: 'Code Eingabe' },
     { href: '/tasks', icon: ClipboardList, label: 'offene Fragen' },
     { href: '/self_assessment/sheet/3', icon: ClockPlusIcon, label: 'Lernzeit' }, //Lernzeit ToDo
@@ -56,7 +50,7 @@ export function MainNav() {
           <Link
             key={item.href}
             href={item.href}
-            onClick={item.onClick}
+           // onClick={item.onClick}
             className={cn(
               'relative flex flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-primary',
               pathname === item.href && 'text-primary'
@@ -64,7 +58,8 @@ export function MainNav() {
           >
             <item.icon className="h-6 w-6" />
             <span className="text-xs font-medium">{item.label}</span>
-            {item.notification && (
+            {//item.notification && 
+            (
               <span className="absolute top-1 right-1 flex h-3 w-3">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-primary/80"></span>

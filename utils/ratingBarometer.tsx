@@ -98,7 +98,7 @@ const RatingBarometer = ({ exerciseID, endAction }: RatingBarometerProps) => {
 
       <form className="col-span-2 grid grid-cols-1 gap-5" onSubmit={handleSubmit}>
         <p className="col-span-2 text-center text-3xl text-white">
-          How would you rate your performance on this exercise?
+          Wie schwer ist Ihnen die Aktivität gefallen?
         </p>
 
         {/* Rating Control */}
@@ -108,7 +108,7 @@ const RatingBarometer = ({ exerciseID, endAction }: RatingBarometerProps) => {
           className="col-span-2 bg-green-200 text-green-700 text-lg"
           rows={5}
           name="comment"
-          placeholder="write down your thoughts ... if you like!"
+          placeholder="Ergänzen Sie Details..."
           value={thoughts}
           onChange={(e) => {
             setThoughts(e.target.value);

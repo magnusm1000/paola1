@@ -37,7 +37,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       'SELECT question_json FROM survey_questions WHERE survey_id = ?',
       [surveyId]
     );
-//console.log('SQL Query Result (Rows):', surveyRows, questionRows);
+// console.log('SQL Query Result (Rows):', surveyRows, questionRows);
 
 /*
         let questions;
@@ -71,9 +71,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     
     // console.log("Fetched questions:", questionRows);
     const questions = Array.isArray(questionRows)
-      ? questionRows.map((row: any) => row.question_json)
+          ? questionRows.map((row: any) => row.question_json)
       : [];
-
     return res.status(200).json({
       ...surveyRows,
       question_json: questions,

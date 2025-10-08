@@ -23,7 +23,7 @@ function SurveyPage() {
 
   const [surveyModel, setSurveyModel] = useState<Model | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isSurveyComponentValid, setIsSurveyComponentValid] = useState(false);
+  const [isSurveyComponentValid, setIsSurveyComponentValid] = useState(true);
 
   useEffect(() => {
     if (!surveyId || !isSurveyComponentValid) return;
@@ -32,26 +32,42 @@ function SurveyPage() {
       setLoading(true);
       try {
         const res = await fetch(`/api/survey/${surveyId}`);
-        console.log("Test", surveyId )
+
         if (!res.ok) throw new Error('Umfrage konnte nicht geladen werden');
         const data: SurveyData = await res.json();
+const parsedQuestions = data.question_json
+    ?.map(qString => {
+        try {
+            // WICHTIG: Den JSON-String in ein Objekt parsen
+            return JSON.parse(qString);
+        } catch (e) {
+            console.error('Fehler beim Parsen einer Frage-JSON:', qString, e);
+            return null; // Ungültige Fragen ignorieren
+        }
+    })
+    .filter(q => q !== null); // Ungültige oder leere Einträge entfernen
 
-        const surveyJSON = {
-          title: data.survey_name,
-          description: data.description ?? '',
-          pages: data.question_json?.map((q, idx) => ({
-            name: `page${idx + 1}`,
-            elements: data.question_json[idx] ? [data.question_json[idx]] : [],
-          })) ?? [],
-          showQuestionNumbers: 'off',
-          pageNextText: 'Weiter',
-          pagePrevText: 'Zurück',
-          completeText: 'Umfrage abschließen',
-        };
+// NEUER SCHRITT 2: Die Seitenstruktur erstellen
+// Wir verwenden map über das *geparste* Array, und jede geparste Frage bekommt eine eigene Seite
+const surveyJSON = {
+    title: data.survey_name,
+    description: data.description ?? '',
+    // Jede Frage in parsedQuestions wird eine eigene Seite.
+    pages: parsedQuestions?.map((questionObject, idx) => ({
+        name: `page${idx + 1}`,
+        elements: [questionObject], // Das geparste Objekt als Element der Seite
+    })) ?? [],
+    
+    // ... restliche Einstellungen bleiben gleich
+    showQuestionNumbers: 'off',
+    pageNextText: 'Weiter',
+    pagePrevText: 'Zurück',
+    completeText: 'Umfrage abschließen',
+};
 
         const model = new Model(surveyJSON);
         setSurveyModel(model);
-      } catch (error) {
+        } catch (error) {
         console.error('Fehler beim Laden der Umfrage:', error);
         setSurveyModel(null);
       } finally {
@@ -61,7 +77,6 @@ function SurveyPage() {
 
     fetchSurvey();
   }, [surveyId, isSurveyComponentValid]);
-
   const handleSurveyComplete = useCallback(
     async (sender: any) => {
       console.log('Survey results:', sender.data);
@@ -93,7 +108,8 @@ function SurveyPage() {
   }, [surveyModel, handleSurveyComplete]);
 
   // Erst SurveyComponent zur Validierung anzeigen
-  if (!isSurveyComponentValid) {
+  if (!isSurveyComponentValid)
+    {
     return (
       <Layout>
         <div className="mt-6">

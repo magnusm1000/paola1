@@ -1,3 +1,4 @@
+import { NextApiRequest } from 'next'; 
 import { User } from '../../../types/db';
 import { getPool } from '../../../utils/db';
 
@@ -49,7 +50,16 @@ async function createUser(ssoLogin: string): Promise<User | null>{
     return null
 }
 
-async function getUser(ssoLogin: string) {
+async function getUser(req: NextApiRequest): Promise<User | null> {
+    
+    // Annahme: Die SSO-Information wird über einen Cookie übergeben
+    const ssoLogin = req.cookies.sso_token; 
+    
+    if (!ssoLogin) {
+        // console.log("ERROR: sso_token cookie missing");
+        return null;
+    }
+    
     let user = await getUserBySSO(ssoLogin);
 
     if (!user) {
@@ -57,7 +67,6 @@ async function getUser(ssoLogin: string) {
     }
 
     return user
-
 }
 
-export default getUser
+export default getUser; 

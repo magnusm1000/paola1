@@ -140,11 +140,36 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
         }
 
         // Cleanup: Intervall immer beenden
-        return () => interval && clearInterval(interval);
+         return () => interval && clearInterval(interval);
 
-    }, [takingTime, isRunning, currentRunStart, elapsedTime, exerciseLog]); // Dependencies angepasst!
+    }, [takingTime, isRunning, currentRunStart, elapsedTime, exerciseLog, logTime]); // logTime als dependency hinzugefügt
 
+    
+// ######################################################################
+// NEUE LOGIK: SEITE SCHLIESSEN/VERLASSEN ALERT
+// ######################################################################
+    
+    // Zeile 137: Start des neuen useEffect
+    useEffect(() => {
+        // Die Funktion, die ausgeführt wird, wenn der Benutzer versucht, die Seite zu verlassen
+        const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+            // Das Setzen von event.returnValue ist notwendig, um den Dialog auszulösen.
+            // Die meisten modernen Browser zeigen eine generische, nicht anpassbare Meldung an.
+            event.returnValue = 'Der Timer läuft noch! Möchten Sie die Zeitmessung wirklich beenden? Ungespeicherte Zeit kann verloren gehen.';
+        };
 
+        // Fügen Sie den Event-Listener nur hinzu, wenn der Timer läuft
+        if (isRunning) {
+            window.addEventListener('beforeunload', handleBeforeUnload);
+        }
+
+        // Cleanup-Funktion: Entfernt den Listener, wenn isRunning auf false gesetzt wird
+        // oder die Komponente unmounted wird.
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
+    }, [isRunning]); // Abhängigkeit von isRunning
+    
     // Hilfsfunktion zum Starten oder Wiederaufnehmen
     const handleStartClick = (log: FullExerciseLog) => {
         setTakingTime(log);

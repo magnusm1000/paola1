@@ -362,7 +362,7 @@ const Sheet: NextPage<idProps> = () => {
       </div>
       {questioning ? (
         <div className='fixed top-0 left-0 w-full h-full bg-green-700 text-white'>
-          <RatingBarometer 
+          <MoodBarometer 
             exerciseID={questioning} 
             endAction={(newRating) => {
               setQuestioning(0);
