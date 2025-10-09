@@ -117,14 +117,14 @@ export default function Home() {
                             className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold" 
                             onClick={() => setSheetView(false)}
                         >
-                            Weekly Overview anzeigen
+                            Wöchentliche Übersicht anzeigen
                         </div>
                     ) : (
                         <div 
                             className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold" 
                             onClick={() => setSheetView(true)}
                         >
-                            Sheet Overview anzeigen
+                            Aufgaben Übersicht anzeigen
                         </div>
                     )}
                 </div>
@@ -134,7 +134,7 @@ export default function Home() {
                 {/* ======================================================= */}
                 <div className="card-content bg-white p-6 shadow-xl rounded-lg border border-gray-200">
                     <h2 className="text-2xl font-bold text-gray-800 mb-4 text-center">
-                        {sheetView ? 'Sheet Overview' : 'Weekly Overview'}
+                        {sheetView ? 'Aufgaben Übersicht' : 'Wöchentliche Übersicht'}
                     </h2>
                     
                     {/* Anzeige der gewählten Komponente */}

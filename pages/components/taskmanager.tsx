@@ -2,33 +2,61 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Button } from '../components/ui/button';
-import { ChevronDown, ChevronUp } from 'lucide-react'; // Beispiel-Icons
+import { ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
+import { Input } from '../components/ui/input';
+
+// --- Interfaces ---
 
 interface Task {
     id: number;
     text: string;
     completed: boolean;
-    created_at: string; // Neu: Muss von der DB kommen
+    created_at: string;
 }
+
+interface NewTaskResponse extends Task {}
+
+// --- TaskManager Komponente ---
 
 const TaskManager: React.FC = () => {
     const [tasks, setTasks] = useState<Task[]>([]);
     const [newTaskText, setNewTaskText] = useState('');
     const [loading, setLoading] = useState(true);
-    const [showOldTasks, setShowOldTasks] = useState(true);
+    const [isAdding, setIsAdding] = useState(false);
+    const [showOldTasks, setShowOldTasks] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-    // --- API Kommunikation ---
+    // --- API Kommunikation: Lesen ---
 
     const fetchTasks = useCallback(async () => {
         setLoading(true);
+        setError(null);
         try {
-            const res = await fetch('/api/tasks');
-            if (!res.ok) throw new Error('Fehler beim Laden der Tasks');
-            const data: Task[] = await res.json();
-            setTasks(data);
+            const res = await fetch('/api/tasks', { credentials: 'include' }); 
+            
+            if (!res.ok) {
+                const errData = await res.json();
+                throw new Error(errData.message || `Fehler beim Laden der Tasks: ${res.statusText}`);
+            }
+            const data = await res.json();
+            
+            if (Array.isArray(data)) {
+                // Sortierung: unvollständige zuerst, dann nach Erstellungsdatum (neueste zuerst)
+                const sortedData = data.sort((a, b) => {
+                    if (a.completed === b.completed) {
+                        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+                    }
+                    return a.completed ? 1 : -1;
+                });
+                setTasks(sortedData);
+            } else {
+                console.error("API did not return an array:", data);
+                setTasks([]); 
+            }
         } catch (error) {
-            console.error(error);
-            // Optional: Zeige Fehlermeldung
+            console.error("Fehler beim Laden der Tasks:", error);
+            setError(error instanceof Error ? error.message : "Unbekannter Fehler beim Laden.");
+            setTasks([]); 
         } finally {
             setLoading(false);
         }
@@ -38,71 +66,122 @@ const TaskManager: React.FC = () => {
         fetchTasks();
     }, [fetchTasks]);
 
-    const addTask = async () => {
-        if (newTaskText.trim()) {
-            try {
-                const res = await fetch('/api/tasks', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: newTaskText.trim() }),
-                });
+    // --- API Kommunikation: Task hinzufügen (Optimistisch) ---
 
-                if (!res.ok) throw new Error('Task konnte nicht gespeichert werden');
-                const newTaskFromDb: Task = await res.json();
-                
-                // Füge den neuen Task (inkl. der DB-ID und created_at) vorne ein
-                setTasks([newTaskFromDb, ...tasks]); 
-                setNewTaskText('');
-            } catch (error) {
-                console.error(error);
+    const addTask = useCallback(async () => {
+        const trimmedText = newTaskText.trim();
+        if (!trimmedText) return;
+
+        setIsAdding(true);
+        setError(null);
+
+        try {
+            const res = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: trimmedText }),
+            });
+
+            if (!res.ok) {
+                const errData = await res.json();
+                throw new Error(errData.message || 'Task konnte nicht gespeichert werden');
             }
+            
+            // OPTIMISTISCHES UPDATE: Den neuen Task direkt in den State einfügen
+            const newTask: NewTaskResponse = await res.json();
+            
+            const createdTask: Task = {
+                ...newTask,
+                created_at: newTask.created_at || new Date().toISOString(),
+                completed: newTask.completed || false,
+            };
+            
+            setTasks(prevTasks => [createdTask, ...prevTasks]);
+            setNewTaskText(''); 
+
+        } catch (error) {
+            console.error(error);
+            setError(error instanceof Error ? error.message : "Fehler beim Hinzufügen des Tasks.");
+        } finally {
+            setIsAdding(false);
         }
-    };
+    }, [newTaskText]);
+
+    // --- API Kommunikation: Status ändern ---
 
     const toggleTaskCompletion = async (id: number, completed: boolean) => {
+        setError(null);
         try {
             const newCompletedStatus = !completed;
+            
+            // **ÄNDERUNG: Lokales (optimistisches) Update & NEU-SORTIEREN**
+            setTasks(prevTasks => {
+                const updatedTasks = prevTasks.map(task =>
+                    task.id === id ? { ...task, completed: newCompletedStatus } : task
+                );
+                
+                // Erneute Sortierung, um den erledigten Task nach unten zu verschieben
+                return updatedTasks.sort((a, b) => {
+                    if (a.completed === b.completed) {
+                        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+                    }
+                    // uncompleted Tasks (-1) kommen vor completed Tasks (1)
+                    return a.completed ? 1 : -1; 
+                });
+            });
+
             const res = await fetch('/api/tasks', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id, completed: newCompletedStatus }),
             });
 
-            if (res.ok) {
-                // Update den lokalen State nur bei Erfolg
-                setTasks(tasks.map(task =>
-                    task.id === id ? { ...task, completed: newCompletedStatus } : task
+            if (!res.ok) {
+                // Bei Fehler: Rollback des lokalen States (und somit auch der Sortierung)
+                setTasks(prevTasks => prevTasks.map(task =>
+                    task.id === id ? { ...task, completed: completed } : task
                 ));
-            } else {
                 throw new Error('Update fehlgeschlagen');
             }
+            
         } catch (error) {
             console.error(error);
+            setError(error instanceof Error ? error.message : "Fehler beim Status-Update.");
         }
     };
 
+    // --- API Kommunikation: Löschen ---
+    
     const deleteTask = async (id: number) => {
+        setError(null);
+        // Lokales (optimistisches) Update vor dem API-Aufruf
+        const originalTasks = tasks;
+        setTasks(prevTasks => prevTasks.filter(task => task.id !== id));
+        
         try {
             const res = await fetch('/api/tasks', {
-                method: 'DELETE', // Führt ein Soft-Delete im Backend durch
+                method: 'DELETE', 
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id }),
             });
 
-            if (res.ok) {
-                // Entferne den Task aus der UI
-                setTasks(tasks.filter(task => task.id !== id));
-            } else {
+            if (!res.ok) {
+                // Bei Fehler: Rollback des lokalen States
+                setTasks(originalTasks);
                 throw new Error('Löschen fehlgeschlagen');
             }
+            
         } catch (error) {
             console.error(error);
+            setError(error instanceof Error ? error.message : "Fehler beim Löschen.");
         }
     };
 
     // --- Filter-Logik (Älter als 7 Tage) ---
 
     const { currentTasks, oldTasks } = useMemo(() => {
+        if (!Array.isArray(tasks)) return { currentTasks: [], oldTasks: [] }; 
+        
         const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
         
         const current = tasks.filter(task => new Date(task.created_at).getTime() > oneWeekAgo);
@@ -111,103 +190,130 @@ const TaskManager: React.FC = () => {
         return { currentTasks: current, oldTasks: old };
     }, [tasks]);
 
-    if (loading) return <div className="p-4">Tasks werden geladen...</div>;
-
     // --- Rendering ---
     
+    if (loading && tasks.length === 0) return <div className="p-4 flex items-center justify-center"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Tasks werden geladen...</div>;
+
     return (
         <div className="container w-full flex-col">
-            <h2 className="text-lg font-semibold md:text-xl">Offene Fragen / unklare Themen</h2>
-            <div className="h-4"></div>
+            <h2 className="text-2xl font-bold mb-4">Aufgaben & Offene Themen</h2>
+            
+            {/* Fehleranzeige */}
+            {error && (
+                <div className="p-3 mb-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+                    Fehler: {error}
+                </div>
+            )}
 
-            <div className="add-task-section flex gap-4 p-4 sm:p-6 md:p-8 border rounded-lg mb-4 bg-gray-50 dark:bg-gray-800">
-                <input
+            {/* Eingabebereich */}
+            <div className="add-task-section flex gap-3 p-4 border rounded-lg mb-6 bg-white dark:bg-gray-800 shadow-md">
+                <Input
                     type="text"
                     value={newTaskText}
                     onChange={(e) => setNewTaskText(e.target.value)}
-                    placeholder="Frage/Thema,..."
+                    placeholder="Neue Frage oder Thema hinzufügen..."
                     onKeyDown={(e) => e.key === 'Enter' && addTask()}
-                    className="border px-2 py-1 flex-1 rounded-md"
+                    className="flex-1"
+                    disabled={isAdding}
                 />
-                <Button onClick={addTask} disabled={!newTaskText.trim()} variant="default" size="sm">
-                    Hinzufügen
+                <Button 
+                    onClick={addTask} 
+                    disabled={!newTaskText.trim() || isAdding} 
+                    variant="default" 
+                    size="sm"
+                >
+                    {isAdding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Hinzufügen'}
                 </Button>
             </div>
 
             <div className="task-list-section">
-                {currentTasks.length === 0 && oldTasks.length === 0 ? (
-                    <p className="p-4 text-center text-gray-500">Ergänze offene Fragen!</p>
-                ) : (
-                    <ul className="task-list space-y-2">
-                        {/* 1. Aktuelle Tasks (letzte 7 Tage) */}
-                        {currentTasks.map(task => (
-                            <li key={task.id} className="flex items-center justify-between border p-3 rounded bg-white dark:bg-gray-900 shadow-sm">
+                {/* 1. Aktuelle Tasks (letzte 7 Tage) */}
+                <h3 className="text-xl font-semibold mb-3">Aktuell offene Themen ({currentTasks.length})</h3>
+                <a className="text-xs mb-3">Verstandene Themen bitte abhaken </a>
+                <ul className="task-list space-y-3">
+                    {currentTasks.length === 0 && oldTasks.length === 0 && !loading ? (
+                        <p className="p-4 text-center text-gray-500 bg-gray-50 rounded-lg">Ergänze offene Fragen/Themen!</p>
+                    ) : (
+                        currentTasks.map(task => (
+                            // **ÄNDERUNG: Hintergrund und Opacity für erledigte Tasks hinzufügen**
+                            <li 
+                                key={task.id} 
+                                className={`flex items-center justify-between border p-4 rounded-lg shadow-sm transition duration-150 ease-in-out hover:shadow-md ${task.completed ? 'bg-gray-50 dark:bg-gray-800 opacity-70' : 'bg-white dark:bg-gray-900'}`}
+                            >
                                 <div className="flex items-center gap-3 flex-1 min-w-0">
                                     <input
                                         type="checkbox"
                                         checked={task.completed}
                                         onChange={() => toggleTaskCompletion(task.id, task.completed)}
-                                        className="h-4 w-4 text-blue-600 border-gray-300 rounded"
+                                        className="h-5 w-5 text-blue-600 border-gray-500 rounded focus:ring-blue-500 cursor-pointer"
                                     />
+                                    {/* **ÄNDERUNG: line-through und Textfarbe für erledigten Text** */}
                                     <span 
-                                        className={`truncate ${task.completed ? 'line-through text-gray-500' : 'text-gray-900 dark:text-gray-100'}`}
+                                        className={`truncate text-base flex-1 ${task.completed ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100'}`}
                                         title={task.text}
                                     >
                                         {task.text}
                                     </span>
-                                    <span className="text-xs text-gray-400 whitespace-nowrap hidden sm:inline">
+                                    <span className="text-xs text-gray-400 whitespace-nowrap hidden md:inline">
                                         (Erstellt: {new Date(task.created_at).toLocaleDateString()})
                                     </span>
                                 </div>
-                                <Button onClick={() => deleteTask(task.id)} variant="destructive" size="sm" className="ml-4 flex-shrink-0">
-                                    Löschen
+                                <Button onClick={() => deleteTask(task.id)} variant="ghost" size="icon" className="ml-4 flex-shrink-0 text-red-500 hover:bg-red-50">
+                                    <span className="sr-only">Löschen</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trash-2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
                                 </Button>
                             </li>
-                        ))}
-                        
-                        {/* 2. Ältere Tasks (Dropdown/Ausblendbar) */}
-                        {oldTasks.length > 0 && (
-                            <div className="mt-4 border-t pt-4">
-                                <Button 
-                                    onClick={() => setShowOldTasks(!showOldTasks)} 
-                                    variant="ghost" 
-                                    className="w-full justify-start text-sm text-blue-600 dark:text-blue-400"
-                                >
-                                    {showOldTasks ? <ChevronUp className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
-                                    Ältere Fragen/Themen ({oldTasks.length})
-                                </Button>
+                        ))
+                    )}
+                </ul>
+                
+                {/* 2. Ältere Tasks (Dropdown/Ausblendbar) */}
+                {oldTasks.length > 0 && (
+                    <div className="mt-8 border-t pt-4">
+                        <Button 
+                            onClick={() => setShowOldTasks(!showOldTasks)} 
+                            variant="link" 
+                            className="w-full justify-start text-sm text-blue-600 dark:text-blue-400 p-0"
+                        >
+                            {showOldTasks ? <ChevronUp className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
+                            Ältere Themen/Archiv ({oldTasks.length})
+                        </Button>
 
-                                {showOldTasks && (
-                                    <ul className="task-list space-y-2 mt-2">
-                                        {oldTasks.map(task => (
-                                            <li key={task.id} className="flex items-center justify-between border p-3 rounded bg-gray-100 dark:bg-gray-700 shadow-sm opacity-75">
-                                                <div className="flex items-center gap-3 flex-1 min-w-0">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={task.completed}
-                                                        onChange={() => toggleTaskCompletion(task.id, task.completed)}
-                                                        className="h-4 w-4 text-blue-600 border-gray-300 rounded"
-                                                    />
-                                                    <span 
-                                                        className={`truncate text-sm ${task.completed ? 'line-through text-gray-500' : 'text-gray-700 dark:text-gray-300'}`}
-                                                        title={task.text}
-                                                    >
-                                                        {task.text}
-                                                    </span>
-                                                    <span className="text-xs text-gray-400 whitespace-nowrap hidden sm:inline">
-                                                        (Erstellt: {new Date(task.created_at).toLocaleDateString()})
-                                                    </span>
-                                                </div>
-                                                <Button onClick={() => deleteTask(task.id)} variant="destructive" size="sm" className="ml-4 flex-shrink-0">
-                                                    Löschen
-                                                </Button>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </div>
+                        {showOldTasks && (
+                            <ul className="task-list space-y-3 mt-4">
+                                {oldTasks.map(task => (
+                                    // **ÄNDERUNG: Hintergrund und Opacity für erledigte Tasks hinzufügen**
+                                    <li 
+                                        key={task.id} 
+                                        className={`flex items-center justify-between border p-4 rounded-lg shadow-inner opacity-80 ${task.completed ? 'bg-gray-200 dark:bg-gray-600 opacity-60' : 'bg-gray-100 dark:bg-gray-700'}`}
+                                    >
+                                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                                            <input
+                                                type="checkbox"
+                                                checked={task.completed}
+                                                onChange={() => toggleTaskCompletion(task.id, task.completed)}
+                                                className="h-4 w-4 text-blue-600 border-gray-300 rounded cursor-pointer"
+                                            />
+                                            {/* **ÄNDERUNG: line-through und Textfarbe für erledigten Text** */}
+                                            <span 
+                                                className={`truncate text-sm flex-1 ${task.completed ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}
+                                                title={task.text}
+                                            >
+                                                {task.text}
+                                            </span>
+                                            <span className="text-xs text-gray-400 whitespace-nowrap hidden md:inline">
+                                                (Erstellt: {new Date(task.created_at).toLocaleDateString()})
+                                            </span>
+                                        </div>
+                                        <Button onClick={() => deleteTask(task.id)} variant="ghost" size="icon" className="ml-4 flex-shrink-0 text-red-400 hover:bg-red-50">
+                                            <span className="sr-only">Löschen</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trash-2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
                         )}
-                    </ul>
+                    </div>
                 )}
             </div>
         </div>

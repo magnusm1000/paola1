@@ -197,8 +197,8 @@ export default function Home() {
         {
           sheetView ?
             <><SheetOverview logs={logs} fullExerciseLogs={fullExerciseLogs}></SheetOverview>
-            <div className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold col-span-2" onClick={()=>setSheetView(false)}>Weekly Overview</div></> :
-            <><div className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold col-span-2" onClick={()=>setSheetView(true)}>Sheet Overview</div>
+            <div className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold col-span-2" onClick={()=>setSheetView(false)}>Wöchentliche Übersicht</div></> :
+            <><div className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold col-span-2" onClick={()=>setSheetView(true)}>Aufgaben Übersicht</div>
             <Timeline logs={logs} mock></Timeline></>
         }
         <h2 className="text-xl font-bold text-center col-span-2">Quests</h2>

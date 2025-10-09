@@ -37,7 +37,7 @@ export function MainNav() {
   const navItems = [
     { href: '/', icon: Home, label: 'Home' },
     //{ href: '/survey',  icon: ListTodoIcon,  label: 'Aufgaben',  notification: hasNewTask, onClick: handleAufgabenClick,    },
-    { href: '/input_qr', icon: ScanQrCodeIcon, label: 'Code Eingabe' },
+    // { href: '/input_qr', icon: ScanQrCodeIcon, label: 'Code Eingabe' }, QR Code später hinzufügen!
     { href: '/tasks', icon: ClipboardList, label: 'offene Fragen' },
     { href: '/self_assessment/sheet/3', icon: ClockPlusIcon, label: 'Lernzeit' }, //Lernzeit ToDo
     { href: '/self_assessment', icon: LayoutDashboard, label: 'Analysen' },

@@ -388,7 +388,7 @@ a {
   align-items: center;
 }
 
-.task-item.completed .task-text {
+.task-item.completed .task-text .task.completed{
   text-decoration: line-through;
   color: #888;
 }

@@ -74,7 +74,7 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
 
     return (
         <div className='col-span-2 p-3 border-green-700 border-2 mb-3'>
-            <h2 className='text-xl font-bold text-center'>Weekly Overview</h2>
+            <h2 className='text-xl font-bold text-center'>Wöchentliche Übersicht</h2>
             <div className='flex justify-evenly'>
                 {units.map((unitOption, i)=>
                     <button 
@@ -105,7 +105,7 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
 
                 )}
             </div>
-            <div className='text-center'>{unit} / day (Last seven days)</div>
+            <div className='text-center'>{unit} / Tag (Letzte sieben Tage)</div>
 
         </div>
 
