@@ -107,100 +107,48 @@ const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
 
 
     return (
-        <div className='container'>
-            <X size={64} onClick={()=>endAction(0)} color='white' className='absolute top-5 left-0'/>
-            <form className='col-span-2 grid grid-cols-1 gap-5' onSubmit={(e)=>handleSubmit(e)}>
-                <p className='col-span-2 text-center text-3xl text-white'>How would you rate your performance on this exercise?
-                </p>
-                <div className='col-span-2 flex justify-between'>
-                    <p className='text-yellow-100'>perfect</p>
-                    <p className='text-yellow-100'>satisfactory</p>
-                    <p className='text-yellow-100'>failed</p>
+         <div className='container mx-auto p-4 flex flex-col items-center justify-center h-full'>
+            <X size={64} onClick={() => endAction(0)} color='white' className='absolute top-5 left-5 cursor-pointer' />
+            <form className='w-full max-w-lg grid grid-cols-1 gap-6' onSubmit={handleSubmit}>
+                <p className='text-center text-3xl text-white'>Wie würdest du deine Leistung bei dieser Aktivität einschätzen?</p>
+                
+                <div className='flex justify-between text-yellow-100 px-2'>
+                    <span>top</span>
+                    <span>normal</span>
+                    <span>miserabel</span>
                 </div>
-                <div className='col-span-2 flex justify-evenly'>
+
+                <div className='flex justify-evenly items-center'>
                     {moods.map((mood, i) =>
-                        <label key={String(i) + mood.name} className={'mood-' + mood.name + ' p-1 rounded-full'}>
+                        <label key={String(i) + mood.name} className={`mood-${mood.name} p-1 rounded-full flex items-center justify-center w-12 h-12`}>
                             <input
                                 type="radio"
                                 name="mood"
                                 value={mood.meaning}
                                 className='m-2'
-                                checked={selectedMood === i+1}
-                                onChange={() => setSelectedMood(i+1)}
+                                checked={selectedMood === i}
+                                onChange={() => setSelectedMood(i)}
                             />
-                            {/* {mood.meaning} */}
                         </label>
                     )}
-
-                    {/* 
-            <label style={{ ...circleStyle, backgroundColor: '#32CD32' }}>
-                <input
-                    type="radio"
-                    name="mood"
-                    value="good"
-                    checked={selectedMood === 'good'}
-                    onChange={handleChange}
-                    style={radioStyle}
-                />
-                Gut
-            </label>
-
-            <label style={{ ...circleStyle, backgroundColor: '#FFD700' }}>
-                <input
-                    type="radio"
-                    name="mood"
-                    value="satisfactory"
-                    checked={selectedMood === 'satisfactory'}
-                    onChange={handleChange}
-                    style={radioStyle}
-                />
-                Befriedigend / Einige Herausforderungen
-            </label>
-
-            <label style={{ ...circleStyle, backgroundColor: '#FFA500' }}>
-                <input
-                    type="radio"
-                    name="mood"
-                    value="sufficient"
-                    checked={selectedMood === 'sufficient'}
-                    onChange={handleChange}
-                    style={radioStyle}
-                />
-                Ausreichend
-            </label>
-
-            <label style={{ ...circleStyle, backgroundColor: '#FF4500' }}>
-                <input
-                    type="radio"
-                    name="mood"
-                    value="failed"
-                    checked={selectedMood === 'failed'}
-                    onChange={handleChange}
-                    style={radioStyle}
-                />
-                Durchgefallen / Keine Ahnung
-            </label> */}
                 </div>
-                {
-                    <textarea
-                        className="col-span-2 bg-green-200 text-green-700 text-lg"
-                        rows={5}
-                        name="comment"
-                        placeholder='write down your thoughts ... if you like!'
-                        value={thoughts}
-                        onChange={(e) => { setThoughts(e.target.value) }}
-                    >
-                    </textarea>
-                }
-                <button className='m-auto cursor-pointer bg-white rounded-full p-5' type='submit'><Check color='green' size={64}></Check></button>
 
-
+                <textarea
+                    className="bg-green-200 text-green-700 text-lg rounded-lg p-4"
+                    rows={5}
+                    name="comment"
+                    placeholder='Teile deine Gedanken hierzu ...'
+                    value={thoughts}
+                    onChange={(e) => { setThoughts(e.target.value) }}
+                />
+                
+                <button className='m-auto cursor-pointer bg-white rounded-full p-5 shadow-lg' type='submit'>
+                    <Check color='green' size={64} />
+                </button>
             </form>
 
-            {message && <p className="msg col-span-2 border-white border rounded-md border-solid p-3 text-white">{message}</p>}
+            {message && <p className="msg col-span-2 border-white border rounded-md border-solid p-3 text-white mt-4">{message}</p>}
         </div>
-
-
     );
 };
 

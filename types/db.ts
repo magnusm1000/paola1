@@ -45,6 +45,7 @@ interface Exercise_Log{
     exercise_id: number,
     correct: boolean,
     answers: {mood: Mood},
+    rating?:string,
     notes: string
 }
 

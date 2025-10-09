@@ -71,7 +71,8 @@ const RatingBarometer = ({ exerciseID, endAction }: RatingBarometerProps) => {
 
     const data = {
       exercise_id: exerciseID,
-      answers: JSON.stringify({ rating: selectedRating }),
+      //answers: JSON.stringify({ rating: selectedRating }),
+          answers: { rating: selectedRating },
       notes: thoughts,
     };
 

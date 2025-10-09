@@ -102,7 +102,8 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
     const getMoodColor = (log: Exercise_Log | undefined) => {
         if (!log) return 'mood-neutral'
         try {
-            const mood = log.answers.mood
+            const mood = log.answers.mood ;
+             
             if (!mood.color) return 'mood-neutral'
             else return "mood-" + mood.name
         } catch (e) {
@@ -165,7 +166,7 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
                     <div className='w-8 bg-stone-400 h-64 flex flex-col relative mb-5 animate-pulse'></div>
                 </div>
             }
-            <div className='text-center'>{unit} / exercise</div>
+            <div className='text-center'>{unit} / Aktivität</div>
             <div className="flex flex-row flex-wrap justify-around">{moods.map(mood =>
                 <div
     key={mood.short} // <--- HIER key hinzufügen

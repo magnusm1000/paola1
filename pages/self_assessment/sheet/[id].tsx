@@ -251,7 +251,7 @@ const Sheet: NextPage<idProps> = () => {
                     {fullExerciseLogs.map(log => {
                       const totalDurationInSeconds = (log.logs || []).reduce((acc, currentLog) => acc + currentLog.duration, 0);
                       const hasTime = totalDurationInSeconds > 60;
-                      const hasUser = !!log.log?.student_id;
+                    //  const hasUser = !!log.log?.student_id;
                       const hasAperture = !!log.log?.answers?.mood;
                       return (
                         <Fragment key={log.exercise.id}>
@@ -281,9 +281,9 @@ const Sheet: NextPage<idProps> = () => {
                               )}
                             </td>
                             <td className="p-2 flex flex-row items-center mr-4">
-                              <Clock className="mr-4" color={hasTime ? "green" : "gray"} />
-                              <User className="ml-4 mr-4" color={hasUser ? "green" : "gray"} />
-                              <ThumbsUp className="mr-4" color="green" />
+                              <Clock className="ml-4 mr-4" color={hasTime ? "green" : "gray"} />
+                           {/*   <User className="ml-4 mr-4" color={hasUser ? "green" : "gray"} />*/}
+                             {/*  <ThumbsUp className="ml-4 mr-4" color="green" />*/}
                               <Aperture className="ml-4 mr-4" color={hasAperture ? "green" : "gray"} />
                             </td>
                           </tr>
@@ -360,7 +360,7 @@ const Sheet: NextPage<idProps> = () => {
           </Card>
         </div>
       </div>
-      {questioning ? (
+      {/*{questioning ? (
         <div className='fixed top-0 left-0 w-full h-full bg-green-700 text-white'>
           <MoodBarometer 
             exerciseID={questioning} 
@@ -372,7 +372,7 @@ const Sheet: NextPage<idProps> = () => {
             }} 
           />
         </div>
-      ) : null}
+      ) : null}*/}
     </div>
   )
 }
