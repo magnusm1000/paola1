@@ -287,7 +287,7 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
                     />
                 )}
 
-                {/* 3. Aufgabe als erledigt markieren (Check / CheckSquare) */}
+                {/* 3. Aufgabe als erledigt markieren (Check / CheckSquare) ToDo- Überarbeiten*/}
                 {exerciseLog ? (
                     exerciseLog.log ? (
                         // Bereits erledigt
