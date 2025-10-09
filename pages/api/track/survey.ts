@@ -1,14 +1,15 @@
 
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../helpers/db';
-import  getUser from '../helpers/getUser';
+import { getAuthenticatedUser } from '../../../utils/auth';
+
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== 'POST') {
     return res.status(405).end(); // Method Not Allowed
   }
 
-  const user = await getUser(req);
+  const user = await getAuthenticatedUser(req);
   if (!user) {
     return res.status(401).json({ message: 'Unauthorized' });
   }

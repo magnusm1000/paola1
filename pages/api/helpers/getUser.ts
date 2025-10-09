@@ -49,8 +49,8 @@ async function createUser(ssoLogin: string): Promise<User | null>{
     }
     return null
 }
-
-async function getUser(req: NextApiRequest): Promise<User | null> {
+async function getUser(ssoLogin: string) {
+/*async function getUser(req: NextApiRequest): Promise<User | null> {
     
     // Annahme: Die SSO-Information wird über einen Cookie übergeben
     const ssoLogin = req.cookies.sso_token; 
@@ -58,7 +58,7 @@ async function getUser(req: NextApiRequest): Promise<User | null> {
     if (!ssoLogin) {
         // console.log("ERROR: sso_token cookie missing");
         return null;
-    }
+    }*/
     
     let user = await getUserBySSO(ssoLogin);
 

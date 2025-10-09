@@ -4,7 +4,7 @@ import Link from 'next/link';
 import dynamic from "next/dynamic";
 const SurveyComponent = dynamic(() => import("./components/Survey"), { ssr: false });
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './components/ui/card';
-import { BadgeCard } from './components/badge-card';
+import { BadgeCard } from './components/badge-card'; // aktuell nicht genutzt - zugang über /user/badges -ToDo
 import getUser from './api/helpers/getUser';
 import { Input } from './components/ui/input';
 import { Button } from './components/ui/button';
@@ -127,10 +127,7 @@ export default function Home() {
    <main className="max-w-7xl mx-auto flex min-h-screen flex-col">
         <div className="mx-auto w-full max-w-lg gap-y-12">
           <h1 className="text-lg font-bold w-full flex-col p-4">Willkommen zurück, {name}!</h1>
-        
-           <div className="h-4"></div>
-          <BadgeCard name={name} />
-        <div className="h-4"></div>
+
             <Card>
             <CardHeader>
                  <CardTitle className="col-span-3 text-2xl text-center gap-y-4">Aufgaben der aktuellen Woche!</CardTitle>

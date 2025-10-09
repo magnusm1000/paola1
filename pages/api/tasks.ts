@@ -1,10 +1,10 @@
 // pages/api/tasks.ts
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../utils/db'; // Passt Ihren Pfad an
-import getUser from './helpers/getUser'; // Passt Ihren Pfad an
+import { getAuthenticatedUser } from '../../utils/auth';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-    const user = await getUser(req);
+    const user = await getAuthenticatedUser(req);
     if (!user) {
         return res.status(401).json({ message: 'Unauthorized' });
     }
