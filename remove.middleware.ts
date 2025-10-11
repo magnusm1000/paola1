@@ -10,7 +10,7 @@ export async function middleware(req: NextRequest) {
             id: 1,
             sso_id: 'armin@mu.de',//'dummy',
             nickname: 'lmu',// 'sim',
-            preferences: {"gamification": "true","gate": "true","data_sharing": "true"},
+           preferences: JSON.stringify({"gamification": "true","gate": "true","data_sharing": "true"}),
             is_tutor: 1
         }
         console.log("Localhost detected - using dummy user:", user)

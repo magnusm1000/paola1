@@ -2,11 +2,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 
 const navLinks = [
-  { href: '/', label: 'Home' },
+  { href: './', label: 'Home' },
   { href: '/self_assessment', label: 'Self-Assessment Dashbaord' },
   { href: '/teach', label: 'Lehrer Funktionen' },
   { href: '/survey', label: 'Umfragen' }, 
-  { href: '/', label: 'Profil' }, // ToDo: Placeholder for future profile page
+  { href: './', label: 'Profil' }, // ToDo: Placeholder for future profile page
 ];
 
 const Navbar = () => {
