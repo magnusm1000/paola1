@@ -2,7 +2,7 @@ import React, { useEffect, useState, useSyncExternalStore } from 'react'
 import { Exercise_Log, Exercise_Sheet, Study_Log } from '../types/db'
 import { FullExerciseLog } from '../types/logs';
 import { Check, X, ThumbsUp, ThumbsDown, Minus } from 'lucide-react';
-import { Button } from '../pages/components/ui/button';
+import { Button } from '../components/ui/button';
 
 interface SheetOverviewProps {
     logs: Study_Log[]

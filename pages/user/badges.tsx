@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Award, ChefHat, LucideIcon } from 'lucide-react';
-import { BadgeCard, BadgeProps } from '../components/badge-card';
+import { BadgeCard, BadgeProps } from '../../components/badge-card';
 
 const iconMap: { [key: string]: LucideIcon } = {
   Award,

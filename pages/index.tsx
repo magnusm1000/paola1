@@ -2,15 +2,15 @@ import Head from "next/head";
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import dynamic from "next/dynamic";
-const SurveyComponent = dynamic(() => import("./components/Survey"), { ssr: false });
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './components/ui/card';
-import { BadgeCard } from './components/badge-card'; // aktuell nicht genutzt - zugang über /user/badges -ToDo
+const SurveyComponent = dynamic(() => import("../components/Survey"), { ssr: false });
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
+import { BadgeCard } from '../components/badge-card'; // aktuell nicht genutzt - zugang über /user/badges -ToDo
 import getUser from './api/helpers/getUser';
-import { Input } from './components/ui/input';
-import { Button } from './components/ui/button';
+import { Input } from '../components/ui/input';
+import { Button } from '../components/ui/button';
 import { Survey } from 'survey-react-ui';
-import { SurveyList } from './components/survey-list';
-import TaskManager from './components/taskmanager'; // Passe den Pfad an
+import { SurveyList } from '../components/survey-list';
+import TaskManager from '../components/taskmanager'; // Passe den Pfad an
 import { Survey_question } from '../types/db';
 import styles from "../../styles/Home.module.css";
 

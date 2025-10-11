@@ -4,10 +4,10 @@ import { Model } from 'survey-core';
 import { Survey } from 'survey-react-ui';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import Layout from '../components/Layout';
+import Layout from '../../components/Layout';
 import dynamic from 'next/dynamic';
 
-const SurveyComponent = dynamic(() => import("../components/Survey"), { ssr: false });
+const SurveyComponent = dynamic(() => import("../../components/Survey"), { ssr: false });
 
 interface SurveyData {
   id: number;

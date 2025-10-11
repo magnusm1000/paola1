@@ -3,9 +3,9 @@ import { Model, SurveyModel } from 'survey-core';
 import { Survey } from 'survey-react-ui';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import Layout from '../components/Layout';
+import Layout from '../../components/Layout';
 import dynamic from 'next/dynamic';
-const SurveyComponent = dynamic(() => import("../components/Survey"), { ssr: false });
+const SurveyComponent = dynamic(() => import("../../components/Survey"), { ssr: false });
 
 function SurveyPage() {
     const [surveyModel, setSurveyModel] = useState<Model | null>(null);

@@ -1,5 +1,5 @@
-import Layout from '../components/Layout';
-import TaskManager from '../components/taskmanager';
+import Layout from '../../components/Layout';
+import TaskManager from '../../components/taskmanager';
 
 export default function TasksPage() {
   return (

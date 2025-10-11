@@ -9,10 +9,10 @@ import MoodBarometer from "../../../utils/moodBarometer";
 import { FullExerciseLog } from "../../../types/logs";
 import axios from 'axios';
 import { X } from 'react-feather';
-import SheetDropdown from '../../components/SheetDropdown';
+import SheetDropdown from '../../../components/SheetDropdown';
 import RatingBarometer from "../../../utils/ratingBarometer";
 import { Aperture, PersonStanding, Rat } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../../components/ui/card';
 
 interface idProps {
   id: string

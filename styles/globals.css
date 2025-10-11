@@ -2,6 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Grundlegende HTML- und Body-Styles */
 html,
 body {
   height: 100%;
@@ -11,6 +12,26 @@ body {
   padding: 0;
   margin: 0;
 }
+
+/* Globaler Box-Sizing-Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  /* margin und padding auf 0 zu setzen ist in den meisten Reset-Styles üblich, aber
+     Tailwind's Preflight beinhaltet bereits einen robusten Reset. 
+     Wenn du Preflight verwendest (was bei @tailwind base der Fall ist),
+     könntest du diese Regeln möglicherweise entfernen. */
+  margin: 0; 
+  padding: 0;
+}
+
+/* Link-Styles (generell) */
+a {
+  color: inherit; /* Links erben die Textfarbe des Elternelements */
+  text-decoration: none; /* Unterstreichung entfernen */
+}
+
 /* ========== Layout-Container ========== */ 
 .wrapper {
   display: flex;
@@ -36,7 +57,6 @@ body {
   padding: 1rem 2rem;
 }
 
-/* Beispiel: Links, Logo etc. */
 .navbar .logo {
   font-size: 1.5rem;
   font-weight: bold;
@@ -49,9 +69,12 @@ body {
 }
 
 .navbar ul li a {
-  text-decoration: none;
-  color: #333;
+  color: #333; /* Spezifische Farbe für Nav-Links */
   transition: color 0.2s;
+  /* text-decoration: none; wird bereits global für <a> gesetzt, 
+     aber hier spezifisch zu wiederholen schadet nicht und stellt sicher, 
+     dass es nicht von anderen Regeln überschrieben wird. */
+  text-decoration: none; 
 }
 
 .navbar ul li a:hover {
@@ -60,26 +83,17 @@ body {
 
 /* Damit Seiteninhalt nicht hinter der Nav ist */
 .main {
-  /* Padding-top = Höhe der Navbar, z. B. 60px */
-  padding-top: 70px;
+  padding-top: 70px; /* Passt sich der Höhe der Navbar an */
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* padding: 0 1rem; war in deiner Home.module.css,
+     könnte aber auch hier global angewendet werden, wenn gewünscht.
+     Ich lasse es hier weg, da es nicht im bereitgestellten Code war. */
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+/* ========== Survey Styles (vereinfacht und zusammengefasst) ========== */
 
 .survey-container {
   max-width: 1200px;
@@ -87,18 +101,22 @@ a {
   padding: 20px;
 }
 
-.survey-title {
+/* Titel und Beschreibung (ähnliche Textstile zusammengefasst) */
+.survey-title,
+.survey-description {
   text-align: center;
+  color: #333; /* Survey Title */
+  margin-bottom: 20px; /* Survey Title */
+}
+
+.survey-title {
   font-size: 2em;
-  color: #333;
-  margin-bottom: 20px;
 }
 
 .survey-description {
-  text-align: center;
   font-size: 1em;
-  color: #666;
-  margin-bottom: 40px;
+  color: #666; /* Spezifische Farbe für Beschreibung */
+  margin-bottom: 40px; /* Spezifischer Abstand für Beschreibung */
 }
 
 .sd-question {
@@ -120,6 +138,7 @@ a {
   margin-top: 15px;
 }
 
+/* Survey Navigation (Fußzeile) */
 .sv-nav {
   display: flex;
   justify-content: flex-end;
@@ -134,6 +153,7 @@ a {
   z-index: 1000;
 }
 
+/* Survey Buttons (ähnliche Stile zusammengefasst) */
 .sv-btn {
   font-size: 1em;
   padding: 10px 20px;
@@ -141,7 +161,7 @@ a {
   cursor: pointer;
   margin-left: 10px;
   border: none;
-  color: #fff;
+  color: #fff; /* Grundfarbe für alle Buttons */
 }
 
 .sv-btn--next {
@@ -155,11 +175,11 @@ a {
 .sv-btn--complete {
   background-color: #28a745;
 }
+
 /* ========== Hero / Startbereich ========== */
 .hero {
   width: 100%;
-  /* Je nachdem: Vollbild Höhe oder Anteil */
-  min-height: 60vh;
+  min-height: 60vh; /* Variable Höhe je nach Bedarf */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -182,7 +202,12 @@ a {
   padding: 2rem;
 }
 
-/* Überschrift, Text im Hero */
+/* Hero Überschrift und Text (ähnliche Stile zusammengefasst) */
+.hero h1,
+.hero p {
+  /* Gemeinsame Stile, falls vorhanden, hier einfügen */
+}
+
 .hero h1 {
   font-size: 3rem;
   margin-bottom: 1rem;
@@ -192,11 +217,18 @@ a {
   font-size: 1.25rem;
   line-height: 1.4;
 }
+
 /* ========== Responsive Anpassungen ========== */
 @media (max-width: 768px) {
   .navbar .container {
     padding: 1rem;
   }
+  /* Hero Überschrift und Text (Responsive) zusammengefasst */
+  .hero h1,
+  .hero p {
+    /* Gemeinsame responsive Stile, falls vorhanden */
+  }
+  
   .hero h1 {
     font-size: 2.5rem;
   }
@@ -232,35 +264,41 @@ a {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: left;
-  flex-wrap: wrap;
+  /* Diese Flexbox-Eigenschaften scheinen im Konflikt mit display: grid zu stehen.
+     Wenn du ein Grid-Layout möchtest, sind display: flex, align-items, justify-content, flex-wrap
+     wahrscheinlich nicht notwendig und können entfernt werden. */
+  /* display: flex; */
+  /* align-items: center; */
+  /* justify-content: left; */
+  /* flex-wrap: wrap; */
   margin-top: 1rem;
-  
 }
 
 .card {
   background: #fff;
-  border: 1px solid #eaeaea;
-  border-radius: 8px;
+  border: 1px solid #eaeaea; /* Doppelt */
+  border-radius: 8px; /* Unterschiede in border-radius (8px vs 10px) */
   overflow: hidden;
-  display: flex;
+  /* display: flex; und flex-direction: column; sind doppelt */
+  display: flex; 
   flex-direction: column;
   transition: transform 0.2s, box-shadow 0.2s;
+  /* margin: 0; und padding: 1.5rem; waren doppelt im .card-content */
   margin: 0; /* Entfernen Sie margin, da gap das erledigt */
   padding: 1.5rem;
   text-align: center;
-  color: inherit;
+  /* color: inherit; und text-decoration: none; sind doppelt zu globalen <a> Regeln */
+  color: inherit; 
   text-decoration: none;
-  border: 1px solid #eaeaea;
-  border-radius: 10px;
-  transition: color 0.15s ease, border-color 0.15s ease;
-  
+  border: 1px solid #eaeaea; /* Doppelt */
+  border-radius: 10px; /* Unterschiede in border-radius (8px vs 10px) */
+  transition: color 0.15s ease, border-color 0.15s ease; /* Übergang für Farbe und Randfarbe */
+
   /* NEU: Wichtig, um die interne Struktur zu kontrollieren */
   height: 100%; 
-  display: flex;
-  flex-direction: column; 
+  /* display: flex; und flex-direction: column; sind doppelt */
+  /* display: flex; */
+  /* flex-direction: column; */
 }
 
 .card:hover {
@@ -275,10 +313,11 @@ a {
 }
 
 .card-content {
-  padding: 1.5rem;
-  flex: 1;
+  /* padding: 1.5rem; war doppelt in .card */
+  padding: 1.5rem; 
+  /* flex: 1; und flex-grow: 1; sind doppelt */
+  /* flex: 1; */
   flex-grow: 1; /* Lässt den Hauptinhalt den Platz ausfüllen */
-
 }
 
 .card-content h3 {
@@ -288,20 +327,26 @@ a {
 
 .card-content p {
   line-height: 1.5;
-  flex: 1;
+  /* flex: 1; war doppelt */
+  /* flex: 1; */
 }
+
+/* ========== SurveyJS Checkbox Styles (doppelt) ========== */
 
 /* Versteckt das SVG-Häkchen, um nur das Kästchen anzuzeigen*/
+/* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
 .sv-checkbox__svg {
   display: none;
-}*/
+}
 
 /* Stile für das Kästchen (den Container) */
+/* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
 .sv-checkbox {
   font-size: 1em;
 }
 
 /* Stile für das Kästchen-Element selbst */
+/* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
 .sv-checkbox__box {
   width: 1.2em;
   height: 1.2em;
@@ -313,12 +358,14 @@ a {
 }
 
 /* Stile für das Kästchen, wenn es ausgewählt ist */
+/* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
 .sv-checkbox--checked .sv-checkbox__box {
   background-color: #007bff;
   border-color: #007bff;
 }
 
 /* Erzeugt den farbigen Punkt im Kästchen bei Auswahl (anstelle des Häkchens) */
+/* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
 .sv-checkbox--checked .sv-checkbox__box::before {
   content: '';
   position: absolute;
@@ -331,52 +378,13 @@ a {
 }
 
 /* Stilisiert den Text neben dem Kästchen */
+/* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
 .sv-checkbox__label {
   user-select: none;
 }
-/* Versteckt das SVG-Häkchen, um nur das Kästchen anzuzeigen */
-.sv-checkbox__svg {
-  display: none;
-}
 
-/* Stile für das Kästchen (den Container) */
-.sv-checkbox {
-  font-size: 1em;
-}
+/* ========== SurveyJS Radio Button Styles ========== */
 
-/* Stile für das Kästchen-Element selbst */
-.sv-checkbox__box {
-  width: 1.2em;
-  height: 1.2em;
-  border-radius: 3px;
-  border: 2px solid #555;
-  background-color: #f0f0f0;
-  position: relative;
-  margin-right: 0.5em;
-}
-
-/* Stile für das Kästchen, wenn es ausgewählt ist */
-.sv-checkbox--checked .sv-checkbox__box {
-  background-color: #007bff;
-  border-color: #007bff;
-}
-
-/* Erzeugt den farbigen Punkt im Kästchen bei Auswahl (anstelle des Häkchens) */
-.sv-checkbox--checked .sv-checkbox__box::before {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  right: 2px;
-  bottom: 2px;
-  background-color: #fff;
-  border-radius: 2px;
-}
-
-/* Stilisiert den Text neben dem Kästchen */
-.sv-checkbox__label {
-  user-select: none;
-}
 /* Erhöht den Abstand zwischen den Radio-Button-Optionen */
 .sv-item--radio {
   margin-bottom: 10px; /* Passen Sie diesen Wert an, um den vertikalen Abstand zu steuern */
@@ -388,7 +396,14 @@ a {
   align-items: center;
 }
 
-.task-item.completed .task-text .task.completed{
+/* ========== Task Item Styles ========== */
+.task-item.completed .task-text {
   text-decoration: line-through;
   color: #888;
+}
+
+/* ========== Footer Styles (fehlte im Original-Code, aber im Media Query erwähnt) ========== */
+/* Füge hier bei Bedarf Footer-Styles hinzu */
+.footer {
+  /* Deine Footer-Styles */
 }
