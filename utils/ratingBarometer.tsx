@@ -77,7 +77,7 @@ const RatingBarometer = ({ exerciseID, endAction }: RatingBarometerProps) => {
     };
 
     try {
-      const response = await axios.post(rootURL + '/api/exercise_log/create', data);
+      const response = await axios.post(rootURL + '/paola/api/exercise_log/create', data);
       if (response.status === 200) {
         setMessage('Self Assessment successfully saved.');
       }

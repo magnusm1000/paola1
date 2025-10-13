@@ -10,6 +10,7 @@ import { useState } from 'react';
 //import { Toast } from '../components/ui/toast';
 
 export default function InputPage() {
+  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
   const router = useRouter();
   const [code, setCode] = useState('');
     //const  toast = Toast; // Pürfen des Codes ToDo
@@ -21,7 +22,7 @@ export default function InputPage() {
     }
 
     try {
-      const res = await fetch('/api/validate_code', {
+      const res = await fetch(`${rootURL}'/paola/api/validate_code`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code }),

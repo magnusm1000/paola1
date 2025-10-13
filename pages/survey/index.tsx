@@ -15,7 +15,7 @@ function SurveyPage() {
     useEffect(() => {
         const fetchSurvey = async () => {
             try {
-                const response = await fetch('/api/survey/questions');
+                const response = await fetch('/paola/api/survey/questions');
                 const surveyJson = await response.json();
                 const survey = new Model(surveyJson);
                 setSurveyModel(survey);
@@ -33,7 +33,7 @@ function SurveyPage() {
         console.log("Survey results: ", sender.data);
 
         try {
-            const response = await fetch('/api/survey/submit/', {
+            const response = await fetch('/paola/api/survey/submit/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

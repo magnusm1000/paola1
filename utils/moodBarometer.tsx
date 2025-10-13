@@ -87,7 +87,7 @@ const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
         }
 
         try{
-            const response = await axios.post(rootURL+'/api/exercise_log/create', data)
+            const response = await axios.post(rootURL+'/paola/api/exercise_log/create', data)
             setMessage('Self Assessment successfully saved.')
 
         }catch(err){

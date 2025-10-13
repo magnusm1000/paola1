@@ -32,7 +32,7 @@ const TaskManager: React.FC = () => {
         setLoading(true);
         setError(null);
         try {
-            const res = await fetch('/api/tasks', { credentials: 'include' }); 
+            const res = await fetch('/paola/api/tasks', { credentials: 'include' }); 
             
             if (!res.ok) {
                 const errData = await res.json();
@@ -76,7 +76,7 @@ const TaskManager: React.FC = () => {
         setError(null);
 
         try {
-            const res = await fetch('/api/tasks', {
+            const res = await fetch('/paola/api/tasks', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ text: trimmedText }),
@@ -130,7 +130,7 @@ const TaskManager: React.FC = () => {
                 });
             });
 
-            const res = await fetch('/api/tasks', {
+            const res = await fetch('/paola/api/tasks', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id, completed: newCompletedStatus }),
@@ -159,7 +159,7 @@ const TaskManager: React.FC = () => {
         setTasks(prevTasks => prevTasks.filter(task => task.id !== id));
         
         try {
-            const res = await fetch('/api/tasks', {
+            const res = await fetch('/paola/api/tasks', {
                 method: 'DELETE', 
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id }),

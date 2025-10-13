@@ -81,7 +81,7 @@ const surveyJSON = {
     async (sender: any) => {
       console.log('Survey results:', sender.data);
       try {
-        const response = await fetch('/api/survey/submit', {
+        const response = await fetch('/paola/api/survey/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

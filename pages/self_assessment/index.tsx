@@ -23,7 +23,8 @@ export default function Home() {
 
   // AE TODO Dynamisch mit SSO login setzen
  
-  const [personName, setName] = useState('Max');
+  const [personName, setName] = useState('Nutzer');
+ // console.log(useState<string>('User'))
    //const personName = "Armin"; //useState<string>('User');//"User_SSO:id"; //"Armin"; 
    
   // AE ToDo Dynamische Anpassung der eigenen Ziele ermöglichen
@@ -90,7 +91,7 @@ export default function Home() {
   useEffect(() => {
     const fetchPersonName = async () => {
       // Simulieren Sie einen API-Aufruf, um den Namen der Person abzurufen
-      const response = await fetch('/api/getPersonName');
+      const response = await fetch('/paola/api/getPersonName');
       const data = await response.json();
      // setPersonName(data.name);
     };

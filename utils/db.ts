@@ -2,16 +2,18 @@ import mariadb from 'mariadb'
 
 // ToDo: Create a connection pool
 //TODO: check if global or globalThis should be used.
-/*const pool = mariadb.createPool({
-    host: process.env.DB_HOST || "vahitahi.pms.ifi.lmu.de",
-    user: process.env.DB_USER || "weigel",
-    database: process.env.DB_USER || "weigel",
-    password: process.env.DB_PASS || "mLL4AZOJTcWMYK1glqMH",
+// Für Produktives System einsetzen
+const pool = mariadb.createPool({
+    host: process.env.DB_HOST || "qelelevu.pms.ifi.lmu.de",
+    user: process.env.DB_USER || "paola",
+    database: process.env.DB_USER || "paola",
+    password: process.env.DB_PASS || "XCtXfqglFfLMFCh.5o#Fa'",
     connectionLimit: 73
    
 })
-*/
-// lokal verbinden?
+
+// lokal verbinden? Für Development nutzen
+/*
 const pool = mariadb.createPool({
     host: process.env.DB_HOST || "localhost", 
    // port: process.env.DB_PORT || 3306, // nötig?
@@ -20,7 +22,7 @@ const pool = mariadb.createPool({
     password: process.env.DB_PASS || "root",
     connectionLimit: 5
 })
-
+*/
 
 export const  getPool = () => {
    // console.log("Getting Pool for host "+ pool.query)

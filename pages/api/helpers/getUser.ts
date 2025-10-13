@@ -35,7 +35,7 @@ async function createUser(ssoLogin: string): Promise<User | null>{
             const user: User = {
                 id: Number(db_response.insertId),
                 sso_id: ssoLogin,
-                nickname: "",
+                nickname: "User",
                 preferences: "gamification;true,gate:true,data_sharing:true",
                 is_tutor: 0
             }

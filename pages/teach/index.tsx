@@ -103,7 +103,7 @@ const handleUpdate = async (event: FormEvent<HTMLFormElement>) => {
 
   try {
     // Senden der Daten an die API
-    const response = await axios.put(rootURL + '/api/course/updateCourse', data);
+    const response = await axios.put(rootURL + '/paola/api/course/updateCourse', data);
     // Setzen einer Erfolgsmeldung mit der ID des aktualisierten Kurses
     setMessage(`Course updated successfully with ID: ${response.data.course_id}`);
   } catch (error) {

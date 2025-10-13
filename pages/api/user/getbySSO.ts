@@ -9,8 +9,10 @@ async function getUserBySSO(ssoLogin: string): Promise<User | null>{
     let conn
     try{
         conn = await pool.getConnection()
+        console.log("ssoLogin:", ssoLogin)
         const rows = await conn.query("SELECT * FROM user WHERE sso_id = ?", [ssoLogin])
         user = rows[0] ? rows[0] : null
+        console.log("USER gefunden - in getbySSO", user)
     }catch (err){
         console.log('ERROR: ', err)
     } finally {
@@ -33,8 +35,8 @@ async function createUser(ssoLogin: string): Promise<User | null>{
             const user: User = {
                 id: Number(db_response.insertId),
                 sso_id: ssoLogin,
-                nickname: "",
-                preferences: "gamification: true, gate: true, data_sharing: true",//{"gamification": "true","gate": "true","data_sharing": "true"},
+                nickname: "User",
+                preferences: "'gamification': 'true', 'gate': 'true', 'data_sharing': 'true'",//{"gamification": "true","gate": "true","data_sharing": "true"},
                 is_tutor: 0
             }
             return user

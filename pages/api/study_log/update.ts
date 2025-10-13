@@ -45,7 +45,7 @@ try {
 
     try {
         conn = await pool.getConnection();
-        // await axios.post('/api/study_log/update', { log_id, duration });
+        // await axios.post('/paola/api/study_log/update', { log_id, duration });
         const durationInSeconds = duration * 60;
         // Aktualisiere Dauer und Endzeitpunkt (optional auch Startzeitpunkt)
         console.log("USER:" ,user.id)

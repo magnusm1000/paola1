@@ -20,7 +20,7 @@ export default function CreateSheet() {
         sheet_title: sheetTitle
       }
       try{
-        const response = await axios.post(rootURL+'/api/sheet/create', data)
+        const response = await axios.post(rootURL+'/paola/api/sheet/create', data)
         setMessage(`Sheet created successfully with ID: ${response.data.sheet_id}`)
       } catch (error){
         if (error instanceof Error){

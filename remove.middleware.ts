@@ -1,14 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { User } from "./types/db";
 
-process.env.NEXT_PUBLIC_ROOT_URL = ""; // Hinweise AE: WORKAROUND - um Frontend nutzen zu können
+// process.env.NEXT_PUBLIC_ROOT_URL = ""; // Hinweise AE: WORKAROUND - um Frontend im Dev-modus nutzen zu können
 export async function middleware(req: NextRequest) {
-    const ssoLogin = req.headers.get('EPPN') //get('REMOTE_USER')
+    const ssoLogin = req.headers.get('eppn') //get('REMOTE_USER')
+ console.log("EPPN Header", req.headers.get('eppn'))
+ console.log("ROOT URL:",process.env.NEXT_PUBLIC_ROOT_URL )
+
     console.log("User ("+ssoLogin+") requested "+req.url)
     if(req.url.includes('localhost')){ // Set Dummy User for Dev Environment
         const user: User = {
             id: 1,
-            sso_id: 'armin@mu.de',//'dummy',
+            sso_id: 'armin_dummy',//'dummy',
             nickname: 'lmu',// 'sim',
            preferences: JSON.stringify({"gamification": "true","gate": "true","data_sharing": "true"}),
             is_tutor: 1
@@ -17,10 +20,11 @@ export async function middleware(req: NextRequest) {
         req.headers.set('user', JSON.stringify(user))
         return NextResponse.next()
     }
-    const apiURL = 'http://' + process.env.NEXT_PUBLIC_ROOT_URL + '/api/user/getbySSO'
+    const apiURL = 'http://' + process.env.NEXT_PUBLIC_ROOT_URL + '/paola/api/user/getbySSO'
+   
     console.log('API URL: ' + apiURL)
     try {
-        const user = await fetch(process.env.NEXT_PUBLIC_ROOT_URL + '/api/user/getbySSO', {
+        const user = await fetch(process.env.NEXT_PUBLIC_ROOT_URL + '/paola/api/user/getbySSO', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

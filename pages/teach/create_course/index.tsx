@@ -19,7 +19,7 @@ export default function CreateCourse(){
         }
 
         try{
-            const response = await axios.post(rootURL+'/api/course/create', data)
+            const response = await axios.post(rootURL+'/paola/api/course/create', data)
             setMessage(`Course created successfully with ID: ${response.data.course_id}`)
         } catch (error){
             if (error instanceof Error){

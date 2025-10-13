@@ -13,6 +13,7 @@ import { SurveyList } from '../components/survey-list';
 import TaskManager from '../components/taskmanager'; // Passe den Pfad an
 import { Survey_question } from '../types/db';
 import styles from "../../styles/Home.module.css";
+import { User } from "lucide-react";
 
 //const [allTimeSeconds, setAllTimeSeconds] = useState(0)
 
@@ -26,6 +27,9 @@ export default function Home() {
   useEffect(() => {
     // 1. Try to load name from localStorage for fast initial render (optional)
     const savedName = localStorage.getItem('userName');
+    if (savedName == null){setName('Nutzer')} 
+
+    console.log(User)
     if (savedName) {
       setName(savedName);
     }
@@ -33,10 +37,10 @@ export default function Home() {
     // 2. Fetch the current name from the database
     async function fetchUserName() {
       try {
-        // Adjust the API route path if necessary. It should not be '/api/helper/getUser'
-        // unless you created that folder structure. A common path is '/api/user' or similar.
+        // Adjust the API route path if necessary. It should not be '/paola/api/helper/getUser'
+        // unless you created that folder structure. A common path is '/paola/api/user' or similar.
         console.log("Fetching user name from API...");
-        const response = await fetch('/api/user/get'); // Call the API route
+        const response = await fetch('/paola/api/user/get'); // Call the API route
         if (response.ok) {
           const data = await response.json();
           // Assuming the API returns a 'user' object with a 'nickname' property
@@ -73,7 +77,7 @@ export default function Home() {
   useEffect(() => {
     async function fetchUserName() {
       try {
-        const response = await fetch('/api/helper/getUser'); // Call the API route
+        const response = await fetch('/paola/api/helper/getUser'); // Call the API route
         console.log('API Response:', response);
         if (response.ok) {
           const data = await response.json();
@@ -95,7 +99,7 @@ export default function Home() {
     async function fetchSurveys() {
       try {
       
-        const response = await fetch('/api/survey/survey'); // Call the API route
+        const response = await fetch('/paola/api/survey/survey'); // Call the API route
          console.log('API Response:', response);
         if (response.ok) {
           const data: Survey[] = await response.json();

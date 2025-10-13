@@ -14,7 +14,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     try {
       
           const user = await getAuthenticatedUser(req);
-      
+         console.log("USER in get:", user)
 
         // Return a successful response here for both cases
         return res.status(200).json({ user: user });

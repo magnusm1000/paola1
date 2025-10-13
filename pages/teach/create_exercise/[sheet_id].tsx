@@ -46,7 +46,7 @@ const CreateSheet:NextPage<idProps> = () => {
         }
 
         try{
-            const response = await axios.post(rootURL+'/api/exercise/create', data)
+            const response = await axios.post(rootURL+'/paola/api/exercise/create', data)
             setMessage(`Exercise created successfully with ID: ${response.data.exercise_id}`)
             setTitle('')
             setDescription('')
@@ -177,7 +177,7 @@ const CreateSheet: NextPage<idProps> = ({ sheet_id }) => {
         return;
       }
 
-      const response = await axios.post(rootURL + '/api/exercise/create', data);
+      const response = await axios.post(rootURL + '/paola/api/exercise/create', data);
       setMessage(`Exercise created successfully with ID: ${response.data.exercise_id}`);
       setTitle('');
       setDescription('');
