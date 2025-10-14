@@ -1,8 +1,9 @@
 import { AppProps } from "next/app";
 import Layout from "../components/Layout"; // 1. Layout importieren
 import "../styles/output.css";
-import "../styles/globals.css";
 import "../styles/survey.css";
+import "../styles/globals.css";
+
 
 
 function MyApp({ Component, pageProps }: AppProps) {

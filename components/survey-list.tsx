@@ -26,12 +26,13 @@ type SurveyWithHref = {
 };
 
 export function SurveyList() {
+  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
   const [surveys, setSurveys] = useState<SurveyWithHref[]>(initialSurveys);
   
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const response = await fetch(`/paola/api/survey/all`);
+                const response = await fetch(`${rootURL}/paola/api/survey/all`);
                 if (!response.ok) {
                     throw new Error(`API call failed with status: ${response.status}`);
                 }
@@ -107,15 +108,15 @@ export function SurveyList() {
                   <Clock10Icon className="h-5 w-5 text-primary" />
                 </div>
                 <div className="flex-1 space-y-1 sm:hidden">
-                  <p className="font-medium">Übungsblatt</p>
+                  <p className="font-medium">Lernaktivitäten/Übungsblatt</p>
                 </div>
               </div>
 
             <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
-                <Link href={'/self_assessment/sheet/3'}>Eintragen</Link>
+                <Link href={'/self_assessment/sheet/1'}>Eintragen</Link>
             </Button>
             </div>
-
+{/*}
             <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
             >
               <div className="flex items-center gap-4">
@@ -130,7 +131,7 @@ export function SurveyList() {
             <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
                 <Link href={'/self_assessment/sheet/3'}>Eintragen</Link>
             </Button>
-            </div>
+            </div> */}
         </div>
         
   );

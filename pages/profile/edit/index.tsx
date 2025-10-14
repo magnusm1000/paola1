@@ -34,7 +34,7 @@ export default function EditProfilePage() {
       const ssoId = localStorage.getItem('sso_id');
       if (ssoId) {
         try {
-          const response = await fetch(`/api/user/get`); //?sso_id=${ssoId}`);
+          const response = await fetch(`paola/api/user/get`); //?sso_id=${ssoId}`);
           const data = await response.json();
           setUser(data.user);
           console.log("Loaded user data: ", data.user);

@@ -11,11 +11,12 @@ function SurveyPage() {
     const [surveyModel, setSurveyModel] = useState<Model | null>(null);
     const [isSurveyComponentValid, setIsSurveyComponentValid] = useState(false);
     const router = useRouter();
+    const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
 
     useEffect(() => {
         const fetchSurvey = async () => {
             try {
-                const response = await fetch('/paola/api/survey/questions');
+                const response = await fetch(`${rootURL}/paola/api/survey/questions`);
                 const surveyJson = await response.json();
                 const survey = new Model(surveyJson);
                 setSurveyModel(survey);
@@ -33,7 +34,7 @@ function SurveyPage() {
         console.log("Survey results: ", sender.data);
 
         try {
-            const response = await fetch('/paola/api/survey/submit/', {
+            const response = await fetch(`${rootURL}/paola/api/survey/submit/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

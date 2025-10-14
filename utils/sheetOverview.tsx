@@ -122,7 +122,7 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
 
     return (
         <div className='col-span-2 p-3 border-green-700 border-2 mb-3'>
-            <h2 className='text-xl font-bold text-center'>{sheet ? sheet.title : "Übersicht Übungsaufgaben"}</h2>
+            <h2 className='text-xl font-bold text-center'>{sheet ? sheet.title : "Übersicht"}</h2>
             <div className='flex justify-evenly'>
                 {units.map((unitOption, i) =>
                     <button

@@ -11,11 +11,12 @@ const iconMap: { [key: string]: LucideIcon } = {
 export default function Badges() {
   const [badges, setBadges] = useState<BadgeProps[]>([]);
   const [loading, setLoading] = useState(true);
+  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
 
   useEffect(() => {
     async function fetchBadges() {
       try {
-        const res = await fetch('/paola/api/user/badges');
+        const res = await fetch(`${rootURL}/paola/api/user/badges`);
         if (res.ok) {
           const data = await res.json();
           const mappedData: BadgeProps[] = data.map((badge: any) => ({

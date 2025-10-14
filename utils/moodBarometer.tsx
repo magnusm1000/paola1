@@ -59,7 +59,7 @@ const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
             // Trigger page refresh or re-fetch logic when a new mood is selected
             const refreshPage = async () => {
                 try {
-                    const response = await axios.get(`${rootURL}/api/exercise_log/${exerciseID}`);
+                    const response = await axios.get(`${rootURL}/paola/api/exercise_log/${exerciseID}`);
                     if (response.status === 200) {
                         console.log('Page refreshed with new data:', response.data);
                     }

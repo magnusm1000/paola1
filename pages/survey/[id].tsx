@@ -20,7 +20,8 @@ function SurveyPage() {
   const router = useRouter();
   const pathname = usePathname();
   const surveyId = pathname?.split('/').pop();
-
+  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
+ 
   const [surveyModel, setSurveyModel] = useState<Model | null>(null);
   const [loading, setLoading] = useState(true);
   const [isSurveyComponentValid, setIsSurveyComponentValid] = useState(true);
@@ -31,7 +32,7 @@ function SurveyPage() {
     const fetchSurvey = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api/survey/${surveyId}`);
+        const res = await fetch(`${rootURL}/api/survey/${surveyId}`);
 
         if (!res.ok) throw new Error('Umfrage konnte nicht geladen werden');
         const data: SurveyData = await res.json();

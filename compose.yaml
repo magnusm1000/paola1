@@ -27,7 +27,7 @@ services:
       MARIADB_DATABASE: testdb
       MARIADB_USER: root
     volumes:
-      - ./Datenbankstruktur_mit_Inhalt-1014.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./Datenbankstruktur.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
       - '3306:3306'
 

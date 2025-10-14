@@ -36,9 +36,7 @@ async function getSheet(studentId: number): Promise<number | null> {
         conn = await pool.getConnection();
         const rows = await conn.query(
             `SELECT id 
-             FROM sheet 
-             WHERE created_at <= NOW() - INTERVAL 1 WEEK 
-             ORDER BY created_at DESC 
+             FROM exercise_sheet 
              LIMIT 1`
         );
         return rows[0]?.id || null;

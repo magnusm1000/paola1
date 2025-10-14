@@ -57,7 +57,7 @@ const Sheet: NextPage<idProps> = () => {
   const [sheet, setSheet] = useState<Exercise_Sheet>()
   const [fullExerciseLogs, setFullExerciseLogs] = useState<FullExerciseLog[]>([])
   const [selectedExercise, setSelectedExercise] = useState<number>(0)
-  const [message, setMessage] = useState<string>("404 - Sheet not found")
+  const [message, setMessage] = useState<string>("Fehlende Lernaktivität")
   const [lastUpdated, setLastUpdated] = useState(new Date())
   const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
   const [takingTime, setTakingTime] = useState<FullExerciseLog>()
@@ -209,7 +209,7 @@ const Sheet: NextPage<idProps> = () => {
   };
 
   if (!hasMounted) {
-    return <div className="container text-center">Loading...</div>;
+    return <div className="container text-center">Laden...</div>;
   }
 
   return (
@@ -353,14 +353,14 @@ const Sheet: NextPage<idProps> = () => {
                   </tbody>
                 </table> 
               ) : (
-                <p className="col-span-2">No exercises yet.</p>
+                <p className="col-span-2">Bisher keine Lernaktivität vorhanden.</p>
               )}
               <SheetDropdown currentSheetId={Number(router.query.id)} sheets={sheets} />
             </CardContent>
           </Card>
         </div>
       </div>
-      {/*{questioning ? (
+      {questioning ? (
         <div className='fixed top-0 left-0 w-full h-full bg-green-700 text-white'>
           <MoodBarometer 
             exerciseID={questioning} 
@@ -372,7 +372,7 @@ const Sheet: NextPage<idProps> = () => {
             }} 
           />
         </div>
-      ) : null}*/}
+      ) : null}
     </div>
   )
 }

@@ -129,7 +129,7 @@ a {
 }
 
 .sd-title {
-  font-size: 1.4em;
+  font-size: 1.2em;
   color: #444;
   margin-bottom: 15px;
 }
@@ -335,19 +335,19 @@ a {
 
 /* Versteckt das SVG-Häkchen, um nur das Kästchen anzuzeigen*/
 /* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
-.sv-checkbox__svg {
+.sd-checkbox__svg {
   display: none;
 }
 
 /* Stile für das Kästchen (den Container) */
 /* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
-.sv-checkbox {
+.sd-checkbox {
   font-size: 1em;
 }
 
 /* Stile für das Kästchen-Element selbst */
 /* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
-.sv-checkbox__box {
+.sd-checkbox__box {
   width: 1.2em;
   height: 1.2em;
   border-radius: 3px;
@@ -359,14 +359,14 @@ a {
 
 /* Stile für das Kästchen, wenn es ausgewählt ist */
 /* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
-.sv-checkbox--checked .sv-checkbox__box {
+.sd-checkbox--checked .sd-checkbox__box {
   background-color: #007bff;
   border-color: #007bff;
 }
 
 /* Erzeugt den farbigen Punkt im Kästchen bei Auswahl (anstelle des Häkchens) */
 /* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
-.sv-checkbox--checked .sv-checkbox__box::before {
+.sd-checkbox--checked .sd-checkbox__box::before {
   content: '';
   position: absolute;
   top: 2px;
@@ -379,7 +379,7 @@ a {
 
 /* Stilisiert den Text neben dem Kästchen */
 /* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
-.sv-checkbox__label {
+.sd-checkbox__label {
   user-select: none;
 }
 

@@ -125,7 +125,7 @@ export default function Home() {
                             className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold" 
                             onClick={() => setSheetView(true)}
                         >
-                            Aufgaben Übersicht anzeigen
+                            Aktivitäten Übersicht anzeigen
                         </div>
                     )}
                 </div>
