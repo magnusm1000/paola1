@@ -32,7 +32,7 @@ export function SurveyList() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const response = await fetch(`${rootURL}/paola/api/survey/all`);
+                const response = await fetch(`${rootURL}/api/survey/all`);
                 if (!response.ok) {
                     throw new Error(`API call failed with status: ${response.status}`);
                 }

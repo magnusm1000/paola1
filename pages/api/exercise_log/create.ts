@@ -1,4 +1,4 @@
-import { NextApiRequest, NextApiResponse } from "next"
+/*import { NextApiRequest, NextApiResponse } from "next"
 import { getPool } from "../../../utils/db"
 import { User } from "../../../types/db"
 import getUser from "../helpers/getUser"
@@ -78,13 +78,14 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
     } else {
         res.status(403).json({ error: "User not found" })
     }
-}
+} */
 
 // Alter code
-/*import { NextApiRequest, NextApiResponse } from "next"
+import { NextApiRequest, NextApiResponse } from "next"
 import { getPool } from "../../../utils/db"
 import { User } from "../../../types/db"
 import getUser from "../helpers/getUser"
+import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary
 
 export default async function POST(req: NextApiRequest, res: NextApiResponse) {
     const { exercise_id, answers, notes } = req.body
@@ -130,4 +131,4 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
     } else {
         res.status(403).json({ sheets: false, error: "User authentication failed" })
     }
-} */
+} 

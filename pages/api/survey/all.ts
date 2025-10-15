@@ -3,12 +3,17 @@ import { getPool } from '../../../utils/db';
 import { Survey } from '../../../types/db';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+    res.setHeader('Access-Control-Allow-Origin', '*'); 
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
+
+ // console.log("all.ts Inhalt:", req.method)
   if (req.method === 'GET') {
     let conn;
     try {
       const pool = getPool();
       conn = await pool.getConnection();
       const rows: Survey[] = await conn.query("SELECT * FROM survey WHERE active = 1");
+      console.log("Inhalte der Surveys", rows)
       res.status(200).json(rows);
     } catch (err) {
       console.error('Error fetching surveys from database:', err);

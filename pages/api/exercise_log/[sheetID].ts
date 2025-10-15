@@ -18,7 +18,7 @@ export default async function getLogsBySheet(req: NextApiRequest, res: NextApiRe
     if (user) {
         try {
             conn = await pool.getConnection()
-            const logs = await conn.query("SELECT * FROM exercise_log WHERE student_id = ? AND sheet_id = ?", [user.id, sheet_id])
+            const logs = await conn.query("SELECT * FROM exercise_log WHERE student_id = ? AND exercise_id = ?", [user.id, sheet_id])
 
             res.status(200).json({ logs: logs })
         } catch (err) {

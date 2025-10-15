@@ -1,8 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-// Der Pfad zu Ihrer Service-Datei (Anpassung, falls nötig)
 import { getSurveys } from '../helpers/getSurvey'; 
 
-// DIESE FUNKTION MUSS ALS DEFAULT EXPORT VORHANDEN SEIN!
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -15,7 +14,7 @@ export default async function handler(
     try {
         // Ruft die Daten über den Service ab (wird in der Server-Konsole geloggt)
         const surveys = await getSurveys();
-
+        console.log("Testausgabe für getSurveys: ", surveys)
         // Sendet die Daten als JSON zurück (wird vom Client empfangen)
         res.status(200).json(surveys);
     } catch (error) {

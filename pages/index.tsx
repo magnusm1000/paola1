@@ -125,7 +125,7 @@ export default function Home() {
       
         <Head>
             <title>Paola</title>
-            <link rel="icon" href="/favicon.ico" />
+            <link rel="icon" href="/paola/favicon.ico" />
         </Head>
          
    <main className="max-w-7xl mx-auto flex min-h-screen flex-col">

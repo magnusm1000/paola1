@@ -61,26 +61,26 @@ body {
     align-items: center;
 }
 
-.mood-perfect {
+.mood-perfect, .mood-perfekt {
     background-color: #14b8a6;
 }
 
-.mood-good {
+.mood-good, .mood-gut {
     background-color: #22c55e;
 }
 
-.mood-satisfactory {
+.mood-satisfactory, .mood-normal {
     background-color: #eab308;
 }
 
-.mood-sufficient {
+.mood-sufficient, .mood-schlecht {
     background-color: #f59e0b;
 }
 
-.mood-failed {
+.mood-failed, .mood-miserabel {
     background-color: #ef4444;
 }
 
-.mood-neutral {
+.mood-neutral, .mood-neutral{
     background-color: #737373;
 }

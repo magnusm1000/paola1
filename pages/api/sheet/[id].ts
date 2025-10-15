@@ -2,6 +2,9 @@ import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
 
 export default async function getSheetByID(req: NextApiRequest, res: NextApiResponse){
+    res.setHeader('Access-Control-Allow-Origin', '*'); 
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
+
     let conn;
     const pool = getPool()
     const {id} = req.query

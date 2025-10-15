@@ -35,12 +35,12 @@ const getValue = (exerciseLogs: Study_Log[], unit: Unit) => {
 // Beispiel: import { getSheetData, updateSheetRating } from '@/services/sheetService';
 
 const moods = [
-    { name: "perfect", color: "teal", meaning: "Sehr gut / Alles klar", short: "top" },
-    { name: "good", color: "green", meaning: "Gut", short: "good" },
-    { name: "satisfactory", color: "yellow", meaning: "Befriedigend / Einige Herausforderungen", short: "okay" },
-    { name: "sufficient", color: "amber", meaning: "Ausreichend / Großteil geschafft", short: "fair" },
-    { name: "failed", color: "red", meaning: "Durchgefallen / Das meiste nicht geschafft", short: "fail" },
-    { name: "neutral", color: "grey", meaning: "Durchgefallen / Das meiste nicht geschafft", short: "unset" }
+    { name: "perfekt", color: "teal", meaning: "Sehr gut / Alles klar", short: "top" },
+    { name: "gut", color: "green", meaning: "Gut", short: "gut" },
+    { name: "normal", color: "yellow", meaning: "Befriedigend / Einige Herausforderungen", short: "okay" },
+    { name: "schlecht", color: "amber", meaning: "Ausreichend / Großteil geschafft", short: "schlecht" },
+    { name: "miserabel", color: "red", meaning: "Durchgefallen / Das meiste nicht geschafft", short: "mies" },
+    { name: "neutral", color: "grey", meaning: "Durchgefallen / Das meiste nicht geschafft", short: "neutral" }
 ];
 
 const SheetOverview = ({ logs }: SheetOverviewProps) => {

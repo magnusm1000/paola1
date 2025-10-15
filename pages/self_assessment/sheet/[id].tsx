@@ -364,13 +364,8 @@ const Sheet: NextPage<idProps> = () => {
         <div className='fixed top-0 left-0 w-full h-full bg-green-700 text-white'>
           <MoodBarometer 
             exerciseID={questioning} 
-            endAction={(newRating) => {
-              setQuestioning(0);
-              if (newRating) {
-                setLastUpdated(new Date());
-              }
-            }} 
-          />
+            endAction={setQuestioning} 
+          ></MoodBarometer> 
         </div>
       ) : null}
     </div>

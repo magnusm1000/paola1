@@ -47,11 +47,11 @@ const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
     const [message, setMessage] = useState('')
 
     const moods = [
-        { name: "perfect", color: "teal", meaning: "Sehr gut / Alles klar" },
-        { name: "good", color: "green", meaning: "Gut" },
-        { name: "satisfactory", color: "yellow", meaning: "Befriedigend / Einige Herausforderungen" },
-        { name: "sufficient", color: "amber", meaning: "Ausreichend / Großteil geschafft" },
-        { name: "failed", color: "red", meaning: "Durchgefallen / Das meiste nicht geschafft" }
+        { name: "perfekt", color: "teal", meaning: "Sehr gut / Alles klar" },
+        { name: "gut", color: "green", meaning: "Gut" },
+        { name: "normal", color: "yellow", meaning: "Befriedigend / Einige Herausforderungen" },
+        { name: "schlecht", color: "amber", meaning: "Ausreichend / Großteil geschafft" },
+        { name: "miserabel", color: "red", meaning: "Durchgefallen / Das meiste nicht geschafft" }
     ]
 
     useEffect(() => {
@@ -59,7 +59,7 @@ const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
             // Trigger page refresh or re-fetch logic when a new mood is selected
             const refreshPage = async () => {
                 try {
-                    const response = await axios.get(`${rootURL}/paola/api/exercise_log/${exerciseID}`);
+                    const response = await axios.get(`${rootURL}/api/exercise_log/${exerciseID}`);
                     if (response.status === 200) {
                         console.log('Page refreshed with new data:', response.data);
                     }
@@ -87,8 +87,8 @@ const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
         }
 
         try{
-            const response = await axios.post(rootURL+'/paola/api/exercise_log/create', data)
-            setMessage('Self Assessment successfully saved.')
+            const response = await axios.post(rootURL+'/api/exercise_log/create', data)
+            setMessage('Eingabe erfolgreich gespeichert.')
 
         }catch(err){
             if(err instanceof Error){
