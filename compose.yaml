@@ -7,6 +7,13 @@
 # You can add other services your application may depend on here, such as a
 # database or a cache. For examples, see the Awesome Compose repository:
 # https://github.com/docker/awesome-compose
+# Produktivserver!
+   # host: process.env.DB_HOST || "qelelevu.pms.ifi.lmu.de",
+   # user: process.env.DB_USER || "paola",
+   # database: process.env.DB_USER || "paola",
+   # password: process.env.DB_PASS || "XCtXfqglFfLMFCh.5o#Fa'",
+   # connectionLimit: 73
+   
 version: '3.8'
 services:
   app:
@@ -14,10 +21,10 @@ services:
     ports:
       - '3000:8080'
     environment:
-      DB_HOST: db
-      DB_USER: root
-      DB_PASS: root
-      DB_NAME: testdb
+      DB_HOST: qelelevu.pms.ifi.lmu.de
+      DB_USER: paola
+      DB_PASS: XCtXfqglFfLMFCh.5o#Fa'
+      DB_NAME: paola
     depends_on:
       - db
   db:

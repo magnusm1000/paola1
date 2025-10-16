@@ -40,7 +40,7 @@ interface MoodBarometerProps {
   );
 };*/
 
-const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
+const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
     const [selectedMood, setSelectedMood] = useState(-1);
     const [thoughts, setThoughts] = useState('');
@@ -71,14 +71,14 @@ const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
         }
     }, [selectedMood]);
 
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) =>{
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
-        if(!(0 < selectedMood && selectedMood < 5)) {
+        if (!(0 < selectedMood && selectedMood < 5)) {
             return endAction(0)
         }
 
-        const data={
+        const data = {
             exercise_id: exerciseID,
             answers: JSON.stringify({
                 mood: moods[selectedMood]
@@ -86,32 +86,32 @@ const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
             notes: thoughts,
         }
 
-        try{
-            const response = await axios.post(rootURL+'/api/exercise_log/create', data)
+        try {
+            const response = await axios.post(rootURL + '/api/exercise_log/create', data)
             setMessage('Eingabe erfolgreich gespeichert.')
 
-        }catch(err){
-            if(err instanceof Error){
+        } catch (err) {
+            if (err instanceof Error) {
                 setMessage(`Error ${err.name}: ${err.message}`)
-            }else{
+            } else {
                 console.error('unexpected error', err)
                 setMessage(`Unexpected Error: ${err}`)
             }
-            
+
         }
 
-        setTimeout(()=>endAction(0), 3777)
+        setTimeout(() => endAction(0), 3777)
 
-        
+
     }
 
 
     return (
-         <div className='container mx-auto p-4 flex flex-col items-center justify-center h-full'>
+        <div className='container mx-auto p-4 flex flex-col items-center justify-center h-full'>
             <X size={64} onClick={() => endAction(0)} color='white' className='absolute top-5 left-5 cursor-pointer' />
             <form className='w-full max-w-lg grid grid-cols-1 gap-6' onSubmit={handleSubmit}>
                 <p className='text-center text-3xl text-white'>Wie würdest du deine Leistung bei dieser Aktivität einschätzen?</p>
-                
+
                 <div className='flex justify-between text-yellow-100 px-2'>
                     <span>top</span>
                     <span>normal</span>
@@ -141,7 +141,7 @@ const MoodBarometer = ({exerciseID, endAction}:MoodBarometerProps) => {
                     value={thoughts}
                     onChange={(e) => { setThoughts(e.target.value) }}
                 />
-                
+
                 <button className='m-auto cursor-pointer bg-white rounded-full p-5 shadow-lg' type='submit'>
                     <Check color='green' size={64} />
                 </button>

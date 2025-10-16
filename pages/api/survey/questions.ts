@@ -5,6 +5,9 @@ import { getPool } from '../../../utils/db';
 // 'getSurveys' wird nicht benötigt, da wir die ID direkt über req.query erwarten.
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     if (req.method !== 'GET') {
         return res.status(405).json({ message: 'Method Not Allowed' });
     }
@@ -28,7 +31,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             'SELECT question_json FROM survey_questions WHERE survey_id = ?',
             [surveyId]
         );
-        
+
         const questionArray = Array.isArray(questionRows) ? questionRows : [questionRows];
 
         if (questionArray.length === 0 || !questionArray[0]) {
@@ -81,9 +84,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     } catch (error) {
         console.error("Fehler beim Abrufen der Fragen:", error);
         const errorMessage = (error instanceof Error) ? error.message : String(error);
-        res.status(500).json({ 
-            message: 'Fehler beim Abrufen der Umfragedaten.', 
-            error: errorMessage 
+        res.status(500).json({
+            message: 'Fehler beim Abrufen der Umfragedaten.',
+            error: errorMessage
         });
     } finally {
         if (conn) conn.release();

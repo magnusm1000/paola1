@@ -16,7 +16,7 @@ export default function Badges() {
   useEffect(() => {
     async function fetchBadges() {
       try {
-        const res = await fetch(`${rootURL}/paola/api/user/badges`);
+        const res = await fetch(`/paola/api/user/badges`);
         if (res.ok) {
           const data = await res.json();
           const mappedData: BadgeProps[] = data.map((badge: any) => ({

@@ -15,15 +15,16 @@ const exerciseToFullExerciseLog = async (exercise: Exercise, conn: PoolConnectio
         exercise_id: exercise.id,
         exercise: exercise,
         log: exerciseLog,
-        logs: logs 
+        logs: logs
     }
     // console.log("Full Exercise Log: ", JSON.stringify(fullExerciseLog))
     return fullExerciseLog
 }
 
 export default async function GetExercisesWithLogsBySheet(req: NextApiRequest, res: NextApiResponse) {
-    res.setHeader('Access-Control-Allow-Origin', '*'); 
+    res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
     const { sheetID } = req.query
 

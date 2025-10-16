@@ -57,7 +57,7 @@ export default function CreateSheet() {
     <div className="container">
         <Head>
             <title>seas</title>
-            <link rel="icon" href={rootURL +"/favicon.ico"} />
+            <link rel="icon" href={rootURL +"/paola/favicon.ico"} />
         </Head>
         
         <div className="grid gap-3 grid-cols-2">

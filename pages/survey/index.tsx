@@ -1,4 +1,76 @@
+'use client';
+
+import { Model } from 'survey-core';
+import { Survey } from 'survey-react-ui';
+import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+import Layout from '../../components/Layout';
+import dynamic from 'next/dynamic';
+
+const SurveyComponent = dynamic(() => import("../../components/Survey"), { ssr: false });
+
+function SurveyPage() {
+    const [surveyModel, setSurveyModel] = useState<Model | null>(null);
+    const router = useRouter();
+
+    useEffect(() => {
+        const fetchSurvey = async () => {
+            try {
+                const response = await fetch(`/paola/api/survey/questions`, {
+  method: 'GET',
+  credentials: 'include',
+});
+                const surveyJson = await response.json();
+                setSurveyModel(new Model(surveyJson));
+            } catch (error) {
+                console.error("Fehler beim Laden der Umfrage:", error);
+            }
+        };
+
+        fetchSurvey();
+    }, []);
+
+    const handleSurveyComplete = useCallback(async (sender: any) => {
+        try {
+            const response = await fetch(`/paola/api/survey/submit/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(sender.data),
+            });
+            await response.json();
+            alert("Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.");
+            router.push('/');
+        } catch (error) {
+            console.error("Fehler beim Senden der Umfragedaten:", error);
+            alert("Ein Fehler ist aufgetreten. Bitte später erneut versuchen.");
+        }
+    }, [router]);
+
+    useEffect(() => {
+        if (surveyModel) surveyModel.onComplete.add(handleSurveyComplete);
+    }, [surveyModel, handleSurveyComplete]);
+
+    if (!surveyModel) {
+        return (
+            <Layout>
+                <div className="container w-50%">Umfrage wird noch geladen...</div>
+            </Layout>
+        );
+    }
+
+    return (
+        <Layout>
+            <div className="container">
+                <Survey model={surveyModel} />
+            </div>
+        </Layout>
+    );
+}
+
+export default SurveyPage;
+
 // pages/survey/index.tsx
+/*
 import { Model, SurveyModel } from 'survey-core';
 import { Survey } from 'survey-react-ui';
 import { useCallback, useEffect, useState } from 'react';
@@ -12,11 +84,11 @@ function SurveyPage() {
     const [isSurveyComponentValid, setIsSurveyComponentValid] = useState(false);
     const router = useRouter();
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
-
+    console.log("Root URL", rootURL)
     useEffect(() => {
         const fetchSurvey = async () => {
             try {
-                const response = await fetch(`${rootURL}/paola/api/survey/questions`);
+                const response = await fetch(`/paola/api/survey/questions`);
                 const surveyJson = await response.json();
                 const survey = new Model(surveyJson);
                 setSurveyModel(survey);
@@ -34,7 +106,7 @@ function SurveyPage() {
         console.log("Survey results: ", sender.data);
 
         try {
-            const response = await fetch(`${rootURL}/paola/api/survey/submit/`, {
+            const response = await fetch(`/paola/api/survey/submit/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -85,4 +157,4 @@ function SurveyPage() {
     );
 }
 
-export default SurveyPage;
+export default SurveyPage;*/

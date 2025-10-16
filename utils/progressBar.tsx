@@ -9,25 +9,25 @@ interface ProgressBarProps {
     }
 }
 
-const ProgressBar = ({ 
-    goal, 
+const ProgressBar = ({
+    goal,
     achieved,
     unit: {
         label,
         divisor
     }
 }: ProgressBarProps) => {
-    const progressPercentage = ((achieved/goal)*100)
+    const progressPercentage = ((achieved / goal) * 100)
 
-    return(
+    return (
         <div><div className='w-full bg-gray-200 h-4'>
-        <div
-            className='bg-green-700 h-4'
-            style={{ width: `${Math.min(progressPercentage, 100)}%`}}
-        ></div>
-    </div>
-    <p>{Math.floor(achieved/divisor)} / {Math.floor(goal/divisor)} {label}</p></div>
-        
+            <div
+                className='bg-green-700 h-4'
+                style={{ width: `${Math.min(progressPercentage, 100)}%` }}
+            ></div>
+        </div>
+            <p>{Math.floor(achieved / divisor)} / {Math.floor(goal / divisor)} {label}</p></div>
+
     )
 }
 

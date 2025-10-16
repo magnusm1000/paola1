@@ -5,6 +5,120 @@ import { Survey } from 'survey-react-ui';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Layout from '../../components/Layout';
+
+interface SurveyData {
+  id: number;
+  survey_name: string;
+  description?: string;
+  question_json: any[];
+}
+
+function SurveyPage() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const surveyId = pathname?.split('/').pop();
+
+  const [surveyModel, setSurveyModel] = useState<Model | null>(null);
+  const [loading, setLoading] = useState(true);
+console.log("testausgabe:")
+  useEffect(() => {
+    if (!surveyId) return;
+
+    const fetchSurvey = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`/paola/api/survey/${surveyId}`, {
+  method: 'GET',
+  credentials: 'include',
+});
+        if (!res.ok) throw new Error('Umfrage konnte nicht geladen werden');
+        const data: SurveyData = await res.json();
+
+        const questions = data.question_json ?? [];
+
+        const surveyJSON = {
+          title: data.survey_name,
+          description: data.description ?? '',
+          pages: questions.map((questionObject, idx) => ({
+            name: `page${idx + 1}`,
+            elements: [questionObject],
+          })),
+          showQuestionNumbers: 'off',
+          pageNextText: 'Weiter',
+          pagePrevText: 'Zurück',
+          completeText: 'Umfrage abschließen',
+        };
+
+        setSurveyModel(new Model(surveyJSON));
+      } catch {
+        setSurveyModel(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSurvey();
+  }, [surveyId]);
+
+  const handleSurveyComplete = useCallback(
+    async (sender: any) => {
+      try {
+        await fetch('/paola/api/survey/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+           credentials: 'include', 
+          body: JSON.stringify({ surveyId, answers: sender.data }),
+        });
+        alert('Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.');
+        router.push('/');
+      } catch {
+        alert('Ein Fehler ist aufgetreten. Bitte später erneut versuchen.');
+      }
+    },
+    [router, surveyId]
+  );
+
+  useEffect(() => {
+    if (surveyModel) surveyModel.onComplete.add(handleSurveyComplete);
+  }, [surveyModel, handleSurveyComplete]);
+
+  if (loading)
+    return (
+      <Layout>
+        <p className="p-4">Umfrage wird geladen...</p>
+      </Layout>
+    );
+
+  if (!surveyModel)
+    return (
+      <Layout>
+        <div className="p-4">
+          <p>Keine Umfrage oder Fragen gefunden.</p>
+          <button onClick={() => router.push('/')}>Zurück zur Startseite</button>
+        </div>
+      </Layout>
+    );
+
+  return (
+    <Layout>
+      <div className="container">
+        <Survey model={surveyModel} />
+      </div>
+    </Layout>
+  );
+}
+
+export default SurveyPage;
+
+
+/*
+'use client';
+
+import { Model } from 'survey-core';
+import { Survey } from 'survey-react-ui';
+import { useCallback, useEffect, useState } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
+import Layout from '../../components/Layout';
 import dynamic from 'next/dynamic';
 
 const SurveyComponent = dynamic(() => import("../../components/Survey"), { ssr: false });
@@ -25,14 +139,16 @@ function SurveyPage() {
   const [surveyModel, setSurveyModel] = useState<Model | null>(null);
   const [loading, setLoading] = useState(true);
   const [isSurveyComponentValid, setIsSurveyComponentValid] = useState(true);
-
+ console.log("Testzugriff paola surveyid:", surveyId, isSurveyComponentValid)
+ console.log("FETCH URL:", `/paola/api/survey/${surveyId}`);
   useEffect(() => {
     if (!surveyId || !isSurveyComponentValid) return;
 
     const fetchSurvey = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`${rootURL}/api/survey/${surveyId}`);
+        console.log("Testzugriff paola survey1")
+        const res = await fetch(`/paola/api/survey/${surveyId}`);
 
         if (!res.ok) throw new Error('Umfrage konnte nicht geladen werden');
         const data: SurveyData = await res.json();
@@ -78,6 +194,8 @@ const surveyJSON = {
 
     fetchSurvey();
   }, [surveyId, isSurveyComponentValid]);
+
+
   const handleSurveyComplete = useCallback(
     async (sender: any) => {
       console.log('Survey results:', sender.data);
@@ -141,3 +259,4 @@ const surveyJSON = {
 }
 
 export default SurveyPage;
+*/

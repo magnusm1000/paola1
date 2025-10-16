@@ -27,13 +27,13 @@ export default function Home() {
   useEffect(() => {
     // 1. Try to load name from localStorage for fast initial render (optional)
     const savedName = localStorage.getItem('userName');
-    if (savedName == null){setName('Nutzer')} 
+    if (savedName == null) { setName('Nutzer') }
 
     console.log(User)
     if (savedName) {
       setName(savedName);
     }
-    
+
     // 2. Fetch the current name from the database
     async function fetchUserName() {
       try {
@@ -54,98 +54,98 @@ export default function Home() {
         console.error('Network or fetching error:', error);
       }
     }
-    
+
     fetchUserName();
   }, []);
-    
-/*
- const [name, setName] = useState('Max'); // Default name
-   useEffect(() => {
-    const savedName = localStorage.getItem('userName');
-    if (savedName) {
-      setName(savedName);
-    }
-  }, []);
 
-// Aus Datenbank holen ToDo & speichern
- // useEffect(() => {
-    //const savedName = localStorage.getItem('userName');
-    //if (savedName) {
-    //  setName(savedName);
-    //}
-  // useEffect für den Benutzernamen
-  useEffect(() => {
-    async function fetchUserName() {
-      try {
-        const response = await fetch('/paola/api/helper/getUser'); // Call the API route
-        console.log('API Response:', response);
-        if (response.ok) {
-          const data = await response.json();
-          setName(data.user.nickname);
-        } else {
-          console.error('Failed to fetch user data from API');
-        }
-      } catch (error) {
-        console.error('Network or fetching error:', error);
+  /*
+   const [name, setName] = useState('Max'); // Default name
+     useEffect(() => {
+      const savedName = localStorage.getItem('userName');
+      if (savedName) {
+        setName(savedName);
       }
-    }
-    fetchUserName();
-  }, []);
-
-/*
- const [surveys, setSurveys] = useState<Survey[]>([]);
-
-  useEffect(() => {
-    async function fetchSurveys() {
-      try {
-      
-        const response = await fetch('/paola/api/survey/survey'); // Call the API route
-         console.log('API Response:', response);
-        if (response.ok) {
-          const data: Survey[] = await response.json();
-          //console.log('Fetched surveys:', data);
-          setSurveys(data);
-        } else {
-          console.error('Failed to fetch surveys from API');
+    }, []);
+  
+  // Aus Datenbank holen ToDo & speichern
+   // useEffect(() => {
+      //const savedName = localStorage.getItem('userName');
+      //if (savedName) {
+      //  setName(savedName);
+      //}
+    // useEffect für den Benutzernamen
+    useEffect(() => {
+      async function fetchUserName() {
+        try {
+          const response = await fetch('/paola/api/helper/getUser'); // Call the API route
+          console.log('API Response:', response);
+          if (response.ok) {
+            const data = await response.json();
+            setName(data.user.nickname);
+          } else {
+            console.error('Failed to fetch user data from API');
+          }
+        } catch (error) {
+          console.error('Network or fetching error:', error);
+        }
+      }
+      fetchUserName();
+    }, []);
+  
+  /*
+   const [surveys, setSurveys] = useState<Survey[]>([]);
+  
+    useEffect(() => {
+      async function fetchSurveys() {
+        try {
+        
+          const response = await fetch('/paola/api/survey/survey'); // Call the API route
+           console.log('API Response:', response);
+          if (response.ok) {
+            const data: Survey[] = await response.json();
+            //console.log('Fetched surveys:', data);
+            setSurveys(data);
+          } else {
+            console.error('Failed to fetch surveys from API');
+            setSurveys([]);
+          }
+        } catch (error) {
+          console.error('Network or fetching error:', error);
           setSurveys([]);
         }
-      } catch (error) {
-        console.error('Network or fetching error:', error);
-        setSurveys([]);
       }
-    }
+  
+      fetchSurveys();
+    }, []);
+  
+  */
 
-    fetchSurveys();
-  }, []);
-
-*/
-
-  return(
+  return (
     <div className="pb-5 mx-auto flex min-h-screen flex-col">
-      
-        <Head>
-            <title>Paola</title>
-            <link rel="icon" href="/paola/favicon.ico" />
-        </Head>
-         
-   <main className="max-w-7xl mx-auto flex min-h-screen flex-col">
+
+      <Head>
+        <title>Paola</title>
+        <link rel="icon" href="/paola/favicon.ico" />
+      </Head>
+
+      <main className="max-w-7xl mx-auto flex min-h-screen flex-col">
         <div className="mx-auto w-full max-w-lg gap-y-12">
           <h1 className="text-lg font-bold w-full flex-col p-4">Willkommen zurück, {name}!</h1>
 
-            <Card>
+          <Card>
             <CardHeader>
-                 <CardTitle className="col-span-3 text-2xl text-center gap-y-4">Aufgaben der aktuellen Woche!</CardTitle>
+              <CardTitle className="col-span-3 text-2xl text-center gap-y-4">Aufgaben der aktuellen Woche!</CardTitle>
               <CardDescription className="text-center gap-y-4">
-                   Hier findest du einen Überblick über aktuellen Aktivitäten.
+                Hier finden Sie einen Überblick über aktuelle Aktivitäten. Notieren Sie ihre Lernaktivitäten, um einen Überblick zu erhalten.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
               <SurveyList />
-            <div className="h-4"></div>
-             </CardContent>
+              <div className="h-4"></div>
+            </CardContent>
           </Card>
 
-       {/*   <div className="h-4"></div>
+          {/*   <div className="h-4"></div>
         <div className="grid gap-3 gap-0 grid-cols-2 h-80">
        
           <Link  className="btn secondary" href="/self_assessment">Student</Link >
@@ -156,10 +156,10 @@ export default function Home() {
           <Link  className="btn secondary" href="/under_construction">Neues Feature</Link >
         </div> */}
         </div>
-        </main>
-           </div>
-      
-  );   
+      </main>
+    </div>
+
+  );
 }
 
 // <Link  className="btn" href={process.env.NEXT_PUBLIC_ROOT_URL +"/self_assessment"}>Student</Link >

@@ -34,7 +34,7 @@ export default function Home() {
   useEffect(() => {
     const fetchLogs = async () => {
       try {
-        const response = await fetch(`${rootURL}/api/study_log/byOwner`)
+        const response = await fetch(`/paola/api/study_log/byOwner`)
         if (!response.ok) {
           throw new Error(`HTTP errors! status: ${response.status}`)
         }
@@ -104,7 +104,7 @@ export default function Home() {
     <div className="min-h-screen flex flex-col justify-center items-center p-4">
       <Head>
         <title>Dashboard - Paola</title>
-        <link rel="icon" href={rootURL + "/favicon.ico"} />
+        <link rel="icon" href={rootURL + "/paola/favicon.ico"} />
       </Head>
            <div className="w-full max-w-5xl mx-auto"> 
       <div className="flex flex-col gap-6 pt-20"> 

@@ -12,7 +12,7 @@ async function getUserBySSO(ssoLogin: string): Promise<User | null>{
         conn = await pool.getConnection()
         const rows = await conn.query("SELECT * FROM user WHERE sso_id = ?", [ssoLogin])
         user = rows[0] ? rows[0] : null
-        console.log("Fetched user by SSO:", user?.nickname);
+    //    console.log("Fetched user by SSO:", user?.nickname);
     }catch (err){
         console.log('ERROR: ', err)
     } finally {

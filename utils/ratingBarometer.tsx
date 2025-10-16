@@ -28,9 +28,8 @@ const RatingControl = ({ rating, onRate }: { rating: Rating; onRate: (newRating:
           key={opt.value}
           type="button"
           onClick={() => onRate(opt.value)}
-          className={`p-2 rounded-full transition-transform hover:scale-110 ${
-            rating === opt.value ? 'border-2 border-primary bg-gray-100' : ''
-          }`}
+          className={`p-2 rounded-full transition-transform hover:scale-110 ${rating === opt.value ? 'border-2 border-primary bg-gray-100' : ''
+            }`}
         >
           {opt.icon}
         </button>
@@ -72,7 +71,7 @@ const RatingBarometer = ({ exerciseID, endAction }: RatingBarometerProps) => {
     const data = {
       exercise_id: exerciseID,
       //answers: JSON.stringify({ rating: selectedRating }),
-          answers: { rating: selectedRating },
+      answers: { rating: selectedRating },
       notes: thoughts,
     };
 

@@ -11,13 +11,13 @@ const Layout = ({ children }: LayoutProps) => {
   return (
     <>
       <div style={{ position: "sticky", top: 0, width: '100%', zIndex: 50, backgroundColor: 'white' }}>
-         
-     
+
+
         <MainNav />
-      
+
       </div>
-      <main style={{ paddingTop: '80px' }}>{children}</main> 
-      
+      <main style={{ paddingTop: '80px' }}>{children}</main>
+
     </>
   );
 };

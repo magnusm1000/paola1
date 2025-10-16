@@ -29,8 +29,8 @@ export function MainNav() {
 
   const handleAufgabenClick = () => {
     if (hasNewTask) {
-        localStorage.setItem('tasksVisited', 'true');
-        setHasNewTask(false);
+      localStorage.setItem('tasksVisited', 'true');
+      setHasNewTask(false);
     }
   };
 
@@ -50,7 +50,7 @@ export function MainNav() {
           <Link
             key={item.href}
             href={item.href}
-           // onClick={item.onClick}
+            // onClick={item.onClick}
             className={cn(
               'relative flex flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-primary',
               pathname === item.href && 'text-primary'
@@ -59,12 +59,12 @@ export function MainNav() {
             <item.icon className="h-6 w-6" />
             <span className="text-xs font-medium">{item.label}</span>
             {//item.notification && 
-            (
-              <span className="absolute top-1 right-1 flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-primary/80"></span>
-              </span>
-            )}
+              (
+                <span className="absolute top-1 right-1 flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-primary/80"></span>
+                </span>
+              )}
           </Link>
         ))}
       </div>

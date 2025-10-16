@@ -52,45 +52,45 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
     const [unit, setUnit] = useState<Unit>('minutes')
 
     useEffect(() => {
-        const sheetID = logs.length>0 ? logs[logs.length - 1].sheet_id : null;
+        const sheetID = logs.length > 0 ? logs[logs.length - 1].sheet_id : null;
 
- // Nur Anfragen senden, wenn eine gültige sheetID vorhanden ist
-         if (sheetID) {
+        // Nur Anfragen senden, wenn eine gültige sheetID vorhanden ist
+        if (sheetID) {
             console.log("Fetching data for sheetID:", sheetID);
 
 
-        const fetchSheet = async () => {
-            try {
-                const response = await fetch(`${rootURL}/api/sheet/${sheetID}`)
-                  if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`)
+            const fetchSheet = async () => {
+                try {
+                    const response = await fetch(`${rootURL}/api/sheet/${sheetID}`)
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`)
+                    }
+                    const data = await response.json()
+                    setSheet(data.sheet)
+
+                } catch (err) {
+                    console.error('Error loading sheet: ', err)
                 }
-                const data = await response.json()
-                setSheet(data.sheet)
-
-            } catch (err) {
-                console.error('Error loading sheet: ', err)
             }
-        }
 
-        const fetchExercises = async () => {
-            try {
-                
-                const response = await fetch(`${rootURL}/api/exercise/withLogs/${sheetID}`)
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`)
+            const fetchExercises = async () => {
+                try {
+
+                    const response = await fetch(`${rootURL}/api/exercise/withLogs/${sheetID}`)
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`)
+                    }
+                    const data = await response.json()
+                    setFullExerciseLogs(data.fullExerciseLogs)
+
+                } catch (err) {
+                    console.error('Error loading exercises: ', err)
                 }
-                const data = await response.json()
-                setFullExerciseLogs(data.fullExerciseLogs)
-
-            } catch (err) {
-                console.error('Error loading exercises: ', err)
             }
+
+            fetchSheet();
+            fetchExercises();
         }
-       
-        fetchSheet();
-        fetchExercises();
-    }
     }, [logs])
 
     useEffect(() => {
@@ -102,8 +102,8 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
     const getMoodColor = (log: Exercise_Log | undefined) => {
         if (!log) return 'mood-neutral'
         try {
-            const mood = log.answers.mood ;
-             
+            const mood = log.answers.mood;
+
             if (!mood.color) return 'mood-neutral'
             else return "mood-" + mood.name
         } catch (e) {
@@ -126,12 +126,12 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
             <div className='flex justify-evenly'>
                 {units.map((unitOption, i) =>
                     <button
-    key={unitOption} // <--- HIER key hinzufügen
-    className={'cursor-pointer text-green-700 hover:font-semibold' + (unit === unitOption ? ' font-semibold' : '')}
-    onClick={() => setUnit(unitOption)}
-  >
-    {unitOption}
-  </button>
+                        key={unitOption} // <--- HIER key hinzufügen
+                        className={'cursor-pointer text-green-700 hover:font-semibold' + (unit === unitOption ? ' font-semibold' : '')}
+                        onClick={() => setUnit(unitOption)}
+                    >
+                        {unitOption}
+                    </button>
                 )}
             </div>
             {values ?
@@ -150,7 +150,7 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
                                     className={'h-5 mt-auto ' + getMoodColor(fullExerciseLogs[i].log)}
                                     style={{ width: `${Math.min(progressPercentage, 100)}%` }}
                                 ></div>
-                                  
+
                             </div>
                         )
                     }
@@ -169,15 +169,15 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
             <div className='text-center'>{unit} / Aktivität</div>
             <div className="flex flex-row flex-wrap justify-around">{moods.map(mood =>
                 <div
-    key={mood.short} // <--- HIER key hinzufügen
-    className={"mood-" + mood.name + " text-white rounded-full px-2 text-sm"}
-  >
-    {mood.short}
-  </div>
-    )}
-   </div>
-  </div>
-   )
+                    key={mood.short} // <--- HIER key hinzufügen
+                    className={"mood-" + mood.name + " text-white rounded-full px-2 text-sm"}
+                >
+                    {mood.short}
+                </div>
+            )}
+            </div>
+        </div>
+    )
 }
 
 export default SheetOverview

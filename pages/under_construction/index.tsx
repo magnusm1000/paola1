@@ -11,7 +11,7 @@ export default function FeaturePage() {
 
   return (
     <div className="container flex-col">
-       <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:h-16 sm:px-6">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:h-16 sm:px-6">
         <h1 className="text-lg font-semibold md:text-xl">Kommt bald!</h1>
       </header>
       <main className="flex flex-1 items-center justify-center p-4 sm:p-6 md:p-8">

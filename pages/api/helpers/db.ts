@@ -10,7 +10,7 @@ const credentials = {
     password: "mLL4AZOJTcWMYK1glqMH"
 }
     */
-
+/*
 const credentials = {
     host: "localhost", // "localhost" //127.0.0.1
     port: 3306,
@@ -18,6 +18,16 @@ const credentials = {
     database: "testdb",
     password: "root"
 }
+*/
+const credentials = ({
+    host: process.env.DB_HOST || "qelelevu.pms.ifi.lmu.de",
+    user: process.env.DB_USER || "paola",
+    port: 3306,
+    database: process.env.DB_USER || "paola",
+    password: process.env.DB_PASS || "XCtXfqglFfLMFCh.5o#Fa'",
+    connectionLimit: 73
+   
+})
 
 //TODO: check if global or globalThis should be used.
 const pool = mariadb.createPool({

@@ -49,8 +49,8 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
     const [values, setValues] = useState<number[]>([])
     const daysToToday = [6, 5, 4, 3, 2, 1, 0]
     const oneDay = 86400000
-    const today = mock? 1727481600000: Date.now() 
-    
+    const today = mock ? 1727481600000 : Date.now()
+
     // 1day = 1000ms/s * 60s/min * 60min/h * 24h/day * 1day = 86.400.000
 
     const lastSevenDays = daysToToday.map((days) => (today - (days * oneDay)))
@@ -64,7 +64,7 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
         )
     )
 
-    useEffect(()=>{
+    useEffect(() => {
         setValues(hits.map((dayLogs) => getValue(dayLogs, unit)))
     }, [unit, hits])
 
@@ -76,16 +76,16 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
         <div className='col-span-2 p-3 border-green-700 border-2 mb-3'>
             <h2 className='text-xl font-bold text-center'>Wöchentliche Übersicht</h2>
             <div className='flex justify-evenly'>
-                {units.map((unitOption, i)=>
-                    <button 
-                        className={'cursor-pointer text-green-700 hover:font-semibold'+(unit === unitOption ? ' font-semibold': '')} 
+                {units.map((unitOption, i) =>
+                    <button
+                        className={'cursor-pointer text-green-700 hover:font-semibold' + (unit === unitOption ? ' font-semibold' : '')}
                         onClick={() => setUnit(unitOption)}
                     >
                         {unitOption}
                     </button>
                 )}
             </div>
-            <div className={'flex justify-around mt-3'+(values?'':' hidden')}>
+            <div className={'flex justify-around mt-3' + (values ? '' : ' hidden')}>
                 {values.map((value, i) => {
                     const progressPercentage = (value / scaleMax) * 100
                     return (

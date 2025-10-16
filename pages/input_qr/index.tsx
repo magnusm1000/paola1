@@ -22,7 +22,7 @@ export default function InputPage() {
     }
 
     try {
-      const res = await fetch(`${rootURL}/paola/api/validate_code`, {
+      const res = await fetch(`/paola/api/validate_code`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code }),

@@ -7,7 +7,7 @@ export default function Home() {
     <div className="container">
         <Head>
             <title>seas</title>
-            <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL +"/favicon.ico"} />
+            <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL +"/paola/favicon.ico"} />
         </Head>
 
         <div className="grid gap-3 grid-cols-2">

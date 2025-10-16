@@ -26,13 +26,13 @@ type SurveyWithHref = {
 };
 
 export function SurveyList() {
-  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
+  // const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
   const [surveys, setSurveys] = useState<SurveyWithHref[]>(initialSurveys);
   
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const response = await fetch(`${rootURL}/api/survey/all`);
+                const response = await fetch(`/paola/api/survey/all`);
                 if (!response.ok) {
                     throw new Error(`API call failed with status: ${response.status}`);
                 }
@@ -72,10 +72,10 @@ export function SurveyList() {
                   <p className="font-medium">{survey.survey_name}</p>
                 </div>
               </div>
-              <div className="w-full sm:w-48">
-                {(survey.progress !== null && survey.progress !== undefined) &&
+              <div className="w-full sm:w-48"> <p className="mt-1 text-xs text-muted-foreground">{survey.description}</p>
+                {/*(survey.progress !== null && survey.progress !== undefined) &&
                  (<p className="mt-1 text-xs text-muted-foreground">
-                   {survey.progress}% abgeschlossen</p>)}
+                   {survey.description}</p>)*/}
                 
               </div>
               <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
@@ -94,15 +94,16 @@ export function SurveyList() {
                   <p className="font-medium">Offene Fragen</p>
                 </div>
               </div>
-
+<div className="w-full sm:w-48"> <p className="mt-1 text-xs text-muted-foreground">Notieren Sie unklare Themen und offene Frage als Erinnerung für sich. Die Fragen werden auch den Lehrenden bereitgestellt, um die Lehre anzupassen.</p>
+         </div>     
             <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
                 <Link href={'/tasks'}>Eintragen</Link>
             </Button>
             </div>
 
-            
-                   <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
-            >
+            {/*
+                   <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center">
+              
               <div className="flex items-center gap-4">
                 <div className="rounded-lg bg-primary/10 p-3">
                   <Clock10Icon className="h-5 w-5 text-primary" />
@@ -115,7 +116,7 @@ export function SurveyList() {
             <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
                 <Link href={'/self_assessment/sheet/1'}>Eintragen</Link>
             </Button>
-            </div>
+            </div>*/}
 {/*}
             <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
             >

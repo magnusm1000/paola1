@@ -1,11 +1,12 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { getSurveys } from '../helpers/getSurvey'; 
+import { getSurveys } from '../helpers/getSurvey';
 
 
 export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse
+    req: NextApiRequest,
+    res: NextApiResponse
 ) {
+
     if (req.method !== 'GET') {
         // Beschränkt die Route auf GET-Anfragen
         return res.status(405).json({ message: 'Method Not Allowed' });
@@ -20,7 +21,7 @@ export default async function handler(
     } catch (error) {
         // Loggt den Fehler in die Server-Konsole
         console.error('API Error: Fehler beim Abrufen der Umfragen-Daten:', error);
-        
+
         // Sendet einen allgemeinen Fehlerstatus an den Client
         res.status(500).json({ message: 'Internal Server Error beim Abrufen der Umfragen.' });
     }

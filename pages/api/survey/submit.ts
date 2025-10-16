@@ -4,6 +4,9 @@ import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path 
 import { getSurveys} from '../helpers/getSurvey';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+    res.setHeader('Access-Control-Allow-Origin', '*'); 
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); 
     if (req.method !== 'POST') {
         return res.status(405).json({ message: 'Method Not Allowed' });
     }

@@ -20,7 +20,7 @@ interface idProps {
 
 const fetchSheets = async (studentId: any) => {
   try {
-    const response = await fetch(`/api/user/${studentId}`);
+    const response = await fetch(`/paola/api/user/${studentId}`);
     if (!response.ok) {
       throw new Error('Failed to fetch sheets');
     }
@@ -85,7 +85,7 @@ const Sheet: NextPage<idProps> = () => {
     const sheetID = Number(router.query.id)
     if (!sheetID) return;
     try {
-      const response = await fetch(`${rootURL}/api/exercise/withLogs/${sheetID}`)
+      const response = await fetch(`/paola/api/exercise/withLogs/${sheetID}`)
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
       }
@@ -103,7 +103,7 @@ const Sheet: NextPage<idProps> = () => {
     currentId = sheetID;
     const fetchSheet = async () => {
       try {
-        const response = await fetch(`${rootURL}/api/sheet/${sheetID}`)
+        const response = await fetch(`/paola/api/sheet/${sheetID}`)
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`)
         }
@@ -130,7 +130,7 @@ const Sheet: NextPage<idProps> = () => {
       const sheetID = Number(router.query.id);
       if (!sheetID) return;
       try {
-        const response = await fetch(`${rootURL}/api/exercise/withLogs/${sheetID}`);
+        const response = await fetch(`/paola/api/exercise/withLogs/${sheetID}`);
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
@@ -151,7 +151,7 @@ const Sheet: NextPage<idProps> = () => {
 
     try {
       const endpoint = log.log ? "update" : "create";
-      await axios.post(`${rootURL}/api/study_log/${endpoint}`, {
+      await axios.post(`/paola/api/study_log/${endpoint}`, {
         duration: durationInMinutes,
       });
       setEditingLog(undefined);
@@ -194,7 +194,7 @@ const Sheet: NextPage<idProps> = () => {
 
     try {
       const endpoint = log.log ? "update" : "create";
-      await axios.post(`${rootURL}/api/study_log/${endpoint}`, payload);
+      await axios.post(`/paola/api/study_log/${endpoint}`, payload);
       setEditingLog(undefined);
       setManualDuration('');
       setLastUpdated(new Date());
@@ -216,7 +216,7 @@ const Sheet: NextPage<idProps> = () => {
     <div className="min-h-screen flex flex-col justify-center items-center text-3xl font-bold p-4">
       <Head>
         <title>{sheet ? sheet.title : message}</title>
-        <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/favicon.ico"} />
+        <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/paola/favicon.ico"} />
       </Head>
       <div className="w-full max-w-5xl mx-auto"> 
         <div className="grid gap-5 grid-cols-3 pt-20">
@@ -355,7 +355,7 @@ const Sheet: NextPage<idProps> = () => {
               ) : (
                 <p className="col-span-2">Bisher keine Lernaktivität vorhanden.</p>
               )}
-              <SheetDropdown currentSheetId={Number(router.query.id)} sheets={sheets} />
+             {/*} <SheetDropdown currentSheetId={Number(router.query.id)} sheets={sheets} />*/}
             </CardContent>
           </Card>
         </div>
