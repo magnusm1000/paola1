@@ -28,7 +28,7 @@ console.log("testausgabe:")
       setLoading(true);
       try {
         const res = await fetch(`/paola/api/survey/${surveyId}`, {
-  method: 'GET',
+ // method: 'GET',
   credentials: 'include',
 });
         if (!res.ok) throw new Error('Umfrage konnte nicht geladen werden');

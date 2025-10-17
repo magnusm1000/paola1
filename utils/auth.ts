@@ -5,23 +5,24 @@ import getUser from '../pages/api/helpers/getUser';
 import { User } from '../types/db';
 export async function getAuthenticatedUser(req: IncomingMessage): Promise<User | null> {
   let user: User | null = null;
-  try {
-    const remoteUser = req.headers['eppn'];
+    try {
+    const remoteUser = req.headers['user'];
 
-    //  console.log("RemoteUSER REQ-Header EPPN:", req.headers['eppn'],"TYP:",typeof remoteUser)
     if (remoteUser && typeof remoteUser === 'string') {
       user = await getUser(remoteUser);
+      console.log(`AUTH User (${user}) requested ${req.url}`)
     } else {
       // Fallback for local development
       user = await getUser("armin5e");
     }
   } catch (error) {
-    console.error("Authentication error in getAuthenticatedUser:", error);
+    console.error("Authentication error in getAuthenticatedUser/ Error parsing user header set by middleware:", error);
     // Je nach Fehlerbehandlung kannst du hier auch einen Fehler werfen
   }
   return user;
 }
 /*
+// Anpassung möglich, doch mit vorsicht machen!
 import { IncomingMessage } from 'http';
 import { User } from '../types/db';
 
@@ -29,7 +30,7 @@ import { User } from '../types/db';
 // da die Middleware die Hauptauthentifizierung durchführt.
 
 export async function getAuthenticatedUser(req: IncomingMessage): Promise<User | null> {
-    const userHeader = req.headers['user'];
+    const userHeader = req.headers['eppn'];
 
     if (userHeader && typeof userHeader === 'string') {
         try {
@@ -54,5 +55,5 @@ export async function getAuthenticatedUser(req: IncomingMessage): Promise<User |
     // console.log("User header missing or invalid. Returning null.");
     return null;
 }
-
 */
+

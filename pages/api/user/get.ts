@@ -6,6 +6,9 @@ import { User } from "../../../types/db";
 import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary    
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     if (req.method !== 'GET') {
         return res.status(405).json({ error: 'Method not allowed' });
     }
@@ -14,7 +17,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     try {
       
           const user = await getAuthenticatedUser(req);
-     //    console.log("USER in get:", user)
+         console.log("USER in get.ts:", user)
 
         // Return a successful response here for both cases
         return res.status(200).json({ user: user });

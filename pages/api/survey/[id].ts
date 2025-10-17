@@ -3,9 +3,12 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
 import { getSurveys } from '../helpers/getSurvey';
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  const origin = req.headers['origin'] || 'https://studie.tel.ifi.lmu.de'; 
+
+res.setHeader('Access-Control-Allow-Origin', origin); // Nicht '*'
+res.setHeader('Access-Control-Allow-Credentials', 'true'); // WICHTIG
+res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization'); 
 
   if (req.method === 'OPTIONS') return res.status(200).end();
 

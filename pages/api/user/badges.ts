@@ -4,6 +4,9 @@ import { getPool } from '../helpers/db';
 import { getAuthenticatedUser } from '../../../utils/auth';
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method !== 'GET') {
     return res.status(405).end(); // Method Not Allowed
   }

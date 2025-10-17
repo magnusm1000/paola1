@@ -17,7 +17,7 @@ function SurveyPage() {
         const fetchSurvey = async () => {
             try {
                 const response = await fetch(`/paola/api/survey/questions`, {
-  method: 'GET',
+ // method: 'GET',
   credentials: 'include',
 });
                 const surveyJson = await response.json();

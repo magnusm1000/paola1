@@ -40,7 +40,7 @@ const pool = mariadb.createPool({
 })
 
 export const  getPool = () => {
-    console.log("Getting Pool for host "+ credentials.host)
+   // console.log("Getting Pool for host "+ credentials.host)
     return pool
 }
 /*
