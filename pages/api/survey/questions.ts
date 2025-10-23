@@ -5,7 +5,7 @@ import { getPool } from '../../../utils/db';
 // 'getSurveys' wird nicht benötigt, da wir die ID direkt über req.query erwarten.
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de');
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     if (req.method !== 'GET') {

@@ -9,11 +9,11 @@ async function getUserBySSO(ssoLogin: string): Promise<User | null> {
     let conn
     try {
         conn = await pool.getConnection()
-        console.log("ssoLogin:", ssoLogin)
+        console.log("ssoLogin gefunden:", ssoLogin)
         // **Achtung: 'user' ist oft ein reserviertes Wort in SQL. Verwenden Sie Backticks, falls nötig.**
         const rows = await conn.query("SELECT * FROM `user` WHERE sso_id = ?", [ssoLogin])
         user = rows[0] ? rows[0] : null
-        console.log("USER gefunden - in getbySS:", user)
+        console.log("USER in getbySS0:", user)
     } catch (err) {
         // Loggen Sie den Fehler und werfen Sie ihn erneut, damit er im Handler gefangen wird.
         console.error('ERROR during getUserBySSO:', err)
@@ -46,6 +46,7 @@ async function createUser(ssoLogin: string): Promise<User | null> {
                 preferences: initialPreferences, 
                 is_tutor: 0
             }
+            console.log("Neuer Benutzer erstellt:", user.sso_id)
             return user
         }
 

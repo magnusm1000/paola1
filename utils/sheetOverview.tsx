@@ -61,7 +61,7 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
 
             const fetchSheet = async () => {
                 try {
-                    const response = await fetch(`${rootURL}/api/sheet/${sheetID}`)
+                    const response = await fetch(`${rootURL}/paola/api/sheet/${sheetID}`)
                     if (!response.ok) {
                         throw new Error(`HTTP error! status: ${response.status}`)
                     }
@@ -76,7 +76,7 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
             const fetchExercises = async () => {
                 try {
 
-                    const response = await fetch(`${rootURL}/api/exercise/withLogs/${sheetID}`)
+                    const response = await fetch(`${rootURL}/paola/api/exercise/withLogs/${sheetID}`)
                     if (!response.ok) {
                         throw new Error(`HTTP error! status: ${response.status}`)
                     }

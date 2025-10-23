@@ -26,7 +26,7 @@ const Sheet:NextPage<idProps> = () => {
   useEffect(() => {
     const fetchSheet = async () => {
       try {
-        const response = await fetch(rootURL+`/api/sheet/${sheet_id}`)
+        const response = await fetch(rootURL+`/paola/api/sheet/${sheet_id}`)
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`)
         }

@@ -61,7 +61,7 @@ async function getUser(ssoLogin: string) {
     }*/
     
     let user = await getUserBySSO(ssoLogin);
-
+    console.log("getUser for SSO:", ssoLogin, "found user:", user?.nickname);
     if (!user) {
       user = await createUser(ssoLogin);
     }

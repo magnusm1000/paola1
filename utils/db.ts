@@ -24,9 +24,10 @@ const pool = mariadb.createPool({
 })
 */
 
+
 export const  getPool = () => {
    // console.log("Getting Pool for host "+ pool.query)
    // console.log("Getting Pool for host "+ pool.query)
-   //  console.log("DB_HOST used:", process.env.DB_HOST); // <-- HILFREICHER DEBUG LOG
+   // console.log("DB_HOST used:", process.env.DB_HOST); // <-- HILFREICHER DEBUG LOG
     return pool
 }

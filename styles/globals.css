@@ -1,6 +1,6 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* @tailwind base;
+ @tailwind components;
+@tailwind utilities; */
 
 /* Grundlegende HTML- und Body-Styles */
 html,
@@ -202,11 +202,11 @@ a {
   padding: 2rem;
 }
 
-/* Hero Überschrift und Text (ähnliche Stile zusammengefasst) */
+/* Hero Überschrift und Text (ähnliche Stile zusammengefasst) 
 .hero h1,
 .hero p {
-  /* Gemeinsame Stile, falls vorhanden, hier einfügen */
-}
+  Gemeinsame Stile, falls vorhanden, hier einfügen 
+}*/
 
 .hero h1 {
   font-size: 3rem;
@@ -223,11 +223,11 @@ a {
   .navbar .container {
     padding: 1rem;
   }
-  /* Hero Überschrift und Text (Responsive) zusammengefasst */
+  /* Hero Überschrift und Text (Responsive) zusammengefasst 
   .hero h1,
   .hero p {
-    /* Gemeinsame responsive Stile, falls vorhanden */
-  }
+    Gemeinsame responsive Stile, falls vorhanden 
+  }*/
   
   .hero h1 {
     font-size: 2.5rem;
@@ -403,7 +403,7 @@ a {
 }
 
 /* ========== Footer Styles (fehlte im Original-Code, aber im Media Query erwähnt) ========== */
-/* Füge hier bei Bedarf Footer-Styles hinzu */
+/* Füge hier bei Bedarf Footer-Styles hinzu 
 .footer {
-  /* Deine Footer-Styles */
-}
+   Deine Footer-Styles 
+}*/

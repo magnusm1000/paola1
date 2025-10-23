@@ -17,11 +17,12 @@ function SurveyPage() {
         const fetchSurvey = async () => {
             try {
                 const response = await fetch(`/paola/api/survey/questions`, {
- // method: 'GET',
+ method: 'GET',
   credentials: 'include',
 });
                 const surveyJson = await response.json();
                 setSurveyModel(new Model(surveyJson));
+                console.log("Umfrage geladen:", surveyJson);
             } catch (error) {
                 console.error("Fehler beim Laden der Umfrage:", error);
             }
@@ -36,6 +37,7 @@ function SurveyPage() {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(sender.data),
+                credentials: 'include',
             });
             await response.json();
             alert("Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.");

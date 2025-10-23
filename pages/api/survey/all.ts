@@ -3,12 +3,11 @@ import { getPool } from '../../../utils/db';
 import { Survey } from '../../../types/db';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-  //console.log("all.ts Inhalt:", req.method,)
-  if (req.method === 'OPTIONS') {
+   if (req.method === 'OPTIONS') {
     // Hier werden nur die CORS-Header gesendet.
     res.status(204).end(); // 204 No Content ist Standard für erfolgreiche Preflight-Antworten
     return;

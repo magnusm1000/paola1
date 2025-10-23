@@ -3,6 +3,9 @@ import { getPool } from "../../../utils/db";
 import { Exercise } from "../../../types/db";
 
 export default async function GetExercisesBySheet(req: NextApiRequest, res: NextApiResponse){
+      res.setHeader('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); // Erlaubt GET und OPTIONS
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     let conn
     const pool = getPool()
     const {sheet_id} = req.query

@@ -2,7 +2,8 @@
 module.exports = {
   output: "standalone",
   basePath: '/paola',
-   async rewrites() {
+  /* // Weitereleitung der API-Anfragen an die externe API
+  async rewrites() {
     return [
       {
         // Wenn das Front-end diese URL aufruft...
@@ -11,7 +12,7 @@ module.exports = {
         destination: 'https://studie.tel.ifi.lmu.de/paola/api/:path*',
       },
     ]
-  },
+  },*/
     // swcMinify: false, // disables CSS minification
   assetPrefix: process.env.NODE_ENV === 'development'
     ? '/paola'

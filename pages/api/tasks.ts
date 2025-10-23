@@ -5,7 +5,7 @@ import { getAuthenticatedUser } from '../../utils/auth';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     const user = await getAuthenticatedUser(req);
-    console.log("User in TASK.ts", user)
+    console.log("User in TASK.ts", user?.sso_id)
     if (!user) {
         return res.status(401).json({ message: 'Unauthorized' });
     }

@@ -6,11 +6,11 @@ import { User } from '../types/db';
 export async function getAuthenticatedUser(req: IncomingMessage): Promise<User | null> {
   let user: User | null = null;
     try {
-    const remoteUser = req.headers['user'];
+    const remoteUser = req.headers['eppn'];
 
     if (remoteUser && typeof remoteUser === 'string') {
       user = await getUser(remoteUser);
-      console.log(`AUTH User (${user}) requested ${req.url}`)
+      console.log(`AUTH User (${JSON.stringify(user?.sso_id)}) requested ${req.url}`)
     } else {
       // Fallback for local development
       user = await getUser("armin5e");

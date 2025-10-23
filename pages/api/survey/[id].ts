@@ -1,16 +1,33 @@
 // pages/api/survey/[id].ts
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
+import { Survey } from '../../../types/db';
 import { getSurveys } from '../helpers/getSurvey';
+//import  getUserBySSO from '../user/getbySSO';
+import { getAuthenticatedUser } from '../../../utils/auth';
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const origin = req.headers['origin'] || 'https://studie.tel.ifi.lmu.de'; 
+  // const origin = req.headers['origin'] || 'https://studie.tel.ifi.lmu.de'; 
 
-res.setHeader('Access-Control-Allow-Origin', origin); // Nicht '*'
+res.setHeader('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de'); // Nicht '*'
 res.setHeader('Access-Control-Allow-Credentials', 'true'); // WICHTIG
-res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
 res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization'); 
 
-  if (req.method === 'OPTIONS') return res.status(200).end();
+if (req.method === 'OPTIONS') return res.status(200).end();
+
+// Cockie übergeben!
+//const userCookie = req.cookies['user']
+//const user = userCookie ? JSON.parse(userCookie) : null
+
+const user = await getAuthenticatedUser(req);
+    console.log("User in Survey[ID].ts", user?.sso_id)
+    if (!user) {
+        return res.status(401).json({ message: 'Unauthorized' });
+    }
+    const userId = user.id;
+
+if (!user) return res.status(401).json({ error: 'Nicht eingeloggt' })
+
 
   const { id } = req.query;
   const pool = getPool();
@@ -20,24 +37,25 @@ res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (isNaN(surveyId)) return res.status(400).json({ error: 'Ungültige Umfrage-ID' });
 
   try {
+    console.log("SurveyID angefragt in [id]:", surveyId);
     conn = await pool.getConnection();
 
-    const [surveyRows] = await conn.query(
+    const surveyRows = await conn.query(
       'SELECT id, survey_name, description FROM survey WHERE id = ? LIMIT 1',
       [surveyId]
     );
-
+    // console.log(surveyRows)
     if (!Array.isArray(surveyRows) || surveyRows.length === 0) {
       return res.status(404).json({ error: 'Umfrage nicht gefunden' });
     }
 
     const survey = surveyRows[0];
 
-    const [questionRows] = await conn.execute(
+    const questionRows = await conn.execute(
       'SELECT question_json FROM survey_questions WHERE survey_id = ?',
       [surveyId]
     );
-
+    // console.log('SQL Query Result (Rows):', surveyRows, questionRows);
     const questions = questionRows.map((row: any) => row.question_json);
 
     return res.status(200).json({
@@ -57,7 +75,7 @@ res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
 /*
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   const { id } = req.query;

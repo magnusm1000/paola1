@@ -12,7 +12,7 @@ export default function Home() {
   useEffect(() => {
     const fetchSheets = async () => {
       try{
-        const response = await fetch(rootURL+`/api/sheet/byOwner`)
+        const response = await fetch(rootURL+`/paola/api/sheet/byOwner`)
         if (!response.ok){
           throw new Error(`HTTP error! status: ${response.status}`)
         }
@@ -32,7 +32,7 @@ export default function Home() {
     const fetchSheets = async () => {
       if (selectedCourse === 0) return
       try {
-        const response = await fetch(rootURL+`/api/sheet/byCourse?course_id=${selectedCourse}`)
+        const response = await fetch(rootURL+`/paola/api/sheet/byCourse?course_id=${selectedCourse}`)
         if (!response.ok){
           throw new Error(`HTTP error! status: ${response.status}`)
         }

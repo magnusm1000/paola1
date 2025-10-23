@@ -2,8 +2,8 @@ import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
 
 export default async function getSheetByID(req: NextApiRequest, res: NextApiResponse){
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
+  res.setHeader('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); // Erlaubt GET und OPTIONS
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
     let conn;

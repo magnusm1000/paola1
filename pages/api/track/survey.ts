@@ -1,6 +1,6 @@
 
 import { NextApiRequest, NextApiResponse } from 'next';
-import { getPool } from '../helpers/db';
+import { getPool } from '../../../Docker_alt/db';
 import { getAuthenticatedUser } from '../../../utils/auth';
 
 

@@ -26,18 +26,18 @@ services:
       DB_PASS: XCtXfqglFfLMFCh.5o#Fa'
       DB_NAME: paola
       
-   # depends_on:
-   #   - db
-  #db:
-   # image: mariadb
-    #environment:
-     # MARIADB_ROOT_PASSWORD: root
-     # MARIADB_DATABASE: testdb
-     # MARIADB_USER: root
-    #volumes:
-    #  - ./Datenbankstruktur.sql:/docker-entrypoint-initdb.d/init.sql
-    #ports:
-    #  - '3306:3306'
+    depends_on:
+      - db
+  db:
+    image: mariadb
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: testdb
+      MARIADB_USER: root
+    volumes:
+      - ./Datenbankstruktur.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - '3306:3306'
 
 
 # The commented out section below is an example of how to define a PostgreSQL

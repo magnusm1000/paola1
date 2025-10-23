@@ -22,8 +22,8 @@ const exerciseToFullExerciseLog = async (exercise: Exercise, conn: PoolConnectio
 }
 
 export default async function GetExercisesWithLogsBySheet(req: NextApiRequest, res: NextApiResponse) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
+    res.setHeader('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); // Erlaubt GET und OPTIONS
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
     const { sheetID } = req.query
