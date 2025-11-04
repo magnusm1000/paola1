@@ -31,7 +31,7 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
 
         try {
             conn = await pool.getConnection()
-
+            // ToDo: Prüfen, ob doch Duration in sekunden umgewandelt werden muss
             const result = await conn.query(
                 "INSERT INTO study_log (student_id, exercise_id, sheet_id, start, end, duration) VALUES (?, ?, ?, FROM_UNIXTIME(? / 1000), FROM_UNIXTIME(? / 1000), ?)",
                 [user.id, exercise_id, sheet_id, start, end, duration]
@@ -39,8 +39,8 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
 
             if (result.affectedRows === 1) {
                 res.status(200).json({
-                    message: "Study time logged successfully",
-                    sheet_id: result.insertId.toString()
+                    message: "Study time logged successfully (Studylog create.ts)",
+                    //LOG_id: result.insertId.toString()
                 })
             } else {
                 res.status(500).json({ error: "Failed to log study time" })

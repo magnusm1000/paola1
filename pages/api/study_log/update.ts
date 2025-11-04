@@ -48,14 +48,18 @@ try {
         // await axios.post('/paola/api/study_log/update', { log_id, duration });
         const durationInSeconds = duration * 60;
         // Aktualisiere Dauer und Endzeitpunkt (optional auch Startzeitpunkt)
-        console.log("USER:" ,user.id)
+       // console.log("USER:" ,user.id)
         const result = await conn.query(
             "UPDATE study_log SET duration = ?, start = NOW(), end = NOW() WHERE exercise_id = ? AND student_id = ?",
             [durationInSeconds, exercise_id, user.id]
         );
        //  console.log("Update result: ", durationInSeconds, log_id, user.id,req.body);
         if (result.affectedRows === 1) {
-            res.status(200).json({ message: "Study log updated successfully." });
+            res.status(200).json({ message: "Study log updated successfully. (studylog update.ts)",
+                LOG_id: result.insertId.toString()
+             });
+        
+        
         } else {
             // Call the create function if no log entry exists
             console.log("Log not found, creating a new entry.");

@@ -9,7 +9,7 @@ import { getAuthenticatedUser } from "../../../../utils/auth";  // Adjust the pa
 const exerciseToFullExerciseLog = async (exercise: Exercise, conn: PoolConnection, user: User) => {
     const sqlResponse: Exercise_Log[] = await conn.query("SELECT * FROM `exercise_log` WHERE student_id = ? AND exercise_id = ?", [user.id, exercise.id])
     const exerciseLog = sqlResponse[0] || undefined
-    const logs: Study_Log[] = await conn.query("SELECT * FROM `study_log` WHERE student_id = ? AND exercise_id = ?", [user.id, exercise.id])
+    const logs: Study_Log[] = await conn.query("SELECT * FROM `study_log` WHERE student_id = ? AND exercise_id = ? ORDER BY start DESC", [user.id, exercise.id])
     let fullExerciseLog: FullExerciseLog = {
         student_id: user.id,
         exercise_id: exercise.id,

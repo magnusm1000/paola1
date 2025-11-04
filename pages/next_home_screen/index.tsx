@@ -6,7 +6,7 @@ export default function Home() {
     <div className={styles.container}>
       <Head>
         <title>seas</title>
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="/paola/favicon.ico" />
       </Head>
 
       <main className={styles.main}>

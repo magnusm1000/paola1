@@ -18,7 +18,7 @@ export async function middleware(req: NextRequest) {
   // Wenn User schon authentifiziert → nicht redirecten
   const cookieUser = req.cookies.get("user");
   if (cookieUser) {
-    console.log("Benutzer-Cookie gefunden, kein Redirect nötig.");
+   // console.log("Benutzer-Cookie gefunden, kein Redirect nötig.");
     return response;
   }
 

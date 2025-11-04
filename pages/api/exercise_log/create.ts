@@ -115,7 +115,7 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
 
             if (result.affectedRows === 1) {
                 res.status(200).json({
-                    message: "Study time logged successfully",
+                    message: "Study time logged successfully (exercise log create.ts)",
                     sheet_id: result.insertId.toString()
                 })
             } else {

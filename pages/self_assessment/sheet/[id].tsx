@@ -147,66 +147,108 @@ const Sheet: NextPage<idProps> = () => {
 
   const handleSaveTime = async (e: FormEvent, log: FullExerciseLog) => {
     e.preventDefault();
-    const durationInMinutes = parseInt(manualDuration, 10);
-
-    try {
-      const endpoint = log.log ? "update" : "create";
-      await axios.post(`/paola/api/study_log/${endpoint}`, {
-        duration: durationInMinutes,
-      });
-      setEditingLog(undefined);
-      setManualDuration('');
-      setLastUpdated(new Date());
-    } catch (err) {}
-
     const duration = parseInt(manualDuration, 10);
-    if (isNaN(duration) || duration < 0) {
-      alert("Please enter a valid duration.");
+    if (isNaN(duration) || duration <= 0) {
+      alert("Bitte eine gültige Dauer in Minuten eingeben.");
       return;
     }
+
 
     if (!sheet) {
-      alert("Sheet information is missing.");
+      alert("Keine Aufgabe gefunden.");
       return;
     }
 
+    // Zeitpunkte berechnen
     const start = Date.now();
-    const end = start + duration * 60000;
+    const end = start + duration * 60 * 1000; // Minuten → Millisekunden
 
-    const payload: {
-      log_id: number;
-      exercise_id: number;
-      sheet_id: number;
-      duration: number;
-      start?: number;
-      end?: number;
-    } = {
-      log_id: log.exercise.id,
+    // Payload für API-Aufruf
+    const payload = {
       exercise_id: log.exercise.id,
       sheet_id: sheet.id,
-      duration: duration,
+      start,
+      end,
+      duration, // Minuten
     };
-
-    if (start !== end) {
-      payload.start = start;
-      payload.end = end;
-    }
 
     try {
       const endpoint = log.log ? "update" : "create";
-      await axios.post(`/paola/api/study_log/${endpoint}`, payload);
+      console.log("Daten senden an ", endpoint, " mit Payload:", payload);
+      const response = await axios.post(`/paola/api/study_log/${endpoint}`, payload);
+      console.log("✅ Zeit gespeichert:", response.data);
+      alert('Die Daten wurden erfolgreich übermittelt.');
       setEditingLog(undefined);
       setManualDuration('');
       setLastUpdated(new Date());
-      setEditingLog(undefined);
     } catch (err) {
-      console.error("Failed to save time:", err);
+      console.error("❗ Fehler beim Speichern:", err);
       const errorMessage = axios.isAxiosError(err)
         ? err.response?.data?.error || err.message
-        : "An unexpected error occurred.";
-      alert(`Error: ${errorMessage}`);
+        : "Unbekannter Fehler.";
+      alert(`Fehler: ${errorMessage}`);
     }
   };
+  /* const durationInMinutes = parseInt(manualDuration, 10);
+
+   try {
+     const endpoint = log.log ? "update" : "create";
+     await axios.post(`/paola/api/study_log/${endpoint}`, {
+       duration: durationInMinutes,
+     });
+     setEditingLog(undefined);
+     setManualDuration('');
+     setLastUpdated(new Date());
+   } catch (err) {}
+
+   const duration = parseInt(manualDuration, 10);
+   if (isNaN(duration) || duration < 0) {
+     alert("Please enter a valid duration.");
+     return;
+   }
+
+   if (!sheet) {
+     alert("Sheet information is missing.");
+     return;
+   }
+
+   const start = Date.now();
+   const end = start + duration * 60000;
+
+   const payload: {
+     log_id: number;
+     exercise_id: number;
+     sheet_id: number;
+     duration: number;
+     start?: number;
+     end?: number;
+   } = {
+     log_id: log.exercise.id,
+     exercise_id: log.exercise.id,
+     sheet_id: sheet.id,
+     duration: duration,
+   };
+
+   if (start !== end) {
+     payload.start = start;
+     payload.end = end;
+   }
+
+   try {
+     const endpoint = log.log ? "update" : "create";
+     await axios.post(`/paola/api/study_log/${endpoint}`, payload);
+     setEditingLog(undefined);
+     setManualDuration('');
+     setLastUpdated(new Date());
+     setEditingLog(undefined);
+   } catch (err) {
+     console.error("Failed to save time:", err);
+     const errorMessage = axios.isAxiosError(err)
+       ? err.response?.data?.error || err.message
+       : "An unexpected error occurred.";
+     alert(`Error: ${errorMessage}`);
+   }
+ };*/
 
   if (!hasMounted) {
     return <div className="container text-center">Laden...</div>;
@@ -218,7 +260,7 @@ const Sheet: NextPage<idProps> = () => {
         <title>{sheet ? sheet.title : message}</title>
         <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/paola/favicon.ico"} />
       </Head>
-      <div className="w-full max-w-5xl mx-auto"> 
+      <div className="w-full max-w-5xl mx-auto">
         <div className="grid gap-5 grid-cols-3 pt-20">
           <Card className="border-0">
             <CardHeader>
@@ -226,12 +268,12 @@ const Sheet: NextPage<idProps> = () => {
                 Aktuelle Zeiterfassung für {sheet ? sheet.title : message}
               </CardTitle>
               <CardDescription className="text-left gap-y-4">
-                {sheet && <Timer 
-                  takingTime={takingTime} 
-                  setTakingTime={setTakingTime} 
-                  setQuestioning={setQuestioning} 
-                  sheet_id={sheet.id} 
-                  selectedLog={selectedLog} 
+                {sheet && <Timer
+                  takingTime={takingTime}
+                  setTakingTime={setTakingTime}
+                  setQuestioning={setQuestioning}
+                  sheet_id={sheet.id}
+                  selectedLog={selectedLog}
                   setLastUpdated={setLastUpdated}
                   totalDuration={totalSheetDuration}
                 />}
@@ -251,16 +293,15 @@ const Sheet: NextPage<idProps> = () => {
                     {fullExerciseLogs.map(log => {
                       const totalDurationInSeconds = (log.logs || []).reduce((acc, currentLog) => acc + currentLog.duration, 0);
                       const hasTime = totalDurationInSeconds > 60;
-                    //  const hasUser = !!log.log?.student_id;
+                      //  const hasUser = !!log.log?.student_id;
                       const hasAperture = !!log.log?.answers?.mood;
                       return (
                         <Fragment key={log.exercise.id}>
                           <tr
-                            className={`border-t-2 border-gray-200 ${
-                              selectedLog?.exercise.id === log.exercise.id
+                            className={`border-t-2 border-gray-200 ${selectedLog?.exercise.id === log.exercise.id
                                 ? 'bg-green-200'
                                 : 'hover:bg-gray-200'
-                            }`}
+                              }`}
                             onClick={() => {
                               setSelectedLog(log);
                               setSelectedExercise(log.exercise.id);
@@ -282,8 +323,8 @@ const Sheet: NextPage<idProps> = () => {
                             </td>
                             <td className="p-2 flex flex-row items-center mr-4">
                               <Clock className="ml-4 mr-4" color={hasTime ? "green" : "gray"} />
-                           {/*   <User className="ml-4 mr-4" color={hasUser ? "green" : "gray"} />*/}
-                             {/*  <ThumbsUp className="ml-4 mr-4" color="green" />*/}
+                              {/*   <User className="ml-4 mr-4" color={hasUser ? "green" : "gray"} />*/}
+                              {/*  <ThumbsUp className="ml-4 mr-4" color="green" />*/}
                               <Aperture className="ml-4 mr-4" color={hasAperture ? "green" : "gray"} />
                             </td>
                           </tr>
@@ -297,7 +338,7 @@ const Sheet: NextPage<idProps> = () => {
                                       : "Bisher keine Selbsteinschätzung angegeben."
                                     }
                                   </span>
-                                 {/* {log.log && (
+                                  {/* {log.log && (
                                     <button
                                       onClick={() => setQuestioning(log.exercise.id)}
                                       className="btn secondary"
@@ -351,21 +392,21 @@ const Sheet: NextPage<idProps> = () => {
                       );
                     })}
                   </tbody>
-                </table> 
+                </table>
               ) : (
                 <p className="col-span-2">Bisher keine Lernaktivität vorhanden.</p>
               )}
-             {/*} <SheetDropdown currentSheetId={Number(router.query.id)} sheets={sheets} />*/}
+              {/*} <SheetDropdown currentSheetId={Number(router.query.id)} sheets={sheets} />*/}
             </CardContent>
           </Card>
         </div>
       </div>
       {questioning ? (
         <div className='fixed top-0 left-0 w-full h-full bg-green-700 text-white'>
-          <MoodBarometer 
-            exerciseID={questioning} 
-            endAction={setQuestioning} 
-          ></MoodBarometer> 
+          <MoodBarometer
+            exerciseID={questioning}
+            endAction={setQuestioning}
+          ></MoodBarometer>
         </div>
       ) : null}
     </div>
