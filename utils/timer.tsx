@@ -70,11 +70,11 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
             end: Date.now(),
             duration: durationSeconds // Dauer in Sekunden
         }
-
+//console.log("Logging PlACE: ", process.env.NEXT_PUBLIC_ROOT_URL);
         try {
             await axios.post(
-                `${process.env.NEXT_PUBLIC_ROOT_URL}/api/study_log/create`,
-                data
+                `${process.env.NEXT_PUBLIC_ROOT_URL}/paola/api/study_log/create`,
+                data, { withCredentials: true } 
             )
             // Nach erfolgreichem Speichern: State zurücksetzen
             setElapsedTime(0);
@@ -149,26 +149,35 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
     // NEUE LOGIK: SEITE SCHLIESSEN/VERLASSEN ALERT
     // ######################################################################
 
-    // Zeile 137: Start des neuen useEffect
-    useEffect(() => {
-        // Die Funktion, die ausgeführt wird, wenn der Benutzer versucht, die Seite zu verlassen
-        const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-            // Das Setzen von event.returnValue ist notwendig, um den Dialog auszulösen.
-            // Die meisten modernen Browser zeigen eine generische, nicht anpassbare Meldung an.
-            event.returnValue = 'Der Timer läuft noch! Möchten Sie die Zeitmessung wirklich beenden? Ungespeicherte Zeit kann verloren gehen.';
-        };
-
-        // Fügen Sie den Event-Listener nur hinzu, wenn der Timer läuft
+// ######################################################################
+// SEITE VERLASSEN / TIMER ALERT + LOCALSTORAGE
+// ######################################################################
+useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
         if (isRunning) {
-            window.addEventListener('beforeunload', handleBeforeUnload);
-        }
+            // Warnung im Browser
+            event.preventDefault();
+            event.returnValue = 'Der Timer läuft noch! Möchten Sie die Zeitmessung wirklich beenden? Ungespeicherte Zeit kann verloren gehen.';
 
-        // Cleanup-Funktion: Entfernt den Listener, wenn isRunning auf false gesetzt wird
-        // oder die Komponente unmounted wird.
-        return () => {
-            window.removeEventListener('beforeunload', handleBeforeUnload);
-        };
-    }, [isRunning]); // Abhängigkeit von isRunning
+            // Verstrichene Zeit im LocalStorage speichern
+            const totalTimeMs = elapsedTime + (currentRunStart ? Date.now() - currentRunStart : 0);
+            localStorage.setItem('timerElapsedTime', totalTimeMs.toString());
+
+            // Optional: auch die exerciseId speichern
+            if (exerciseLog) {
+                localStorage.setItem('timerExerciseId', exerciseLog.exercise.id.toString());
+            }
+        }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    // Cleanup
+    return () => {
+        window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+}, [isRunning, elapsedTime, currentRunStart, exerciseLog]);
+
 
     // Hilfsfunktion zum Starten oder Wiederaufnehmen
     const handleStartClick = (log: FullExerciseLog) => {

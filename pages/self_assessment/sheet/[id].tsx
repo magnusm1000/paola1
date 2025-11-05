@@ -126,15 +126,16 @@ const Sheet: NextPage<idProps> = () => {
   }, [router.isReady, questioning, lastUpdated])
 
   useEffect(() => {
+    // ehemals in fetchExercises
     const fetchLatestLogs = async () => {
       const sheetID = Number(router.query.id);
       if (!sheetID) return;
       try {
-        const response = await fetch(`/paola/api/exercise/withLogs/${sheetID}`);
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+        const response1 = await fetch(`/paola/api/exercise/withLogs/${sheetID}`);
+        if (!response1.ok) {
+          throw new Error(`HTTP error! status: ${response1.status}`);
         }
-        const data = await response.json();
+        const data = await response1.json();
         if (data.fullExerciseLogs) {
           setFullExerciseLogs(data.fullExerciseLogs);
         }
@@ -173,7 +174,8 @@ const Sheet: NextPage<idProps> = () => {
     };
 
     try {
-      const endpoint = log.log ? "update" : "create";
+      //console.log("Log log:", log.log, " weiteres: ", log);
+      const endpoint = log.logs ? "update" : "create";
       console.log("Daten senden an ", endpoint, " mit Payload:", payload);
       const response = await axios.post(`/paola/api/study_log/${endpoint}`, payload);
       console.log("✅ Zeit gespeichert:", response.data);
@@ -291,6 +293,7 @@ const Sheet: NextPage<idProps> = () => {
                   </thead>
                   <tbody>
                     {fullExerciseLogs.map(log => {
+                      //const totalDurationInSeconds = (log.logs || []).reduce((acc, currentLog) => acc + currentLog.duration, 0);
                       const totalDurationInSeconds = (log.logs || []).reduce((acc, currentLog) => acc + currentLog.duration, 0);
                       const hasTime = totalDurationInSeconds > 60;
                       //  const hasUser = !!log.log?.student_id;

@@ -21,8 +21,7 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
         return res.status(400).json({ error: "duration is required" })
     }
 
-    
-        const user = await getAuthenticatedUser(req);
+    const user = await getAuthenticatedUser(req);
     
 
     if (user) {

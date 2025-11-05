@@ -109,7 +109,7 @@ const questions = questionContainers
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ surveyId, answers: sender.data }),
+          body: JSON.stringify({ survey_id:surveyId, answers: sender.data }),
         });
         alert('Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.');
         router.push('/');

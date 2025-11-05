@@ -56,5 +56,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: "/((?!api|paola/api|_next/static|favicon.ico|login|output.css).*)",
+  matcher: "/((?!api|paola/api|_next/static|paola/favicon.ico|favicon.ico|login|output.css).*)",
 };

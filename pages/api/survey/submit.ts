@@ -26,11 +26,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         }
         // ToDo dynamisch!! Annahme: Die user_id ist verfügbar. Hier wird sie hartcodiert.
        //const userId = 0; 
-//console.log("surveyName:", surveyName);
+//console.log("Speicherwert Req-BODY:", req.body);
         // SQL-Abfrage, um das Ergebnis zu speichern
         await conn.execute(
-            'INSERT INTO survey_results (survey_name, user_id, results_json) VALUES (?, ?, ?)',
-            [surveys[0].survey_name, user?.id, JSON.stringify(req.body)]
+            'INSERT INTO survey_results (survey_name, user_id,survey_id, results_json) VALUES (?, ?, ?,?)',
+            [surveys[0].survey_name, user?.id, req.body.survey_id, JSON.stringify(req.body.answers)]
         );
 
         res.status(200).json({ message: 'Erfolgreich gespeichert' });

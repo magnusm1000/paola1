@@ -72,7 +72,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         res.status(200).json({
             // Nutze die dynamisch abgerufenen Metadaten oder Fallbacks
-            title: surveyData.survey_name || "Feedback zur Anwendung",
+            title: surveyData.survey_name || "Feedback",
             description: surveyData.description || "Bitte beantworten Sie die folgende Frage.",
             pages: surveyPages,
             showQuestionNumbers: "off",
