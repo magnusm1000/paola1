@@ -55,7 +55,7 @@ const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
     ]
 
     useEffect(() => {
-        if (selectedMood > 0) {
+        if (selectedMood >= 0) {
             // Trigger page refresh or re-fetch logic when a new mood is selected
             const refreshPage = async () => {
                 try {
@@ -74,7 +74,7 @@ const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
-        if (!(0 < selectedMood && selectedMood < 5)) {
+        if (!(0 <= selectedMood && selectedMood < 5)) {
             return endAction(0)
         }
 

@@ -48,12 +48,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         const durationInSeconds = duration * 60;
         // Aktualisiere Dauer und Endzeitpunkt (optional auch Startzeitpunkt)
         console.log("Update USER:", user.id)
-        const result = await conn.query(// nur den neuesten Eintrag nehmen
+        const result = await conn.query(// nur den neuesten Eintrag nehmen - TODO anpassen für mehrere EInträge
             "UPDATE study_log SET duration = ?, start = NOW(), end = NOW() WHERE exercise_id = ? AND student_id = ? ORDER BY start DESC LIMIT 1", //
             [duration, exercise_id, user.id]
         );
+
         console.log("Update result: ", duration, user.id,result.affectedRows, result);
-        if (result.affectedRows === 1) {// Problem, falls mehrere Einträge
+        if (result.affectedRows === 1) {// Problem, falls mehrere Einträge - nur letzten nehmen (vgl. oben LIMIT 1)
             res.status(200).json({
                 message: "Study log updated successfully. (studylog update.ts)",
                 LOG_id: result.insertId.toString()
@@ -63,6 +64,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         } else {
             // Call the create function if no log entry exists
             console.log("Log not found, creating a new entry.");
+            // ToDo.. das klappt nicht; hier fehlt die Authentifizierung
             const createReq = {
                 ...req,
                 body: {

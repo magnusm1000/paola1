@@ -62,6 +62,26 @@ Wie kommen die Nutzer leicht zur
 
  - Ablauf im Tutorium: Am Ende Reflexion (über [QR] Code) zur eigenen Bewertung der Aufgaben (Feedback: lief gut) ...nur zugänglich für Personen im Tutorium, da sonst keine eindeutige Einschätzung möglich
 ### Features
+
+# Aktuelle ToDos / bekannte Fehler
+- [ ] Dashboard aktivieren über Main NAVBAR
+- [ ] Einblendung "Neues Feature" mit Link zum Feature (bis dieses angeklickt wurde bzw. beendet)
+- [ ] Einblendung der Lernziele (ggf. mit Änderungsoption!)
+- [ ] Optische Anzeige, dass Umfrage bereits beantwortet wurde (ggf. ausblenden!)
+- [ ] Nutzernamen selbst angeben bzw. ändern
+
+- [ ] Optischer Teil
+  - [ ] Survey Darstellung nutzen
+  - [ ] Self Assessment über ganze Breite des Bildschirms (?)
+  - [ ] Erledigte Surveys optisch hervorheben
+  
+
+# Hinweise zum aktuellen Programmstand
+- [ ] Studylog - Update... (Zeiten anpassen) wird aufgerufen, wenn Eintrag in exercise_log vorhanden ist... sonst create.ts (api/selfasssessment/sheet/) -> besser IMMER neuen Datenbank eintrag machen und dann zusammenzählen!
+Update.ts mit 0 Einträgen (affectecRows) kann dennoch auf update zugreifen (Warum?) -- fehlende Credentials!
+- [ ] Duration wird in Sekunden angegeben - bitte prüfen, dass dies auch an allen Stellen der Fall ist 
+- [ ] Survey... einzelne Fragen innerhalb EINES surveys immer mit unterschiedlichen Namen angeben (sonst wird das überschrieben)
+
 # Anpassungen
 - [ ] Dashboard - 3 Gliedrig [Zeit, Mood, Reflexion]
   - [ ] Zeit ohne Farben, Mood über Daumensymnole, Reflexion über Haken/Daumen
