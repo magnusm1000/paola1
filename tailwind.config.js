@@ -1,5 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  content: [
+    // PASSEN SIE DIESE PFADE AN IHR PROJEKT AN
+    './app/**/*.{js,ts,jsx,tsx}',      // Für App Router in Next.js
+    './pages/**/*.{js,ts,jsx,tsx}',    // Für Pages Router in Next.js
+    './components/**/*.{js,ts,jsx,tsx}', // Für alle Komponenten
+    './src/**/*.{js,ts,jsx,tsx}',       // Wenn Sie einen 'src'-Ordner verwenden
+    './*.{js,ts,jsx,tsx}',             // Optional: Für Dateien direkt im Root-Verzeichnis
+  ],
  theme: {
     extend: {
       container: {

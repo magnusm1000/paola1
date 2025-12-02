@@ -3,10 +3,10 @@ import TaskManager from '../../components/taskmanager';
 
 export default function TasksPage() {
   return (
-    <Layout>
+    //<Layout>
       <div className="container mx-auto p-4">
         <TaskManager />
       </div>
-    </Layout>
+   // </Layout>
   );
 }

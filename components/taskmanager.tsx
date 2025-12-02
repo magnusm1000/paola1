@@ -197,8 +197,8 @@ const TaskManager: React.FC = () => {
     return (
         <div className="container w-full flex-col">
             <h2 className="text-2xl font-bold mb-4">Aufgaben & Offene Themen</h2>
-            <a style={{ fontSize: '0.6rem' }} className="text-xs mb-3">Hier können Sie unklare Themen notieren, um diese bis zur Klausurvorbereitung nicht zu vergessen.</a>
-            <a style={{ fontSize: '0.6rem' }} className="text-xs mb-3">Die offenen Themen sind auch für die Lehrenden zugänglich, damit speziell im Tutorium darauf eingegangen werden kann.</a>
+            <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">Hier können Sie unklare Themen notieren, um diese bis zur Klausurvorbereitung nicht zu vergessen. </a>
+            <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">Die offenen Themen sind auch für die Lehrenden zugänglich, damit speziell im Tutorium darauf eingegangen werden kann.</a>
             {/* Fehleranzeige */}
             {error && (
                 <div className="p-3 mb-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
