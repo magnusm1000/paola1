@@ -26,24 +26,23 @@ npm install lucide-react
 npm install @radix-ui/react-switch
 npm install tailwind-merge clsx
 npm install tailwindcss-animate @tailwindcss/forms
-
 npm install @radix-ui/react-dialog @radix-ui/react-separator @radix-ui/react-select @radix-ui/react-scroll-area @radix-ui/react-radio-group @radix-ui/react-progress @radix-ui/react-popover @radix-ui/react-label @radix-ui/react-label @radix-ui/react-dropdown-menu @radix-ui/react-dialog @radix-ui/react-checkbox
-
+npm install survey-core survey-react-ui
+npm install tailwindcss postcss autoprefixer
+npx tailwindcss init -p
 
 Datenbank einrichten
 Das geht z.B. über HeidiSQL und dann bestehende database mit Datensatz (oder nur structure) importieren
 ggf. Neue Datenstruktur erstellen und neu verbinden
-
-npm install survey-core survey-react-ui
-npm install tailwindcss postcss autoprefixer
-npx tailwindcss init -p
 
 ## Installation
 
 You can start the frontend for development with `npm run dev` (after `npm install`) but it should be deployed using the provided dockerfile.
 
 Compile Styles with `npx tailwindcss -i ./styles/input.css -o ./styles/output.css --watch`
-# Update Data
+
+
+# Update Data (Docker) - nicht für DEV modus relevant
 ->Push a fresh docker image with `docker build -t sj4jc/seas:version --push .`
 ->Or alternatively `docker buildx build --platform linux/amd64 -t sj4jc/seas:latest --push .`
 
@@ -58,12 +57,14 @@ Ask [Armin Egetenmeier](mailto:armin.egetenmeier@ifi.lmu.de) for the paola Updat
 
 ## Roadmap
 Keep it simple - einfache Umsetzung des Tools! Nicht das Tool überladen und die Features organische einbauen in Lehrveranstaltung!
-Wie kommen die Nutzer leicht zur
+Wie kommen die Nutzer leicht zur Eingabe der Daten.
 
 
 
  - Ablauf im Tutorium: Am Ende Reflexion (über [QR] Code) zur eigenen Bewertung der Aufgaben (Feedback: lief gut) ...nur zugänglich für Personen im Tutorium, da sonst keine eindeutige Einschätzung möglich
 ### Features
+
+# Offene Punkte / Ideen
 
 # Aktuelle ToDos / bekannte Fehler
 - [ ] Dashboard aktivieren über Main NAVBAR
