@@ -5,7 +5,8 @@ Pao(o)la - Personal Analytics for offline (and online) Learning Activities
 
 ## Beschreibung
 Paola ist ein Prototyp zur Erfassung von Daten aus dem traditiollen und Selbstlern-Kontext. Es basiert auf dem SEAS Self Assessment Project [Simeon Weigel](sj4jc.com).
-
+Dies ist die Developer Version, die nur zur lokalen Überarbeitung erstellt wurde.
+Neue Feautures sollten in das Produktiv System übeführt werden in GITHUB.
 
 ## Einrichtung/Dependencies
 NodeJS benötigt (https://nodejs.org/en/) Prüfen über ´node -v´ und ´npm -v´ in Kommandozeile (nicht Terminal VS Code) -- (Chocolatery hier auch anklicken)
@@ -49,10 +50,11 @@ Compile Styles with `npx tailwindcss -i ./styles/input.css -o ./styles/output.cs
 ->connect to the production server with ssh `ssh -p 12345 user@hostname.tld -i ~/.ssh/privateKeyFile`
 
 ## Usage
-Track your learning with our timer and discover other features as you go
+Track your learning with our timer and discover other features as you go.
 
 ## Support
-Send an [email to me](mailto:simeon@sj4jc.de)
+Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the initial SEAS Tool.
+Ask [Armin Egetenmeier](mailto:armin.egetenmeier@ifi.lmu.de) for the paola Updates.
 
 ## Roadmap
 Keep it simple - einfache Umsetzung des Tools! Nicht das Tool überladen und die Features organische einbauen in Lehrveranstaltung!
