@@ -69,6 +69,7 @@ Wie kommen die Nutzer leicht zur
 - [ ] Einblendung der Lernziele (ggf. mit Änderungsoption!)
 - [ ] Optische Anzeige, dass Umfrage bereits beantwortet wurde (ggf. ausblenden!)
 - [ ] Nutzernamen selbst angeben bzw. ändern
+- [ ] Zeiterfassung über CREATE realisieren und später zusammenfassen!
 
 - [ ] Optischer Teil
   - [ ] Survey Darstellung nutzen

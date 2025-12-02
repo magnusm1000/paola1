@@ -39,8 +39,8 @@ export function MainNav() {
     //{ href: '/survey',  icon: ListTodoIcon,  label: 'Aufgaben',  notification: hasNewTask, onClick: handleAufgabenClick,    },
     // { href: '/input_qr', icon: ScanQrCodeIcon, label: 'Code Eingabe' }, QR Code später hinzufügen!
     { href: '/tasks', icon: ClipboardList, label: 'offene Fragen' },
-    { href: '/self_assessment/sheet/1', icon: ClockPlusIcon, label: 'Lernzeit' }, //Lernzeit ToDo
-   // { href: '/self_assessment', icon: LayoutDashboard, label: 'Analysen' },
+    { href: '/self_assessment/sheet/4', icon: ClockPlusIcon, label: 'Lernzeit' }, //Lernzeit ToDo
+    { href: '/self_assessment', icon: LayoutDashboard, label: 'Analysen' },
   ];
 
   return (
