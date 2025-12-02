@@ -178,7 +178,7 @@ CREATE TABLE IF NOT EXISTS `tasks` (
 CREATE TABLE IF NOT EXISTS `user` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `sso_id` varchar(255) NOT NULL,
-  `nickname` tinytext NOT NULL,
+  `nickname` varchar(255) NOT NULL DEFAULT 'Nutzer',
   `preferences` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`preferences`)),
   `is_tutor` int(1) NOT NULL DEFAULT 1 COMMENT 'Gibt an ob es ein Student ist (1) oder ein Tutor (2) oder Lehrender/Admin (0)',
   PRIMARY KEY (`id`)
