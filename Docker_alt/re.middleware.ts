@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { User } from "./types/db";
+import { User } from "../types/db";
 
 // ******************************************************
 // ** NEUE FUNKTION: Preflight OPTIONS Request Handler **

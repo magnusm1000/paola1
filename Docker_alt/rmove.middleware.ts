@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { User } from "./types/db";
-import getUser from './pages/api/helpers/getUser';
+import { User } from "../types/db";
+import getUser from '../pages/api/helpers/getUser';
 
 // WARNUNG: Der Header 'user' kann in Next.js Middleware nur über req.headers.set gesetzt werden, 
 // wenn NextResponse.next() mit einer neuen Request-Instanz zurückgegeben wird.
