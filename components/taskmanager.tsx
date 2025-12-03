@@ -195,7 +195,8 @@ const TaskManager: React.FC = () => {
     if (loading && tasks.length === 0) return <div className="p-4 flex items-center justify-center"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Tasks werden geladen...</div>;
 
     return (
-        <div className="container w-full flex-col">
+        <div className="min-h-screen flex flex-col justify-center items-center p-4">
+<div className="w-full max-w-5xl mx-auto"> 
             <h2 className="text-2xl font-bold mb-4">Aufgaben & Offene Themen</h2>
             <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">Hier können Sie unklare Themen notieren, um diese bis zur Klausurvorbereitung nicht zu vergessen. </a>
             <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">Die offenen Themen sind auch für die Lehrenden zugänglich, damit speziell im Tutorium darauf eingegangen werden kann.</a>
@@ -220,7 +221,7 @@ const TaskManager: React.FC = () => {
                 <Button
                     onClick={addTask}
                     disabled={!newTaskText.trim() || isAdding}
-                    variant="default"
+                    variant="outline"
                     size="sm"
                 >
                     {isAdding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Hinzufügen'}
@@ -317,6 +318,8 @@ const TaskManager: React.FC = () => {
                     </div>
                 )}
             </div>
+
+</div>
         </div>
     );
 };

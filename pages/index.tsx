@@ -121,14 +121,14 @@ export default function Home() {
   */
 
   return (
-    <div className="pb-5 mx-auto flex min-h-screen flex-col">
+    <div className="min-h-screen flex flex-col justify-center items-center p-4">
 
       <Head>
         <title>Paola</title>
         <link rel="icon" href="/paola/favicon.ico" />
       </Head>
 
-      <main className="max-w-7xl mx-auto flex min-h-screen flex-col">
+      <main className="w-full max-w-5xl mx-auto">
         <div className="mx-auto w-full max-w-lg gap-y-12">
           <h1 className="text-lg font-bold w-full flex-col p-4">Willkommen zurück, {name}!</h1>
 

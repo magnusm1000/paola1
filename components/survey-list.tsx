@@ -68,7 +68,7 @@ export function SurveyList() {
                 <div className="rounded-lg bg-primary/10 p-3">
                   <ListChecks className="h-5 w-5 text-primary" />
                 </div>
-                <div className="flex-1 space-y-1 sm:hidden">
+                <div className="flex-1 space-y-1">
                   <p className="font-medium">{survey.survey_name}</p>
                 </div>
               </div>
@@ -90,7 +90,7 @@ export function SurveyList() {
                 <div className="rounded-lg bg-primary/10 p-3">
                   <ClipboardList className="h-5 w-5 text-primary" />
                 </div>
-                <div className="flex-1 space-y-1 sm:hidden">
+                <div className="flex-1 space-y-1">
                   <p className="font-medium">Offene Fragen</p>
                 </div>
               </div>

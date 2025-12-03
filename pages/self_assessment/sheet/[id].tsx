@@ -281,7 +281,7 @@ const Sheet: NextPage<idProps> = () => {
                 />}
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-6">
+            <CardContent className="w-full auto">
               <div className="h-4"></div>
               {fullExerciseLogs.length > 0 ? (
                 <table className="w-full text-base">
