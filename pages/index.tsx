@@ -128,8 +128,8 @@ export default function Home() {
         <link rel="icon" href="/paola/favicon.ico" />
       </Head>
 
-      <main className="w-full max-w-5xl mx-auto">
-        <div className="mx-auto w-full max-w-lg gap-y-12">
+     
+        <div className="w-full max-w-5xl mx-auto">
           <h1 className="text-lg font-bold w-full flex-col p-4">Willkommen zurück, {name}!</h1>
 
           <Card>
@@ -156,7 +156,7 @@ export default function Home() {
           <Link  className="btn secondary" href="/under_construction">Neues Feature</Link >
         </div> */}
         </div>
-      </main>
+   
     </div>
 
   );

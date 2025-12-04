@@ -92,6 +92,32 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
         }
     }
 
+// Funktion zum Speichern des Hinweis-Klicks
+const logHintClick = async (exercise_id: number, sheet_id: number) => {
+
+
+    const data = {
+        exercise_id: exercise_id,
+        sheet_id: sheet_id,
+        timestamp: Date.now(), // Zeitpunkt des Klicks
+        // Hier können Sie optional weitere Daten senden, z.B. ob ein Hinweis vorhanden war
+    }
+
+    try {
+        await axios.post(
+            `${process.env.NEXT_PUBLIC_ROOT_URL}/paola/api/study_log/log_hint_click`, // **Neuer oder existierender Endpunkt**
+            data, { withCredentials: true } 
+        )
+        // console.log("Hint Click logged successfully for exercise:", exercise_id);
+    } catch (err) {
+        if (err instanceof Error) {
+            console.error('Error logging hint click:', err.name, err.message)
+        } else {
+            console.error('Unexpected error logging hint click', err)
+        }
+    }
+}
+
     // ######################################################################
     // HAUPT-LOGIK FÜR START / PAUSE / STOP
     // ######################################################################
@@ -230,7 +256,7 @@ useEffect(() => {
 
     // Gesamt gelernte Zeit (in Sekunden) für die Hinweis-Logik
     const totalDurationSeconds = Math.floor(currentTotalTimeMs / 1000) + previousDuration;
-    const minTimeForHintSeconds = 60; // 1 Minute
+    const minTimeForHintSeconds = 0; // 1 Minute
 
     // Formatierte Zeit für die Anzeige
     const displayHours = Math.floor(currentTotalTimeMs / (1000 * 60 * 60));
@@ -325,7 +351,17 @@ useEffect(() => {
                 {exerciseLog && totalDurationSeconds >= minTimeForHintSeconds ? (
                     // Aktiv: Zeit erreicht
                     <HelpCircle
-                        onClick={() => setHint(true)}
+                        onClick={() =>{
+                            
+                    logHintClick(exerciseLog.exercise.id, sheet_id); 
+                            
+                            // Prüfen, ob ein Hinweis hinterlegt ist
+                            if (exerciseLog.exercise.solution) {
+                                setHint(true);
+                            } else {
+                                setDenied(true);
+                            }
+                        }      }
                         color={'green'}
                         size={48}
                         className="cursor-pointer ml-2"
@@ -349,13 +385,7 @@ useEffect(() => {
                         <div className="text-white text-lg whitespace-pre-wrap text-left">{exerciseLog?.exercise.solution}</div>
                     </div>
                 </div>}
-            {denied &&
-                <div className='fixed top-1/3 left-0 w-full h-3/5 bg-stone-500 text-white'>
-                    <div className="h-full relative flex flex-col max-w-[500px] m-auto p-5 justify-center items-center overflow-y-auto">
-                        <X color="white" size={48} className="absolute top-3 right-3" onClick={() => setDenied(false)} />
-                        <div className="text-white text-lg whitespace-pre-wrap text-left">Hier sind keine Hinweise hinterlegt.</div>
-                    </div>
-                </div>}
+          
         </div>
     )
 }

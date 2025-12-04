@@ -108,7 +108,7 @@ const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
 
     return (
         <div className='container mx-auto p-4 flex flex-col items-center justify-center h-full'>
-            <X size={64} onClick={() => endAction(0)} color='white' className='absolute top-5 left-5 cursor-pointer' />
+            <X size={64} onClick={() => endAction(0)} color='white' className='absolute left-5 cursor-pointer}' />
             <form className='w-full max-w-lg grid grid-cols-1 gap-6' onSubmit={handleSubmit}>
                 <p className='text-center text-3xl text-white'>Wie würdest du deine Leistung bei dieser Aktivität einschätzen?</p>
 

@@ -263,7 +263,7 @@ const Sheet: NextPage<idProps> = () => {
         <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/paola/favicon.ico"} />
       </Head>
       <div className="w-full max-w-5xl mx-auto">
-        <div className="grid gap-5 grid-cols-3 pt-20">
+  
           <Card className="border-0">
             <CardHeader>
               <CardTitle className="w-full text-2xl text-center gap-y-4">
@@ -284,10 +284,11 @@ const Sheet: NextPage<idProps> = () => {
             <CardContent className="w-full auto">
               <div className="h-4"></div>
               {fullExerciseLogs.length > 0 ? (
-                <table className="w-full text-base">
+                <table className="w-full text-left text-base">
                   <thead>
                     <tr>
                       <th>Aktivität</th>
+                       <th> </th>
                       <th>Status</th>
                     </tr>
                   </thead>
@@ -402,7 +403,7 @@ const Sheet: NextPage<idProps> = () => {
               {/*} <SheetDropdown currentSheetId={Number(router.query.id)} sheets={sheets} />*/}
             </CardContent>
           </Card>
-        </div>
+    
       </div>
       {questioning ? (
         <div className='fixed top-0 left-0 w-full h-full bg-green-700 text-white'>
