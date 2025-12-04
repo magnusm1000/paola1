@@ -14,6 +14,7 @@ import TaskManager from '../components/taskmanager'; // Passe den Pfad an
 import { Survey_question } from '../types/db';
 import styles from "../../styles/Home.module.css";
 import { User } from "lucide-react";
+import {NotifBar} from '../components/notificationbar';
 
 //const [allTimeSeconds, setAllTimeSeconds] = useState(0)
 
@@ -131,7 +132,7 @@ export default function Home() {
      
         <div className="w-full max-w-5xl mx-auto">
           <h1 className="text-lg font-bold w-full flex-col p-4">Willkommen zurück, {name}!</h1>
-
+            <NotifBar />
           <Card>
             <CardHeader>
               <CardTitle className="col-span-3 text-2xl text-center gap-y-4">Aufgaben der aktuellen Woche!</CardTitle>

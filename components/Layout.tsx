@@ -14,9 +14,8 @@ const Layout = ({ children }: LayoutProps) => {
 
 
         <MainNav />
-
       </header>
-      <main style={{ paddingTop: '80px' }}>{children}</main>
+      <main className='pt-16' style={{ paddingTop: '80px' }}>{children}</main>
 
     </>
   );

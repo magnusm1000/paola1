@@ -186,6 +186,18 @@ CREATE TABLE IF NOT EXISTS `user` (
 
 -- Daten-Export vom Benutzer nicht ausgewählt
 
+CREATE TABLE hint_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    exercise_id INT NOT NULL,
+    sheet_id INT NOT NULL,
+    timestamp DATETIME NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    -- FOREIGN KEY (student_id) REFERENCES users(id),
+    -- FOREIGN KEY (exercise_id) REFERENCES exercises(id),
+    -- FOREIGN KEY (sheet_id) REFERENCES sheets(id)
+);
+
 -- Exportiere Struktur von Tabelle testdb.user_badges
 CREATE TABLE IF NOT EXISTS `user_badges` (
   `id` int(11) NOT NULL AUTO_INCREMENT,

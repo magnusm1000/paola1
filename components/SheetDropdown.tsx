@@ -34,7 +34,7 @@ const [isLoading, setIsLoading] = useState(true);
           return;
       }
       try {
-        const response = await fetch(`/api/user/${studentId}`); // ToDo: Korrigieren der API-Route
+        const response = await fetch(`paola/api/user/${studentId}`); // ToDo: Korrigieren der API-Route
         console.log("Response from /api/user/[id]: ", response);
         if (!response.ok) {
           throw new Error('Fehler beim Laden der Sheets.');
