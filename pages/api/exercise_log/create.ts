@@ -27,7 +27,7 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
     }
 
 
-    if (user) {
+    ifF (user) {
         const pool = getPool()
         let conn: PoolConnection | undefined;
 

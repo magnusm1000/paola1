@@ -343,14 +343,14 @@ const Sheet: NextPage<idProps> = () => {
                                       : "Bisher keine Selbsteinschätzung angegeben."
                                     }
                                   </span>
-                                  {/* {log.log && (
+                                  {log.log && (
                                     <button
                                       onClick={() => setQuestioning(log.exercise.id)}
                                       className="btn secondary"
                                     >
-                                      ändern
+                                      Einschätzung ändern
                                     </button>
-                                  )} */}
+                                  )} 
                                 </div>
                                 {editingLog?.exercise.id === log.exercise.id ? (
                                   <form

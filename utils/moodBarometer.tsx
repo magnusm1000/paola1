@@ -109,15 +109,21 @@ const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
     return (
         <div className='container mx-auto p-4 flex flex-col items-center justify-center h-full'>
             <X size={64} onClick={() => endAction(0)} color='white' className='absolute left-5 cursor-pointer}' />
-            <form className='w-full max-w-lg grid grid-cols-1 gap-6' onSubmit={handleSubmit}>
+            <form className='max-w-lg grid-cols-1 gap-6' onSubmit={handleSubmit}>
                 <p className='text-center text-3xl text-white'>Wie würdest du deine Leistung bei dieser Aktivität einschätzen?</p>
-
-                <div className='flex justify-between text-yellow-100 px-2'>
+                 <div className='h-4'></div>
+                <div className='flex justify-evenly text-yellow-100 px-2'>
+                    <span></span>
                     <span>top</span>
+                      <span></span>
+                      <span></span>
+                      <span></span>
                     <span>normal</span>
+                      <span></span>
+                    <span></span>
                     <span>miserabel</span>
                 </div>
-
+                <div className='h-4'></div>
                 <div className='flex justify-evenly items-center'>
                     {moods.map((mood, i) =>
                         <label key={String(i) + mood.name} className={`mood-${mood.name} p-1 rounded-full flex items-center justify-center w-12 h-12`}>
@@ -132,17 +138,17 @@ const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
                         </label>
                     )}
                 </div>
-
+                    <div className='h-4'></div>
                 <textarea
-                    className="bg-green-200 text-green-700 text-lg rounded-lg p-4"
-                    rows={5}
+                    className="w-full max-w-5xl mx-auto bg-green-200 text-green-700 text-lg rounded-lg p-4"
+                    rows={3}
                     name="comment"
                     placeholder='Teile deine Gedanken hierzu ...'
                     value={thoughts}
                     onChange={(e) => { setThoughts(e.target.value) }}
                 />
-
-                <button className='m-auto cursor-pointer bg-white rounded-full p-5 shadow-lg' type='submit'>
+ <div className='h-4'></div>
+                <button className='flex justify-evenly items-center m-auto cursor-pointer bg-white rounded-full p-5 shadow-lg' type='submit'>
                     <Check color='green' size={64} />
                 </button>
             </form>
