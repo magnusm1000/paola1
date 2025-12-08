@@ -191,12 +191,13 @@ a {
 .survey-title,
 .survey-description {
   text-align: center;
-  color: #333; /* Survey Title */
+  color: #ec3232; /* Survey Title */
   margin-bottom: 20px; /* Survey Title */
 }
 
 .survey-title {
   font-size: 2em;
+  color: #e03939;
 }
 
 .survey-description {
@@ -224,7 +225,7 @@ a {
   margin-top: 15px;
 }
 
-/* Survey Navigation (Fußzeile) */
+/* Survey Navigation (Fußzeile) 
 .sv-nav {
   display: flex;
   justify-content: flex-end;
@@ -238,8 +239,8 @@ a {
   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
   z-index: 1000;
 }
-
-/* Survey Buttons (ähnliche Stile zusammengefasst) */
+*/
+/* Survey Buttons (ähnliche Stile zusammengefasst)
 .sv-btn {
   font-size: 1em;
   padding: 10px 20px;
@@ -247,9 +248,10 @@ a {
   cursor: pointer;
   margin-left: 10px;
   border: none;
-  color: #fff; /* Grundfarbe für alle Buttons */
+  color: #fff; /* Grundfarbe für alle Buttons 
 }
-
+ */
+ /* 
 .sv-btn--next {
   background-color: #007bff;
 }
@@ -260,7 +262,7 @@ a {
 
 .sv-btn--complete {
   background-color: #28a745;
-}
+} */
 
 /* ========== Hero / Startbereich ========== */
 .hero {

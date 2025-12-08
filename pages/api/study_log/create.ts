@@ -18,6 +18,7 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
 
     if (!duration) {
         //TODO: calculate duration as by substracting start from end
+        // Falls Duratiotn nicht übergeben wurde
         return res.status(400).json({ error: "duration is required" })
     }
 

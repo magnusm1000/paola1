@@ -148,7 +148,8 @@ const Sheet: NextPage<idProps> = () => {
 
   const handleSaveTime = async (e: FormEvent, log: FullExerciseLog) => {
     e.preventDefault();
-    const duration = parseInt(manualDuration, 10);
+    const durationInMinutesByUser = parseInt(manualDuration, 10);
+    const duration = durationInMinutesByUser*60; // in Sekunden
     if (isNaN(duration) || duration <= 0) {
       alert("Bitte eine gültige Dauer in Minuten eingeben.");
       return;
@@ -175,7 +176,7 @@ const Sheet: NextPage<idProps> = () => {
 
     try {
       //console.log("Log log:", log.log, " weiteres: ", log);
-      const endpoint = log.logs ? "update" : "create";
+      const endpoint = log.logs ? "create" : "create"; //"update" :
       console.log("Daten senden an ", endpoint, " mit Payload:", payload);
       const response = await axios.post(`/paola/api/study_log/${endpoint}`, payload);
       console.log("✅ Zeit gespeichert:", response.data);
@@ -358,7 +359,7 @@ const Sheet: NextPage<idProps> = () => {
                                   >
                                     <input
                                       type="number"
-                                      value={manualDuration}
+                                      // value={manualDuration}  // Kein Wert angeben
                                       onChange={(e) => setManualDuration(e.target.value)}
                                       placeholder="Dauer in Minuten"
                                       className="p-1 border rounded"
@@ -376,16 +377,16 @@ const Sheet: NextPage<idProps> = () => {
                                 ) : (
                                   <div className="flex justify-between items-center text-sm">
                                     <span>
-                                      {`benötigte Zeit: ${Math.round(totalDurationInSeconds / 60)} Minuten`}
+                                      {`Insgesamt benötigte Zeit: ${Math.round(totalDurationInSeconds / 60)} Minuten`}
                                     </span>
                                     <button
                                       onClick={() => {
                                         setEditingLog(log);
-                                        setManualDuration(Math.round(totalDurationInSeconds / 60).toString());
+                                        setManualDuration(log.toString());
                                       }}
                                       className="btn"
                                     >
-                                      {log.logs && log.logs.length > 0 ? "Zeit anpassen" : "Zeit manuell eintragen"}
+                                      {log.logs && log.logs.length > 0 ? "Weitere Zeiten ergänzen" : "Zeit manuell eintragen"}
                                     </button>
                                   </div>
                                 )}

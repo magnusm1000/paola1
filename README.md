@@ -68,6 +68,7 @@ Wie kommen die Nutzer leicht zur Eingabe der Daten.
 
 # Aktuelle ToDos / bekannte Fehler
 - [ ] Dashboard aktivieren über Main NAVBAR
+    - [ ] letzter Eintrag ist sichbar. Kein Wert bei fehlendem Inhalt!
 - [ ] Einblendung "Neues Feature" mit Link zum Feature (bis dieses angeklickt wurde bzw. beendet)
 - [ ] Einblendung der Lernziele (ggf. mit Änderungsoption!)
 - [ ] Optische Anzeige, dass Umfrage bereits beantwortet wurde (ggf. ausblenden!)
