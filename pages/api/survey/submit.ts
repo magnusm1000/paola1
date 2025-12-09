@@ -24,13 +24,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (!user) {
             return res.status(403).json({ message: 'User not authenticated' });
         }
-        // ToDo dynamisch!! Annahme: Die user_id ist verfügbar. Hier wird sie hartcodiert.
-       //const userId = 0; 
-//console.log("Speicherwert Req-BODY:", req.body);
+        // ToDo dynamisch!!
         // SQL-Abfrage, um das Ergebnis zu speichern
         await conn.execute(
-            'INSERT INTO survey_results (survey_name, user_id,survey_id, results_json) VALUES (?, ?, ?,?)',
-            [surveys[0].survey_name, user?.id, req.body.survey_id, JSON.stringify(req.body.answers)]
+            'INSERT INTO survey_results (user_id,survey_id, results_json) VALUES (?, ?,?)',
+            [ user?.id, req.body.survey_id, JSON.stringify(req.body.answers)]
         );
 
         res.status(200).json({ message: 'Erfolgreich gespeichert' });
