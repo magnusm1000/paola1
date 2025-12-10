@@ -5,12 +5,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { Input } from '../../../components/ui/input';
 import { Label } from '../../../components/ui/label';
 import { Button } from '../../../components/ui/button';
-import { useToast } from '../../../hooks/use-toast';
+//import { useToast } from '../../../hooks/use-toast';
 import { User } from '../../../types/db';
 
 export default function EditProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
-  const { toast } = useToast();
+ // const { toast } = useToast();
 
   // Aus Datenbank auslesen
   const [name, setName] = useState('');
@@ -18,7 +18,8 @@ export default function EditProfilePage() {
   const [dataShared, setDataShared] = useState(true);
   const [showGamification, setShowGamification] = useState(true);
   const [user, setUser] = useState<User | null>(null);
-
+  const [language, setLanguage] = useState('de'); // Standardwert: Deutsch
+  const [theme, setTheme] = useState('light'); // Standardwert: Hell
   // Daten beim Start laden
   useEffect(() => {
     const loadUserData = async () => {
@@ -65,9 +66,11 @@ export default function EditProfilePage() {
 
     if (user) {
       const preferences = {
-        gate: gateConnected ? 1 : 0,
-        dataSharing: dataShared ? 1 : 0,
-        gamification: showGamification ? 1 : 0,
+        gate: gateConnected ? true : false,
+        dataSharing: dataShared ? true : false,
+        gamification: showGamification ? true : false,
+        language: language,
+        theme: theme,
       };
 
       const updateUser = {
@@ -84,25 +87,12 @@ export default function EditProfilePage() {
         });
 
         if (response.ok) {
-          toast({
-            title: 'Gespeichert!',
-            description: 'Ihre Änderungen wurden erfolgreich gespeichert.',
-            duration: 3000,
-          });
+          console.log("User data saved successfully");
         } else {
-          toast({
-            title: 'Leider nicht gespeichert!',
-            description: 'Fehler beim Speichern der Änderungen.',
-            duration: 3000,
-          });
+          console.error("Failed to save user data");
         }
       } catch (e) {
         console.error("Fehler beim Speichern", e);
-        toast({
-          title: 'Leider nicht gespeichert!',
-          description: 'Fehler beim Speichern der Änderungen.',
-          duration: 3000,
-        });
       } finally {
         setIsSaving(false);
       }
@@ -139,7 +129,7 @@ export default function EditProfilePage() {
                 <label htmlFor="gate-connection" className="flex flex-col space-y-1">
                   <span className="text-xs font-bold text-muted-foreground">Anbindung an GATE</span>
                   <span className="text-sm font-medium leading-none">
-                    Verbinden Sie Ihr Konto mit dem GATE-System.
+                    Verbinden Sie Ihr Konto mit dem GATE-System, um Auswertungen hierzu einzusehen.
                   </span>
                 </label>
                 <input
@@ -155,7 +145,7 @@ export default function EditProfilePage() {
                 <label htmlFor="data-sharing" className="flex flex-col space-y-1">
                   <span className="text-xs font-bold text-muted-foreground">Datenfreigabe für Lehrende</span>
                   <span className="text-sm font-medium leading-none">
-                    Erlauben Sie Lehrenden, Ihre Daten und offenen Fragen (pseudonymisiert) einzusehen.
+                    Erlauben Sie Lehrenden und Tutoren, Daten wie offene Fragen (pseudonymisiert) einzusehen.
                   </span>
                 </label>
                 <input
@@ -171,7 +161,7 @@ export default function EditProfilePage() {
                 <label htmlFor="gamification" className="flex flex-col space-y-1">
                   <span className="text-xs font-bold text-muted-foreground">Gamifikation-Elemente einblenden</span>
                   <span className="text-sm font-medium leading-none">
-                    Zeigen oder verbergen Sie Badges und Meilensteine.
+                    Zeigen oder verbergen Sie u.a. Badges und Meilensteine.
                   </span>
                 </label>
                 <input
@@ -184,8 +174,34 @@ export default function EditProfilePage() {
               </div>
             </CardContent>
           </Card>
-
-          <Button onClick={handleSave} disabled={isSaving}>
+        {/*    <Card>
+            <CardHeader>
+              <CardTitle>Weitere Einstellungen</CardTitle>
+              <CardDescription>Design und Spracheinstellungen</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="theme">Design</Label>
+                <select id="theme" className="w-full rounded border border-gray-300 bg-white px-3 py-2">
+                  <option value="light">Hell</option> 
+                  <option value="dark">Dunkel</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="language">Sprache</Label>
+<select 
+    id="language" 
+    className="w-full rounded border border-gray-300 bg-white px-3 py-2"
+    value={language} // ⬅️ Aktuellen Wert anzeigen
+    onChange={(e) => setLanguage(e.target.value)} // ⬅️ Wert bei Änderung aktualisieren
+>
+    <option value="de">Deutsch</option> 
+    <option value="en">Englisch</option>
+</select>
+              </div>
+            </CardContent>
+          </Card>*/}
+          <Button className="border border-grey-700 hover:border-white-800" onClick={handleSave} disabled={isSaving}>
             {isSaving ? 'Speichern...' : 'Änderungen speichern'}
           </Button>
         </div>

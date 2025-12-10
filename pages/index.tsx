@@ -125,7 +125,7 @@ export default function Home() {
     <div className="min-h-screen flex flex-col justify-center items-center p-4">
 
       <Head>
-        <title>Paola</title>
+        <title>Paola-DEVELOPMENT</title>
         <link rel="icon" href="/paola/favicon.ico" />
       </Head>
 

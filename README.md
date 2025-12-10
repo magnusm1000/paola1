@@ -71,11 +71,11 @@ Wie kommen die Nutzer leicht zur Eingabe der Daten.
 
 # Offene Punkte / Ideen
 
----
+## Bugs
+- [ ] Seitenwechsel von Analysen (Wöchentliche Übersicht) auf Lernzeit etc. funktioniert nicht..
+# Punkte von Jonas
 
-Punkte von Jonas
-
-Styles
+### Styles
 
 - [ ] evtl. eine settings Seite einbauen
     - [ ] Profil bearbeiten (Nickname usw.)
@@ -91,15 +91,16 @@ Styles
 
 ### Offene Fragen
 
-- [ ] evtl. aufteilung nach Themenbereich
+- [ ] evtl. aufteilung nach Themenbereich (über Tagging, Aufgaben, "Problemart", Zugang Lehrende)
       → wenn ein Thema hinzufügt wird, kann man unter diesem Fragen stellen, damit sinnvoll aufgeteilt wird
 - [ ] für jede Frage ein “Thread”, also wenn man auf die Frage clickt, kann man verschiedene Antworten sehen
-- [ ] vielleicht möglichkeit für file attachments in Begleitung zu einer Frage/Antwort
+- [ ] vielleicht möglichkeit für file attachments in Begleitung zu einer Frage/Antwort (für Mobile über BILD?)
 
 ### Lernzeit
 
 - [ ] Mehrere Hinweise einbauen (evtl. drei, auch einheitlich, damit es bei der Analyse vergleichbar ist)
       → das erste sollte eher oberflächlich sein, wenn man mehr Hilfe brauchen sollte, dann kann man noch ein/zwei Hinweis/e mit mehr Detail ansehen
+      (Mehrstufig als JSON?)
 - [ ] Feedback
       → Anzahl an Hinweisen die gebraucht wurden soll erfasst werden und im Dashboard evtl. angezeigt werden
       → Möglichkeit für Daumen hoch/runter bei den Hinweisen einbauen, evtl. optionaler Textfeld für feedback
@@ -193,6 +194,7 @@ Styles
     - [ ] Abständer zwischen Icons vergrößern
     - [ ] Eindeutige Icons/Text nutzen
     - [ ] Blatt wechsel Option einbauen
+    - [ ] Tagging einbauen (fix, aus bestehenden Datensatz; Neu)
 
 - [ ] Dashboard
     - [ ] aktuelle Wochenübersicht (Zeit, nach Woche / Monat)
