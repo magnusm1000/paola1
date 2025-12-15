@@ -1,5 +1,7 @@
 # Hinweise zu den Aufgaben
 
+## Blatt 9: Komplexität, Rekursion & dynamische Datenstrukturen
+
 ## Blatt 10:
 
 ### Aufgabe 1: Packages
@@ -53,3 +55,58 @@ Hinweis 3
 Typangaben müssen entweder für alle oder für keinen Parameter erfolgen. Variablen, die im Lambda verwendet werden, müssen final oder effectively final sein.
 
 Siehe Seite 31 von "EiP-09: Grundkonzepte der Programmierung V: Funktionaler Algorithmus und Rekursion" für weitere Details.
+
+## Blatt 11: Generics, Collections & Lambdas
+
+### Aufgabe 1: Generische Klassen
+
+Hinweis 1
+Eine generische Klasse wird mit Typparametern in spitzen Klammern deklariert, z.B. class BeispielKlasse<X, Y>. Diese können dann wie normale Typen verwendet werden.
+Hinweis 2
+Bei der Vererbung von generischen Klassen kann man Typparameter weitergeben oder einschränken. Hier nur ein Typparameter anzugeben bedeutet, dass beide Typparameter der Oberklasse denselben Typ haben.
+Hinweis 3
+Mit dem "extends" Keyword kannst du ein Typparameter auf Unterklassen von einer Klasse einschränken. Dadurch stehen Methoden, die für die einschränkende Klasse existieren, zur Verfügung.
+
+Siehe Seite 9 von "EiP-11: Grundkonzepte der Programmierung VII: Generischer Datentyp" für weitere Details.
+
+### Aufgabe 2: Collections & Objektorientierte Modellierung
+
+Hinweis 1
+Um eine typsichere (Array)List zu erstellen kann man ein Typparameter im Diamond-Operator <> bei der Initialisierung angeben.
+Hinweis 2
+Für die Sortierung mit List.sort(Comparator) kann man einen Lambda-Ausdruck verwenden: (o1, o2) -> Integer.compare(...).
+Hinweis 3
+Bei toString() für Exam: Baue den String schrittweise auf mit dem Namen, Jahr in Klammern, und dann jede Frage auf einer neuen Zeile.
+
+Siehe Seite 30 von "EiP-11: Grundkonzepte der Programmierung VII: Generischer Datentyp" und Seite 27 von "EiP-09: Grundkonzepte der Programmierung V: Funktionaler Algorithmus und Rekursion" für weitere Details.
+
+### Aufgabe 3: Lambda-Ausdrücke
+
+Hinweis 1
+Eine Klasse, die ein funktionales Interface implementiert, muss die abstrakte Methode des Interfaces überschreiben.
+Hinweis 2
+Lambda-Ausdrücke für GenericFunction<Integer, Integer> haben die Form x -> Ausdruck (gibt direkt das Ergebnis zurück).
+Hinweis 3
+Vergleiche die Klassenimplementierung mit dem Lambda: Die Klasse speichert einen Zustand (den Faktor), während der Lambda-Ausdruck den Faktor direkt im Ausdruck verwendet.
+
+Siehe Seite 21 von "EiP-11: Grundkonzepte der Programmierung VII: Generischer Datentyp" und Seite 31 von "EiP-09: Grundkonzepte der Programmierung V: Funktionaler Algorithmus und Rekursion" für weitere Details.
+
+### Aufgabe 4: Quiz
+
+Hinweis 1
+Bei ArrayList dürfen nur Referenztypen als Typparameter verwendet werden. Primitive Typen wie int sind nicht erlaubt (aber deren Wrapper-Klassen schon).
+Hinweis 2
+Der Diamond-Operator <> darf nur auf der rechten Seite der Zuweisung leer sein, nicht auf der linken.
+Hinweis 3
+Die Länge einer ArrayList wird mit size() abgefragt, Arrays verwenden length, Strings verwenden length().
+
+Siehe Seite 24 von "EiP-11: Grundkonzepte der Programmierung VII: Generischer Datentyp" für weitere Details.
+
+### Aufgabe 5: Galgenraten
+
+Hinweis 1
+Zerlege das Problem in Teilaufgaben: Wort speichern, Buchstaben prüfen, Spielstand verwalten, Ausgabe formatieren.
+Hinweis 2
+Für toString():Iteriere durch jeden Buchstaben des gesuchten Wortes und überlege, ob der Buchstabe schon geraten wurde.
+Hinweis 3
+Für makeGuess(): Überlege, ob der Buchstabe schon geraten wurde und ob er im Wort vorkommt.
