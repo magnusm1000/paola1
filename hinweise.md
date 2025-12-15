@@ -1,7 +1,5 @@
 # Hinweise zu den Aufgaben
 
-## Blatt 9: Komplexität, Rekursion & dynamische Datenstrukturen
-
 ## Blatt 10:
 
 ### Aufgabe 1: Packages
@@ -110,3 +108,49 @@ Hinweis 2
 Für toString():Iteriere durch jeden Buchstaben des gesuchten Wortes und überlege, ob der Buchstabe schon geraten wurde.
 Hinweis 3
 Für makeGuess(): Überlege, ob der Buchstabe schon geraten wurde und ob er im Wort vorkommt.
+
+## Blatt 12: Exceptions & IO
+
+### Aufgabe 1: Eigene Exceptions
+
+Hinweis 1
+Eine eigene Exception-Klasse erstellt man durch Vererbung von "Exception" oder "RuntimeException". Überlege, welche Variante hier gefordert ist und warum.
+Hinweis 2
+Bei der ISBN-Validierung: Zerlege das Problem in Teilprobleme. Prüfe zuerst die Länge, dann die spezifischen Regeln.
+Hinweis 3
+Exception-Hierarchien ermöglichen es, entweder spezifische oder allgemeine Fehler zu fangen. Wenn "IllegalISBN10Exception" und "IllegalISBN13Exception" von "IllegalISBNException" erben, kann der Aufrufer entscheiden, wie spezifisch er reagieren möchte.
+
+Siehe Seite 12 von "EiP-12: Grundkonzepte der Programmierung VIII: Exception Handling und IO-Streams" für weitere Details.
+
+### Aufgabe 2: Try-Catch Quiz
+
+Hinweis 1
+Bei mehreren catch-Blöcken ist die Reihenfolge wichtig: Spezifischere Exceptions (Unterklassen) müssen vor allgemeineren Exceptions (Oberklassen) stehen, sonst werden sie nie erreicht.
+Hinweis 2
+Sobald eine Exception geworfen wird, springt die Ausführung sofort zum passenden catch-Block – der restliche Code im try-Block wird übersprungen.
+Hinweis 3
+Der "finally". Block wird immer ausgeführt, auch wenn ein "return" im try oder catch-Block steht.
+
+Siehe Seite 21 von "EiP-12: Grundkonzepte der Programmierung VIII: Exception Handling und IO-Streams" für weitere Details.
+
+### Aufgabe 3: IO-Character-Streams
+
+Hinweis 1
+Für das Schreiben in Dateien: Ein "BufferedWriter" (gewrappt um einen "FileWriter") bietet gepuffertes Schreiben in eine Datei.
+Hinweis 2
+Für das Lesen aus Dateien: Ein "BufferedReader" (gewrappt um einen "FileReader") ermöglicht das zeilenweise Lesen mit der "readLine()" Methode.
+Hinweis 3
+Verwende ein try-catch Block ("try (BufferedReader reader = ...) { ... }"), um sicherzustellen, dass Streams automatisch geschlossen werden.
+
+Siehe Seite 36 von "EiP-12: Grundkonzepte der Programmierung VIII: Exception Handling und IO-Streams" für weitere Details.
+
+### Aufgabe 4: UML-Modellierung
+
+Hinweis 1
+Identifiziere zuerst die Klassen aus der Beschreibung: Hotel, Haus und Zimmer. Überlege, welche Attribute jede Klasse benötigt und welche Datentypen dafür geeignet sind.
+Hinweis 2
+Die Beziehungen zwischen den Klassen sind Kompositionen (gefüllte Raute): Ein Hotel "besitzt" Häuser, ein Haus "besitzt" Zimmer.
+Hinweis 3
+Für die Verwaltungsmethoden: Überlege, in welcher Klasse jede Methode am sinnvollsten platziert ist.
+
+Siehe Seite 40 von "EiP-05: Grundkonzepte der objektorientierten Programmierung I: Klassen und Objekte" für weitere Details.
