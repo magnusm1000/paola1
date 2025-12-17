@@ -42,33 +42,29 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
 
     const { surveyId } = req.query;
 
-    if (!surveyId || Array.isArray(surveyId)) {
-        return res.status(400).json({ message: 'Missing or invalid surveyId parameter.' });
+    // 1. Authentifizierung: Wer fragt an?
+    const user = await getAuthenticatedUser(req);
+    // Prüfen, ob der User eingeloggt ist und ein Tutor ist
+    if (!user || !user.is_tutor) { 
+        return res.status(403).json({ message: 'Nur Tutoren können diese Ergebnisse einsehen.' });
     }
 
-    const id = parseInt(surveyId as string);
-    if (isNaN(id)) {
-        return res.status(400).json({ message: 'surveyId must be a number.' });
-    }
+    const tutorId = user.id; // Die ID des Tutors aus dem Auth-Objekt
+    const sId = parseInt(surveyId as string);
 
-    // Optional: Berechtigungsprüfung
-   // const user = await getAuthenticatedUser(req);
-    // ANPASSUNG: Bitte prüfen Sie, welche Eigenschaft Ihr User-Objekt für Lehrende/Tutoren verwendet.
-    //if (!user || !user.is_tutor) { 
-     //   return res.status(403).json({ message: 'Forbidden' });
-    //}
+    if (isNaN(sId)) {
+        return res.status(400).json({ message: 'Ungültige surveyId.' });
+    }
 
     let conn;
     try {
         const pool = getPool();
         conn = await pool.getConnection();
 
-        // 3. Datenbankabfragen und Fragen-Extraktion
-        
-        // A. Alle Fragen-Definitionen für diese Umfrage abrufen
-          const rawQuestionsResult = await conn.execute(
+        // A. Fragen abrufen
+        const rawQuestionsResult = await conn.execute(
             'SELECT id, question_json FROM survey_questions WHERE survey_id = ?',
-            [id]
+            [sId]
         );
         const rawQuestions: SurveyDefinitionRow[] = rawQuestionsResult as SurveyDefinitionRow[];
 
@@ -99,36 +95,42 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
         }
 
 
-        // C. Alle Ergebnisse für diese Umfrage abrufen
-        // ANNAHME: Die survey_results Tabelle hat eine Spalte 'survey_id'
-        // Nur letzten WErt anzeigen, auch wenn alle gespeichert werden
-        const rawResults = await conn.execute(
+      // C. Ergebnisse abrufen - JETZT GEFILTERT NACH TUTOR-CODE
+        // Wir verknüpfen survey_results mit survey_codes, 
+        // um sicherzustellen, dass nur Ergebnisse kommen, die über den Code dieses Tutors generiert wurden.
+      const rawResults = await conn.execute(
     `
     SELECT 
         r.results_json 
     FROM 
         survey_results r
+    INNER JOIN survey_codes c ON r.survey_code = c.code
     INNER JOIN (
-        -- Finde die maximale (neueste) submitted_at für jeden Benutzer in dieser Umfrage
+        -- Finde die neueste Antwort pro Student UND pro Tutor-Code
         SELECT 
             user_id, 
+            survey_code,
             MAX(submitted_at) AS max_submitted_at
         FROM 
             survey_results
         WHERE 
             survey_id = ? 
         GROUP BY 
-            user_id
+            user_id, survey_code
     ) AS latest_r 
     ON 
         r.user_id = latest_r.user_id AND 
+        r.survey_code = latest_r.survey_code AND -- Wichtig für Eindeutigkeit
         r.submitted_at = latest_r.max_submitted_at
     WHERE
-        r.survey_id = ?
+        r.survey_id = ? 
+        AND c.user_id = ? -- Filter auf den eingeloggten Tutor
     `, 
-    [id, id] // Die Umfrage-ID muss zweimal übergeben werden.
+    [sId, sId, tutorId] 
 );
+
         const results: RawSurveyResult[] = rawResults as RawSurveyResult[];
+       
 
         // 4. Datenaggregation
        // console.log(`Gefundene Ergebnisse für Umfrage ${id}:`, results.length);

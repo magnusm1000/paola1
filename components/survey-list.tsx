@@ -8,7 +8,7 @@ import {
   } from './ui/card';
 import { Button } from './ui/button';
 import Link from 'next/link';
-import { ListChecks, ClipboardList, Clock10Icon, Rocket } from 'lucide-react';
+import { ListChecks, ClipboardList, QrCodeIcon, Rocket } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import TaskManager from './taskmanager'; 
 import axios from 'axios'; // Import für den API-Aufruf
@@ -229,7 +229,23 @@ console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !
               </Button>
             </div>
           ))}
-          
+          <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
+            >
+              <div className="flex items-center gap-4">
+                <div className="rounded-lg bg-primary/10 p-3">
+                  <QrCodeIcon className="h-5 w-5 text-primary" />
+                </div>
+                <div className="flex-1 space-y-1">
+                  <p className="font-medium">QR-Code Umfrage</p>
+                </div>
+              </div>
+              <div className="w-full sm:w-48"> <p className="mt-1 text-xs text-muted-foreground">Scannen Sie den QR-code oder geben Sie den bereitgestellten Code ein.</p>
+         </div>     
+            <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
+                <Link href={'/input_qr'}> Code eingeben</Link>
+            </Button>
+            </div>
+
           <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
             >
               <div className="flex items-center gap-4">
@@ -240,7 +256,7 @@ console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !
                   <p className="font-medium">Offene Fragen</p>
                 </div>
               </div>
-<div className="w-full sm:w-48"> <p className="mt-1 text-xs text-muted-foreground">Notieren Sie unklare Themen und offene Frage als Erinnerung für sich. Die Fragen werden auch den Lehrenden bereitgestellt, um die Lehre anzupassen.</p>
+              <div className="w-full sm:w-48"> <p className="mt-1 text-xs text-muted-foreground">Notieren Sie unklare Themen und offene Frage als Erinnerung für sich.</p>
          </div>     
             <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
                 <Link href={'/tasks'}>Eintragen</Link>

@@ -93,14 +93,36 @@ interface QuestionResult {
 type SurveyResultsSummary = QuestionResult[];
 
 
+
 export default function SurveyResultsPage() {
     const router = useRouter();
     const [results, setResults] = useState<SurveyResultsSummary | null>(null);
     const [loading, setLoading] = useState(true);
-    const [surveyId] = useState(2); // Platzhalter für die ID
+    const [surveyId, setSurveyId] = useState<number | null>(null);
+
+useEffect(() => {
+        async function fetchInitialId() {
+            try {
+                // Diese API haben wir gerade erstellt
+                const response = await fetch('/paola/api/survey/last_active_survey');
+                const data = await response.json();
+                
+                if (data.surveyId) {
+                    setSurveyId(data.surveyId);
+                } else {
+                    setLoading(false); // Keine Umfrage gefunden
+                }
+            } catch (error) {
+                console.error("Fehler beim Finden der letzten Umfrage:", error);
+                setLoading(false);
+            }
+        }
+        fetchInitialId();
+    }, []);
 
     // Datenabruf vom Backend (unverändert)
     useEffect(() => {
+        if (surveyId === null) return;
         const fetchResults = async () => {
             setLoading(true);
             try {
@@ -130,24 +152,24 @@ export default function SurveyResultsPage() {
 
     // --- Rendering ---
 
-    if (loading) {
+   if (loading) {
         return (
             <div className="p-8 text-center">
-                <p className="text-lg">Ergebnisse werden geladen...</p>
+                <p className="text-lg italic text-gray-500">Analysiere Datenbank und lade Ergebnisse...</p>
             </div>
         );
     }
     
-    if (!results || results.length === 0) {
+    if (!surveyId || !results || results.length === 0) {
         return (
             <div className="p-8 text-center">
                 <h1 className="text-2xl font-bold mb-4">Umfrageergebnisse</h1>
-                <p>Keine Ergebnisse zur Verfügung.</p>
+                <p>Es konnten keine aktiven Umfragen oder Ergebnisse für Ihren Account gefunden werden.</p>
                 <button 
                     onClick={() => router.push('/')} 
-                    className="mt-4 p-2 bg-gray-200 rounded"
+                    className="mt-4 p-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
                 >
-                    Zurück zur Startseite
+                    Zurück zum Tutor-Bereich
                 </button>
             </div>
         );

@@ -1,15 +1,13 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
-import { getAuthenticatedUser } from "../../../utils/auth";    
-import { getSurveys} from '../helpers/getSurvey'; // Wird im Speichervorgang nicht benötigt, aber beibehalten
+import { getAuthenticatedUser } from "../../../utils/auth";    
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     // CORS-Header
     res.setHeader('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de'); 
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS'); // Erlaubt POST und OPTIONS
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS'); 
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); 
     
-    // Prüfen auf OPTIONS für Preflight-Request
     if (req.method === 'OPTIONS') {
         return res.status(200).end();
     }
@@ -18,9 +16,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(405).json({ message: 'Method Not Allowed' });
     }
 
-    // 1. Erforderliche Daten aus dem Body extrahieren
+    // 1. Daten extrahieren. 
+    // WICHTIG: Das Frontend sollte jetzt 'survey_code' mitschicken
     const { survey_id, answers, code } = req.body;
-
+console.log("Survey Submit Data:",  req.body);
     // Grundlegende Validierung
     if (!survey_id || !answers) {
         return res.status(400).json({ message: 'Missing survey_id or answers data.' });
@@ -32,24 +31,25 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         conn = await pool.getConnection();
         const user = await getAuthenticatedUser(req); 
         
+        // Hinweis: Falls die Umfrage anonym ist, könnte user.id auch null sein
         if (!user) {
             return res.status(403).json({ message: 'User not authenticated' });
         }
 
         // 2. Dynamische SQL-Erstellung
         
-        // Basisspalten und Parameter
+        // Basisspalten ( results_json muss ein String sein für LONGTEXT)
         const baseColumns = ['user_id', 'survey_id', 'results_json'];
         const basePlaceholders = ['?', '?', '?'];
-        const baseParams = [
+        const baseParams: any[] = [
             user.id, 
             survey_id, 
             JSON.stringify(answers)
         ];
 
-        // 3. Optional den 'code' hinzufügen
-        if (code && typeof code === 'string' && code.length > 0) {
-            baseColumns.push('code');
+        // 3. Den 'survey_code' hinzufügen (WICHTIG für die Tutor-Zuordnung)
+        if (code) {
+            baseColumns.push('survey_code');
             basePlaceholders.push('?');
             baseParams.push(code);
         }
@@ -68,7 +68,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     } catch (error) {
         console.error("Fehler beim Speichern der Umfrageergebnisse:", error);
         const errorMessage = (error instanceof Error) ? error.message : String(error);
-        res.status(500).json({ message: 'Fehler beim Speichern der Umfrageergebnisse.', error: errorMessage });
+        res.status(500).json({ message: 'Fehler beim Speichern.', error: errorMessage });
     } finally {
         if (conn) conn.release();
     }
