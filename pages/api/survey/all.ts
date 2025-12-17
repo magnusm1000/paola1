@@ -17,7 +17,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     try {
       const pool = getPool();
       conn = await pool.getConnection();
-      const rows: Survey[] = await conn.query("SELECT * FROM survey WHERE active = 1");
+      const rows: Survey[] = await conn.query("SELECT * FROM survey WHERE active = 1 AND (code IS NULL OR code = 0)");
       //console.log("Inhalte der Surveys", rows)
       res.status(200).json(rows);
     } catch (err) {

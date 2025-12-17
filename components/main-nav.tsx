@@ -34,6 +34,7 @@ export function MainNav() {
     }
   };
 
+  // Für Studierende
   const navItems = [
     { href: '/', icon: Home, label: 'Home' },
     //{ href: '/survey',  icon: ListTodoIcon,  label: 'Aufgaben',  notification: hasNewTask, onClick: handleAufgabenClick,    },

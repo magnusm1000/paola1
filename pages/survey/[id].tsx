@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Layout from '../../components/Layout';
 // import { headers } from 'next/headers';
+const CODE_STORAGE_KEY = 'survey_code';
+
 
 interface SurveyData {
   id: number;
@@ -104,13 +106,28 @@ const questions = questionContainers
   
   const handleSurveyComplete = useCallback(
     async (sender: any) => {
+      const codeFromStorage = localStorage.getItem(CODE_STORAGE_KEY);
+      // 2. Request Body erstellen
+        const requestBody = { 
+            survey_id: surveyId, 
+            answers: sender.data,
+            // 3. Code optional zum Body hinzufügen, falls vorhanden
+            ...(codeFromStorage && { code: codeFromStorage }),
+        };
+
       try {
         await fetch('/paola/api/survey/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ survey_id:surveyId, answers: sender.data }),
+          body: JSON.stringify(requestBody),
         });
+
+        // Code aus dem localStorage löschen (optional, aber empfohlen)
+        if (codeFromStorage) {
+            localStorage.removeItem(CODE_STORAGE_KEY);
+        }
+
         alert('Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.');
         router.push('/');
       } catch {

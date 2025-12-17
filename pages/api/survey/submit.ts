@@ -1,14 +1,29 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
-import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary    
-import { getSurveys} from '../helpers/getSurvey';
+import { getAuthenticatedUser } from "../../../utils/auth";    
+import { getSurveys} from '../helpers/getSurvey'; // Wird im Speichervorgang nicht benötigt, aber beibehalten
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+    // CORS-Header
     res.setHeader('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de'); 
-    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS'); // Erlaubt POST und OPTIONS
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); 
+    
+    // Prüfen auf OPTIONS für Preflight-Request
+    if (req.method === 'OPTIONS') {
+        return res.status(200).end();
+    }
+    
     if (req.method !== 'POST') {
         return res.status(405).json({ message: 'Method Not Allowed' });
+    }
+
+    // 1. Erforderliche Daten aus dem Body extrahieren
+    const { survey_id, answers, code } = req.body;
+
+    // Grundlegende Validierung
+    if (!survey_id || !answers) {
+        return res.status(400).json({ message: 'Missing survey_id or answers data.' });
     }
 
     let conn;
@@ -17,19 +32,36 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         conn = await pool.getConnection();
         const user = await getAuthenticatedUser(req); 
         
-        const surveys = await getSurveys();
-        // Zugriff auf den Namen des ersten Elements:
-        // console.log("Umfragename: ", surveys[0].survey_name);
-    
         if (!user) {
             return res.status(403).json({ message: 'User not authenticated' });
         }
-        // ToDo dynamisch!!
-        // SQL-Abfrage, um das Ergebnis zu speichern
-        await conn.execute(
-            'INSERT INTO survey_results (user_id,survey_id, results_json) VALUES (?, ?,?)',
-            [ user?.id, req.body.survey_id, JSON.stringify(req.body.answers)]
-        );
+
+        // 2. Dynamische SQL-Erstellung
+        
+        // Basisspalten und Parameter
+        const baseColumns = ['user_id', 'survey_id', 'results_json'];
+        const basePlaceholders = ['?', '?', '?'];
+        const baseParams = [
+            user.id, 
+            survey_id, 
+            JSON.stringify(answers)
+        ];
+
+        // 3. Optional den 'code' hinzufügen
+        if (code && typeof code === 'string' && code.length > 0) {
+            baseColumns.push('code');
+            basePlaceholders.push('?');
+            baseParams.push(code);
+        }
+
+        // Finales Query-Statement zusammenbauen
+        const sqlQuery = `
+            INSERT INTO survey_results (${baseColumns.join(', ')}) 
+            VALUES (${basePlaceholders.join(', ')})
+        `;
+
+        // 4. SQL-Abfrage ausführen
+        await conn.execute(sqlQuery, baseParams);
 
         res.status(200).json({ message: 'Erfolgreich gespeichert' });
 

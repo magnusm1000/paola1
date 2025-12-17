@@ -24,7 +24,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Prüfe in DB, ob der Code existiert
     //const survey = await pool.getConnection();
     conn = await pool.getConnection()
-    const [survey] = await conn.query("SELECT survey_name FROM survey WHERE code = ?", [code])
+    const survey_id = await conn.query("SELECT id FROM survey WHERE code = ?", [code])
 
 
     // if (!survey) {
@@ -32,12 +32,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     //}
 
     // rows ist ein Array
-    if ((survey as any[]).length === 0) {
+    if ((survey_id as any[]).length === 0) {
       console.log("No survey found for code:", code);
       return res.status(404).json({ valid: false });
     }
 
-    return res.status(200).json({ valid: true, surveyId: (survey as any[])[0].id });
+    return res.status(200).json({ valid: true, surveyId: (survey_id as any[])[0].id });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: 'Serverfehler' });
