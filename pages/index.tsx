@@ -7,8 +7,10 @@ import dynamic from "next/dynamic";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
 import { NotifBar } from '../components/notificationbar';
 import { SurveyList } from '../components/survey-list';
+import { useTranslation } from '../hooks/useTranslation';
 
 export default function Home() {
+  const { t } = useTranslation(); // Hier holst du dir die Übersetzungen
   const [name, setName] = useState('Nutzer');
   // 1. State für den Rollen-Check hinzufügen
   const [isTutor, setIsTutor] = useState(false);
@@ -65,7 +67,7 @@ useEffect(() => {
       </Head>
 
       <div className="w-full max-w-5xl mx-auto">
-        <h1 className="text-lg font-bold w-full flex-col p-4">Willkommen zurück, {name}!</h1>
+        <h1 className="text-lg font-bold w-full flex-col p-4">{t.welcome}, {name}!</h1>
         <NotifBar />
 
         {/* 3. Bedingte Anzeige basierend auf isTutor */}
@@ -73,7 +75,7 @@ useEffect(() => {
           /* --- TUTOR ANSICHT --- */
           <Card className="border-blue-200 bg-blue-50/30">
             <CardHeader>
-              <CardTitle className="text-2xl text-center text-blue-800">Tutor-Management Übersicht</CardTitle>
+              <CardTitle className="text-2xl text-center text-blue-800">{t.tutorTitle}</CardTitle>
               <CardDescription className="text-center">
                 Verwalten Sie Ihre aktiven Umfragen und werten Sie die Ergebnisse Ihrer Studierenden aus.
               </CardDescription>

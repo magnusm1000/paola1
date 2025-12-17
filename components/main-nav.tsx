@@ -14,6 +14,36 @@ import { usePathname } from 'next/navigation';
 import { cn } from '../utils/utils';
 import { useEffect, useState } from 'react';
 
+import { Languages } from 'lucide-react'; // Icon für Sprachen
+
+export function LanguageSwitcher() {
+  const [lang, setLang] = useState('DE');
+
+  // Sprache beim ersten Laden aus dem Speicher holen
+  useEffect(() => {
+    const savedLang = localStorage.getItem('appLang') || 'DE';
+    setLang(savedLang);
+  }, []);
+
+  const toggleLanguage = () => {
+    const newLang = lang === 'DE' ? 'EN' : 'DE';
+    setLang(newLang);
+    localStorage.setItem('appLang', newLang);
+    // Optional: Hier könntest du eine Funktion aufrufen, die die gesamte App übersetzt
+    // window.location.reload(); // Einfachster Weg, um Texte überall zu aktualisieren
+  };
+
+  return (
+    <button
+      onClick={toggleLanguage}
+      className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors border text-sm font-bold text-gray-700"
+    >
+      <Languages className="h-4 w-4 text-blue-600" />
+      <span>{lang}</span>
+    </button>
+  );
+}
+
 export function MainNav() {
   const pathname = usePathname();
   const [hasNewTask, setHasNewTask] = useState(false);
@@ -73,7 +103,17 @@ export function MainNav() {
   const navItems = isTutor === true ? tutorItems : studentItems;
 
   return (
+    
     <nav className="fixed top-0 left-0 z-50 w-full border-t bg-white shadow-t-lg">
+               <>
+    {/* Language Switcher oben rechts fixiert */}
+    <div className="fixed top-4 right-4 z-50">
+      <LanguageSwitcher />
+    </div>
+    <nav className="fixed bottom-0 left-0 z-50 w-full border-t bg-white shadow-lg">
+      {/* ... dein bisheriger Navigations-Code ... */}
+    </nav>
+  </>
       <div className="flex h-16 items-center justify-around">
         {navItems.map((item) => (
           <Link
@@ -96,7 +136,10 @@ export function MainNav() {
               )}
           </Link>
         ))}
+
+       
       </div>
     </nav>
+    
   );
 }
