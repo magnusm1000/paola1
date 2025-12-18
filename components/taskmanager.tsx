@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Button } from './ui/button';
 import { ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import { Input } from './ui/input';
-
+import { useTranslation } from '../hooks/useTranslation';
 // --- Interfaces ---
 
 interface Task {
@@ -24,6 +24,7 @@ type Visibility = 'private' | 'public';
 // --- TaskManager Komponente ---
 
 const TaskManager: React.FC = () => {
+    const { t } = useTranslation(); 
     const [tasks, setTasks] = useState<Task[]>([]);
     const [newTaskText, setNewTaskText] = useState('');
     const [loading, setLoading] = useState(true);
@@ -204,17 +205,17 @@ const TaskManager: React.FC = () => {
 
     // --- Rendering ---
 
-    if (loading && tasks.length === 0) return <div className="p-4 flex items-center justify-center"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Tasks werden geladen...</div>;
+    if (loading && tasks.length === 0) return <div className="p-4 flex items-center justify-center"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t.taksLoading}</div>;
 
     return (
         <div className="min-h-screen flex flex-col justify-center items-center p-4">
-            <div className="w-full max-w-5xl mx-auto">
-                <h2 className="text-2xl font-bold mb-4">Offene Fragen & Themen</h2>
-                <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">Hier können Sie sich unklare Themen notieren oder offene Fragen zur Veranstaltung notieren, um diese später zu klären. <br /> </a>
-                <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">Hinweis: Private Einträge sind nur für Sie sichtbar, während Public-Einträge auch für Ihre Lehrenden und Tutoren einsehbar sind.</a>
-                  {/* Fehleranzeige */}
-                {error && (
-                    <div className="p-3 mb-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+                <div className="w-full max-w-5xl mx-auto">
+                    <h2 className="text-2xl font-bold mb-4">{t.tasksPageTitle}</h2>
+                    <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">{t.tasksPageDesc1}  <br /> </a>
+                    <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">{t.tasksPageDesc2}</a>
+                    {/* Fehleranzeige */}
+                    {error && (
+                        <div className="p-3 mb-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
                         Fehler: {error}
                     </div>
                 )}
@@ -237,7 +238,7 @@ const TaskManager: React.FC = () => {
                         type="text"
                         value={newTaskText}
                         onChange={(e) => setNewTaskText(e.target.value)}
-                        placeholder="Neue Frage oder Thema hinzufügen..."
+                        placeholder={t.addTasksPlaceholder}
                         onKeyDown={(e) => e.key === 'Enter' && addTask()}
                         className="flex-1"
                         disabled={isAdding}
@@ -248,17 +249,17 @@ const TaskManager: React.FC = () => {
                         variant="outline"
                         size="sm"
                     >
-                        {isAdding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Hinzufügen'}
+                        {isAdding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : t.addTaskButton}
                     </Button>
                 </div>
 
                 <div className="task-list-section">
                     {/* 1. Aktuelle Tasks (letzte 7 Tage) */}
-                    <h3 className="text-xl font-semibold mb-3">Aktuell offene Themen ({currentTasks.length})</h3>
+                    <h3 className="text-xl font-semibold mb-3">{t.currentTasksOpen} ({currentTasks.length})</h3>
                     <a className="text-xs mb-3"></a>
                     <ul className="task-list space-y-3">
                         {currentTasks.length === 0 && oldTasks.length === 0 && !loading ? (
-                            <p className="p-4 text-center text-gray-500 bg-gray-50 rounded-lg">Ergänzen Sie offene Fragen/Themen zur Vorlesung!</p>
+                            <p className="p-4 text-center text-gray-500 bg-gray-50 rounded-lg">{t.noCurrentTasks}</p>
                         ) : (
                             currentTasks.map(task => (
                                 <li
@@ -285,11 +286,11 @@ const TaskManager: React.FC = () => {
                                             {task.text}
                                         </span>
                                         <span className="text-xs text-gray-400 whitespace-nowrap hidden md:inline">
-                                            (Erstellt: {new Date(task.created_at).toLocaleDateString()})
+                                            ({t.createAt}: {new Date(task.created_at).toLocaleDateString()})
                                         </span>
                                     </div>
                                     <Button onClick={() => deleteTask(task.id)} variant="ghost" size="icon" className="ml-4 flex-shrink-0 text-red-500 hover:bg-red-50">
-                                        <span className="sr-only">Löschen</span>
+                                        <span className="sr-only">{t.loeschen}</span>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trash-2"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg>
                                     </Button>
                                 </li>
@@ -306,7 +307,7 @@ const TaskManager: React.FC = () => {
                                 className="w-full justify-start text-sm text-blue-600 dark:text-blue-400 p-0"
                             >
                                 {showOldTasks ? <ChevronUp className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
-                                Ältere Themen/Archiv ({oldTasks.length})
+                                {t.taskArchiveTitle} ({oldTasks.length})
                             </Button>
 
                             {showOldTasks && (
@@ -336,11 +337,11 @@ const TaskManager: React.FC = () => {
                                                     {task.text}
                                                 </span>
                                                 <span className="text-xs text-gray-400 whitespace-nowrap hidden md:inline">
-                                                    (Erstellt: {new Date(task.created_at).toLocaleDateString()})
+                                                    ({t.createAt}: {new Date(task.created_at).toLocaleDateString()})
                                                 </span>
                                             </div>
                                             <Button onClick={() => deleteTask(task.id)} variant="ghost" size="icon" className="ml-4 flex-shrink-0 text-red-400 hover:bg-red-50">
-                                                <span className="sr-only">Löschen</span>
+                                                <span className="sr-only">{t.loeschen}</span>
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trash-2"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg>
                                             </Button>
                                         </li>

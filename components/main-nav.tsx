@@ -8,15 +8,15 @@ import {
   ClockPlusIcon,
   ListTodoIcon,
   PlusCircle,
-  ScanQrCodeIcon,
+  ScanQrCodeIcon, Languages
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '../utils/utils';
 import { useEffect, useState } from 'react';
-
-import { Languages } from 'lucide-react'; // Icon für Sprachen
+import { useTranslation } from '../hooks/useTranslation';
 
 export function LanguageSwitcher() {
+  
   const [lang, setLang] = useState('DE');
 
   // Sprache beim ersten Laden aus dem Speicher holen
@@ -30,7 +30,7 @@ export function LanguageSwitcher() {
     setLang(newLang);
     localStorage.setItem('appLang', newLang);
     // Optional: Hier könntest du eine Funktion aufrufen, die die gesamte App übersetzt
-    // window.location.reload(); // Einfachster Weg, um Texte überall zu aktualisieren
+    window.location.reload(); // Einfachster Weg, um Texte überall zu aktualisieren
   };
 
   return (
@@ -45,6 +45,7 @@ export function LanguageSwitcher() {
 }
 
 export function MainNav() {
+  const { t } = useTranslation(); 
   const pathname = usePathname();
   const [hasNewTask, setHasNewTask] = useState(false);
 
@@ -86,16 +87,16 @@ export function MainNav() {
 
   // 3. Definition der Listen (wie in deinem Entwurf)
   const studentItems = [
-    { href: '/', icon: Home, label: 'Home' },
-    { href: '/tasks', icon: ClipboardList, label: 'offene Fragen' },
-    { href: '/self_assessment/sheet/1', icon: ClockPlusIcon, label: 'Lernzeit' },
-    { href: '/self_assessment', icon: LayoutDashboard, label: 'Analysen' },
+    { href: '/', icon: Home, label: t.labelhome },
+    { href: '/tasks', icon: ClipboardList, label: t.labelquestions },
+    { href: '/self_assessment/sheet/1', icon: ClockPlusIcon, label: t.labellearningTime },
+    { href: '/self_assessment', icon: LayoutDashboard, label: t.labelanalysis },
   ];
 
   const tutorItems = [
-    { href: '/', icon: Home, label: 'Home' },
-    { href: '/tasks', icon: ClipboardList, label: 'Vorschläge zur Überarbeitung' },
-    { href: '/tutor', icon: LayoutDashboard, label: 'Ergebnisse' },
+    { href: '/', icon: Home, label: t.labelhomeTutor },
+    { href: '/tasks', icon: ClipboardList, label: t.labeltasksTutor },
+    { href: '/tutor', icon: LayoutDashboard, label: t.labelresultsTutor },
   ];
 
   // 4. Auswahl der Items basierend auf dem State
@@ -106,8 +107,8 @@ export function MainNav() {
     
     <nav className="fixed top-0 left-0 z-50 w-full border-t bg-white shadow-t-lg">
                <>
-    {/* Language Switcher oben rechts fixiert */}
-    <div className="fixed top-4 right-4 z-50">
+    {/* Language Switcher oben rechts fixiert -- fixed top-4 right-4 z-50 */}
+    <div className="hidden">
       <LanguageSwitcher />
     </div>
     <nav className="fixed bottom-0 left-0 z-50 w-full border-t bg-white shadow-lg">

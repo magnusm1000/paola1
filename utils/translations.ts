@@ -1,6 +1,141 @@
+//import { start } from "repl";
+//import { Input } from "../components/ui/input";
+//import { addIconsToThemeSet } from "survey-core";
+
 export type Language = 'DE' | 'EN';
 
 export const translations = {
+  DE: {
+    // allgemeines
+    titelTool: "PAOLA - Entwicklungsumgebung",
+     start: "Starten",
+// ----------Studierenden Sicht--------
+    // Home Seite
+    loadingDashboard: "Lade Dashboard...",
+    welcome: "Willkommen zurück",
+    tasks: "Aufgaben der aktuellen Woche",
+    tasksDesc: "Hier finden Sie einen Überblick über aktuelle Aktivitäten. Notieren Sie ihre Lernaktivitäten, um einen Überblick zu erhalten.",
+    tasksInput: "eintragen",
+    // MainNav Bar
+    labelhome: "Home",
+    labelquestions: "offene Fragen",
+    labellearningTime: "Lernzeit",
+    labelanalysis: "Analysen",
+    //SurveyList
+    noSurveys: "Keine Umfragen verfügbar.",
+    learningGoalLoading: "Lade Lernziele...",  
+    learningGoalTitle: "Ihr gespeichertes Lernziel",
+    learningGoalNew: "Lernziel neu setzen",  
+ 
+    // Input QR Code
+    inputQRTitle: "QR-Code Umfrage",
+    inputQRDesc: "Scannen Sie den QR-code oder geben Sie den bereitgestellten Code ein.",
+    labelquestionsDesc: "Notieren Sie unklare Themen und offene Frage als Erinnerung für sich.",
+    inputCQRcode: "Code eingeben",
+    //TasksPage
+    tasksPageTitle: "Offene Fragen & Themen",
+    tasksPageDesc1: "Notieren Sie unklare Themen und offene Fragen als Erinnerung für sich.",
+    tasksPageDesc2: "Hinweis: Private Einträge sind nur für Sie sichtbar, während Public-Einträge auch für Ihre Lehrenden und Tutoren einsehbar sind.",
+    taksLoading: "Lade Aufgaben...",
+    currentTasksOpen: "Aktuelle offene Aufgaben",
+    noCurrentTasks: "Derzeit sind keine offenen Aufgaben vorhanden.",
+    createAt: "Erstellt am",    
+    addTasksPlaceholder: "Neue offene Frage oder Thema hinzufügen...",
+    addTaskButton: "Hinzufügen",
+    markComplete: "Als erledigt markieren",
+    deleteTask: "Aufgabe löschen",
+    taskArchiveTitle: "Archivierte und ältere Aufgaben",
+    noArchivedTasks: "Es sind keine archivierten Aufgaben vorhanden.",
+    //Learning Time Page
+    loeschen: "Löschen",
+    bestaetigen: "Bestätigen",
+    abbruch: "Abbruch",
+
+    //Analysis Page
+
+
+    // Upcoming
+
+// ----------Lehrenden Sicht--------
+
+// Tutor Navbar
+    labelhomeTutor: "Home",
+    labeltasksTutor: "Vorschläge zur Überarbeitung",
+    labelresultsTutor: "Ergebnisse",
+    // Tutor Dashboard
+    lastSurveyResults: "Letzte Umfrage-Ergebnisse",
+    viewLastResults: "Statistiken und Diagramme einsehen",
+    revision: "Überarbeitung",
+    revisionDesc: "Vorschläge für neue Features",
+    results: "Ergebnisse",
+   
+
+    studentQuestions: "Aktuelle Fragen Ihrer Studierenden",
+    noQuestions: "Momentan liegen keine Fragen vor.",
+    createdAt: "Erstellt am",
+
+    tutorTitle: "Tutor-Management Übersicht",
+    tutorTitleDesc: "Verwalten Sie Ihre aktiven Umfragen und werten Sie die Ergebnisse Ihrer Studierenden aus.",
+  },
+  EN: {
+    labelhome: "Home",
+    labelquestions: "Open Questions",
+    labellearningTime: "Study Time",
+    labelanalysis: "Analytics",
+    revision: "Revision",
+    results: "Results",
+     welcome: "Welcome back",
+    tasks: "Tasks of the current week",
+    tutorTitle: "Tutor Management Overview",
+    lastSurveyResults: "Latest Survey Results", 
+    viewLastResults: "View statistics and charts",
+    revisionDesc: "Suggestions for new features",
+    studentQuestions: "Current Student Questions",
+    noQuestions: "No questions available at the moment.",
+    createdAt: "Created at",
+    tasksDesc: "Here you can find an overview of current activities. Log your study activities to get an overview.",
+    loadingDashboard: "Loading dashboard...",   
+    titelTool: "PAOLA - DEVELOPMENT Environment",
+    tutorTitleDesc: "Manage your active surveys and evaluate the results of your students.",
+    labelhomeTutor: "Home",
+    labeltasksTutor: "Revision Suggestions",
+    labelresultsTutor: "Results",
+    start: "Start",
+    //SurveyList
+    noSurveys: "No surveys available.",
+    learningGoalLoading: "Loading learning goals...",  
+    learningGoalTitle: "Your saved learning goal",
+    learningGoalNew: "Set new learning goal",
+    // Input QR Code
+    inputQRTitle: "QR Code Survey",
+    inputQRDesc: "Scan the QR code or enter the provided code.",
+    labelquestionsDesc: "Note unclear topics and open questions as a reminder for yourself.",
+
+    inputCQRcode: "Enter code",
+    tasksInput: "log",
+    //TasksPage
+    tasksPageTitle: "Open Questions & Topics",
+    tasksPageDesc1: "Note unclear topics and open questions as a reminder for yourself.",
+    tasksPageDesc2: "Note: Private entries are only visible to you, while public entries can also be viewed by your instructors and tutors.",
+    taksLoading: "Loading tasks...",    
+    currentTasksOpen: "Current Open Tasks",
+    addTaskButton: "Add Task",
+    noCurrentTasks: "There are currently no open tasks.",
+    createAt: "Created at",    
+    addTasksPlaceholder: "Add new open question or topic...",
+    markComplete: "Mark as complete",
+    deleteTask: "Delete task",
+    taskArchiveTitle: "Archived and Older Tasks",
+    noArchivedTasks: "No archived tasks available.",   
+    loeschen: "delete",
+    bestaetigen: "confirm",
+    abbruch: "cancel",
+    
+  
+
+}
+};
+/*export const translations = {
   DE: {
     // Home Seite
     welcome: "Willkommen zurück",
@@ -22,4 +157,4 @@ export const translations = {
     noQuestions: "No questions available at the moment.",
     createdAt: "Created at",
   }
-};
+};*/

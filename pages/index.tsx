@@ -18,14 +18,37 @@ export default function Home() {
 const [tutorTasks, setTutorTasks] = useState([]);
 
 useEffect(() => {
-    async function loadTasks() {
-        const res = await fetch('/paola/api/tutor/getTutorTasks');
-        const data = await res.json();
-        if (data.survey_tasks) {
-            setTutorTasks(data.survey_tasks);
-        }
+  async function loadTasks() {
+    try {
+      const res = await fetch('/paola/api/tutor/getTutorTasks');
+
+      // 1. Falls der Server einen Fehler meldet (z.B. 401 oder 500)
+      if (!res.ok) {
+        console.warn("Server antwortete mit Fehler:", res.status);
+        setTutorTasks([]);
+        return; // Abbrechen
+      }
+
+      const data = await res.json();
+
+      // 2. Prüfen, ob survey_tasks existiert und ob es leer ist
+      if (!data || !data.survey_tasks || data.survey_tasks.length === 0) {
+        console.log("Keine Aufgaben für diesen Tutor gefunden.");
+        setTutorTasks([]); // State auf leere Liste setzen
+        return; // Abbrechen
+      }
+
+      // 3. Nur wenn Daten vorhanden sind, den State füllen
+      setTutorTasks(data.survey_tasks);
+
+    } catch (error) {
+      // 4. Falls die Netzwerkverbindung fehlschlägt
+      console.error("Netzwerkfehler beim Laden der Tutor-Tasks:", error);
+      setTutorTasks([]);
     }
-    loadTasks();
+  }
+
+  loadTasks();
 }, []);
 
   useEffect(() => {
@@ -57,12 +80,12 @@ useEffect(() => {
   }, []);
 
   // Während des Ladens eine einfache Nachricht anzeigen
-  if (loading) return <div className="min-h-screen flex items-center justify-center italic text-gray-500">Lade Dashboard...</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center italic text-gray-500">{t.loadingDashboard}</div>;
 
   return (
     <div className="min-h-screen flex flex-col justify-center items-center p-4">
       <Head>
-        <title>Paola-DEVELOPMENT</title>
+        <title>{t.titelTool}</title>
         <link rel="icon" href="/paola/favicon.ico" />
       </Head>
 
@@ -77,23 +100,23 @@ useEffect(() => {
             <CardHeader>
               <CardTitle className="text-2xl text-center text-blue-800">{t.tutorTitle}</CardTitle>
               <CardDescription className="text-center">
-                Verwalten Sie Ihre aktiven Umfragen und werten Sie die Ergebnisse Ihrer Studierenden aus.
+                {t.tutorTitleDesc}
               </CardDescription>
             </CardHeader>
 <CardContent className="grid gap-6">
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
     <Link href="/tutor" className="p-4 bg-white border rounded-lg shadow-sm hover:shadow-md transition flex flex-col items-center">
-      <span className="font-bold text-blue-600">Letzte Umfrage-Ergebnisse</span>
-      <span className="text-xs text-gray-500 text-center">Statistiken und Diagramme einsehen</span>
+      <span className="font-bold text-blue-600">{t.lastSurveyResults}</span>
+      <span className="text-xs text-gray-500 text-center">{t.viewLastResults}</span>
     </Link>
     <Link href="/tasks" className="p-4 bg-white border rounded-lg shadow-sm hover:shadow-md transition flex flex-col items-center">
-      <span className="font-bold text-blue-600">Überarbeitung</span>
-      <span className="text-xs text-gray-500 text-center">Vorschläge für neue Features</span>
+      <span className="font-bold text-blue-600">{t.revision}</span>
+      <span className="text-xs text-gray-500 text-center">{t.revisionDesc}</span>
     </Link>
   </div>
 
   <div className="mt-4 border-t pt-4">
-    <h4 className="text-sm font-semibold mb-3">Aktuelle Fragen Ihrer Studierenden:</h4>
+    <h4 className="text-sm font-semibold mb-3">{t.studentQuestions}</h4>
     
     <div className="space-y-3">
       {tutorTasks.length > 0 ? (
@@ -103,12 +126,12 @@ useEffect(() => {
               {task.text}
             </p>
             <p className="text-xs text-gray-400">
-              Erstellt am {new Date(task.created_at).toLocaleDateString('de-DE')}
+              {t.createdAt} {new Date(task.created_at).toLocaleDateString('de-DE')}
             </p>
           </div>
         ))
       ) : (
-        <p className="text-sm text-gray-500 italic">Momentan liegen keine Fragen vor.</p>
+        <p className="text-sm text-gray-500 italic">{t.noQuestions}</p>
       )}
     </div>
   </div> 
@@ -118,10 +141,8 @@ useEffect(() => {
           /* --- STUDENTEN ANSICHT (Dein Original) --- */
           <Card>
             <CardHeader>
-              <CardTitle className="col-span-3 text-2xl text-center gap-y-4">Aufgaben der aktuellen Woche!</CardTitle>
-              <CardDescription className="text-center gap-y-4">
-                Hier finden Sie einen Überblick über aktuelle Aktivitäten. Notieren Sie ihre Lernaktivitäten, um einen Überblick zu erhalten.
-              </CardDescription>
+              <CardTitle className="col-span-3 text-2xl text-center gap-y-4">{t.tasks}</CardTitle>
+              <CardDescription className="text-center gap-y-4"> {t.tasksDesc}</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
               <SurveyList />
