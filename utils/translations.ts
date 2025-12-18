@@ -1,38 +1,33 @@
-//import { start } from "repl";
-//import { Input } from "../components/ui/input";
-//import { addIconsToThemeSet } from "survey-core";
-
 export type Language = 'DE' | 'EN';
 
 export const translations = {
   DE: {
     // allgemeines
     titelTool: "PAOLA - Entwicklungsumgebung",
-     start: "Starten",
+    start: "Starten",
 // ----------Studierenden Sicht--------
-    // Home Seite
+    // Home Seite - pages/index.tsx
     loadingDashboard: "Lade Dashboard...",
     welcome: "Willkommen zurück",
     tasks: "Aufgaben der aktuellen Woche",
     tasksDesc: "Hier finden Sie einen Überblick über aktuelle Aktivitäten. Notieren Sie ihre Lernaktivitäten, um einen Überblick zu erhalten.",
     tasksInput: "eintragen",
-    // MainNav Bar
+    // MainNav Bar - components/main-nav.tsx
     labelhome: "Home",
     labelquestions: "offene Fragen",
     labellearningTime: "Lernzeit",
     labelanalysis: "Analysen",
-    //SurveyList
+    //SurveyList - components/survey-list.tsx
     noSurveys: "Keine Umfragen verfügbar.",
     learningGoalLoading: "Lade Lernziele...",  
     learningGoalTitle: "Ihr gespeichertes Lernziel",
     learningGoalNew: "Lernziel neu setzen",  
- 
-    // Input QR Code
+    // Input QR Code - pages/input_qr/index.tsx
     inputQRTitle: "QR-Code Umfrage",
     inputQRDesc: "Scannen Sie den QR-code oder geben Sie den bereitgestellten Code ein.",
     labelquestionsDesc: "Notieren Sie unklare Themen und offene Frage als Erinnerung für sich.",
     inputCQRcode: "Code eingeben",
-    //TasksPage
+    //TasksPage - pages/tasks/index.tsx & components/taskmanager.tsx
     tasksPageTitle: "Offene Fragen & Themen",
     tasksPageDesc1: "Notieren Sie unklare Themen und offene Fragen als Erinnerung für sich.",
     tasksPageDesc2: "Hinweis: Private Einträge sind nur für Sie sichtbar, während Public-Einträge auch für Ihre Lehrenden und Tutoren einsehbar sind.",
@@ -46,7 +41,7 @@ export const translations = {
     deleteTask: "Aufgabe löschen",
     taskArchiveTitle: "Archivierte und ältere Aufgaben",
     noArchivedTasks: "Es sind keine archivierten Aufgaben vorhanden.",
-    //Learning Time Page
+    //Learning Time Page -  pages/self-assessment/index.tsx
     loeschen: "Löschen",
     bestaetigen: "Bestätigen",
     abbruch: "Abbruch",
@@ -58,22 +53,21 @@ export const translations = {
 
 // ----------Lehrenden Sicht--------
 
-// Tutor Navbar
+// Tutor Navbar - components/main-nav.tsx
     labelhomeTutor: "Home",
     labeltasksTutor: "Vorschläge zur Überarbeitung",
     labelresultsTutor: "Ergebnisse",
-    // Tutor Dashboard
+    // Tutor Dashboard -    pages/index.tsx
     lastSurveyResults: "Letzte Umfrage-Ergebnisse",
     viewLastResults: "Statistiken und Diagramme einsehen",
     revision: "Überarbeitung",
     revisionDesc: "Vorschläge für neue Features",
     results: "Ergebnisse",
    
-
+// Tutor Dashboard - tutor/index.tsx
     studentQuestions: "Aktuelle Fragen Ihrer Studierenden",
     noQuestions: "Momentan liegen keine Fragen vor.",
     createdAt: "Erstellt am",
-
     tutorTitle: "Tutor-Management Übersicht",
     tutorTitleDesc: "Verwalten Sie Ihre aktiven Umfragen und werten Sie die Ergebnisse Ihrer Studierenden aus.",
   },
