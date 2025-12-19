@@ -8,13 +8,44 @@ import {
   ClockPlusIcon,
   ListTodoIcon,
   PlusCircle,
-  ScanQrCodeIcon,
+  ScanQrCodeIcon, Languages
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '../utils/utils';
 import { useEffect, useState } from 'react';
+import { useTranslation } from '../hooks/useTranslation';
+
+export function LanguageSwitcher() {
+  
+  const [lang, setLang] = useState('DE');
+
+  // Sprache beim ersten Laden aus dem Speicher holen
+  useEffect(() => {
+    const savedLang = localStorage.getItem('appLang') || 'DE';
+    setLang(savedLang);
+  }, []);
+
+  const toggleLanguage = () => {
+    const newLang = lang === 'DE' ? 'EN' : 'DE';
+    setLang(newLang);
+    localStorage.setItem('appLang', newLang);
+    // Optional: Hier könntest du eine Funktion aufrufen, die die gesamte App übersetzt
+    window.location.reload(); // Einfachster Weg, um Texte überall zu aktualisieren
+  };
+
+  return (
+    <button
+      onClick={toggleLanguage}
+      className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors border text-sm font-bold text-gray-700"
+    >
+      <Languages className="h-4 w-4 text-blue-600" />
+      <span>{lang}</span>
+    </button>
+  );
+}
 
 export function MainNav() {
+  const { t } = useTranslation(); 
   const pathname = usePathname();
   const [hasNewTask, setHasNewTask] = useState(false);
 
@@ -34,17 +65,56 @@ export function MainNav() {
     }
   };
 
-  const navItems = [
-    { href: '/', icon: Home, label: 'Home' },
-    //{ href: '/survey',  icon: ListTodoIcon,  label: 'Aufgaben',  notification: hasNewTask, onClick: handleAufgabenClick,    },
-    // { href: '/input_qr', icon: ScanQrCodeIcon, label: 'Code Eingabe' }, QR Code später hinzufügen!
-    { href: '/tasks', icon: ClipboardList, label: 'offene Fragen' },
-    { href: '/self_assessment/sheet/1', icon: ClockPlusIcon, label: 'Lernzeit' }, //Lernzeit ToDo
-    { href: '/self_assessment', icon: LayoutDashboard, label: 'Analysen' },
+// 1. State für den Tutor-Status
+  const [isTutor, setIsTutor] = useState<boolean | null>(null);
+
+  // 2. API beim Laden aufrufen
+  useEffect(() => {
+    const checkTutorStatus = async () => {
+      try {
+        const res = await fetch('/paola/api/user/isTutor');
+        const data = await res.json();
+        // Setze den Status (true oder false)
+        setIsTutor(!!data.isTutor);
+      } catch (error) {
+        console.error("Fehler beim Tutor-Check:", error);
+        setIsTutor(false); // Fallback auf Student bei Fehler
+      }
+    };
+
+    checkTutorStatus();
+  }, []);
+
+  // 3. Definition der Listen (wie in deinem Entwurf)
+  const studentItems = [
+    { href: '/', icon: Home, label: t.labelhome },
+    { href: '/tasks', icon: ClipboardList, label: t.labelquestions },
+    { href: '/self_assessment/sheet/1', icon: ClockPlusIcon, label: t.labellearningTime },
+    { href: '/self_assessment', icon: LayoutDashboard, label: t.labelanalysis },
   ];
 
+  const tutorItems = [
+    { href: '/', icon: Home, label: t.labelhomeTutor },
+    { href: '/tasks', icon: ClipboardList, label: t.labeltasksTutor },
+    { href: '/tutor', icon: LayoutDashboard, label: t.labelresultsTutor },
+  ];
+
+  // 4. Auswahl der Items basierend auf dem State
+  // Solange isTutor null ist, lädt die App noch
+  const navItems = isTutor === true ? tutorItems : studentItems;
+
   return (
+    
     <nav className="fixed top-0 left-0 z-50 w-full border-t bg-white shadow-t-lg">
+               <>
+    {/* Language Switcher oben rechts fixiert -- fixed top-4 right-4 z-50 */}
+    <div className="hidden">
+      <LanguageSwitcher />
+    </div>
+    <nav className="fixed bottom-0 left-0 z-50 w-full border-t bg-white shadow-lg">
+      {/* ... dein bisheriger Navigations-Code ... */}
+    </nav>
+  </>
       <div className="flex h-16 items-center justify-around">
         {navItems.map((item) => (
           <Link
@@ -67,7 +137,10 @@ export function MainNav() {
               )}
           </Link>
         ))}
+
+       
       </div>
     </nav>
+    
   );
 }

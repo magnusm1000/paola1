@@ -8,10 +8,11 @@ import {
   } from './ui/card';
 import { Button } from './ui/button';
 import Link from 'next/link';
-import { ListChecks, ClipboardList, Clock10Icon, Rocket } from 'lucide-react';
+import { ListChecks, ClipboardList, QrCodeIcon, Rocket } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import TaskManager from './taskmanager'; 
 import axios from 'axios'; // Import für den API-Aufruf
+import { useTranslation } from '../hooks/useTranslation';
 
 const initialSurveys: SurveyWithHref[] = []; 
 
@@ -27,6 +28,7 @@ type SurveyWithHref = {
 };
 
 export function SurveyList() {
+  const { t } = useTranslation(); 
   // const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
   const [surveys, setSurveys] = useState<SurveyWithHref[]>(initialSurveys);
   // const [lernzielSurvey, setLernzielSurvey] = useState<SurveyWithHref | undefined>(undefined);
@@ -165,7 +167,7 @@ console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !
                     <CardHeader>
                         <CardTitle className="text-lg text-yellow-800 flex items-center gap-2">
                             <Rocket className="h-5 w-5" /> 
-                            Ihr gespeichertes Lernziel
+                            {t.learningGoalTitle}
                         </CardTitle>
                      
                     </CardHeader>
@@ -175,7 +177,7 @@ console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !
                         </p>
                         <Link href={lernzielSurvey.href} passHref>
                             <Button variant="outline" size="sm" className="ml-4 flex-shrink-0">
-                                Lernziel neu setzen
+                                {t.learningGoalNew}
                             </Button>
                         </Link>
                     </CardContent>
@@ -200,7 +202,7 @@ console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !
                 
               </div>
               <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
-                <Link href={lernzielSurvey.href}>Starten</Link>
+                <Link href={lernzielSurvey.href}>{t.start}</Link>
               </Button>
             </div>
           )}
@@ -225,11 +227,27 @@ console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !
                 
               </div>
               <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
-                <Link href={survey.href}>Starten</Link>
+                <Link href={survey.href}>{t.start}</Link>
               </Button>
             </div>
           ))}
-          
+          <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
+            >
+              <div className="flex items-center gap-4">
+                <div className="rounded-lg bg-primary/10 p-3">
+                  <QrCodeIcon className="h-5 w-5 text-primary" />
+                </div>
+                <div className="flex-1 space-y-1">
+                  <p className="font-medium">{t.inputQRTitle}</p>
+                </div>
+              </div>
+              <div className="w-full sm:w-48"> <p className="mt-1 text-xs text-muted-foreground">{t.inputQRDesc}</p>
+         </div>     
+            <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
+                <Link href={'/input_qr'}>{t.inputCQRcode}</Link>
+            </Button>
+            </div>
+
           <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
             >
               <div className="flex items-center gap-4">
@@ -237,13 +255,13 @@ console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !
                   <ClipboardList className="h-5 w-5 text-primary" />
                 </div>
                 <div className="flex-1 space-y-1">
-                  <p className="font-medium">Offene Fragen</p>
+                  <p className="font-medium">{t.labelquestions}</p>
                 </div>
               </div>
-<div className="w-full sm:w-48"> <p className="mt-1 text-xs text-muted-foreground">Notieren Sie unklare Themen und offene Frage als Erinnerung für sich. Die Fragen werden auch den Lehrenden bereitgestellt, um die Lehre anzupassen.</p>
+              <div className="w-full sm:w-48"> <p className="mt-1 text-xs text-muted-foreground">{t.labelquestionsDesc}</p>
          </div>     
             <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
-                <Link href={'/tasks'}>Eintragen</Link>
+                <Link href={'/tasks'}>{t.tasksInput}</Link>
             </Button>
             </div>
 

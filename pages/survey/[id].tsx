@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Layout from "../../components/Layout";
 // import { headers } from 'next/headers';
+const CODE_STORAGE_KEY = 'survey_code';
+
 
 interface SurveyData {
     id: number;
@@ -104,33 +106,27 @@ function SurveyPage() {
             }
         };
 
-        fetchSurvey();
-    }, [surveyId]);
+   fetchSurvey();
+ }, [surveyId]);
 
-    const handleSurveyComplete = useCallback(
-        async (sender: any) => {
-            try {
-                await fetch("/paola/api/survey/submit", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    credentials: "include",
-                    body: JSON.stringify({
-                        survey_id: surveyId,
-                        answers: sender.data,
-                    }),
-                });
-                alert(
-                    "Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.",
-                );
-                router.push("/");
-            } catch {
-                alert(
-                    "Ein Fehler ist aufgetreten. Bitte später erneut versuchen.",
-                );
-            }
-        },
-        [router, surveyId],
-    );
+  
+  const handleSurveyComplete = useCallback(
+    async (sender: any) => {
+      try {
+        await fetch('/paola/api/survey/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ survey_id:surveyId, answers: sender.data }),
+        });
+        alert('Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.');
+        router.push('/');
+      } catch {
+        alert('Ein Fehler ist aufgetreten. Bitte später erneut versuchen.');
+      }
+    },
+    [router, surveyId]
+  );
 
     useEffect(() => {
         if (surveyModel) surveyModel.onComplete.add(handleSurveyComplete);
