@@ -21,56 +21,68 @@ export default function EditProfilePage() {
   const [language, setLanguage] = useState('de'); // Standardwert: Deutsch
   const [theme, setTheme] = useState('light'); // Standardwert: Hell
   // Daten beim Start laden
-  useEffect(() => {
-    const loadUserData = async () => {
-      // Namen aus localStorage laden
-      const savedName = localStorage.getItem('userName');
-      if (savedName) {
-        setName(savedName);
-      } else {
-        setName('Max Mustermann');
+
+ useEffect(() => {
+  const loadUserData = async () => {
+    // Namen aus localStorage laden
+    const savedName = localStorage.getItem('userName');
+    setName(savedName || 'Max Mustermann');
+
+    const ssoId = localStorage.getItem('sso_id');
+    if (!ssoId) return;
+    console.log("USer Name:", savedName)
+    try {
+      const response = await fetch(`/api/user/get?sso_id=${ssoId}`);
+      const data = await response.json();
+
+      if (!data.user) {
+        console.error("Keine Userdaten gefunden");
+        return;
       }
 
-      // Benutzerdaten von der API abrufen
-      const ssoId = localStorage.getItem('sso_id');
-      if (ssoId) {
-        try {
-          const response = await fetch(`paola/api/user/get`); //?sso_id=${ssoId}`);
-          const data = await response.json();
-          setUser(data.user);
-          console.log("Loaded user data: ", data.user);
-          if (data.user && data.user.preferences) {
-            try {
-              
-              const preferences = JSON.parse(data.user.preferences);
-              setGateConnected(preferences.gate === 1);
-              setDataShared(preferences.dataSharing === 1);
-              setShowGamification(preferences.gamification === 1);
-            } catch (e) {
-              console.error("Failed to parse preferences", e);
-            }
-          }
-        } catch (e) {
-          console.error("Fehler beim Abrufen der Benutzerdaten", e);
-        }
-      }
-    };
+      setUser(data.user);
+      console.log("Loaded user data:", data.user);
 
-    loadUserData();
-  }, []);
+      // Preferences sicher verarbeiten
+      let preferences = {};
+      if (data.user.preferences) {
+        const prefs = JSON.parse(data.user.preferences);
+
+        setGateConnected(prefs.gate === true || prefs.gate === 1);
+        setDataShared(prefs.dataSharing === true || prefs.dataSharing === 1);
+        setShowGamification(prefs.gamification === true || prefs.gamification === 1);
+
+       // if (prefs.language) setLanguage(prefs.language);
+      // if (prefs.theme) setTheme(prefs.theme);
+      }
+
+      // Optionaler: Benutzername aus DB statt localStorage
+      if (data.user.nickname) {
+        setName(data.user.nickname);
+      }
+
+    } catch (err) {
+      console.error("Fehler beim Abrufen der Benutzerdaten", err);
+    }
+  };
+
+  loadUserData();
+}, []);
+
+
 
   // Speichern aller Änderungen
   const handleSave = async () => {
     setIsSaving(true);
     localStorage.setItem('userName', name);
-
+    console.log("Hallo Welt", user)
     if (user) {
       const preferences = {
         gate: gateConnected ? true : false,
         dataSharing: dataShared ? true : false,
         gamification: showGamification ? true : false,
-        language: language,
-        theme: theme,
+        //language: language,
+        //theme: theme,
       };
 
       const updateUser = {
@@ -78,16 +90,17 @@ export default function EditProfilePage() {
         nickname: name,
         preferences: JSON.stringify(preferences),
       };
-
+  console.log("Hallo Welt", updateUser, preferences)
       try {
         const response = await fetch(`/api/user/update`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(updateUser),
         });
-
+          console.log("Hallo Update")
         if (response.ok) {
           console.log("User data saved successfully");
+           alert('Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.');
         } else {
           console.error("Failed to save user data");
         }
