@@ -3,12 +3,16 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../utils/db'; // Passt Ihren Pfad an
 import { getAuthenticatedUser } from '../../utils/auth';
 
+// Der API-Handler wird für alle Methoden verwendet.
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     const user = await getAuthenticatedUser(req);
     console.log("User in TASK.ts", user?.sso_id)
+    
+    // **Authentifizierung beibehalten**
     if (!user) {
         return res.status(401).json({ message: 'Unauthorized' });
     }
+    
     const userId = user.id;
     let conn;
 
@@ -18,55 +22,54 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         switch (req.method) {
             case 'GET':
-                // Alle Tasks abrufen (Soft-Deleted ausschließen)
+                // DIESE ABFRAGE RUFT ALLE TASKS DES AKTUELLEM BENUTZERS AB
                 const tasks = await conn.execute(
-                    'SELECT id, text, completed, created_at FROM tasks WHERE user_id = ? AND is_deleted = 0 ORDER BY created_at DESC',
+                    'SELECT id, text, completed, created_at, is_public FROM tasks WHERE user_id = ? AND is_deleted = 0 ORDER BY created_at DESC',
                     [userId]
                 );
-               // console.log ("Ausgabe der Tasks",tasks)
                 return res.status(200).json(tasks);
 
-           case 'POST': {
+            case 'POST': {
                 // Task hinzufügen
-                const { text } = req.body;
+                const { text, is_public } = req.body; 
+
                 if (!text) return res.status(400).json({ message: 'Text fehlt' });
 
-                // 1. Führe den INSERT aus und erhalte die Ergebnisse
-                // Die promise-API gibt [results, fields] zurück.
-                // Wir verwenden 'results' und ignorieren 'fields'.
-                const insertResult: any = await conn.execute(
-    'INSERT INTO tasks (user_id, text) VALUES (?, ?)',
-    [userId, text]
-);
-                
-                // Wir nehmen an, dass 'insertResult' das Objekt mit insertId ist.
-                // Casten Sie ggf. auf 'any' für Typisierung, aber die Array-Destrukturierung sollte funktionieren.
-                const newId = (insertResult as any).insertId;
+                const publicStatus = is_public ? 1 : 0; 
 
+                // 1. Führe den INSERT aus
+                const insertResult: any = await conn.execute(
+                    'INSERT INTO tasks (user_id, text, is_public) VALUES (?, ?, ?)',
+                    [userId, text, publicStatus]
+                );
+                
+                const newId = (insertResult as any).insertId;
+                // Sicherstellen, dass newId eine Zahl ist!!! Nötig?
+              //  if (typeof newId === 'bigint') {
+              //      newId = Number(newId);
+             //  }
                 if (!newId) {
-                    // Falls die Datenbank keine InsertId zurückgibt
                     console.error("Datenbank hat keine InsertId zurückgegeben!");
                     return res.status(500).json({ message: 'Task konnte nicht finalisiert werden.' });
                 }
-
-                // 2. Verwenden Sie die Insert-ID, um den vollständigen Task zurückzuholen
-                // Hier wird auch ein Array [results, fields] zurückgegeben.
-                const newTaskRows = await conn.execute(
-                    'SELECT id, text, completed, created_at FROM tasks WHERE id = ?',
+                console.log("Neuer Task erstellt mit ID:", newId);
+                // 2. Ruft den erstellten Task mit allen Feldern (inkl. is_public) zurück
+                const newTaskRows: any = await conn.execute(
+                    'SELECT id, text, completed, created_at, is_public FROM tasks WHERE id = ?',
                     [newId]
                 );
-               // console.log("HLALO:",newTaskRows ,Array.isArray(newTaskRows),newTaskRows.length > 0)
-                // Stellen Sie sicher, dass ein Ergebnis da ist.
+                
                 if (newTaskRows && Array.isArray(newTaskRows) && newTaskRows.length > 0) {
                     return res.status(201).json(newTaskRows[0]);
                 } else {
+                    console.error("Konnte den neu erstellten Task nicht finden:", newId);
                     return res.status(500).json({ message: 'Task erstellt, aber konnte nicht abgerufen werden.' });
                 }
             }
 
             case 'PATCH': {
                 // Task aktualisieren (z.B. completed Status)
-                const { id, completed } = req.body;
+                const { id, completed } = req.body; 
                 if (typeof id === 'undefined' || typeof completed === 'undefined') {
                     return res.status(400).json({ message: 'ID oder Status fehlt' });
                 }

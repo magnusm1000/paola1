@@ -53,3 +53,104 @@ Hinweis 3
 Typangaben müssen entweder für alle oder für keinen Parameter erfolgen. Variablen, die im Lambda verwendet werden, müssen final oder effectively final sein.
 
 Siehe Seite 31 von "EiP-09: Grundkonzepte der Programmierung V: Funktionaler Algorithmus und Rekursion" für weitere Details.
+
+## Blatt 11: Generics, Collections & Lambdas
+
+### Aufgabe 1: Generische Klassen
+
+Hinweis 1
+Eine generische Klasse wird mit Typparametern in spitzen Klammern deklariert, z.B. class BeispielKlasse<X, Y>. Diese können dann wie normale Typen verwendet werden.
+Hinweis 2
+Bei der Vererbung von generischen Klassen kann man Typparameter weitergeben oder einschränken. Hier nur ein Typparameter anzugeben bedeutet, dass beide Typparameter der Oberklasse denselben Typ haben.
+Hinweis 3
+Mit dem "extends" Keyword kannst du ein Typparameter auf Unterklassen von einer Klasse einschränken. Dadurch stehen Methoden, die für die einschränkende Klasse existieren, zur Verfügung.
+
+Siehe Seite 9 von "EiP-11: Grundkonzepte der Programmierung VII: Generischer Datentyp" für weitere Details.
+
+### Aufgabe 2: Collections & Objektorientierte Modellierung
+
+Hinweis 1
+Um eine typsichere (Array)List zu erstellen kann man ein Typparameter im Diamond-Operator <> bei der Initialisierung angeben.
+Hinweis 2
+Für die Sortierung mit List.sort(Comparator) kann man einen Lambda-Ausdruck verwenden: (o1, o2) -> Integer.compare(...).
+Hinweis 3
+Bei toString() für Exam: Baue den String schrittweise auf mit dem Namen, Jahr in Klammern, und dann jede Frage auf einer neuen Zeile.
+
+Siehe Seite 30 von "EiP-11: Grundkonzepte der Programmierung VII: Generischer Datentyp" und Seite 27 von "EiP-09: Grundkonzepte der Programmierung V: Funktionaler Algorithmus und Rekursion" für weitere Details.
+
+### Aufgabe 3: Lambda-Ausdrücke
+
+Hinweis 1
+Eine Klasse, die ein funktionales Interface implementiert, muss die abstrakte Methode des Interfaces überschreiben.
+Hinweis 2
+Lambda-Ausdrücke für GenericFunction<Integer, Integer> haben die Form x -> Ausdruck (gibt direkt das Ergebnis zurück).
+Hinweis 3
+Vergleiche die Klassenimplementierung mit dem Lambda: Die Klasse speichert einen Zustand (den Faktor), während der Lambda-Ausdruck den Faktor direkt im Ausdruck verwendet.
+
+Siehe Seite 21 von "EiP-11: Grundkonzepte der Programmierung VII: Generischer Datentyp" und Seite 31 von "EiP-09: Grundkonzepte der Programmierung V: Funktionaler Algorithmus und Rekursion" für weitere Details.
+
+### Aufgabe 4: Quiz
+
+Hinweis 1
+Bei ArrayList dürfen nur Referenztypen als Typparameter verwendet werden. Primitive Typen wie int sind nicht erlaubt (aber deren Wrapper-Klassen schon).
+Hinweis 2
+Der Diamond-Operator <> darf nur auf der rechten Seite der Zuweisung leer sein, nicht auf der linken.
+Hinweis 3
+Die Länge einer ArrayList wird mit size() abgefragt, Arrays verwenden length, Strings verwenden length().
+
+Siehe Seite 24 von "EiP-11: Grundkonzepte der Programmierung VII: Generischer Datentyp" für weitere Details.
+
+### Aufgabe 5: Galgenraten
+
+Hinweis 1
+Zerlege das Problem in Teilaufgaben: Wort speichern, Buchstaben prüfen, Spielstand verwalten, Ausgabe formatieren.
+Hinweis 2
+Für toString():Iteriere durch jeden Buchstaben des gesuchten Wortes und überlege, ob der Buchstabe schon geraten wurde.
+Hinweis 3
+Für makeGuess(): Überlege, ob der Buchstabe schon geraten wurde und ob er im Wort vorkommt.
+
+## Blatt 12: Exceptions & IO
+
+### Aufgabe 1: Eigene Exceptions
+
+Hinweis 1
+Eine eigene Exception-Klasse erstellt man durch Vererbung von "Exception" oder "RuntimeException". Überlege, welche Variante hier gefordert ist und warum.
+Hinweis 2
+Bei der ISBN-Validierung: Zerlege das Problem in Teilprobleme. Prüfe zuerst die Länge, dann die spezifischen Regeln.
+Hinweis 3
+Exception-Hierarchien ermöglichen es, entweder spezifische oder allgemeine Fehler zu fangen. Wenn "IllegalISBN10Exception" und "IllegalISBN13Exception" von "IllegalISBNException" erben, kann der Aufrufer entscheiden, wie spezifisch er reagieren möchte.
+
+Siehe Seite 12 von "EiP-12: Grundkonzepte der Programmierung VIII: Exception Handling und IO-Streams" für weitere Details.
+
+### Aufgabe 2: Try-Catch Quiz
+
+Hinweis 1
+Bei mehreren catch-Blöcken ist die Reihenfolge wichtig: Spezifischere Exceptions (Unterklassen) müssen vor allgemeineren Exceptions (Oberklassen) stehen, sonst werden sie nie erreicht.
+Hinweis 2
+Sobald eine Exception geworfen wird, springt die Ausführung sofort zum passenden catch-Block – der restliche Code im try-Block wird übersprungen.
+Hinweis 3
+Der "finally". Block wird immer ausgeführt, auch wenn ein "return" im try oder catch-Block steht.
+
+Siehe Seite 21 von "EiP-12: Grundkonzepte der Programmierung VIII: Exception Handling und IO-Streams" für weitere Details.
+
+### Aufgabe 3: IO-Character-Streams
+
+Hinweis 1
+Für das Schreiben in Dateien: Ein "BufferedWriter" (gewrappt um einen "FileWriter") bietet gepuffertes Schreiben in eine Datei.
+Hinweis 2
+Für das Lesen aus Dateien: Ein "BufferedReader" (gewrappt um einen "FileReader") ermöglicht das zeilenweise Lesen mit der "readLine()" Methode.
+Hinweis 3
+Verwende ein try-catch Block ("try (BufferedReader reader = ...) { ... }"), um sicherzustellen, dass Streams automatisch geschlossen werden.
+
+Siehe Seite 36 von "EiP-12: Grundkonzepte der Programmierung VIII: Exception Handling und IO-Streams" für weitere Details.
+
+### Aufgabe 4: UML-Modellierung
+
+Hinweis 1
+Identifiziere zuerst die Klassen aus der Beschreibung: Hotel, Haus und Zimmer. Überlege, welche Attribute jede Klasse benötigt und welche Datentypen dafür geeignet sind.
+Hinweis 2
+Die Beziehungen zwischen den Klassen sind Kompositionen (gefüllte Raute): Ein Hotel "besitzt" Häuser, ein Haus "besitzt" Zimmer.
+Hinweis 3
+Für die Verwaltungsmethoden: Überlege, in welcher Klasse jede Methode am sinnvollsten platziert ist.
+
+Siehe Seite 40 von "EiP-05: Grundkonzepte der objektorientierten Programmierung I: Klassen und Objekte" für weitere Details.

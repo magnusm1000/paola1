@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Button } from './ui/button';
 import { ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import { Input } from './ui/input';
-
+import { useTranslation } from '../hooks/useTranslation';
 // --- Interfaces ---
 
 interface Task {
@@ -12,19 +12,27 @@ interface Task {
     text: string;
     completed: boolean;
     created_at: string;
+    // NEU: Feld für den Status
+    is_public: boolean;
 }
 
 interface NewTaskResponse extends Task { }
 
+// NEU: Typ für den Sichtbarkeitsmodus
+type Visibility = 'private' | 'public';
+
 // --- TaskManager Komponente ---
 
 const TaskManager: React.FC = () => {
+    const { t } = useTranslation(); 
     const [tasks, setTasks] = useState<Task[]>([]);
     const [newTaskText, setNewTaskText] = useState('');
     const [loading, setLoading] = useState(true);
     const [isAdding, setIsAdding] = useState(false);
     const [showOldTasks, setShowOldTasks] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    // NEU: State für den Standard-Tag/Sichtbarkeit (Standard ist 'private')
+    const [visibility, setVisibility] = useState<Visibility>('private');
 
     // --- API Kommunikation: Lesen ---
 
@@ -38,7 +46,7 @@ const TaskManager: React.FC = () => {
                 const errData = await res.json();
                 throw new Error(errData.message || `Fehler beim Laden der Tasks: ${res.statusText}`);
             }
-            const data = await res.json();
+            const data: Task[] = await res.json(); // Annahme, dass die API jetzt das is_public Feld zurückgibt
 
             if (Array.isArray(data)) {
                 // Sortierung: unvollständige zuerst, dann nach Erstellungsdatum (neueste zuerst)
@@ -75,11 +83,14 @@ const TaskManager: React.FC = () => {
         setIsAdding(true);
         setError(null);
 
+        const isPublic = visibility === 'public'; // Wert für die Datenbank
+
         try {
             const res = await fetch('/paola/api/tasks', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: trimmedText }),
+                // NEU: is_public in den Body einfügen
+                body: JSON.stringify({ text: trimmedText, is_public: isPublic }),
             });
 
             if (!res.ok) {
@@ -94,6 +105,7 @@ const TaskManager: React.FC = () => {
                 ...newTask,
                 created_at: newTask.created_at || new Date().toISOString(),
                 completed: newTask.completed || false,
+                is_public: newTask.is_public ?? isPublic, // is_public aus Antwort oder lokalem State
             };
 
             setTasks(prevTasks => [createdTask, ...prevTasks]);
@@ -105,10 +117,10 @@ const TaskManager: React.FC = () => {
         } finally {
             setIsAdding(false);
         }
-    }, [newTaskText]);
+    }, [newTaskText, visibility]); // Abhängigkeit von 'visibility' hinzufügen
 
     // --- API Kommunikation: Status ändern ---
-
+    // ... (toggleTaskCompletion bleibt unverändert, da es den is_public Status nicht ändert)
     const toggleTaskCompletion = async (id: number, completed: boolean) => {
         setError(null);
         try {
@@ -151,7 +163,7 @@ const TaskManager: React.FC = () => {
     };
 
     // --- API Kommunikation: Löschen ---
-
+    // ... (deleteTask bleibt unverändert)
     const deleteTask = async (id: number) => {
         setError(null);
         // Lokales (optimistisches) Update vor dem API-Aufruf
@@ -178,6 +190,7 @@ const TaskManager: React.FC = () => {
     };
 
     // --- Filter-Logik (Älter als 7 Tage) ---
+    // ... (useMemo bleibt unverändert)
 
     const { currentTasks, oldTasks } = useMemo(() => {
         if (!Array.isArray(tasks)) return { currentTasks: [], oldTasks: [] };
@@ -192,134 +205,154 @@ const TaskManager: React.FC = () => {
 
     // --- Rendering ---
 
-    if (loading && tasks.length === 0) return <div className="p-4 flex items-center justify-center"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Tasks werden geladen...</div>;
+    if (loading && tasks.length === 0) return <div className="p-4 flex items-center justify-center"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t.taksLoading}</div>;
 
     return (
         <div className="min-h-screen flex flex-col justify-center items-center p-4">
-<div className="w-full max-w-5xl mx-auto"> 
-            <h2 className="text-2xl font-bold mb-4">Aufgaben & Offene Themen</h2>
-            <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">Hier können Sie unklare Themen notieren, um diese bis zur Klausurvorbereitung nicht zu vergessen. </a>
-            <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">Die offenen Themen sind auch für die Lehrenden zugänglich, damit speziell im Tutorium darauf eingegangen werden kann.</a>
-            {/* Fehleranzeige */}
-            {error && (
-                <div className="p-3 mb-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
-                    Fehler: {error}
-                </div>
-            )}
-
-            {/* Eingabebereich */}
-            <div className="add-task-section flex gap-3 p-4 border rounded-lg mb-6 bg-white dark:bg-gray-800 shadow-md">
-                <Input
-                    type="text"
-                    value={newTaskText}
-                    onChange={(e) => setNewTaskText(e.target.value)}
-                    placeholder="Neue Frage oder Thema hinzufügen..."
-                    onKeyDown={(e) => e.key === 'Enter' && addTask()}
-                    className="flex-1"
-                    disabled={isAdding}
-                />
-                <Button
-                    onClick={addTask}
-                    disabled={!newTaskText.trim() || isAdding}
-                    variant="outline"
-                    size="sm"
-                >
-                    {isAdding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Hinzufügen'}
-                </Button>
-            </div>
-
-            <div className="task-list-section">
-                {/* 1. Aktuelle Tasks (letzte 7 Tage) */}
-                <h3 className="text-xl font-semibold mb-3">Aktuell offene Themen ({currentTasks.length})</h3>
-                <a className="text-xs mb-3"></a>
-                <ul className="task-list space-y-3">
-                    {currentTasks.length === 0 && oldTasks.length === 0 && !loading ? (
-                        <p className="p-4 text-center text-gray-500 bg-gray-50 rounded-lg">Ergänzen Sie offene Fragen/Themen zur Vorlesung!</p>
-                    ) : (
-                        currentTasks.map(task => (
-                            // **ÄNDERUNG: Hintergrund und Opacity für erledigte Tasks hinzufügen**
-                            <li
-                                key={task.id}
-                                className={`flex items-center justify-between border p-4 rounded-lg shadow-sm transition duration-150 ease-in-out hover:shadow-md ${task.completed ? 'bg-gray-50 dark:bg-gray-800 opacity-70' : 'bg-white dark:bg-gray-900'}`}
-                            >
-                                <div className="flex items-center gap-3 flex-1 min-w-0">
-                                    <input
-                                        type="checkbox"
-                                        checked={task.completed}
-                                        onChange={() => toggleTaskCompletion(task.id, task.completed)}
-                                        className="h-5 w-5 text-blue-600 border-gray-500 rounded focus:ring-blue-500 cursor-pointer"
-                                    />
-                                    {/* **ÄNDERUNG: line-through und Textfarbe für erledigten Text** */}
-                                    <span
-                                        className={`truncate text-base flex-1 ${task.completed ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100'}`}
-                                        title={task.text}
-                                    >
-                                        {task.text}
-                                    </span>
-                                    <span className="text-xs text-gray-400 whitespace-nowrap hidden md:inline">
-                                        (Erstellt: {new Date(task.created_at).toLocaleDateString()})
-                                    </span>
-                                </div>
-                                <Button onClick={() => deleteTask(task.id)} variant="ghost" size="icon" className="ml-4 flex-shrink-0 text-red-500 hover:bg-red-50">
-                                    <span className="sr-only">Löschen</span>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trash-2"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg>
-                                </Button>
-                            </li>
-                        ))
-                    )}
-                </ul>
-
-                {/* 2. Ältere Tasks (Dropdown/Ausblendbar) */}
-                {oldTasks.length > 0 && (
-                    <div className="mt-8 border-t pt-4">
-                        <Button
-                            onClick={() => setShowOldTasks(!showOldTasks)}
-                            variant="link"
-                            className="w-full justify-start text-sm text-blue-600 dark:text-blue-400 p-0"
-                        >
-                            {showOldTasks ? <ChevronUp className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
-                            Ältere Themen/Archiv ({oldTasks.length})
-                        </Button>
-
-                        {showOldTasks && (
-                            <ul className="task-list space-y-3 mt-4">
-                                {oldTasks.map(task => (
-                                    // **ÄNDERUNG: Hintergrund und Opacity für erledigte Tasks hinzufügen**
-                                    <li
-                                        key={task.id}
-                                        className={`flex items-center justify-between border p-4 rounded-lg shadow-inner opacity-80 ${task.completed ? 'bg-gray-200 dark:bg-gray-600 opacity-60' : 'bg-gray-100 dark:bg-gray-700'}`}
-                                    >
-                                        <div className="flex items-center gap-3 flex-1 min-w-0">
-                                            <input
-                                                type="checkbox"
-                                                checked={task.completed}
-                                                onChange={() => toggleTaskCompletion(task.id, task.completed)}
-                                                className="h-4 w-4 text-blue-600 border-gray-300 rounded cursor-pointer"
-                                            />
-                                            {/* **ÄNDERUNG: line-through und Textfarbe für erledigten Text** */}
-                                            <span
-                                                className={`truncate text-sm flex-1 ${task.completed ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}
-                                                title={task.text}
-                                            >
-                                                {task.text}
-                                            </span>
-                                            <span className="text-xs text-gray-400 whitespace-nowrap hidden md:inline">
-                                                (Erstellt: {new Date(task.created_at).toLocaleDateString()})
-                                            </span>
-                                        </div>
-                                        <Button onClick={() => deleteTask(task.id)} variant="ghost" size="icon" className="ml-4 flex-shrink-0 text-red-400 hover:bg-red-50">
-                                            <span className="sr-only">Löschen</span>
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trash-2"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg>
-                                        </Button>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
+                <div className="w-full max-w-5xl mx-auto">
+                    <h2 className="text-2xl font-bold mb-4">{t.tasksPageTitle}</h2>
+                    <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">{t.tasksPageDesc1}  <br /> </a>
+                    <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">{t.tasksPageDesc2}</a>
+                    {/* Fehleranzeige */}
+                    {error && (
+                        <div className="p-3 mb-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+                        Fehler: {error}
                     </div>
                 )}
-            </div>
 
-</div>
+                {/* Eingabebereich mit neuem Button */}
+                <div className="add-task-section flex gap-3 p-4 border rounded-lg mb-6 bg-white dark:bg-gray-800 shadow-md">
+                    {/* NEU: Toggle Button für private/public */}
+                    <div className="flex-shrink-0">
+                        <Button
+                            onClick={() => setVisibility(prev => prev === 'private' ? 'public' : 'private')}
+                            variant={visibility === 'private' ? 'default' : 'outline'}
+                            size="sm"
+                            className={`min-w-[80px] ${visibility === 'public' ? 'bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200' : 'bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200'}`}
+                        >
+                            {visibility === 'private' ? 'Private' : 'Public'}
+                        </Button>
+                    </div>
+
+                    <Input
+                        type="text"
+                        value={newTaskText}
+                        onChange={(e) => setNewTaskText(e.target.value)}
+                        placeholder={t.addTasksPlaceholder}
+                        onKeyDown={(e) => e.key === 'Enter' && addTask()}
+                        className="flex-1"
+                        disabled={isAdding}
+                    />
+                    <Button
+                        onClick={addTask}
+                        disabled={!newTaskText.trim() || isAdding}
+                        variant="outline"
+                        size="sm"
+                    >
+                        {isAdding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : t.addTaskButton}
+                    </Button>
+                </div>
+
+                <div className="task-list-section">
+                    {/* 1. Aktuelle Tasks (letzte 7 Tage) */}
+                    <h3 className="text-xl font-semibold mb-3">{t.currentTasksOpen} ({currentTasks.length})</h3>
+                    <a className="text-xs mb-3"></a>
+                    <ul className="task-list space-y-3">
+                        {currentTasks.length === 0 && oldTasks.length === 0 && !loading ? (
+                            <p className="p-4 text-center text-gray-500 bg-gray-50 rounded-lg">{t.noCurrentTasks}</p>
+                        ) : (
+                            currentTasks.map(task => (
+                                <li
+                                    key={task.id}
+                                    className={`flex items-center justify-between border p-4 rounded-lg shadow-sm transition duration-150 ease-in-out hover:shadow-md ${task.completed ? 'bg-gray-50 dark:bg-gray-800 opacity-70' : 'bg-white dark:bg-gray-900'}`}
+                                >
+                                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                                        <input
+                                            type="checkbox"
+                                            checked={task.completed}
+                                            onChange={() => toggleTaskCompletion(task.id, task.completed)}
+                                            className="h-5 w-5 text-blue-600 border-gray-500 rounded focus:ring-blue-500 cursor-pointer"
+                                        />
+                                        {/* NEU: Tag-Anzeige vor dem Text */}
+                                        <span
+                                            className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${task.is_public ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'}`}
+                                        >
+                                            {task.is_public ? 'Public' : 'Private'}
+                                        </span>
+                                        <span
+                                            className={`truncate text-base flex-1 ${task.completed ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100'}`}
+                                            title={task.text}
+                                        >
+                                            {task.text}
+                                        </span>
+                                        <span className="text-xs text-gray-400 whitespace-nowrap hidden md:inline">
+                                            ({t.createAt}: {new Date(task.created_at).toLocaleDateString()})
+                                        </span>
+                                    </div>
+                                    <Button onClick={() => deleteTask(task.id)} variant="ghost" size="icon" className="ml-4 flex-shrink-0 text-red-500 hover:bg-red-50">
+                                        <span className="sr-only">{t.loeschen}</span>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trash-2"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg>
+                                    </Button>
+                                </li>
+                            ))
+                        )}
+                    </ul>
+
+                    {/* 2. Ältere Tasks (Dropdown/Ausblendbar) */}
+                    {oldTasks.length > 0 && (
+                        <div className="mt-8 border-t pt-4">
+                            <Button
+                                onClick={() => setShowOldTasks(!showOldTasks)}
+                                variant="link"
+                                className="w-full justify-start text-sm text-blue-600 dark:text-blue-400 p-0"
+                            >
+                                {showOldTasks ? <ChevronUp className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
+                                {t.taskArchiveTitle} ({oldTasks.length})
+                            </Button>
+
+                            {showOldTasks && (
+                                <ul className="task-list space-y-3 mt-4">
+                                    {oldTasks.map(task => (
+                                        <li
+                                            key={task.id}
+                                            className={`flex items-center justify-between border p-4 rounded-lg shadow-inner opacity-80 ${task.completed ? 'bg-gray-200 dark:bg-gray-600 opacity-60' : 'bg-gray-100 dark:bg-gray-700'}`}
+                                        >
+                                            <div className="flex items-center gap-3 flex-1 min-w-0">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={task.completed}
+                                                    onChange={() => toggleTaskCompletion(task.id, task.completed)}
+                                                    className="h-4 w-4 text-blue-600 border-gray-300 rounded cursor-pointer"
+                                                />
+                                                {/* NEU: Tag-Anzeige vor dem Text (kleiner) */}
+                                                <span
+                                                    className={`text-xs font-medium px-1.5 py-0 rounded-full whitespace-nowrap ${task.is_public ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'}`}
+                                                >
+                                                    {task.is_public ? 'Public' : 'Private'}
+                                                </span>
+                                                <span
+                                                    className={`truncate text-sm flex-1 ${task.completed ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}
+                                                    title={task.text}
+                                                >
+                                                    {task.text}
+                                                </span>
+                                                <span className="text-xs text-gray-400 whitespace-nowrap hidden md:inline">
+                                                    ({t.createAt}: {new Date(task.created_at).toLocaleDateString()})
+                                                </span>
+                                            </div>
+                                            <Button onClick={() => deleteTask(task.id)} variant="ghost" size="icon" className="ml-4 flex-shrink-0 text-red-400 hover:bg-red-50">
+                                                <span className="sr-only">{t.loeschen}</span>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trash-2"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg>
+                                            </Button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    )}
+                </div>
+
+            </div>
         </div>
     );
 };

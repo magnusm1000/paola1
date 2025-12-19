@@ -1,168 +1,156 @@
+'use client';
+
 import Head from "next/head";
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import dynamic from "next/dynamic";
-const SurveyComponent = dynamic(() => import("../components/Survey"), { ssr: false });
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
-import { BadgeCard } from '../components/badge-card'; // aktuell nicht genutzt - zugang über /user/badges -ToDo
-import getUser from './api/helpers/getUser';
-import { Input } from '../components/ui/input';
-import { Button } from '../components/ui/button';
-import { Survey } from 'survey-react-ui';
+import { NotifBar } from '../components/notificationbar';
 import { SurveyList } from '../components/survey-list';
-import TaskManager from '../components/taskmanager'; // Passe den Pfad an
-import { Survey_question } from '../types/db';
-import styles from "../../styles/Home.module.css";
-import { User } from "lucide-react";
-import {NotifBar} from '../components/notificationbar';
+import { useTranslation } from '../hooks/useTranslation';
 
-//const [allTimeSeconds, setAllTimeSeconds] = useState(0)
-
-// process.env.NEXT_PUBLIC_ROOT_URL = ""; // Hinweise AE: WORKAROUND - um Frontend nutzen zu können
-// ToDo - SSO Login einbauen!
-// Navbar eingebaut
-// Access yourself <SurveyComponent /> {/* Ensure SurveyComponent is executed first */}
 export default function Home() {
-  const [name, setName] = useState('');
+  const { t } = useTranslation(); // Hier holst du dir die Übersetzungen
+  const [name, setName] = useState('Nutzer');
+  // 1. State für den Rollen-Check hinzufügen
+  const [isTutor, setIsTutor] = useState(false);
+  const [loading, setLoading] = useState(true);
+const [tutorTasks, setTutorTasks] = useState([]);
+
+useEffect(() => {
+  async function loadTasks() {
+    try {
+      const res = await fetch('/paola/api/tutor/getTutorTasks');
+
+      // 1. Falls der Server einen Fehler meldet (z.B. 401 oder 500)
+      if (!res.ok) {
+        console.warn("Server antwortete mit Fehler:", res.status);
+        setTutorTasks([]);
+        return; // Abbrechen
+      }
+
+      const data = await res.json();
+
+      // 2. Prüfen, ob survey_tasks existiert und ob es leer ist
+      if (!data || !data.survey_tasks || data.survey_tasks.length === 0) {
+        console.log("Keine Aufgaben für diesen Tutor gefunden.");
+        setTutorTasks([]); // State auf leere Liste setzen
+        return; // Abbrechen
+      }
+
+      // 3. Nur wenn Daten vorhanden sind, den State füllen
+      setTutorTasks(data.survey_tasks);
+
+    } catch (error) {
+      // 4. Falls die Netzwerkverbindung fehlschlägt
+      console.error("Netzwerkfehler beim Laden der Tutor-Tasks:", error);
+      setTutorTasks([]);
+    }
+  }
+
+  loadTasks();
+}, []);
 
   useEffect(() => {
-    // 1. Try to load name from localStorage for fast initial render (optional)
-    const savedName = localStorage.getItem('userName');
-    if (savedName == null) { setName('Nutzer') }
-
-    console.log(User)
-    if (savedName) {
-      setName(savedName);
-    }
-
-    // 2. Fetch the current name from the database
-    async function fetchUserName() {
+    async function fetchUserData() {
       try {
-        // Adjust the API route path if necessary. It should not be '/paola/api/helper/getUser'
-        // unless you created that folder structure. A common path is '/paola/api/user' or similar.
-        console.log("Fetching user name from API...");
-        const response = await fetch('/paola/api/user/get'); // Call the API route
+        setLoading(true);
+        const response = await fetch('/paola/api/user/get'); 
         if (response.ok) {
           const data = await response.json();
-          // Assuming the API returns a 'user' object with a 'nickname' property
-          setName(data.user.nickname);
-          // Optional: save the new name to localStorage for future fast loads
+          
+          // Name setzen
+          setName(data.user.nickname || 'Nutzer');
+          
+          // 2. Rolle setzen (is_tutor kommt aus deinem API-User-Objekt)
+          const tutorStatus = !!data.user.is_tutor;
+          setIsTutor(tutorStatus);
+          
           localStorage.setItem('userName', data.user.nickname);
-        } else {
-          console.error('Failed to fetch user data from API');
+          localStorage.setItem('isTutor', String(tutorStatus));
         }
       } catch (error) {
-        console.error('Network or fetching error:', error);
+        console.error('Fehler beim Laden der User-Daten:', error);
+      } finally {
+        setLoading(false);
       }
     }
 
-    fetchUserName();
+    fetchUserData();
   }, []);
 
-  /*
-   const [name, setName] = useState('Max'); // Default name
-     useEffect(() => {
-      const savedName = localStorage.getItem('userName');
-      if (savedName) {
-        setName(savedName);
-      }
-    }, []);
-  
-  // Aus Datenbank holen ToDo & speichern
-   // useEffect(() => {
-      //const savedName = localStorage.getItem('userName');
-      //if (savedName) {
-      //  setName(savedName);
-      //}
-    // useEffect für den Benutzernamen
-    useEffect(() => {
-      async function fetchUserName() {
-        try {
-          const response = await fetch('/paola/api/helper/getUser'); // Call the API route
-          console.log('API Response:', response);
-          if (response.ok) {
-            const data = await response.json();
-            setName(data.user.nickname);
-          } else {
-            console.error('Failed to fetch user data from API');
-          }
-        } catch (error) {
-          console.error('Network or fetching error:', error);
-        }
-      }
-      fetchUserName();
-    }, []);
-  
-  /*
-   const [surveys, setSurveys] = useState<Survey[]>([]);
-  
-    useEffect(() => {
-      async function fetchSurveys() {
-        try {
-        
-          const response = await fetch('/paola/api/survey/survey'); // Call the API route
-           console.log('API Response:', response);
-          if (response.ok) {
-            const data: Survey[] = await response.json();
-            //console.log('Fetched surveys:', data);
-            setSurveys(data);
-          } else {
-            console.error('Failed to fetch surveys from API');
-            setSurveys([]);
-          }
-        } catch (error) {
-          console.error('Network or fetching error:', error);
-          setSurveys([]);
-        }
-      }
-  
-      fetchSurveys();
-    }, []);
-  
-  */
+  // Während des Ladens eine einfache Nachricht anzeigen
+  if (loading) return <div className="min-h-screen flex items-center justify-center italic text-gray-500">{t.loadingDashboard}</div>;
 
   return (
     <div className="min-h-screen flex flex-col justify-center items-center p-4">
-
       <Head>
-        <title>Paola-DEVELOPMENT</title>
+        <title>{t.titelTool}</title>
         <link rel="icon" href="/paola/favicon.ico" />
       </Head>
 
-     
-        <div className="w-full max-w-5xl mx-auto">
-          <h1 className="text-lg font-bold w-full flex-col p-4">Willkommen zurück, {name}!</h1>
-            <NotifBar />
+      <div className="w-full max-w-5xl mx-auto">
+        <h1 className="text-lg font-bold w-full flex-col p-4">{t.welcome}, {name}!</h1>
+        <NotifBar />
+
+        {/* 3. Bedingte Anzeige basierend auf isTutor */}
+        {isTutor ? (
+          /* --- TUTOR ANSICHT --- */
+          <Card className="border-blue-200 bg-blue-50/30">
+            <CardHeader>
+              <CardTitle className="text-2xl text-center text-blue-800">{t.tutorTitle}</CardTitle>
+              <CardDescription className="text-center">
+                {t.tutorTitleDesc}
+              </CardDescription>
+            </CardHeader>
+<CardContent className="grid gap-6">
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <Link href="/tutor" className="p-4 bg-white border rounded-lg shadow-sm hover:shadow-md transition flex flex-col items-center">
+      <span className="font-bold text-blue-600">{t.lastSurveyResults}</span>
+      <span className="text-xs text-gray-500 text-center">{t.viewLastResults}</span>
+    </Link>
+    <Link href="/tasks" className="p-4 bg-white border rounded-lg shadow-sm hover:shadow-md transition flex flex-col items-center">
+      <span className="font-bold text-blue-600">{t.revision}</span>
+      <span className="text-xs text-gray-500 text-center">{t.revisionDesc}</span>
+    </Link>
+  </div>
+
+  <div className="mt-4 border-t pt-4">
+    <h4 className="text-sm font-semibold mb-3">{t.studentQuestions}</h4>
+    
+    <div className="space-y-3">
+      {tutorTasks.length > 0 ? (
+        tutorTasks.map((task: any, index: number) => (
+          <div key={task.task_id || index} className="rounded hover:bg-gray-50 transition">
+            <p className="text-sm italic text-gray-700">
+              {task.text}
+            </p>
+            <p className="text-xs text-gray-400">
+              {t.createdAt} {new Date(task.created_at).toLocaleDateString('de-DE')}
+            </p>
+          </div>
+        ))
+      ) : (
+        <p className="text-sm text-gray-500 italic">{t.noQuestions}</p>
+      )}
+    </div>
+  </div> 
+</CardContent>
+          </Card>
+        ) : (
+          /* --- STUDENTEN ANSICHT (Dein Original) --- */
           <Card>
             <CardHeader>
-              <CardTitle className="col-span-3 text-2xl text-center gap-y-4">Aufgaben der aktuellen Woche!</CardTitle>
-              <CardDescription className="text-center gap-y-4">
-                Hier finden Sie einen Überblick über aktuelle Aktivitäten. Notieren Sie ihre Lernaktivitäten, um einen Überblick zu erhalten.
-              </CardDescription>
+              <CardTitle className="col-span-3 text-2xl text-center gap-y-4">{t.tasks}</CardTitle>
+              <CardDescription className="text-center gap-y-4"> {t.tasksDesc}</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
               <SurveyList />
               <div className="h-4"></div>
             </CardContent>
           </Card>
-
-          {/*   <div className="h-4"></div>
-        <div className="grid gap-3 gap-0 grid-cols-2 h-80">
-       
-          <Link  className="btn secondary" href="/self_assessment">Student</Link >
-          <Link  className="btn" href="/teach">Teacher</Link >
-          <Link  className="btn" href="/survey">Umfrage</Link >
-          <Link  className="btn secondary" href="/input_qr">Code eingeben</Link >
-          <Link  className="btn secondary" href="/profile/edit">Profil bearbeiten</Link >
-          <Link  className="btn secondary" href="/under_construction">Neues Feature</Link >
-        </div> */}
-        </div>
-   
+        )}
+      </div>
     </div>
-
   );
 }
-
-// <Link  className="btn" href={process.env.NEXT_PUBLIC_ROOT_URL +"/self_assessment"}>Student</Link >
-//          <Link  className="btn secondary" href={process.env.NEXT_PUBLIC_ROOT_URL +"/teach"}>Teacher</Link >
-//          <Link  className="btn secondary" href={process.env.NEXT_PUBLIC_ROOT_URL +"/survey"}>Umfrage</Link >
