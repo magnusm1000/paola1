@@ -50,6 +50,14 @@ export const translations = {
 
 
     // Upcoming
+    learningAnalysisTitle: "Lernanalyse",
+thisWeek: "Diese Woche",
+lastWeek: "Letzte Woche",
+noData: "keine Daten",
+noAnalysisData: "Noch keine Lernzeit erfasst",
+showDetails: "Details ansehen",
+startTracking: "Lernzeit erfassen",
+
 
 // ----------Lehrenden Sicht--------
 
