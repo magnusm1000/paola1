@@ -154,3 +154,48 @@ Hinweis 3
 Für die Verwaltungsmethoden: Überlege, in welcher Klasse jede Methode am sinnvollsten platziert ist.
 
 Siehe Seite 40 von "EiP-05: Grundkonzepte der objektorientierten Programmierung I: Klassen und Objekte" für weitere Details.
+
+## Blatt 13: Bibliotheken und Threads
+
+## Aufgabe 1: Benutzung von Bibliotheken
+
+Hinweis 1
+Damit Java externe Klassen finden kann, müssen diese nicht nur heruntergeladen, sondern auch dem "Build Path" (in Eclipse) oder "Class Path" hinzugefügt werden.
+
+Hinweis 2
+Die Klasse org.apache.commons.math3.primes.Primes bietet bereits Methoden zur Primfaktorzerlegung an. Lies die Dokumentation, um die passende Methode zu finden.
+
+Hinweis 3
+Schleifen und die "contains" Methode sind hilfreich um gemeinsame Elemente von Listen zu finden. Achte darauf, Duplikate im Ergebnis zu vermeiden.
+
+Siehe Seite 27 von "EiP-10: Grundkonzepte der objektorientierten Programmierung VI: Modularisierung" für weitere Details.
+
+### Aufgabe 2: Multithreading-Quiz
+
+Hinweis 1
+Unterscheide zwischen dem logischen Ablauf (run) und dem Starten eines neuen Ausführungsstrangs durch das Betriebssystem (start).
+
+Hinweis 2
+Ein Thread, der einmal beendet (TERMINATED) ist, kann nicht "recycelt" werden.
+
+Hinweis 3
+Die Methode start() der Klasse Thread führt interne Initialisierungen durch und ruft dann run() auf. Überlege, wie @Override sich hier darauf auswirkt.
+
+Siehe Seite 25 von "EiP-13: Grundkonzepte der objektorientierten Programmierung IX: Korrektheit und Threads" für weitere Details.
+
+### Aufgabe 3: Nebenläufigkeit
+
+Hinweis 1
+Wenn mehrere Threads auf dieselbe Variable zugreifen (hier der counter), sollte dieser Zugriff synchronisiert bzw. thread-sicher gemacht werden.
+
+Hinweis 2
+Verwende einen synchronized Block (auf einem gemeinsamen Objekt), um sicherzustellen, dass immer nur ein Thread gleichzeitig zählt und druckt.
+
+Hinweis 3
+Die Hauptmethode muss warten, bis alle Zähl-Threads fertig sind. Man kann die Thread-Objekte in einem Array speichern, um später auf jedem einzelnen .join() aufrufen zu können.
+
+Siehe Seite 37 von "EiP-13: Grundkonzepte der objektorientierten Programmierung IX: Korrektheit und Threads" für weitere Details.
+
+
+
+
