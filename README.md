@@ -2,12 +2,12 @@
 
 ## Name
 
-Pao(o)la - Personal Analytics for offline (and online) Learning Activities
+Pa(oo)la - Personal Analytics for offline (and online) Learning Activities
 
 ## Beschreibung
 
-Paola ist ein Prototyp zur Erfassung von Daten aus dem traditiollen und Selbstlern-Kontext. Es basiert auf dem SEAS Self Assessment Project [Simeon Weigel](sj4jc.com).
-Dies ist die Developer Version, die nur zur lokalen Überarbeitung erstellt wurde.
+Paola ist ein Prototyp zur Erfassung von Daten aus dem traditiollen und Selbstlern-Kontext. 
+Es basiert auf dem SEAS Self Assessment Projekt, die Bachelorarbeit von [Simeon Weigel](sj4jc.com). Dies hier ist die Developer Version, die nur zur lokalen Überarbeitung erstellt wurde.
 Neue Feautures sollten in das Produktiv System übeführt werden in GITHUB.
 
 ## Einrichtung/Dependencies
@@ -35,8 +35,7 @@ npm install tailwindcss postcss autoprefixer
 npx tailwindcss init -p
 
 Datenbank einrichten
-Das geht z.B. über HeidiSQL und dann bestehende database mit Datensatz (oder nur structure) importieren
-ggf. Neue Datenstruktur erstellen und neu verbinden
+Das geht z.B. über HeidiSQL und dann bestehende database mit Datensatz (oder nur structure) importieren ggf. Neue Datenstruktur erstellen und neu verbinden
 
 ## Installation
 
@@ -53,41 +52,67 @@ Compile Styles with `npx tailwindcss -i ./styles/input.css -o ./styles/output.cs
 
 ## Usage
 
-Track your learning with our timer and discover other features as you go.
+Track your learning proceess with our timer and discover other features as you go.
 
 ## Support
 
-Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the initial SEAS Tool.
 Ask [Armin Egetenmeier](mailto:armin.egetenmeier@ifi.lmu.de) for the paola Updates.
+Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the initial SEAS Tool.
 
-## Roadmap
 
-Keep it simple - einfache Umsetzung des Tools! Nicht das Tool überladen und die Features organische einbauen in Lehrveranstaltung!
-Wie kommen die Nutzer leicht zur Eingabe der Daten.
+### Roadmap - Key Aspects
+
+- Keep it simple - einfache Umsetzung des Tools! Nicht das Tool überladen und die Features organische einbauen in Lehrveranstaltung! 
+    - Wie kommen die Nutzer leicht zur Eingabe der Daten? QR Code als einfacher Einstieg  / Alternative Eingabe
+- Motivation zur Teilnahme
+    - Eigenes Lernziel eingeben, an welches immer erinnert wird... passt das noch? Kann ich das noch erreichen? Passt der Prozess hierzu noch?
+    - Gamifikation - "besser als mein altes selbst" / Peer Infos zu Aufgaben, Badges, Ranking(?)
+    - Hinweise, Lösungen, Hilfestellungen
+    - Peer Support möglich
+    - Klausurvorbereitung unterstützen - schwierige Themen zusammenstellen ()
+    - Einblick in "Was hab ich schon verstanden" - basierend auf Topics-Liste
 
 - Ablauf im Tutorium: Am Ende Reflexion (über [QR] Code) zur eigenen Bewertung der Aufgaben (Feedback: lief gut) ...nur zugänglich für Personen im Tutorium, da sonst keine eindeutige Einschätzung möglich
 
 ### Features
-
 # Offene Punkte / Ideen
+- [ ] React Joyride - Features präsentieren
+- [ ] Mock Daten für "Erstnutzer"
 
 ## Bugs
-- [ ] Seitenwechsel von Analysen (Wöchentliche Übersicht) auf Lernzeit etc. funktioniert nicht..
-# Punkte von Jonas
+- [ ] Seitenwechsel von Analysen (Wöchentliche Übersicht) auf Lernzeit etc. funktioniert nicht...
+- [ ] Wöchentliche Analyse nimmt falsche Daten
 
-### Styles
 
-- [ ] evtl. eine settings Seite einbauen
+### Primäre Features
+# Home Seite
+- [ ] erste Übersicht von Analysen (mit Link - mehr unter...)
+    - [ ] Lernzeit letzte Woche gesamt (+ Trend), letzter Login?, Anzahl Hinweise nötig?, Motivierende Rückmeldung?
+- [ ] Badges Übersicht - wie bekomme ich das "nächste Badge"
+- [ ] "Whats next?" - letzter Eintrag in "offene Fragen" ODER aus Umfrage!
+- [ ] Notification - Was wurde angepasst? 
+- [ ] Guided Tour - MOCK Daten, um Funktionalität zu zeigen!
+
+- [ ] grid layout für Home Seite → zwei spalten auf desktop, eine auf mobile
+- [ ] möglichkeit zur eingabe von einem Nickname, was angezeigt werden soll → sql queries dementsprechen aufstellen
+    - [ ] Aktiv bei erster Nutzung ODER falls noch Default "Nutzer" steht
+
+# Personal Settings / Profil bearbeiten
+- [ ] Initiale Einstellungen über vorgelagertes Formular/ Umfrage 
+- [ ] Settings Seite einbauen
     - [ ] Profil bearbeiten (Nickname usw.)
     - [ ] Sprache ändern (EN/DE) -> beim code beachten, dass Text möglichst modular sein sollte
     - [ ] Farben ändern (zum Beispiel Dark Mode)?
+- [ ] Datenschutz und Ethik über Grafiken beschreiben
+    - [ ] Anonymer Modus ermöglichen
+    - [ ] Löschen der Daten ermöglichen
+
+# Punkte von Jonas
+### Styles
 - [ ] Stil evtl. wie in gate/lmu seiten wenn es einheitlich sein soll, sonst alternativ schöner machen
+    - [ ] Wie Design anpassen?
 - [ ] generell Positionierungen adaptieren, zum Beispiel das X bei Lernzeit und nicht-centered Elemente
-
-### Home
-
-- [ ] grid layout → zwei spalten auf desktop, eine auf mobile
-- [ ] möglichkeit zur eingabe von einem Nickname, was angezeigt werden soll → sql queries dementsprechen aufstellen
+    - [ ] Einheitliche Positionierung (rechts oben!)
 
 ### Offene Fragen
 
@@ -101,30 +126,33 @@ Wie kommen die Nutzer leicht zur Eingabe der Daten.
 - [ ] Mehrere Hinweise einbauen (evtl. drei, auch einheitlich, damit es bei der Analyse vergleichbar ist)
       → das erste sollte eher oberflächlich sein, wenn man mehr Hilfe brauchen sollte, dann kann man noch ein/zwei Hinweis/e mit mehr Detail ansehen
       (Mehrstufig als JSON?)
+    - [ ] Aktuell nicht vorgesehen... Sekundäre Umsetzung
 - [ ] Feedback
       → Anzahl an Hinweisen die gebraucht wurden soll erfasst werden und im Dashboard evtl. angezeigt werden
       → Möglichkeit für Daumen hoch/runter bei den Hinweisen einbauen, evtl. optionaler Textfeld für feedback
+- [ ] Lernzeit der letzten/aktuellen Woche anpassen - Optischer Zugriff (Balken, die angepasst werden können)
+- [ ] Fokuszeit einstellen (Pomodoro) mit schnellem Feedback am Ende (vgl. Sport-App)
 
 ### Analysen
 
 - [ ] Anzahl an benötigten Hinweisen anzeigen, sowie Zeit die gebraucht wurde usw.
+- [ ] 
 
 ---
 
 # Aktuelle ToDos / bekannte Fehler
 
 - [ ] Dashboard aktivieren über Main NAVBAR
-    - [ ] letzter Eintrag ist sichbar. Kein Wert bei fehlendem Inhalt!
+    - [ ] letzter Eintrag ist sichbar. Kein Wert bei fehlendem Inhalt! (MOCK Daten für Anreiz bzw. als Show-Case)
 - [ ] Einblendung "Neues Feature" mit Link zum Feature (bis dieses angeklickt wurde bzw. beendet)
 - [ ] Einblendung der Lernziele (ggf. mit Änderungsoption!)
-- [ ] Optische Anzeige, dass Umfrage bereits beantwortet wurde (ggf. ausblenden!)
+- [ ] Optische Anzeige, dass Umfrage bereits beantwortet wurde ( bis 100%  optisch, dann ggf. ausblenden!)
+    - [ ] Erledigte Surveys optisch hervorheben
 - [ ] Nutzernamen selbst angeben bzw. ändern
 - [ ] Zeiterfassung über CREATE realisieren und später zusammenfassen!
 
 - [ ] Optischer Teil
-    - [ ] Survey Darstellung nutzen
     - [ ] Self Assessment über ganze Breite des Bildschirms (?)
-    - [ ] Erledigte Surveys optisch hervorheben
 
 # Hinweise zum aktuellen Programmstand
 
@@ -146,19 +174,19 @@ Wie kommen die Nutzer leicht zur Eingabe der Daten.
         - [ ] logging nötig, wie oft wurde das angeklickt über API Call (wie oft wurde das angeklickt)
         - [ ] Badges auf Beteiligung (mit Hinweis auf nächsten Badge + was hierzu nötig ist)
 
-## @Sven
-
+## Weiteres
 - [ ] QR Code in GATE generieren lassen (dynamische Erstellung)
-- [ ]
 
 # Zugang zur Datenerhebung (Wie kommt man zum Tracking... über GATE, Moodle, PDF, offline allgemeiner Zugang)
 
 - [ ] über Link in Moodle --> verlinkt auf die Übersichtsseite (Dateneingabe)
 - [ ] über Link/QR Code in GATE --> verlinkt auf aktuelle Woche ggf. passende Aufgabe direkt markiert
+- [ ] scanbare score card
 
 # Tutor Tracking
 
 - [ ] Quiz/Umfrage mit Code zugänglich (Marker für Tutorium - Zeit+Code)
+- [ ] Eigene Umfragen gestalten aus "Baukasten" und "typischen Vorlagen" (vgl. weekly survey)
 - [ ] Update für QR Code Nutzung
     - [ ] Filter nach Gruppem für GATE ermöglichen
     - [ ] Tracking der offenen Fragen (über QR Code in Tutorium, wann/wie oft zugänglich, Option dies abzuhaken - wenn beantwortet: sonst Sammlung für Klausurvorbereitung!)
@@ -172,13 +200,25 @@ Wie kommen die Nutzer leicht zur Eingabe der Daten.
     - [ ] Weitere Aufgaben Pop-Quizze einbauen (Verständnis, richtig/falsch)
     - [ ] Reflexionsfrage (Hast Du deine Ziele für die Woche erreicht?)
 
+# Off-Topic Features
+- [ ] Transparenz... wie werden welche Daten genutzt? Woher kommen "Trends"? Einblicke in Datenauswertung/-erhebung
+- [ ] Filteroptionen für Studierende... was wollen die wissen? Free Roaming Optionen!
+- [ ] Prokrastination Hilfestellung / Ablenkungen reduzieren (oder tracken?)
+- [ ] "Are you sure?" - Konfidenz-basierte Rückmeldung
+- [ ] Weitere Lernaktivitäten einbinden (Quantified Self)
+- [ ] Convenience... letzte Einstellungen speichern, Customizable
+- [ ] vereinfachtes Journaling - Kurze Reflexion (Cats! Verständnis 1-5Sterne, Quick Summary (was hast du gelernt), was ist der nächste schritt/ Thema?) nach JEDER Einheit
+
+
+- IDEE: Positiver Blick (Das hast du schon gelernt) ODER Defizitorientierung (Das hast du noch nicht verstanden)
+
 # Dateneingabe ermöglichen
 
 - [x] Umfrage Grundfunktionen
 - [ ] Umsetzung der wöchentlichen Umfrage (Tracking der offenen Fragen )
 - [ ] Umfragen zu eigenen Lernzielen (Eingabemöglichkeiten entsprechend freigeschalten)
     - [ ] Anpassung möglich (über Profil, Änderung tracken + Umfrage "Warum")
-    - [ ]
+    - [ ] gezielte Umfrage, was getrackt werden sollte
 - [ ] initiale Umfrage, welche die Einstellungen speichert bei User
 - [ ] weitere Umfragen ergänzen... Frontend für Tutoren?
 - [ ] Reflexionsfragen (zum Abschluss)
@@ -189,6 +229,9 @@ Wie kommen die Nutzer leicht zur Eingabe der Daten.
 - [ ] Zugang zu Daten
     - [ ] MC Fragen
     - [ ] Freitext
+
+- [ ] Quizze zu einzelnen Themen
+    - [ ] automatische 
 
 - [ ] Interface Timer
     - [ ] Abständer zwischen Icons vergrößern
@@ -213,7 +256,14 @@ Wie kommen die Nutzer leicht zur Eingabe der Daten.
 
 - [ ] Kalender
     - [ ] Funktion zur Planung
-    - [ ] Funktion zu
+    - [ ] Funktion zur Prüfung, wie App genutzt wurde (Heat-Map)
+
+## Erweitertes Tracking
+- [ ] Idee: Eigene Ziele tracken (Baukasten bereitstellen)
+- [ ] Wiederholung von "alten Aufgaben" mit Zeittracking
+- [ ] Logins tracken
+ 
+
 
 # Datenbank
 
@@ -225,7 +275,8 @@ Wie kommen die Nutzer leicht zur Eingabe der Daten.
 
 # Bugs
 
-- [ ] Zeit bei SeAs wird immer neu gestartet -[ ] Pause/Stop Funktion
+- [ ] Zeit bei SeAs wird immer neu gestartet 
+- [ ] Pause/Stop Funktion
     - [ ] Keine Ausgabe der (bisheigen) Zeit /Mood
     - [ ] Update von Mood/Zeit wird nicht angegeben/ sichtbar (vgl. Icons)
 
@@ -289,6 +340,7 @@ Wie kommen die Nutzer leicht zur Eingabe der Daten.
 - Soziales Netzwerk
     - interner Chat
     - Intelligente Gruppen- / Tandembildung
+- [ ] Peer Learning... 
 - Nutzergruppen
     - Dozenten können Zugriff auf ihre Kurse an z.B. Übungsleiter/Studis über Nutzer-ID oder Nickname erteilen.
 - Eingebaute Quizzes
@@ -303,13 +355,11 @@ Owner: [Armin Egetenmeier](https://www.tel.ifi.lmu.de/team/mitarbeitende/armin-e
 
 ## License
 
-Nur für Forschungszwecke einzusetzen
+Nur für Forschungszwecke einzusetzen; sämtliche Recthe
 
 ## Project status
+In development
 
-in development
-
-### Studienablauf und Ideen
 
 ### Typische Fehler
 
