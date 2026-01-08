@@ -2,7 +2,7 @@
 
 ## Name
 
-Pao(o)la - Personal Analytics for offline (and online) Learning Activities
+Pa(oo)la - Personal Analytics for offline (and online) Learning Activities
 
 ## Beschreibung
 
@@ -63,7 +63,7 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 ### Roadmap - Key Aspects
 
 - Keep it simple - einfache Umsetzung des Tools! Nicht das Tool überladen und die Features organische einbauen in Lehrveranstaltung! 
-    - Wie kommen die Nutzer leicht zur Eingabe der Daten? QR Code als einfacher Einstieg
+    - Wie kommen die Nutzer leicht zur Eingabe der Daten? QR Code als einfacher Einstieg  / Alternative Eingabe
 - Motivation zur Teilnahme
     - Eigenes Lernziel eingeben, an welches immer erinnert wird... passt das noch? Kann ich das noch erreichen? Passt der Prozess hierzu noch?
     - Gamifikation - "besser als mein altes selbst" / Peer Infos zu Aufgaben, Badges, Ranking(?)
@@ -76,6 +76,8 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 
 ### Features
 # Offene Punkte / Ideen
+- [ ] React Joyride - Features präsentieren
+- [ ] Mock Daten für "Erstnutzer"
 
 ## Bugs
 - [ ] Seitenwechsel von Analysen (Wöchentliche Übersicht) auf Lernzeit etc. funktioniert nicht...
@@ -141,7 +143,7 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 # Aktuelle ToDos / bekannte Fehler
 
 - [ ] Dashboard aktivieren über Main NAVBAR
-    - [ ] letzter Eintrag ist sichbar. Kein Wert bei fehlendem Inhalt!
+    - [ ] letzter Eintrag ist sichbar. Kein Wert bei fehlendem Inhalt! (MOCK Daten für Anreiz bzw. als Show-Case)
 - [ ] Einblendung "Neues Feature" mit Link zum Feature (bis dieses angeklickt wurde bzw. beendet)
 - [ ] Einblendung der Lernziele (ggf. mit Änderungsoption!)
 - [ ] Optische Anzeige, dass Umfrage bereits beantwortet wurde ( bis 100%  optisch, dann ggf. ausblenden!)
@@ -172,13 +174,14 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
         - [ ] logging nötig, wie oft wurde das angeklickt über API Call (wie oft wurde das angeklickt)
         - [ ] Badges auf Beteiligung (mit Hinweis auf nächsten Badge + was hierzu nötig ist)
 
-## @Sven
+## Weiteres
 - [ ] QR Code in GATE generieren lassen (dynamische Erstellung)
 
 # Zugang zur Datenerhebung (Wie kommt man zum Tracking... über GATE, Moodle, PDF, offline allgemeiner Zugang)
 
 - [ ] über Link in Moodle --> verlinkt auf die Übersichtsseite (Dateneingabe)
 - [ ] über Link/QR Code in GATE --> verlinkt auf aktuelle Woche ggf. passende Aufgabe direkt markiert
+- [ ] scanbare score card
 
 # Tutor Tracking
 
@@ -205,6 +208,7 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 - [ ] Weitere Lernaktivitäten einbinden (Quantified Self)
 - [ ] Convenience... letzte Einstellungen speichern, Customizable
 - [ ] vereinfachtes Journaling - Kurze Reflexion (Cats! Verständnis 1-5Sterne, Quick Summary (was hast du gelernt), was ist der nächste schritt/ Thema?) nach JEDER Einheit
+
 
 - IDEE: Positiver Blick (Das hast du schon gelernt) ODER Defizitorientierung (Das hast du noch nicht verstanden)
 
