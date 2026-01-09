@@ -135,20 +135,27 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 
 ### Analysen
 
-- [ ] Anzahl an benötigten Hinweisen anzeigen, sowie Zeit die gebraucht wurde usw.
-- [ ] 
+# Aktuelle Woche
+- [ ] Anzahl an benötigten Hinweisen anzeigen, sowie Zeit die gebraucht wurde pro Aufgabe
+- [ ] Stimmung bei der Beantwortung angeben , mit Filter: 
+- [ ] Anzahl der eingetragenen Daten (u.a. Zeit, Selbteinschätzung) 
 
----
+# Letzte Wochen
+- [ ] Verlauf "Aufgewendete Zeit" - mit Filter für Wochen, Monat, Gesamt 
+- [ ] Verlauf der Stimmung im Schnitt
+- [ ] Aufgaben mit "schlechter" Stimmung als Übersicht / offene Fragen anzeigen
+- [ ] heatmap zur Nutzung
 
 # Aktuelle ToDos / bekannte Fehler
 
 - [ ] Dashboard aktivieren über Main NAVBAR
-    - [ ] letzter Eintrag ist sichbar. Kein Wert bei fehlendem Inhalt! (MOCK Daten für Anreiz bzw. als Show-Case)
+    - [ ] letzter Eintrag ist sichbar. Kein Wert bei fehlendem Inhalt! (MOCK Daten für Anreiz bzw. als Show-Case) / Tracken, ob genutzt
 - [ ] Einblendung "Neues Feature" mit Link zum Feature (bis dieses angeklickt wurde bzw. beendet)
 - [ ] Einblendung der Lernziele (ggf. mit Änderungsoption!)
 - [ ] Optische Anzeige, dass Umfrage bereits beantwortet wurde ( bis 100%  optisch, dann ggf. ausblenden!)
     - [ ] Erledigte Surveys optisch hervorheben
 - [ ] Nutzernamen selbst angeben bzw. ändern
+- [ ] Sprache ändern
 - [ ] Zeiterfassung über CREATE realisieren und später zusammenfassen!
 
 - [ ] Optischer Teil
@@ -205,7 +212,12 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 - [ ] Filteroptionen für Studierende... was wollen die wissen? Free Roaming Optionen!
 - [ ] Prokrastination Hilfestellung / Ablenkungen reduzieren (oder tracken?)
 - [ ] "Are you sure?" - Konfidenz-basierte Rückmeldung
-- [ ] Weitere Lernaktivitäten einbinden (Quantified Self)
+- [ ] Weitere Lernaktivitäten einbinden (Quantified Self) - in vereinfachter Form als kontext marker
+- [ ] Trust...
+- [ ] robustness...
+- [ ] Kontrolle... 
+- [ ] Start with WHY... hilfe tooltipp button für Erläuterung auf jeder Seite
+- [ ] soziale Features... best buddy system
 - [ ] Convenience... letzte Einstellungen speichern, Customizable
 - [ ] vereinfachtes Journaling - Kurze Reflexion (Cats! Verständnis 1-5Sterne, Quick Summary (was hast du gelernt), was ist der nächste schritt/ Thema?) nach JEDER Einheit
 

@@ -8,7 +8,7 @@ import {
 } from './ui/card';
 import { Button } from './ui/button';
 import Link from 'next/link';
-import { ClipboardList } from 'lucide-react';
+import { ChartAreaIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -26,11 +26,23 @@ export default function AnalysisCard() {
   useEffect(() => {
     const fetchAnalysis = async () => {
       try {
-        const res = await fetch('/paola/pages/api/study_log/byOwner');
+        const res = await fetch('/paola/api/study_log/byOwner');
         if (!res.ok) throw new Error('Failed to fetch analysis');
         const data = await res.json();
-        setAnalysis(data);
+
+        const logs = data.logs || [];
+        console.log("Lernprotokolle:", logs);
+        // Summiere alle duration-Werte
+        const total = logs.reduce((acc, obj) => acc + (Number(obj.duration) || 0), 0);
+
+        // WICHTIG: Als Objekt setzen, weil dein Typ LearningAnalysis ein Objekt ist!
+        setAnalysis({
+          thisWeek: total / 60,
+          lastWeek: null, // Platzhalter, da noch nicht implementiert
+        });
+
       } catch (error) {
+        console.error(error);
         setAnalysis(null);
       } finally {
         setIsLoading(false);
@@ -52,9 +64,9 @@ export default function AnalysisCard() {
     <Card className="border">
       <CardHeader className="flex flex-row items-center gap-4">
         <div className="rounded-lg bg-primary/10 p-3">
-          <ClipboardList className="h-5 w-5 text-primary" />
+          <ChartAreaIcon className="h-5 w-5 text-primary" />
         </div>
-        <CardTitle>{t.learningAnalysisTitle ?? 'Lernanalyse'}</CardTitle>
+        <CardTitle>{'Lernakivitäten Überblick'}</CardTitle>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -62,19 +74,12 @@ export default function AnalysisCard() {
           {analysis ? (
             <>
               <p>
-                {t.thisWeek ?? 'Diese Woche'}:{' '}
+                {'Diese Woche bereits erfasst'}:{' '}
                 <span className="font-medium text-foreground">
                   {analysis.thisWeek !== null
                     ? formatMinutes(analysis.thisWeek)
+
                     : '—'}
-                </span>
-              </p>
-              <p>
-                {t.lastWeek ?? 'Letzte Woche'}:{' '}
-                <span className="font-medium text-foreground">
-                  {analysis.lastWeek !== null
-                    ? formatMinutes(analysis.lastWeek)
-                    : t.noData ?? 'keine Daten'}
                 </span>
               </p>
             </>
@@ -84,7 +89,7 @@ export default function AnalysisCard() {
         </div>
 
         <Button asChild variant="outline" size="sm">
-          <Link href={analysis ? '/analysis' : '/tasks'}>
+          <Link href={analysis ? '/self_assessment' : '/self_assessment/sheet/1'}>
             {analysis
               ? (t.showDetails ?? 'Details ansehen')
               : (t.startTracking ?? 'Lernzeit erfassen')}

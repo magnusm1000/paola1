@@ -133,7 +133,14 @@ startTracking: "Lernzeit erfassen",
     bestaetigen: "confirm",
     abbruch: "cancel",
     
-  
+      // Upcoming
+    learningAnalysisTitle: "Learning Analysis",
+thisWeek: "This Week",
+lastWeek: "Last Week",
+noData: "no data",
+noAnalysisData: "No learning time recorded yet",
+showDetails: "Show details",
+startTracking: "Start tracking learning time",
 
 }
 };
