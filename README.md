@@ -1,8 +1,8 @@
-# paola
+# PAoLA
 
 ## Name
 
-Pa(oo)la - Personal Analytics for offline (and online) Learning Activities
+PaoLA - Personal analytics for offline (and online) Learning Activities
 
 ## Beschreibung
 
@@ -76,12 +76,14 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 
 ### Features
 # Offene Punkte / Ideen
-- [ ] React Joyride - Features präsentieren
+- [ ] React Joyride - Features präsentieren / Paola Info-Texte für jede Seite einbinden (Intension - in Studie Sprache)
 - [ ] Mock Daten für "Erstnutzer"
-
+- [ ] Mentimeter Features (light) - schnelle (anonyme) Rückmeldung, Aktivierung der Studierenden, als Automatisierte Umsetzung (ONE-Click Lösung)
+ 
 ## Bugs
 - [ ] Seitenwechsel von Analysen (Wöchentliche Übersicht) auf Lernzeit etc. funktioniert nicht...
 - [ ] Wöchentliche Analyse nimmt falsche Daten
+- [ ] Codes von Surveys und deren Ergebnisse werden nicht gesichert!
 
 
 ### Primäre Features
@@ -183,17 +185,19 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 
 ## Weiteres
 - [ ] QR Code in GATE generieren lassen (dynamische Erstellung)
+- [ ] Live (Programmier) Aufgaben / Code Snippets abgeben (vgl. GATE light)
 
 # Zugang zur Datenerhebung (Wie kommt man zum Tracking... über GATE, Moodle, PDF, offline allgemeiner Zugang)
 
 - [ ] über Link in Moodle --> verlinkt auf die Übersichtsseite (Dateneingabe)
 - [ ] über Link/QR Code in GATE --> verlinkt auf aktuelle Woche ggf. passende Aufgabe direkt markiert
-- [ ] scanbare score card
+- [ ] scanbare score card (die einfach digitalisiert werden können)
 
 # Tutor Tracking
 
 - [ ] Quiz/Umfrage mit Code zugänglich (Marker für Tutorium - Zeit+Code)
 - [ ] Eigene Umfragen gestalten aus "Baukasten" und "typischen Vorlagen" (vgl. weekly survey)
+- [ ] Frage: Wie sehr wird das angenommen?
 - [ ] Update für QR Code Nutzung
     - [ ] Filter nach Gruppem für GATE ermöglichen
     - [ ] Tracking der offenen Fragen (über QR Code in Tutorium, wann/wie oft zugänglich, Option dies abzuhaken - wenn beantwortet: sonst Sammlung für Klausurvorbereitung!)
@@ -220,7 +224,7 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 - [ ] soziale Features... best buddy system
 - [ ] Convenience... letzte Einstellungen speichern, Customizable
 - [ ] vereinfachtes Journaling - Kurze Reflexion (Cats! Verständnis 1-5Sterne, Quick Summary (was hast du gelernt), was ist der nächste schritt/ Thema?) nach JEDER Einheit
-
+- [ ] Aufgaben - Verbesserung (Frage nach: Wie schwierig war die Aufgabe? Wie gut lies sich das mit dem gegebenen Material lösen?)
 
 - IDEE: Positiver Blick (Das hast du schon gelernt) ODER Defizitorientierung (Das hast du noch nicht verstanden)
 
