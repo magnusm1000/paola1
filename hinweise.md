@@ -197,5 +197,31 @@ Die Hauptmethode muss warten, bis alle Zähl-Threads fertig sind. Man kann die T
 Siehe Seite 37 von "EiP-13: Grundkonzepte der objektorientierten Programmierung IX: Korrektheit und Threads" für weitere Details.
 
 
+## Blatt 14: 
 
+### Aufgabe 1: Strichmännchen zeichnen
+
+Hinweis 1 
+In der Methode paint(Graphics g) der Klasse JFrame wird gezeichnet. Das an die paint-Methode übergebene Graphics-Objekt stellt Methoden wie drawLine, fillOval oder fillRect bereit.
+
+Hinweis 2 
+Farben werden mit g.setColor(Color.farbe) gesetzt und gelten für alle nachfolgenden Zeichenoperationen. Es können vordefinierte Farben benutzt werden, wie Color.RED, und es können neue mit RGB-Werten erstellt werden.
+
+Hinweis 3 
+Mit fillPolygon lassen sich komplexere Formen realisieren (wie der Rock). Diese Methode benötigt zwei Arrays (eines für die X-Koordinaten und eines für die Y-Koordinaten) sowie die Anzahl der Eckpunkte.
+
+Siehe Seite 45 von "EiP-14: Grundkonzepte der Programmierung X: Graphische BenutzeroberflächenFile " für weitere Details.
+
+### Aufgabe 2: TicTacToe
+
+Hinweis 1 
+Verwenden Sie ein GridLayout für das Spielfeld, um die Buttons gleichmäßig anzuordnen. Die Referenzen zu den JButton-Objekten können zusätzlich in einem zweidimensionalen Array (JButton[][] grid) gespeichert werden, um später gezielt auf Zeilen und Spalten zugreifen zu können.
+
+Hinweis 2 
+Um auf Klicks zu reagieren, muss das Interface ActionListener implementiert und bei jedem Button mit der addActionListener(this) Methode registriert werden. In der Methode actionPerformed liefert event.getSource() den gedrückten Button, dessen Beschriftung Sie dann dementsprechend mit setText() ändern können.
+
+Hinweis 3 
+Die Gewinnprüfung sollte nach jedem Zug erfolgen. Überlege, was die Gewinnbedingungen sind und überprüfe, ob sie erfühlt sind, etwa durch das durchiterieren über das 2D-Array. Achte darauf, leere Felder (getText().isBlank()) bei der Prüfung zu ignorieren.
+
+Siehe Seite 14 von "EiP-14: Grundkonzepte der Programmierung X: Graphische BenutzeroberflächenFile " für weitere Details.
 
