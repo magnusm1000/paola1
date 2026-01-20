@@ -9,6 +9,7 @@ import { NotifBar } from '../components/notificationbar';
 import { SurveyList } from '../components/survey-list';
 import { useTranslation } from '../hooks/useTranslation';
 import AnalysisCard from "../components/analysis-card";
+import Joyride, { CallBackProps, STATUS, Step } from 'react-joyride';
 
 export default function Home() {
   const { t } = useTranslation(); // Hier holst du dir die Übersetzungen
@@ -17,6 +18,39 @@ export default function Home() {
   const [isTutor, setIsTutor] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tutorTasks, setTutorTasks] = useState([]);
+  const [runTour, setRunTour] = useState(false); // fuer react joyride
+
+  // TODO uebersetzungen einbauen
+  const steps: Step[] = [
+    {
+      target: '.notif-bar',
+      content: 'Hier siehst du wichtige Benachrichtigungen.',
+      disableBeacon: true,
+    },
+    {
+      target: '.analysis-card',
+      content: 'Deine Lernfortschritts-Analyse findest du hier.',
+    },
+    {
+      target: '.survey-list',
+      content: 'Hier sind deine aktuellen Aufgaben aufgelistet.',
+    },
+  ];
+
+  const handleJoyrideCallback = (data: CallBackProps) => {
+    const { status } = data;
+    if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status)) {
+      setRunTour(false);
+    }
+  };
+
+  useEffect(() => {
+    // tour sollte nur starten wenn noch nie abgeschlossen
+    const tourCompleted = localStorage.getItem('tourCompleted');
+    if (!tourCompleted) {
+      setRunTour(true);
+    }
+  }, []);
 
   useEffect(() => {
     async function loadTasks() {
@@ -64,7 +98,8 @@ export default function Home() {
           setName(data.user.nickname || 'Nutzer');
 
           // 2. Rolle setzen (is_tutor kommt aus deinem API-User-Objekt)
-          const tutorStatus = !!data.user.is_tutor;
+          // const tutorStatus = !!data.user.is_tutor;
+          const tutorStatus = false;
           setIsTutor(tutorStatus);
 
           localStorage.setItem('userName', data.user.nickname);
@@ -92,8 +127,12 @@ export default function Home() {
 
       <div className="w-full max-w-5xl mx-auto">
         <h1 className="text-lg font-bold w-full flex-col p-4">{t.welcome}, {name}!</h1>
-        <NotifBar />
-        <AnalysisCard />
+        <div className="notif-bar">
+            <NotifBar />
+        </div>
+        <div className="analysis-card">
+
+        </div>
 
         {/* 3. Bedingte Anzeige basierend auf isTutor */}
         {isTutor ? (
@@ -148,15 +187,44 @@ export default function Home() {
               <CardTitle className="col-span-3 text-2xl text-center gap-y-4">{t.tasks}</CardTitle>
               <CardDescription className="text-center gap-y-4"> {t.tasksDesc}</CardDescription>
             </CardHeader>
+
             <CardContent className="grid gap-6">
+
+            <div className="survey-list">
               <SurveyList />
+            </div>
 
               <div className="h-4"></div>
+
             </CardContent>
+
           </Card>
 
         )}
       </div>
+
+        {/*TODO hier modulare uebersetzungen mit einbauen von translations fuer locale */}
+        <Joyride
+            steps={steps}
+            run={runTour}
+            continuous
+            showSkipButton
+            showProgress
+            callback={handleJoyrideCallback}
+            styles={{
+            options: {
+                primaryColor: '#3b82f6', // Match your blue theme
+            },
+            }}
+            locale={{
+                back: 'Zurück',
+                close: 'Schließen',
+                last: 'Fertig',
+                next: 'Weiter',
+                skip: 'Überspringen',
+            }}
+        />
+
     </div>
   );
 }

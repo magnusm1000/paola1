@@ -65,16 +65,16 @@ export default function AnalysisCard() {
 
         // logs vno dieser Woche filtern
         const thisWeekLogs = logs.filter((log) => {
-        const logDate = new Date(log.created_at); // or whatever your date field is called
-        return logDate >= firstDayOfWeek;
+            const logDate = new Date(log.created_at); // or whatever your date field is called
+            return logDate >= firstDayOfWeek;
         });
         // zeit in min zaehlen
         const thisWeekTotal: number = thisWeekLogs.reduce((acc, obj) => acc + (Number(obj.duration) || 0), 0);
 
         // logs von letzter Woche filtern
         const lastWeekLogs = logs.filter((log) => {
-        const logDate = new Date(log.created_at);
-        return logDate >= firstDayOfLastWeek && logDate < firstDayOfWeek;
+            const logDate = new Date(log.created_at);
+            return logDate >= firstDayOfLastWeek && logDate < firstDayOfWeek;
         });
         // zeit in min zaehlen
         const lastWeekTotal: number = lastWeekLogs.reduce((acc, obj) => acc + (Number(obj.duration) || 0), 0);
@@ -125,16 +125,16 @@ export default function AnalysisCard() {
             {analysis ? (
             <>
                 <p>
-                {'Diese Woche bereits erfasst'}:{' '}
-                <span className="font-medium text-foreground">
-                    {analysis.thisWeek !== null ? formatMinutes(analysis.thisWeek) : '—'}
-                </span>
+                    {'Diese Woche bereits erfasst'}:{' '}
+                    <span className="font-medium text-foreground">
+                        {analysis.thisWeek !== null ? formatMinutes(analysis.thisWeek) : '—'}
+                    </span>
                 </p>
                 <p>
-                {'Letzte Woche'}:{' '}
-                <span className="font-medium text-foreground">
-                    {analysis.lastWeek !== null ? formatMinutes(analysis.lastWeek) : '—'}
-                </span>
+                    {'Letzte Woche'}:{' '}
+                    <span className="font-medium text-foreground">
+                        {analysis.lastWeek !== null ? formatMinutes(analysis.lastWeek) : '—'}
+                    </span>
                 </p>
                 {(() => {
                 const trend = getTrend(analysis.thisWeek, analysis.lastWeek);
