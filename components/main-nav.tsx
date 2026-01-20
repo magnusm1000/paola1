@@ -8,12 +8,15 @@ import {
   ClockPlusIcon,
   ListTodoIcon,
   PlusCircle,
-  ScanQrCodeIcon, Languages
+  ScanQrCodeIcon,
+  Languages,
+  HelpCircle
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '../utils/utils';
 import { useEffect, useState } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
+import { useTour } from '../contexts/TourContext';
 
 export function LanguageSwitcher() {
   
@@ -45,9 +48,10 @@ export function LanguageSwitcher() {
 }
 
 export function MainNav() {
-  const { t } = useTranslation(); 
+  const { t } = useTranslation();
   const pathname = usePathname();
   const [hasNewTask, setHasNewTask] = useState(false);
+  const { startTour } = useTour();
 
   useEffect(() => {
     // This effect should only run once on mount.
@@ -74,8 +78,9 @@ export function MainNav() {
       try {
         const res = await fetch('/paola/api/user/isTutor');
         const data = await res.json();
-        // Setze den Status (true oder false)
-        setIsTutor(!!data.isTutor);
+        // setIsTutor(!!data.isTutor);
+        // TODO: das ist nut zum testen da
+        setIsTutor(false); // TESTING OVERRIDE: !!data.isTutor
       } catch (error) {
         console.error("Fehler beim Tutor-Check:", error);
         setIsTutor(false); // Fallback auf Student bei Fehler
@@ -128,7 +133,7 @@ export function MainNav() {
           >
             <item.icon className="h-6 w-6" />
             <span className="text-xs font-medium">{item.label}</span>
-            {//item.notification && 
+            {//item.notification &&
               (
                 <span className="absolute top-1 right-1 flex h-3 w-3">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
@@ -138,7 +143,15 @@ export function MainNav() {
           </Link>
         ))}
 
-       
+        {/* tour starten mit hilfe button im menu */}
+        <button
+          onClick={startTour}
+          className="flex flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-primary"
+          aria-label={t.labelhelp || 'Hilfe'}
+        >
+          <HelpCircle className="h-6 w-6" />
+          <span className="text-xs font-medium">{t.labelhelp || 'Hilfe'}</span>
+        </button>
       </div>
     </nav>
     

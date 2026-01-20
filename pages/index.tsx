@@ -10,6 +10,7 @@ import { SurveyList } from '../components/survey-list';
 import { useTranslation } from '../hooks/useTranslation';
 import AnalysisCard from "../components/analysis-card";
 import Joyride, { CallBackProps, STATUS, Step } from 'react-joyride';
+import { useTour } from '../contexts/TourContext';
 
 export default function Home() {
   const { t } = useTranslation(); // Hier holst du dir die Übersetzungen
@@ -18,39 +19,32 @@ export default function Home() {
   const [isTutor, setIsTutor] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tutorTasks, setTutorTasks] = useState([]);
-  const [runTour, setRunTour] = useState(false); // fuer react joyride
+  const { runTour, stopTour } = useTour(); // fuer react joyride
 
-  // TODO uebersetzungen einbauen
   const steps: Step[] = [
     {
       target: '.notif-bar',
-      content: 'Hier siehst du wichtige Benachrichtigungen.',
+      content: t.tourStepNotifications,
       disableBeacon: true,
     },
     {
       target: '.analysis-card',
-      content: 'Deine Lernfortschritts-Analyse findest du hier.',
+      content: t.tourStepAnalysis,
     },
     {
       target: '.survey-list',
-      content: 'Hier sind deine aktuellen Aufgaben aufgelistet.',
+      content: t.tourStepTasks,
+      placement: 'right',
     },
   ];
 
   const handleJoyrideCallback = (data: CallBackProps) => {
     const { status } = data;
     if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status)) {
-      setRunTour(false);
+      stopTour();
     }
   };
 
-  useEffect(() => {
-    // tour sollte nur starten wenn noch nie abgeschlossen
-    const tourCompleted = localStorage.getItem('tourCompleted');
-    if (!tourCompleted) {
-      setRunTour(true);
-    }
-  }, []);
 
   useEffect(() => {
     async function loadTasks() {
@@ -131,7 +125,7 @@ export default function Home() {
             <NotifBar />
         </div>
         <div className="analysis-card">
-
+            <AnalysisCard />
         </div>
 
         {/* 3. Bedingte Anzeige basierend auf isTutor */}
@@ -203,7 +197,6 @@ export default function Home() {
         )}
       </div>
 
-        {/*TODO hier modulare uebersetzungen mit einbauen von translations fuer locale */}
         <Joyride
             steps={steps}
             run={runTour}
@@ -213,15 +206,16 @@ export default function Home() {
             callback={handleJoyrideCallback}
             styles={{
             options: {
-                primaryColor: '#3b82f6', // Match your blue theme
+                primaryColor: '#3b82f6',
             },
             }}
             locale={{
-                back: 'Zurück',
-                close: 'Schließen',
-                last: 'Fertig',
-                next: 'Weiter',
-                skip: 'Überspringen',
+                back: t.tourBack,
+                close: t.tourClose,
+                last: t.tourLast,
+                next: t.tourNext,
+                nextLabelWithProgress: `${t.tourNext} ({step}/{steps})`,
+                skip: t.tourSkip,
             }}
         />
 
