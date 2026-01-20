@@ -64,6 +64,7 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 
 - Keep it simple - einfache Umsetzung des Tools! Nicht das Tool überladen und die Features organische einbauen in Lehrveranstaltung! 
     - Wie kommen die Nutzer leicht zur Eingabe der Daten? QR Code als einfacher Einstieg  / Alternative Eingabe
+     - Eingabe sollte nicht viel Zeit beanspruchen! (max 2-3 min)
 - Motivation zur Teilnahme
     - Eigenes Lernziel eingeben, an welches immer erinnert wird... passt das noch? Kann ich das noch erreichen? Passt der Prozess hierzu noch?
     - Gamifikation - "besser als mein altes selbst" / Peer Infos zu Aufgaben, Badges, Ranking(?)
@@ -98,6 +99,9 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 - [ ] grid layout für Home Seite → zwei spalten auf desktop, eine auf mobile
 - [ ] möglichkeit zur eingabe von einem Nickname, was angezeigt werden soll → sql queries dementsprechen aufstellen
     - [ ] Aktiv bei erster Nutzung ODER falls noch Default "Nutzer" steht
+- [ ] "Themen der Woche" mit schnellauswahl für "Confidence" / "Vorwissen"
+- [ ] "Fragen der Woche" mit Upvoting System (bezogen auf Gruppe/ Plenum)
+
 
 # Personal Settings / Profil bearbeiten
 - [ ] Initiale Einstellungen über vorgelagertes Formular/ Umfrage 
@@ -186,7 +190,11 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 ## Weiteres
 - [ ] QR Code in GATE generieren lassen (dynamische Erstellung)
 - [ ] Live (Programmier) Aufgaben / Code Snippets abgeben (vgl. GATE light)
-
+- [ ] Weitere Tagging möglichkeiten für "offene Fragen" (z.B: Frage, Kommentar, für später, Orga, Thema unklar/verstanden)
+    - [ ] Peer Support für offene Fragen ermöglichen
+- [ ] Offene Umfrage für Start des Unterrichts - Was ist noch aus letzter Woche bekannt?
+    - [ ] Wiederholungsfragen / Wordcloud oder Blasen mit Text?
+    
 # Zugang zur Datenerhebung (Wie kommt man zum Tracking... über GATE, Moodle, PDF, offline allgemeiner Zugang)
 
 - [ ] über Link in Moodle --> verlinkt auf die Übersichtsseite (Dateneingabe)
@@ -201,7 +209,9 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 - [ ] Update für QR Code Nutzung
     - [ ] Filter nach Gruppem für GATE ermöglichen
     - [ ] Tracking der offenen Fragen (über QR Code in Tutorium, wann/wie oft zugänglich, Option dies abzuhaken - wenn beantwortet: sonst Sammlung für Klausurvorbereitung!)
-
+- [ ] offene Fragen als Reminder für "spannende Fragen" aus dem Tutorium eintragen
+    - [ ] Fragen an Studies stellen / Gruppe
+    - [ ] Antworten auf öffentliche Fragen stellen (Inline, ggf. mit Link)
 # HomeScreen
 
 - [ ] Wichtige Daten mit ProgressBar zugänglich
@@ -225,6 +235,7 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 - [ ] Convenience... letzte Einstellungen speichern, Customizable
 - [ ] vereinfachtes Journaling - Kurze Reflexion (Cats! Verständnis 1-5Sterne, Quick Summary (was hast du gelernt), was ist der nächste schritt/ Thema?) nach JEDER Einheit
 - [ ] Aufgaben - Verbesserung (Frage nach: Wie schwierig war die Aufgabe? Wie gut lies sich das mit dem gegebenen Material lösen?)
+- [ ] Anonymität als Booster für Interaktion nutzen
 
 - IDEE: Positiver Blick (Das hast du schon gelernt) ODER Defizitorientierung (Das hast du noch nicht verstanden)
 
@@ -254,6 +265,7 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
     - [ ] Eindeutige Icons/Text nutzen
     - [ ] Blatt wechsel Option einbauen
     - [ ] Tagging einbauen (fix, aus bestehenden Datensatz; Neu)
+    - [ ] Vorgefertigte "Timerzeiten" / Fokustimer einstellen
 
 - [ ] Dashboard
     - [ ] aktuelle Wochenübersicht (Zeit, nach Woche / Monat)
@@ -274,11 +286,14 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
     - [ ] Funktion zur Planung
     - [ ] Funktion zur Prüfung, wie App genutzt wurde (Heat-Map)
 
+- [ ] Eigene Zeitplanung mit geplanter Anwesenheit (Anwesenheitscheck)
+    - [ ] "Ich komme ins Tutorium" Button -> Feedback-Frage, wenn dies nicht passiert
+
 ## Erweitertes Tracking
 - [ ] Idee: Eigene Ziele tracken (Baukasten bereitstellen)
 - [ ] Wiederholung von "alten Aufgaben" mit Zeittracking
 - [ ] Logins tracken
- 
+- [ ] Check-Ins... Kurze Umfrage zum aktuellen/letzten Blatt (Aufwand, was gelernt, was offen geblieben ist) -> Eventbasiert (z.B. nach Abgabe)
 
 
 # Datenbank
@@ -288,6 +303,8 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
     - [ ] Weitere Aufgaben ergänzen
 
 # Dashboard
+- [ ] Letzte Wochen einsehen
+- [ ] Bearbeitung von Daten ermöglichen
 
 # Bugs
 
