@@ -8,7 +8,7 @@ import {
 } from './ui/card';
 import { Button } from './ui/button';
 import Link from 'next/link';
-import { ChartAreaIcon } from 'lucide-react';
+import { ChartAreaIcon, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -23,8 +23,8 @@ export default function AnalysisCard() {
   // TEST DATEN fuer entwicklung, TODO entfernen wenn api geht
   const TEST_MODE = true;
   const TEST_DATA: LearningAnalysis = {
-    thisWeek: 3,    // 5 min
-    lastWeek: 5,    // 3 min
+    thisWeek: 5,    // 5 min
+    lastWeek: 3,    // 3 min
   };
 
   const [analysis, setAnalysis] = useState<LearningAnalysis | null>(null);
@@ -139,11 +139,21 @@ export default function AnalysisCard() {
                 {(() => {
                 const trend = getTrend(analysis.thisWeek, analysis.lastWeek);
                 if (trend === null) return null;
+
+                const TrendIcon = trend > 0 ? TrendingUp : trend < 0 ? TrendingDown : Minus;
+                const trendColor = trend > 0 ? 'text-green-600' : trend < 0 ? 'text-red-600' : 'text-gray-500';
+
                 return (
-                    <p className={trend >= 0 ? 'text-green-600' : 'text-red-600'}>
-                    {/* TODO edge case behandeln wenn es gleich bleibt */}
-                    {Math.abs(trend)}% {trend >= 0 ? 'mehr' : 'weniger'} als letzte Woche
-                    {trend > 0 ? " - weiter so!" : " - lass dich nicht entmutigen!"}
+                    <p className={`flex items-center gap-1 ${trendColor}`}>
+                    <TrendIcon className="h-4 w-4" />
+                    {trend === 0 ? (
+                      '{t.trendSame}'
+                    ) : (
+                      <>
+                        {Math.abs(trend)}% {trend > 0 ? t.trendMore : t.trendLess} {t.trendAppendage}
+                        {trend > 0 ? t.trendMessageMore : t.trendMessageLess}
+                      </>
+                    )}
                     </p>
                 );
                 })()}
