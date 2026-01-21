@@ -23,8 +23,8 @@ export default function AnalysisCard() {
   // TEST DATEN fuer entwicklung, TODO entfernen wenn api geht
   const TEST_MODE = true;
   const TEST_DATA: LearningAnalysis = {
-    thisWeek: 5,    // 5 min
-    lastWeek: 3,    // 3 min
+    thisWeek: 6,    // 5 min
+    lastWeek: 4,    // 3 min
   };
 
   const [analysis, setAnalysis] = useState<LearningAnalysis | null>(null);
@@ -65,7 +65,7 @@ export default function AnalysisCard() {
 
         // logs vno dieser Woche filtern
         const thisWeekLogs = logs.filter((log) => {
-            const logDate = new Date(log.created_at); // or whatever your date field is called
+            const logDate = new Date(log.created_at);
             return logDate >= firstDayOfWeek;
         });
         // zeit in min zaehlen
@@ -113,63 +113,74 @@ export default function AnalysisCard() {
 
   return (
     <Card className="border">
-      <CardHeader className="flex flex-row items-center gap-4">
+      <CardHeader className="flex flex-row items-center gap-4 pb-2">
         <div className="rounded-lg bg-primary/10 p-3">
           <ChartAreaIcon className="h-5 w-5 text-primary" />
         </div>
-        <CardTitle>{'Lernakivitäten Überblick'}</CardTitle>
+        <CardTitle>{'Lernaktivitäten Überblick'}</CardTitle>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1 text-sm text-muted-foreground">
-            {analysis ? (
-            <>
-                <p>
-                    {'Diese Woche bereits erfasst'}:{' '}
-                    <span className="font-medium text-foreground">
-                        {analysis.thisWeek !== null ? formatMinutes(analysis.thisWeek) : '—'}
-                    </span>
+      <CardContent className="pt-4">
+        {analysis ? (
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex gap-6">
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground">Diese Woche</p>
+                <p className="text-lg font-semibold text-foreground">
+                  {analysis.thisWeek !== null ? formatMinutes(analysis.thisWeek) : '—'}
                 </p>
-                <p>
-                    {'Letzte Woche'}:{' '}
-                    <span className="font-medium text-foreground">
-                        {analysis.lastWeek !== null ? formatMinutes(analysis.lastWeek) : '—'}
-                    </span>
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground">Letzte Woche</p>
+                <p className="text-lg font-semibold text-foreground">
+                  {analysis.lastWeek !== null ? formatMinutes(analysis.lastWeek) : '—'}
                 </p>
-                {(() => {
+              </div>
+              {(() => {
                 const trend = getTrend(analysis.thisWeek, analysis.lastWeek);
                 if (trend === null) return null;
 
-                const TrendIcon = trend > 0 ? TrendingUp : trend < 0 ? TrendingDown : Minus;
-                const trendColor = trend > 0 ? 'text-green-600' : trend < 0 ? 'text-red-600' : 'text-gray-500';
+                if (trend > 0) {
+                  return (
+                    <div className="flex items-center self-center rounded-full px-3 py-1.5" style={{ backgroundColor: '#dcfce7' }}>
+                      <TrendingUp className="h-4 w-4 mr-2" style={{ color: '#16a34a' }} />
+                      <span className="text-sm font-semibold" style={{ color: '#16a34a' }}>+{" " + Math.abs(trend)}%{t.trendMessageMore}</span>
+                    </div>
+                  );
+                } else if (trend < 0) {
+                  return (
+                    <div className="flex items-center self-center rounded-full px-3 py-1.5" style={{ backgroundColor: '#fee2e2' }}>
+                      <TrendingDown className="h-4 w-4 mr-2" style={{ color: '#dc2626' }} />
+                      <span className="text-sm font-semibold" style={{ color: '#dc2626' }}>-{" " + Math.abs(trend)}%{t.trendMessageLess}</span>
+                    </div>
+                  );
+                } else {
+                  return (
+                    <div className="flex items-center self-center rounded-full px-3 py-1.5" style={{ backgroundColor: '#f3f4f6' }}>
+                      <Minus className="h-4 w-4 mr-2" style={{ color: '#6b7280' }} />
+                      <span className="text-sm font-semibold" style={{ color: '#6b7280' }}>0%</span>
+                    </div>
+                  );
+                }
+              })()}
+            </div>
 
-                return (
-                    <p className={`flex items-center gap-1 ${trendColor}`}>
-                    <TrendIcon className="h-4 w-4" />
-                    {trend === 0 ? (
-                      '{t.trendSame}'
-                    ) : (
-                      <>
-                        {Math.abs(trend)}% {trend > 0 ? t.trendMore : t.trendLess} {t.trendAppendage}
-                        {trend > 0 ? t.trendMessageMore : t.trendMessageLess}
-                      </>
-                    )}
-                    </p>
-                );
-                })()}
-            </>
-            ) : (
-            <p>{t.noAnalysisData ?? 'Noch keine Lernzeit erfasst'}</p>
-            )}
-        </div>
-
-        <Button asChild variant="outline" size="sm">
-          <Link href={analysis ? '/self_assessment' : '/self_assessment/sheet/1'}>
-            {analysis
-              ? (t.showDetails ?? 'Details ansehen')
-              : (t.startTracking ?? 'Lernzeit erfassen')}
-          </Link>
-        </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/self_assessment">
+                {t.showDetails ?? 'Details ansehen'}
+              </Link>
+            </Button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted-foreground">{t.noAnalysisData ?? 'Noch keine Lernzeit erfasst'}</p>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/self_assessment/sheet/1">
+                {t.startTracking ?? 'Lernzeit erfassen'}
+              </Link>
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
