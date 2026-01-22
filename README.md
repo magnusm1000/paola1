@@ -72,6 +72,9 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
     - Peer Support möglich
     - Klausurvorbereitung unterstützen - schwierige Themen zusammenstellen ()
     - Einblick in "Was hab ich schon verstanden" - basierend auf Topics-Liste
+    - "Themen der Woche" mit Selbsteinschätzung (Confidence Score)
+    - "Fragen der Woche" aus Plenum - Interaktionsmöglichkeit (offene Fragen einbringen)
+    -  Feedback pro Blatt angeriggert (max. 1-2 min Umfrage)
 
 - Ablauf im Tutorium: Am Ende Reflexion (über [QR] Code) zur eigenen Bewertung der Aufgaben (Feedback: lief gut) ...nur zugänglich für Personen im Tutorium, da sonst keine eindeutige Einschätzung möglich
 
@@ -193,7 +196,7 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 - [ ] Weitere Tagging möglichkeiten für "offene Fragen" (z.B: Frage, Kommentar, für später, Orga, Thema unklar/verstanden)
     - [ ] Peer Support für offene Fragen ermöglichen
 - [ ] Offene Umfrage für Start des Unterrichts - Was ist noch aus letzter Woche bekannt?
-    - [ ] Wiederholungsfragen / Wordcloud oder Blasen mit Text?
+    - [ ] Wiederholungsfragen / Wordcloud oder Blasen mit Text? für Darstellung
     
 # Zugang zur Datenerhebung (Wie kommt man zum Tracking... über GATE, Moodle, PDF, offline allgemeiner Zugang)
 
@@ -236,6 +239,7 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 - [ ] vereinfachtes Journaling - Kurze Reflexion (Cats! Verständnis 1-5Sterne, Quick Summary (was hast du gelernt), was ist der nächste schritt/ Thema?) nach JEDER Einheit
 - [ ] Aufgaben - Verbesserung (Frage nach: Wie schwierig war die Aufgabe? Wie gut lies sich das mit dem gegebenen Material lösen?)
 - [ ] Anonymität als Booster für Interaktion nutzen
+- [ ] "informelle Rückmeldungen" oder Interaktion mit Tutoren ermöglichen (freundschaftliche Basis bei Tutoren unterstützen)
 
 - IDEE: Positiver Blick (Das hast du schon gelernt) ODER Defizitorientierung (Das hast du noch nicht verstanden)
 
