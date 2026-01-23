@@ -17,21 +17,40 @@ type LearningAnalysis = {
   lastWeek: number | null;
 };
 
+// return montag fuer eine beliebige woche (vor weeksAgo wochen)
+const getWeekStart = (weeksAgo: number): Date => {
+  const now = new Date();
+  const dayOfWeek = now.getDay();
+  const diff = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - diff - (weeksAgo * 7));
+  monday.setHours(0, 0, 0, 0);
+  return monday;
+};
+
+// return sonntag fuer eine beliebige woche (gegeben montag der woche)
+const getWeekEnd = (monday: Date): Date => {
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  sunday.setHours(23, 59, 59, 999);
+  return sunday;
+};
+
 export default function AnalysisCard() {
   const { t } = useTranslation();
 
   // TEST DATEN fuer entwicklung, TODO entfernen wenn api geht
   const TEST_MODE = true;
   const TEST_DATA: LearningAnalysis = {
-    thisWeek: 6,    // 5 min
-    lastWeek: 4,    // 3 min
+    thisWeek: 5,
+    lastWeek: 4,
   };
 
   const [analysis, setAnalysis] = useState<LearningAnalysis | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-
     // api skippen wenn in test mode TODO spaeter rausnehmen
     if (TEST_MODE) {
       setAnalysis(TEST_DATA);
@@ -46,45 +65,34 @@ export default function AnalysisCard() {
         const data = await res.json();
 
         const logs = data.logs || [];
-        console.log("Lernprotokolle:", logs);
-        // Summiere alle duration-Werte
-        // const total = logs.reduce((acc, obj) => acc + (Number(obj.duration) || 0), 0);
 
-        // Start ist Montag
-        // Start der aktuellen Woche
-        const now = new Date();
-        const dayOfWeek = now.getDay();
-        const diff = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // verschiebung damit Montag der erste Tag ist und nciht Sonntag
+        const firstDayOfWeek = getWeekStart(0);
+        const firstDayOfLastWeek = getWeekStart(1);
 
-        const firstDayOfWeek = new Date(now);
-        firstDayOfWeek.setDate(now.getDate() - diff);
-        firstDayOfWeek.setHours(0, 0, 0, 0);
-        // Start der letzten Woche
-        const firstDayOfLastWeek = new Date(firstDayOfWeek);
-        firstDayOfLastWeek.setDate(firstDayOfLastWeek.getDate() - 7);
-
-        // logs vno dieser Woche filtern
-        const thisWeekLogs = logs.filter((log) => {
-            const logDate = new Date(log.created_at);
-            return logDate >= firstDayOfWeek;
+        // logs von dieser Woche filtern
+        const thisWeekLogs = logs.filter((log: { created_at: string; start: string }) => {
+          const logDate = new Date(log.created_at || log.start);
+          return logDate >= firstDayOfWeek;
         });
-        // zeit in min zaehlen
-        const thisWeekTotal: number = thisWeekLogs.reduce((acc, obj) => acc + (Number(obj.duration) || 0), 0);
+        const thisWeekTotal: number = thisWeekLogs.reduce(
+          (acc: number, obj: { duration: number }) => acc + (Number(obj.duration) || 0),
+          0
+        );
 
         // logs von letzter Woche filtern
-        const lastWeekLogs = logs.filter((log) => {
-            const logDate = new Date(log.created_at);
-            return logDate >= firstDayOfLastWeek && logDate < firstDayOfWeek;
+        const lastWeekLogs = logs.filter((log: { created_at: string; start: string }) => {
+          const logDate = new Date(log.created_at || log.start);
+          return logDate >= firstDayOfLastWeek && logDate < firstDayOfWeek;
         });
-        // zeit in min zaehlen
-        const lastWeekTotal: number = lastWeekLogs.reduce((acc, obj) => acc + (Number(obj.duration) || 0), 0);
+        const lastWeekTotal: number = lastWeekLogs.reduce(
+          (acc: number, obj: { duration: number }) => acc + (Number(obj.duration) || 0),
+          0
+        );
 
-        // WICHTIG: Als Objekt setzen, weil dein Typ LearningAnalysis ein Objekt ist!
         setAnalysis({
           thisWeek: thisWeekTotal / 60,
           lastWeek: lastWeekTotal / 60,
         });
-
       } catch (error) {
         console.error(error);
         setAnalysis(null);
@@ -98,11 +106,10 @@ export default function AnalysisCard() {
 
   const formatMinutes = (min: number) => {
     const h = Math.floor(min / 60);
-    const m = min % 60;
+    const m = Math.round(min % 60);
     return `${h}h ${m}min`;
   };
 
-  // helper um den trend fuer lernzeit zu berechnen
   const getTrend = (thisWeek: number | null, lastWeek: number | null) => {
     if (thisWeek === null || lastWeek === null || lastWeek === 0) return null;
     const percentChange = ((thisWeek - lastWeek) / lastWeek) * 100;
@@ -144,14 +151,14 @@ export default function AnalysisCard() {
                   return (
                     <div className="flex items-center self-center rounded-full px-3 py-1.5" style={{ backgroundColor: '#dcfce7' }}>
                       <TrendingUp className="h-4 w-4 mr-2" style={{ color: '#16a34a' }} />
-                      <span className="text-sm font-semibold" style={{ color: '#16a34a' }}>+{" " + Math.abs(trend)}%{t.trendMessageMore}</span>
+                      <span className="text-sm font-semibold" style={{ color: '#16a34a' }}>+{Math.abs(trend)}%</span>
                     </div>
                   );
                 } else if (trend < 0) {
                   return (
                     <div className="flex items-center self-center rounded-full px-3 py-1.5" style={{ backgroundColor: '#fee2e2' }}>
                       <TrendingDown className="h-4 w-4 mr-2" style={{ color: '#dc2626' }} />
-                      <span className="text-sm font-semibold" style={{ color: '#dc2626' }}>-{" " + Math.abs(trend)}%{t.trendMessageLess}</span>
+                      <span className="text-sm font-semibold" style={{ color: '#dc2626' }}>-{Math.abs(trend)}%</span>
                     </div>
                   );
                 } else {
