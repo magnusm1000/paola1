@@ -1,5 +1,60 @@
 # Hinweise zu den Aufgaben
 
+## Blatt 9: Komplexität, Rekursion und dynamische Datenstrukturen
+
+### Aufgabe 1: Backus-Naur-Form
+
+Hinweis 1
+Bei der Backus-Naur-Form (BNF) kann überprüft werden, ob ein Satz valide ist, indem man schaut, ob die Struktur eingehalten wird und gültige Wörter verwendet werden. Prüfe für jeden Ausdruck, ob er sich vollständig aus der Grammatik ableiten lässt.
+
+Hinweis 2
+Achte genau auf die Grammatikregeln: Ein "Satz" muss mit "Der" oder "Die" beginnen, gefolgt vom passenden Substantiv und einem Verb, und mit einem Punkt enden. Prüfe jeden Bestandteil einzeln.
+
+Hinweis 3
+Zur Klammersprache: Überlege, wie sich korrekt geklammerte Ausdrücke rekursiv aufbauen lassen und was hier als Basisfall dient.
+
+Siehe Seite 42 von "EiP-09: Grundkonzepte der Programmierung V: Funktionaler Algorithmus und Rekursion" für weitere Details.
+
+### Aufgabe 2: Rekursion (Quadratwurzel)
+
+Hinweis 1
+Beim Heron-Verfahren gibt die Rekursionstiefe n an, wie oft die Formel angewendet wird (größeres n -> genauere Annäherung). Bei n=0 wird als Basisfall x₀ = (x+1)/2 zurückgegeben.
+
+Hinweis 2
+Die Abbruchbedingung der Rekursion ist n == 0. Im rekursiven Fall rufst du die Methode mit n-1 auf und verwendest das Ergebnis in der Formel.
+
+Hinweis 3
+Strukturiere deinen Code nach dem Schema: Wenn n == 0, gib den Startwert zurück. Sonst berechne den nächsten Näherungswert mithilfe des rekursiven Aufrufs.
+
+Siehe Seite 19 von "EiP-09: Grundkonzepte der Programmierung V: Funktionaler Algorithmus und Rekursion" für weitere Details.
+
+### Aufgabe 3: Collatz-Vermutung
+
+Hinweis 1
+Die Collatz-Folge wird durch zwei Regeln definiert: Ist die Zahl gerade, teile durch 2. Ist sie ungerade, multipliziere mit 3 und addiere 1. Teilbarkeit kann man mit dem Modulo-Operator überprüfen.
+
+Hinweis 2
+Für die iterative Lösung (while-Schleife): in jedem Durchlauf gibst du n aus und berechnest dann den neuen Wert von n nach den Collatz-Regeln, bis sie 1 erreicht.
+
+Hinweis 3
+Für die rekursive Lösung: Im rekursiven Fall gibst du n aus und rufst die Methode mit dem neuen Wert (n/2 oder 3*n+1) auf, bis der Basisfall erreicht wird (überlege wann der Algorithmus enden soll).
+
+Siehe Seite 8 von "EiP-09: Grundkonzepte der Programmierung V: Funktionaler Algorithmus und Rekursion" für weitere Details.
+
+### Aufgabe 4: Quiz
+
+Hinweis 1
+Überlege, was "rein funktional" bedeutet und ob dies auf Java zutrifft (Java erlaubt Seiteneffekte).
+
+Hinweis 2
+Rekursion und Iteration können dieselben Probleme lösen, aber auf unterschiedliche Weise. Überlege, ob es Probleme gibt, die nur mit einer der beiden Methoden lösbar sind.
+
+Hinweis 3
+Beachte bei den Endlosschleifen-Beispielen den Unterschied zwischen Rekursion und Iteration in Bezug auf Speicher.
+
+Siehe Seite 19 von "EiP-09: Grundkonzepte der Programmierung V: Funktionaler Algorithmus und Rekursion" für weitere Details.
+
+
 ## Blatt 10:
 
 ### Aufgabe 1: Packages
