@@ -40,7 +40,7 @@ const Sheet:NextPage<idProps> = () => {
 
     const fetchExercises = async () => {
       try {
-        const response = await fetch(rootURL+`/api/exercise/bySheet?sheet_id=${sheet_id}`)
+        const response = await fetch(rootURL+`/paola/api/exercise/bySheet?sheet_id=${sheet_id}`)
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`)
         }

@@ -24,11 +24,16 @@ async function getUserBySSO(ssoLogin: string): Promise<User | null>{
 
 async function createUser(ssoLogin: string): Promise<User | null>{
     let conn
+    const defaultPreferences = JSON.stringify({
+        gamification: true,
+        gate: true,
+        data_sharing: true
+    })
     try{
         conn = await pool.getConnection()
         const db_response = await conn.query(
-            "INSERT INTO user (sso_id) VALUES (?) ",
-            [ssoLogin]
+            "INSERT INTO user (sso_id, preferences) VALUES (?, ?) ",
+            [ssoLogin, defaultPreferences]
         )
 
         if (db_response.affectedRows === 1){

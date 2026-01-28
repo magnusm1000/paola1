@@ -1,102 +1,247 @@
 import { useState, useEffect, FormEvent } from 'react';
 import Head from "next/head";
+import { useRouter } from 'next/router';
 import axios from 'axios'
-import { Course } from '../../../types/db';
-
-
+import { Course, Exercise_Sheet } from '../../../types/db';
 
 export default function CreateSheet() {
+  const router = useRouter()
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
-  const [courses, setCourses]  = useState<Course[]>([])
-  const [selectedCourse, setSelectedCourse] = useState(0)
-  const [message, setMessage] = useState('')
-  const [sheetTitle, setSheetTitle] = useState('Some Title')
+  const [courses, setCourses] = useState<Course[]>([])
+  const [selectedCourse, setSelectedCourse] = useState<number>(0)
+  const [initialized, setInitialized] = useState<boolean>(false)
+  const [message, setMessage] = useState<string>('')
+  const [sheetTitle, setSheetTitle] = useState<string>('')
+  const [sheets, setSheets] = useState<Exercise_Sheet[]>([])
+  const [editingSheet, setEditingSheet] = useState<Exercise_Sheet | null>(null)
+
+  const fetchCourses = async () => {
+    try {
+      const response = await fetch(rootURL + `/paola/api/course/byOwner`)
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+      const data = await response.json()
+      setCourses(data.courses || [])
+    } catch (err) {
+      console.error('Error loading courses: ', err)
+    }
+  }
+
+  const fetchSheets = async (courseId: number) => {
+    if (courseId === 0) {
+      setSheets([])
+      return
+    }
+    try {
+      const response = await fetch(rootURL + `/paola/api/sheet/byCourse?course_id=${courseId}`)
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+      const data = await response.json()
+      setSheets(data.sheets || [])
+    } catch (err) {
+      console.error('Error loading sheets: ', err)
+    }
+  }
+
+  useEffect(() => {
+    fetchCourses()
+  }, [])
+
+  // Handle course_id from URL query parameter
+  useEffect(() => {
+    if (router.isReady && courses.length > 0 && !initialized) {
+      const { course_id } = router.query
+      if (course_id && typeof course_id === 'string') {
+        const courseIdNum = parseInt(course_id, 10)
+        if (courses.some(c => c.id === courseIdNum)) {
+          setSelectedCourse(courseIdNum)
+        }
+      }
+      setInitialized(true)
+    }
+  }, [router.isReady, router.query, courses, initialized])
+
+  useEffect(() => {
+    fetchSheets(selectedCourse)
+  }, [selectedCourse])
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault()
+    event.preventDefault()
 
+    if (editingSheet) {
+      // Update existing sheet
       const data = {
-        course_id: selectedCourse,
-        sheet_title: sheetTitle
+        sheet_id: editingSheet.id,
+        title: sheetTitle
       }
-      try{
-        const response = await axios.post(rootURL+'/paola/api/sheet/create', data)
-        setMessage(`Sheet created successfully with ID: ${response.data.sheet_id}`)
-      } catch (error){
-        if (error instanceof Error){
+      try {
+        const response = await axios.put(rootURL + '/paola/api/sheet/updateSheet', data)
+        setMessage(`Sheet updated successfully: ${response.data.message}`)
+        setEditingSheet(null)
+        setSheetTitle('')
+        fetchSheets(selectedCourse)
+      } catch (error) {
+        if (error instanceof Error) {
           setMessage(`Error ${error.name}: ${error.message}`)
-        }else{
+        } else {
           console.error('Unexpected error', error)
           setMessage(`Unexpected Error: ${error}`)
         }
       }
-  }
-
-// ToDo dynamisch!! Annahme: Die user_id ist verfügbar. Hier wird sie hartcodiert.
-   const user = 0
-
-  useEffect(() => {
-    const fetchCourses = async () => {
+    } else {
+      // Create new sheet
+      const data = {
+        course_id: selectedCourse,
+        sheet_title: sheetTitle
+      }
       try {
-        const response = await fetch(rootURL+`/api/course/byOwner`)
-        if (!response.ok){
-          throw new Error(`HTTP error! status: ${response.status}`)
+        const response = await axios.post(rootURL + '/paola/api/sheet/create', data)
+        setMessage(`Sheet created successfully with ID: ${response.data.sheet_id}`)
+        setSheetTitle('')
+        fetchSheets(selectedCourse)
+      } catch (error) {
+        if (error instanceof Error) {
+          setMessage(`Error ${error.name}: ${error.message}`)
+        } else {
+          console.error('Unexpected error', error)
+          setMessage(`Unexpected Error: ${error}`)
         }
-        const data = await response.json()
-        setCourses(data.courses)
-      } catch (err){
-        console.error('Error loading courses: ', err)
       }
     }
+  }
 
-    fetchCourses();
-  }, [user])
+  const handleEdit = (sheet: Exercise_Sheet) => {
+    setEditingSheet(sheet)
+    setSheetTitle(sheet.title)
+    setMessage('')
+  }
 
+  const handleCancelEdit = () => {
+    setEditingSheet(null)
+    setSheetTitle('')
+    setMessage('')
+  }
 
-  return(
+  const handleDelete = async (sheet: Exercise_Sheet) => {
+    if (!confirm(`Are you sure you want to delete "${sheet.title}"?`)) return
+
+    try {
+      const response = await axios.post(rootURL + '/paola/api/sheet/deleteSheet', {
+        sheet_id: sheet.id
+      })
+      setMessage(response.data.message)
+      fetchSheets(selectedCourse)
+    } catch (error) {
+      if (error instanceof Error) {
+        setMessage(`Error ${error.name}: ${error.message}`)
+      } else {
+        console.error('Unexpected error', error)
+        setMessage(`Unexpected Error: ${error}`)
+      }
+    }
+  }
+
+  const getCourseName = (courseId: number) => {
+    const course = courses.find(c => c.id === courseId)
+    return course ? course.title : ''
+  }
+
+  return (
     <div className="container">
-        <Head>
-            <title>seas</title>
-            <link rel="icon" href={rootURL +"/paola/favicon.ico"} />
-        </Head>
-        
-        <div className="grid gap-3 grid-cols-2">
-          <div className="col-span-2 text-3xl font-bold text-center">
-            Add Exercise Sheet...
+      <Head>
+        <title>seas</title>
+        <link rel="icon" href={rootURL + "/paola/favicon.ico"} />
+      </Head>
+
+      <div className="w-full max-w-2xl">
+        <h1 className="text-3xl font-bold text-center mb-6">
+          {editingSheet ? 'Edit Exercise Sheet' : 'Create Exercise Sheet'}
+        </h1>
+
+        <form className="mb-8" onSubmit={(e) => handleSubmit(e)}>
+          <div className="flex items-center gap-4 mb-4">
+            <label className="w-32 text-right font-medium shrink-0">Course</label>
+            <select
+              className="flex-1 border border-gray-300 rounded px-3 py-2"
+              value={selectedCourse}
+              onChange={(e) => {
+                setSelectedCourse(Number(e.target.value))
+                setEditingSheet(null)
+                setSheetTitle('')
+              }}
+              disabled={editingSheet !== null}
+              required
+            >
+              <option value={0}>-- Select a course --</option>
+              {courses.map(c => (
+                <option key={c.id} value={c.id}>{c.title}</option>
+              ))}
+            </select>
           </div>
-          {(selectedCourse > 0) ? (<form className="col-span-2" onSubmit={(e) => {handleSubmit(e)}}>
-            <label>Sheet Title</label>
-            <input 
-              type="text" 
-              value={sheetTitle} 
-              onChange={(e)=>{setSheetTitle(e.target.value)}}
+          <div className="flex items-center gap-4 mb-4">
+            <label className="w-32 text-right font-medium shrink-0">Sheet Title</label>
+            <input
+              className="flex-1 border border-gray-300 rounded px-3 py-2"
+              type="text"
+              value={sheetTitle}
+              onChange={(e) => setSheetTitle(e.target.value)}
+              placeholder="Enter sheet title"
+              disabled={selectedCourse === 0}
               required
             />
-            <button type="submit" className="btn">Create Sheet</button>
-            <a className="btn secondary" onClick={() => window.history.back()}>Back</a> 
-          </form>)
-          : (<div className="col-span-2">
-            <h2>Choose a course</h2>
-            
-              {courses.length > 0 ? (
-              <table><tbody>
-                {courses.map(c => (
-                  <tr key={c.id} className="py-4 border-b-2 border-gray-200">
-                    <td>{c.id}</td>
-                    <td className="px-2">{c.title}</td>
-                    <td><button className="btn" onClick={()=>{setSelectedCourse(c.id)}}>choose</button></td>
-                    <td><button className="btn" onClick={()=>{setSelectedCourse(c.id)}}>update</button></td>
-                    <a className="btn secondary" onClick={() => window.history.back()}>Back</a> 
-                  </tr>
-                ))}
-              </tbody></table>): (
-                <p className="text-center">No courses yet.</p>
+          </div>
+          <div className="flex justify-end gap-3">
+            {editingSheet && (
+              <button type="button" className="btn secondary" onClick={handleCancelEdit}>Cancel</button>
+            )}
+            <button type="submit" className="btn" disabled={selectedCourse === 0}>
+              {editingSheet ? 'Update Sheet' : 'Create Sheet'}
+            </button>
+            {!editingSheet && (
+              <a className="btn secondary" onClick={() => window.history.back()}>Back</a>
+            )}
+          </div>
+        </form>
+
+        {message && <p className="msg mb-6 text-center">{message}</p>}
+
+        {selectedCourse > 0 && (
+          <>
+            <hr className="border-gray-300 mb-6" />
+
+            <h2 className="text-xl font-bold mb-4">Sheets in "{getCourseName(selectedCourse)}"</h2>
+            <div className="max-h-80 overflow-y-auto border border-gray-200 rounded">
+              {sheets.length > 0 ? (
+                <table className="w-full">
+                  <thead className="bg-gray-100 sticky top-0">
+                    <tr>
+                      <th className="text-left px-4 py-2">ID</th>
+                      <th className="text-left px-4 py-2">Title</th>
+                      <th className="px-4 py-2"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sheets.map(s => (
+                      <tr key={s.id} className="border-b border-gray-200 hover:bg-gray-50">
+                        <td className="px-4 py-3 text-sm">{s.id}</td>
+                        <td className="px-4 py-3 font-medium">{s.title}</td>
+                        <td className="px-4 py-3 flex gap-2 justify-end">
+                          <button className="btn" onClick={() => handleEdit(s)}>Edit</button>
+                          <button className="btn secondary" onClick={() => handleDelete(s)}>Delete</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="text-center py-6">No sheets yet for this course.</p>
               )}
-            
-            <a className="btn secondary" onClick={() => window.history.back()}>Back</a> 
-          </div>)}
-          {message && <p className="msg">{message}</p>}
-        </div>
+            </div>
+          </>
+        )}
+      </div>
     </div>
-  ) 
+  )
 }
