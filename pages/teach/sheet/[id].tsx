@@ -65,7 +65,7 @@ const Sheet:NextPage<idProps> = () => {
         <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL +"/paola/favicon.ico"} />
       </Head>
 
-      <div className="grid gap-3 grid-cols-2">
+      <div className="max-w-4xl m-auto p-4 grid gap-3 grid-cols-2">
         <div className="col-span-2 text-3xl font-bold text-center">
           {sheet ? sheet.title : "Sheet does not exist"}
         </div>
@@ -87,7 +87,7 @@ const Sheet:NextPage<idProps> = () => {
           }
         </table> : <p className="col-span-2">No exercises yet.</p>}
         <a className="btn" href={rootURL + exercise_create_slug}>Add Exercise</a>
-        <a className="btn secondary" href={rootURL + "/teach"}>Back</a>
+        <a className="btn secondary" href={rootURL + "/paola/teach"}>Back</a>
       </div>
     </div>
   )

@@ -47,13 +47,13 @@ export default function Home() {
   }, [selectedCourse])
 
   return(
-    <div className="container">
+    <div className="container mx-auto p-4">
         <Head>
-            <title>seas</title>
+            <title>Paola - Instructor Mode</title>
             <link rel="icon" href={rootURL +"/paola/favicon.ico"} />
         </Head>
         
-        <div className="grid gap-3 grid-cols-2">
+        <div className="max-w-4xl m-auto">
           <div className="col-span-2 text-3xl font-bold text-center">
             Assess your Teaching!
           </div>
@@ -74,14 +74,14 @@ export default function Home() {
             {sheets.length > 0 ?
               <ul>
                 {sheets.map (s => (
-                  <li key={s.id} className="text-md p-2 border-b-2 border-gray-200"><a href={`${rootURL}/teach/sheet/${s.id}`}>{s.title}</a></li>
+                  <li key={s.id} className="text-md p-2 border-b-2 border-gray-200"><a href={`${rootURL}/paola/teach/sheet/${s.id}`}>{s.title}</a></li>
                 ))}
               </ul> : <p>No sheets yet.</p>
             }
           </div>
           
-          <a className="btn" href={rootURL +'/teach/create_course'}>Create Course</a>
-          <a className="btn" href={rootURL +"/teach/create_sheet"}>Add Sheet</a>
+          <a className="btn" href={rootURL +'/paola/teach/create_course'}>Create Course</a>
+          <a className="btn" href={rootURL +"/paola/teach/create_sheet"}>Add Sheet</a>
           <a className="btn secondary" href={rootURL ? rootURL : "."}>Back</a>
         </div>
     </div>

@@ -37,6 +37,9 @@ npx tailwindcss init -p
 Datenbank einrichten
 Das geht z.B. über HeidiSQL und dann bestehende database mit Datensatz (oder nur structure) importieren ggf. Neue Datenstruktur erstellen und neu verbinden
 
+Joyride installieren:
+npm i react-joyride
+
 ## Installation
 
 You can start the frontend for development with `npm run dev` (after `npm install`) but it should be deployed using the provided dockerfile.

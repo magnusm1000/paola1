@@ -100,7 +100,7 @@ const CreateSheet:NextPage<idProps> = () => {
                     <button type="submit" className="btn">Create Exercise</button>
                 </form>
                 {((title+description+solution).length == 0)&&sheet_id ?
-                    <a href={rootURL+'/teach/sheet/'+sheet_id} className="btn secondary">Back to Sheet {sheet_id}</a> :
+                    <a href={rootURL+'/paola/teach/sheet/'+sheet_id} className="btn secondary">Back to Sheet {sheet_id}</a> :
                     <button className="btn secondary disabled" disabled>Back to sheet ...</button>
                 }
 
