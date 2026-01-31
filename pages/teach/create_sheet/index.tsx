@@ -3,8 +3,10 @@ import Head from "next/head";
 import { useRouter } from 'next/router';
 import axios from 'axios'
 import { Course, Exercise_Sheet } from '../../../types/db';
+import { useTranslation } from '../../../hooks/useTranslation';
 
 export default function CreateSheet() {
+  const { t } = useTranslation()
   const router = useRouter()
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
   const [courses, setCourses] = useState<Course[]>([])
@@ -125,7 +127,7 @@ export default function CreateSheet() {
   }
 
   const handleDelete = async (sheet: Exercise_Sheet) => {
-    if (!confirm(`Are you sure you want to delete "${sheet.title}"?`)) return
+    if (!confirm(`${t.confirmDeleteSheet} "${sheet.title}"`)) return
 
     try {
       const response = await axios.post(rootURL + '/paola/api/sheet/deleteSheet', {
@@ -157,12 +159,12 @@ export default function CreateSheet() {
 
       <div className="w-full max-w-2xl">
         <h1 className="text-3xl font-bold text-center mb-6">
-          {editingSheet ? 'Edit Exercise Sheet' : 'Create Exercise Sheet'}
+          {editingSheet ? t.editSheetTitle : t.createSheetTitle}
         </h1>
 
         <form className="mb-8" onSubmit={(e) => handleSubmit(e)}>
           <div className="flex items-center gap-4 mb-4">
-            <label className="w-32 text-right font-medium shrink-0">Course</label>
+            <label className="w-32 text-right font-medium shrink-0">{t.course}</label>
             <select
               className="flex-1 border border-gray-300 rounded px-3 py-2"
               value={selectedCourse}
@@ -174,33 +176,33 @@ export default function CreateSheet() {
               disabled={editingSheet !== null}
               required
             >
-              <option value={0}>-- Select a course --</option>
+              <option value={0}>{t.selectCourse}</option>
               {courses.map(c => (
                 <option key={c.id} value={c.id}>{c.title}</option>
               ))}
             </select>
           </div>
           <div className="flex items-center gap-4 mb-4">
-            <label className="w-32 text-right font-medium shrink-0">Sheet Title</label>
+            <label className="w-32 text-right font-medium shrink-0">{t.sheetTitle}</label>
             <input
               className="flex-1 border border-gray-300 rounded px-3 py-2"
               type="text"
               value={sheetTitle}
               onChange={(e) => setSheetTitle(e.target.value)}
-              placeholder="Enter sheet title"
+              placeholder={t.enterSheetTitle}
               disabled={selectedCourse === 0}
               required
             />
           </div>
           <div className="flex justify-end gap-3">
             {editingSheet && (
-              <button type="button" className="btn secondary" onClick={handleCancelEdit}>Cancel</button>
+              <button type="button" className="btn secondary" onClick={handleCancelEdit}>{t.cancel}</button>
             )}
             <button type="submit" className="btn" disabled={selectedCourse === 0}>
-              {editingSheet ? 'Update Sheet' : 'Create Sheet'}
+              {editingSheet ? t.updateSheet : t.createSheet}
             </button>
             {!editingSheet && (
-              <a className="btn secondary" onClick={() => window.history.back()}>Back</a>
+              <a className="btn secondary" onClick={() => window.history.back()}>{t.back}</a>
             )}
           </div>
         </form>
@@ -211,14 +213,14 @@ export default function CreateSheet() {
           <>
             <hr className="border-gray-300 mb-6" />
 
-            <h2 className="text-xl font-bold mb-4">Sheets in "{getCourseName(selectedCourse)}"</h2>
+            <h2 className="text-xl font-bold mb-4">{t.sheetsIn} "{getCourseName(selectedCourse)}"</h2>
             <div className="max-h-80 overflow-y-auto border border-gray-200 rounded">
               {sheets.length > 0 ? (
                 <table className="w-full">
                   <thead className="bg-gray-100 sticky top-0">
                     <tr>
-                      <th className="text-left px-4 py-2">ID</th>
-                      <th className="text-left px-4 py-2">Title</th>
+                      <th className="text-left px-4 py-2">{t.id}</th>
+                      <th className="text-left px-4 py-2">{t.title}</th>
                       <th className="px-4 py-2"></th>
                     </tr>
                   </thead>
@@ -228,15 +230,15 @@ export default function CreateSheet() {
                         <td className="px-4 py-3 text-sm">{s.id}</td>
                         <td className="px-4 py-3 font-medium">{s.title}</td>
                         <td className="px-4 py-3 flex gap-2 justify-end">
-                          <button className="btn" onClick={() => handleEdit(s)}>Edit</button>
-                          <button className="btn secondary" onClick={() => handleDelete(s)}>Delete</button>
+                          <button className="btn" onClick={() => handleEdit(s)}>{t.edit}</button>
+                          <button className="btn secondary" onClick={() => handleDelete(s)}>{t.delete}</button>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               ) : (
-                <p className="text-center py-6">No sheets yet for this course.</p>
+                <p className="text-center py-6">{t.noSheetsYet}</p>
               )}
             </div>
           </>

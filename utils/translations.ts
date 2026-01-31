@@ -28,7 +28,7 @@ export const translations = {
     labelanalysis: "Analysen",
     labelhelp: "Hilfe",
     // Joyride Tour - pages/index.tsx
-    tourStepNotifications: "Hier siehst du wichtige Benachrichtigungen.",
+    tourStepNotifications: "Hier siehst du die verschiedenene Seiten von Paola.",
     tourStepAnalysis: "Deine Lernfortschritts-Analyse findest du hier.",
     tourStepTasks: "Hier sind deine aktuellen Aufgaben aufgelistet.",
     tourBack: "Zurück",
@@ -84,7 +84,8 @@ startTracking: "Lernzeit erfassen",
     labelhomeTutor: "Home",
     labeltasksTutor: "Vorschläge zur Überarbeitung",
     labelresultsTutor: "Ergebnisse",
-    // Tutor Dashboard -    pages/index.tsx
+
+// Tutor Dashboard -    pages/index.tsx
     lastSurveyResults: "Letzte Umfrage-Ergebnisse",
     viewLastResults: "Statistiken und Diagramme einsehen",
     revision: "Überarbeitung",
@@ -97,6 +98,48 @@ startTracking: "Lernzeit erfassen",
     createdAt: "Erstellt am",
     tutorTitle: "Tutor-Management Übersicht",
     tutorTitleDesc: "Verwalten Sie Ihre aktiven Umfragen und werten Sie die Ergebnisse Ihrer Studierenden aus.",
+
+// Teach Uebersicht - /teach
+    teachTitle: "Lehre verwalten",
+    courses: "Kurse",
+    noCoursesYetShort: "Noch keine Kurse.",
+    noSheetsYetShort: "Noch keine Blätter.",
+    addCourse: "Kurs hinzufügen",
+    addSheet: "Blatt hinzufügen",
+
+// Courses Uebersicht - /teach/create_course
+    createCourseTitle: "Kurs erstellen",
+    editCourseTitle: "Kurs bearbeiten",
+    courseTitle: "Kurstitel",
+    courseDescription: "Beschreibung",
+    cancel: "Abbrechen",
+    updateCourse: "Kurs aktualisieren",
+    createCourse: "Kurs erstellen",
+    back: "Zurück",
+    yourCourses: "Ihre Kurse",
+    title: "Titel",
+    sheets: "Blätter",
+    edit: "Bearbeiten",
+    delete: "Löschen",
+    noCoursesYet: "Noch keine Kurse vorhanden.",
+    confirmDeleteCourse: "Sind Sie sicher, dass Sie diesen Kurs löschen möchten?",
+
+// Sheets Uebersicht - /teach/create_sheet
+    createSheetTitle: "Übungsblatt erstellen",
+    editSheetTitle: "Übungsblatt bearbeiten",
+    course: "Kurs",
+    selectCourse: "-- Kurs auswählen --",
+    sheetTitle: "Blatt-Titel",
+    enterSheetTitle: "Blatt-Titel eingeben",
+    updateSheet: "Blatt aktualisieren",
+    createSheet: "Blatt erstellen",
+    sheetsIn: "Blätter in",
+    id: "ID",
+    noSheetsYet: "Noch keine Blätter für diesen Kurs vorhanden.",
+    confirmDeleteSheet: "Sicher, dass Sie das Blatt löschen möchten?",
+
+
+
   },
   EN: {
     labelhome: "Home",
@@ -105,9 +148,9 @@ startTracking: "Lernzeit erfassen",
     labelanalysis: "Analytics",
     labelhelp: "Help",
     // Joyride Tour
-    tourStepNotifications: "Here you can see important notifications.",
+    tourStepNotifications: "Here you can see the pages available on Paola.",
     tourStepAnalysis: "Your learning progress analysis can be found here.",
-    tourStepTasks: "Here are your current tasks listed.",
+    tourStepTasks: "Here your current tasks are listed.",
     tourBack: "Back",
     tourClose: "Close",
     tourLast: "Finish",
@@ -182,6 +225,44 @@ noAnalysisData: "No learning time recorded yet",
 showDetails: "Show details",
 startTracking: "Start tracking learning time",
 
+// Teach Overview - /teach
+    teachTitle: "Manage Teaching",
+    courses: "Courses",
+    noCoursesYetShort: "No courses yet.",
+    noSheetsYetShort: "No sheets yet.",
+    addCourse: "Add Course",
+    addSheet: "Add Sheet",
+
+// Courses Overview - /teach/create_course
+    createCourseTitle: "Create a Course",
+    editCourseTitle: "Edit Course",
+    courseTitle: "Course Title",
+    courseDescription: "Description",
+    cancel: "Cancel",
+    updateCourse: "Update Course",
+    createCourse: "Create Course",
+    back: "Back",
+    yourCourses: "Your Courses",
+    title: "Title",
+    sheets: "Sheets",
+    edit: "Edit",
+    delete: "Delete",
+    noCoursesYet: "No courses yet.",
+    confirmDeleteCourse: "Are you sure you want to delete this course?",
+
+// Sheets Overview - /teach/create_sheet
+    createSheetTitle: "Create Exercise Sheet",
+    editSheetTitle: "Edit Exercise Sheet",
+    course: "Course",
+    selectCourse: "-- Select a course --",
+    sheetTitle: "Sheet Title",
+    enterSheetTitle: "Enter sheet title",
+    updateSheet: "Update Sheet",
+    createSheet: "Create Sheet",
+    sheetsIn: "Sheets in",
+    id: "ID",
+    noSheetsYet: "No sheets yet for this course.",
+    confirmDeleteSheet: "Are you sure you want to delete this sheet?",
 }
 };
 /*export const translations = {

@@ -1,8 +1,11 @@
 import Head from "next/head";
+import Link from "next/link";
 import { Course, Exercise_Sheet } from "../../types/db";
 import { useEffect, useState } from "react";
+import { useTranslation } from "../../hooks/useTranslation";
 
 export default function Home() {
+  const { t } = useTranslation()
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
 
   const [courses, setCourses] = useState<Course[]>([])
@@ -52,40 +55,73 @@ export default function Home() {
             <title>seas</title>
             <link rel="icon" href={rootURL +"/paola/favicon.ico"} />
         </Head>
-        
-        <div className="grid gap-3 grid-cols-2">
-          <div className="col-span-2 text-3xl font-bold text-center">
-            Assess your Teaching!
+
+        <div className="w-full max-w-2xl">
+          <h1 className="text-3xl font-bold text-center mb-6">
+            {t.teachTitle}
+          </h1>
+
+          <div className="grid gap-6 md:grid-cols-2 mb-6">
+            {/* Courses Section */}
+            <div className="border border-gray-200 rounded p-4">
+              <div className="flex justify-between items-center mb-3">
+                <h3 className="text-xl font-semibold">{t.courses}</h3>
+                <Link href={`${rootURL}/paola/teach/create_course`} className="btn text-sm">
+                  {t.addCourse}
+                </Link>
+              </div>
+              {courses.length > 0 ? (
+                <ul className="max-h-48 overflow-y-auto">
+                  {courses.map(c => {
+                    const isSelected = selectedCourse === c.id
+                    return (
+                      <li
+                        key={c.id}
+                        onClick={() => setSelectedCourse(c.id)}
+                        className={`text-md p-2 cursor-pointer hover:bg-gray-100 border-b border-gray-200 ${isSelected ? 'bg-gray-200 font-medium' : ''}`}
+                      >
+                        {c.title}
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : (
+                <p className="text-gray-500 text-sm">{t.noCoursesYetShort}</p>
+              )}
+            </div>
+
+            {/* Sheets Section */}
+            <div className="border border-gray-200 rounded p-4">
+              <div className="flex justify-between items-center mb-3">
+                <h3 className="text-xl font-semibold">{t.sheets}</h3>
+                <Link href={`${rootURL}/paola/teach/create_sheet`} className="btn text-sm">
+                  {t.addSheet}
+                </Link>
+              </div>
+              {sheets.length > 0 ? (
+                <ul className="max-h-48 overflow-y-auto">
+                  {sheets.map(s => (
+                    <li key={s.id} className="text-md p-2 border-b border-gray-200 hover:bg-gray-100">
+                      <Link href={`${rootURL}/paola/teach/sheet/${s.id}`} className="text-blue-600 hover:underline">
+                        {s.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-gray-500 text-sm">{t.noSheetsYetShort}</p>
+              )}
+            </div>
           </div>
-          <div>
-            <h3 className="text-xl">Courses</h3>
-            {courses.length > 0 ? <ul>
-              {
-                courses.map( c => {
-                  let courseClassName = "text-md p-2 hover:bg-gray-200 border-b-2 border-gray-200"
-                  if(selectedCourse === c.id) courseClassName = courseClassName + " bg-gray-300"
-                  return <li onClick={()=>setSelectedCourse(c.id)} className={courseClassName}>{c.title}</li>
-                })
-              }
-            </ul>: <p>No courses yet.</p>}
+
+          <div className="flex justify-center">
+            <Link href={rootURL ? `${rootURL}/paola` : "."} className="btn secondary">
+              {t.back}
+            </Link>
           </div>
-          <div>
-            <h3 className="text-xl">Sheets</h3>
-            {sheets.length > 0 ?
-              <ul>
-                {sheets.map (s => (
-                  <li key={s.id} className="text-md p-2 border-b-2 border-gray-200"><a href={`${rootURL}/teach/sheet/${s.id}`}>{s.title}</a></li>
-                ))}
-              </ul> : <p>No sheets yet.</p>
-            }
-          </div>
-          
-          <a className="btn" href={rootURL +'/teach/create_course'}>Create Course</a>
-          <a className="btn" href={rootURL +"/teach/create_sheet"}>Add Sheet</a>
-          <a className="btn secondary" href={rootURL ? rootURL : "."}>Back</a>
         </div>
     </div>
-  ) 
+  )
 }
 
 /*Anfang Update Funktion AE
