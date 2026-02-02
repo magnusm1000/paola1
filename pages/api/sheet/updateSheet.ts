@@ -6,7 +6,7 @@ export default async function PUT(req: NextApiRequest, res: NextApiResponse) {
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-    const { sheet_id, title } = req.body;
+    const { sheet_id, title, valid_from, valid_until } = req.body;
 
     if (!sheet_id || !title) {
         return res.status(400).json({ error: "sheet_id and title are required" });
@@ -25,8 +25,8 @@ export default async function PUT(req: NextApiRequest, res: NextApiResponse) {
         conn = await pool.getConnection();
 
         const db_response = await conn.query(
-            "UPDATE exercise_sheet SET title = ? WHERE id = ?",
-            [title, sheet_id]
+            "UPDATE exercise_sheet SET title = ?, valid_from = ?, valid_until = ? WHERE id = ?",
+            [title, valid_from || null, valid_until || null, sheet_id]
         );
 
         if (db_response.affectedRows === 1) {

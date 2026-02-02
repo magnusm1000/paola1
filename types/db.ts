@@ -17,7 +17,9 @@ interface Course{
 interface Exercise_Sheet{
     id: number,
     title: string,
-    course_id: number
+    course_id: number,
+    valid_from: string | null,
+    valid_until: string | null
 }
 
 interface Exercise{

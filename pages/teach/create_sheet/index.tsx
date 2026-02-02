@@ -14,6 +14,8 @@ export default function CreateSheet() {
   const [initialized, setInitialized] = useState<boolean>(false)
   const [message, setMessage] = useState<string>('')
   const [sheetTitle, setSheetTitle] = useState<string>('')
+  const [validFrom, setValidFrom] = useState<string>('')
+  const [validUntil, setValidUntil] = useState<string>('')
   const [sheets, setSheets] = useState<Exercise_Sheet[]>([])
   const [editingSheet, setEditingSheet] = useState<Exercise_Sheet | null>(null)
 
@@ -76,13 +78,17 @@ export default function CreateSheet() {
       // Update existing sheet
       const data = {
         sheet_id: editingSheet.id,
-        title: sheetTitle
+        title: sheetTitle,
+        valid_from: validFrom || null,
+        valid_until: validUntil || null
       }
       try {
         const response = await axios.put(rootURL + '/paola/api/sheet/updateSheet', data)
         setMessage(`Sheet updated successfully: ${response.data.message}`)
         setEditingSheet(null)
         setSheetTitle('')
+        setValidFrom('')
+        setValidUntil('')
         fetchSheets(selectedCourse)
       } catch (error) {
         if (error instanceof Error) {
@@ -96,12 +102,16 @@ export default function CreateSheet() {
       // Create new sheet
       const data = {
         course_id: selectedCourse,
-        sheet_title: sheetTitle
+        sheet_title: sheetTitle,
+        valid_from: validFrom || null,
+        valid_until: validUntil || null
       }
       try {
         const response = await axios.post(rootURL + '/paola/api/sheet/create', data)
         setMessage(`Sheet created successfully with ID: ${response.data.sheet_id}`)
         setSheetTitle('')
+        setValidFrom('')
+        setValidUntil('')
         fetchSheets(selectedCourse)
       } catch (error) {
         if (error instanceof Error) {
@@ -117,12 +127,16 @@ export default function CreateSheet() {
   const handleEdit = (sheet: Exercise_Sheet) => {
     setEditingSheet(sheet)
     setSheetTitle(sheet.title)
+    setValidFrom(sheet.valid_from || '')
+    setValidUntil(sheet.valid_until || '')
     setMessage('')
   }
 
   const handleCancelEdit = () => {
     setEditingSheet(null)
     setSheetTitle('')
+    setValidFrom('')
+    setValidUntil('')
     setMessage('')
   }
 
@@ -172,6 +186,8 @@ export default function CreateSheet() {
                 setSelectedCourse(Number(e.target.value))
                 setEditingSheet(null)
                 setSheetTitle('')
+                setValidFrom('')
+                setValidUntil('')
               }}
               disabled={editingSheet !== null}
               required
@@ -192,6 +208,28 @@ export default function CreateSheet() {
               placeholder={t.enterSheetTitle}
               disabled={selectedCourse === 0}
               required
+            />
+          </div>
+          <div className="flex items-center gap-4 mb-4">
+            <label className="w-32 text-right font-medium shrink-0">{t.validFrom}</label>
+            <input
+              className="flex-1 border border-gray-300 rounded px-3 py-2"
+              type="text"
+              value={validFrom}
+              onChange={(e) => setValidFrom(e.target.value)}
+              placeholder="-"
+              disabled={selectedCourse === 0}
+            />
+          </div>
+          <div className="flex items-center gap-4 mb-4">
+            <label className="w-32 text-right font-medium shrink-0">{t.validUntil}</label>
+            <input
+              className="flex-1 border border-gray-300 rounded px-3 py-2"
+              type="text"
+              value={validUntil}
+              onChange={(e) => setValidUntil(e.target.value)}
+              placeholder="-"
+              disabled={selectedCourse === 0}
             />
           </div>
           <div className="flex justify-end gap-3">
