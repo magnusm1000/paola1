@@ -25,6 +25,7 @@ services:
       DB_USER: paola
       DB_PASS: XCtXfqglFfLMFCh.5o#Fa'
       DB_NAME: paola
+
       
     depends_on:
       - db
@@ -33,9 +34,10 @@ services:
     environment:
       MARIADB_ROOT_PASSWORD: root
       MARIADB_DATABASE: testdb
-      MARIADB_USER: root
+      MARIADB_USER: jonas
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
     volumes:
-      - ./Datenbankstruktur.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
       - '3306:3306'
 
