@@ -18,6 +18,7 @@ export default function CreateSheet() {
   const [validUntil, setValidUntil] = useState<string>('')
   const [sheets, setSheets] = useState<Exercise_Sheet[]>([])
   const [editingSheet, setEditingSheet] = useState<Exercise_Sheet | null>(null)
+  const [pdfFile, setPdfFile] = useState<File | null>(null)
 
   const fetchCourses = async () => {
     try {
@@ -71,8 +72,26 @@ export default function CreateSheet() {
     fetchSheets(selectedCourse)
   }, [selectedCourse])
 
+  const readFileAsBase64 = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => {
+        const result = reader.result as string
+        resolve(result.split(',')[1]) // strip the data:...;base64, prefix
+      }
+      reader.onerror = reject
+      reader.readAsDataURL(file)
+    })
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+
+    let pdf_base64: string | undefined
+    let pdf_filename: string | undefined
+    if (pdfFile) {
+      pdf_base64 = await readFileAsBase64(pdfFile)
+      pdf_filename = pdfFile.name
+    }
 
     if (editingSheet) {
       // Update existing sheet
@@ -80,7 +99,8 @@ export default function CreateSheet() {
         sheet_id: editingSheet.id,
         title: sheetTitle,
         valid_from: validFrom || null,
-        valid_until: validUntil || null
+        valid_until: validUntil || null,
+        ...(pdf_base64 && { pdf_base64, pdf_filename })
       }
       try {
         const response = await axios.put(rootURL + '/paola/api/sheet/updateSheet', data)
@@ -89,6 +109,7 @@ export default function CreateSheet() {
         setSheetTitle('')
         setValidFrom('')
         setValidUntil('')
+        setPdfFile(null)
         fetchSheets(selectedCourse)
       } catch (error) {
         if (error instanceof Error) {
@@ -104,7 +125,8 @@ export default function CreateSheet() {
         course_id: selectedCourse,
         sheet_title: sheetTitle,
         valid_from: validFrom || null,
-        valid_until: validUntil || null
+        valid_until: validUntil || null,
+        ...(pdf_base64 && { pdf_base64, pdf_filename })
       }
       try {
         const response = await axios.post(rootURL + '/paola/api/sheet/create', data)
@@ -112,6 +134,7 @@ export default function CreateSheet() {
         setSheetTitle('')
         setValidFrom('')
         setValidUntil('')
+        setPdfFile(null)
         fetchSheets(selectedCourse)
       } catch (error) {
         if (error instanceof Error) {
@@ -137,6 +160,7 @@ export default function CreateSheet() {
     setSheetTitle('')
     setValidFrom('')
     setValidUntil('')
+    setPdfFile(null)
     setMessage('')
   }
 
@@ -232,6 +256,16 @@ export default function CreateSheet() {
               disabled={selectedCourse === 0}
             />
           </div>
+          <div className="flex items-center gap-4 mb-4">
+            <label className="w-32 text-right font-medium shrink-0">{t.worksheetPdf}</label>
+            <input
+              className="flex-1 border border-gray-300 rounded px-3 py-2 text-sm"
+              type="file"
+              accept=".pdf"
+              disabled={selectedCourse === 0}
+              onChange={(e) => setPdfFile(e.target.files?.[0] ?? null)}
+            />
+          </div>
           <div className="flex justify-end gap-3">
             {editingSheet && (
               <button type="button" className="btn secondary" onClick={handleCancelEdit}>{t.cancel}</button>
@@ -268,6 +302,9 @@ export default function CreateSheet() {
                         <td className="px-4 py-3 text-sm">{s.id}</td>
                         <td className="px-4 py-3 font-medium">{s.title}</td>
                         <td className="px-4 py-3 flex gap-2 justify-end">
+                          {s.pdf_path && (
+                            <a className="btn secondary" href={rootURL + '/paola' + s.pdf_path} download>{t.download}</a>
+                          )}
                           <button className="btn" onClick={() => handleEdit(s)}>{t.edit}</button>
                           <button className="btn secondary" onClick={() => handleDelete(s)}>{t.delete}</button>
                         </td>

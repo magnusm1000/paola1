@@ -139,6 +139,8 @@ startTracking: "Lernzeit erfassen",
     id: "ID",
     noSheetsYet: "Noch keine Blätter für diesen Kurs vorhanden.",
     confirmDeleteSheet: "Sicher, dass Sie das Blatt löschen möchten?",
+    worksheetPdf: "Arbeitsblatt (PDF)",
+    download: "Herunterladen",
 
 
 
@@ -267,6 +269,8 @@ startTracking: "Start tracking learning time",
     id: "ID",
     noSheetsYet: "No sheets yet for this course.",
     confirmDeleteSheet: "Are you sure you want to delete this sheet?",
+    worksheetPdf: "Worksheet (PDF)",
+    download: "Download",
 }
 };
 /*export const translations = {

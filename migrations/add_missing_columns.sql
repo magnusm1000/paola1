@@ -1,11 +1,14 @@
--- Migration: Add missing columns and tables
--- Run this script to update your database schema
+-- Migration: ist dafür da um fehlende Spalten in der Datenbank hinzuzufügen, die in früheren Migrationen vergessen wurden
 
 -- 1. Add is_public column to tasks table
 ALTER TABLE `tasks`
 ADD COLUMN `is_public` TINYINT(1) NOT NULL DEFAULT 0 AFTER `is_deleted`;
 
--- 2. Create survey_codes table
+-- 2. Add pdf_path column to exercise_sheet table
+ALTER TABLE `exercise_sheet`
+ADD COLUMN `pdf_path` VARCHAR(500) DEFAULT NULL AFTER `valid_until`;
+
+-- 3. Create survey_codes table
 CREATE TABLE IF NOT EXISTS `survey_codes` (
   `id` INT(11) NOT NULL AUTO_INCREMENT,
   `survey_id` INT(11) NOT NULL,

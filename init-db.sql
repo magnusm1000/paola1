@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS `exercise_sheet` (
   `course_id` int(11) NOT NULL,
   `valid_from` varchar(50) DEFAULT NULL,
   `valid_until` varchar(50) DEFAULT NULL,
+  `pdf_path` varchar(500) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `course_id` (`course_id`),
   CONSTRAINT `exercise_sheet_ibfk_1` FOREIGN KEY (`course_id`) REFERENCES `course` (`id`) ON DELETE CASCADE ON UPDATE CASCADE

@@ -1,11 +1,21 @@
 import { NextApiRequest, NextApiResponse } from "next"
 import { getPool } from "../../../utils/db"
+import fs from "fs"
+import path from "path"
+
+export const config = {
+    api: {
+        bodyParser: {
+            sizeLimit: '20mb',
+        },
+    },
+}
 
 export default async function POST(req: NextApiRequest, res: NextApiResponse){
       res.setHeader('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    const {course_id, sheet_title, valid_from, valid_until} = req.body
+    const {course_id, sheet_title, valid_from, valid_until, pdf_base64, pdf_filename} = req.body
 
     if (!course_id || !sheet_title) {
         return res.status(400).json({error: "course_id and sheet_title are required"})
@@ -27,15 +37,30 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse){
             "INSERT INTO exercise_sheet (title, course_id, valid_from, valid_until) VALUES (?, ?, ?, ?)",
             [sheet_title, course_id, valid_from || null, valid_until || null]
         )
-        
-        if(result.affectedRows === 1) {
-            res.status(200).json({
-                message: "Sheet created successfully",
-                sheet_id: result.insertId.toString()
-            })
-        } else {
-            res.status(500).json({error: "Failed to create sheet"})
+
+        // insert also sollte nur 1 sein
+        if(result.affectedRows !== 1) {
+            return res.status(500).json({error: "Failed to create sheet"})
         }
+
+        const sheet_id = result.insertId.toString()
+        let pdf_path: string | null = null
+
+        if (pdf_base64 && pdf_filename) {
+            const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'sheets')
+            if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true })
+            const safeName = pdf_filename.replace(/[^a-zA-Z0-9._-]/g, '_')
+            const fileName = `${sheet_id}_${safeName}`
+            fs.writeFileSync(path.join(uploadDir, fileName), Buffer.from(pdf_base64, 'base64'))
+            pdf_path = `/uploads/sheets/${fileName}`
+            await conn.query("UPDATE exercise_sheet SET pdf_path = ? WHERE id = ?", [pdf_path, sheet_id])
+        }
+
+        res.status(200).json({
+            message: "Sheet created successfully",
+            sheet_id,
+            pdf_path
+        })
     } catch (err) {
         console.error('Error inserting into database: ', err)
         res.status(500).json({error: 'Internal Server Error'})

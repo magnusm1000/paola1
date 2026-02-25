@@ -19,7 +19,8 @@ interface Exercise_Sheet{
     title: string,
     course_id: number,
     valid_from: string | null,
-    valid_until: string | null
+    valid_until: string | null,
+    pdf_path: string | null
 }
 
 interface Exercise{
