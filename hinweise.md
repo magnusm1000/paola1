@@ -1,5 +1,120 @@
 # Hinweise zu den Aufgaben
 
+## Blatt 1: Pseudocode und Programmcode
+
+### Aufgabe 1: Pseudocode und Programmcode
+
+Hinweis 1
+Überlege, wer die jeweilige Sprache lesen und ausführen soll. Pseudocode richtet sich an den Menschen und hat keine feste Syntax, während Programmcode an eine formale Sprache für die Maschine gebunden ist.
+
+Hinweis 2
+Gehe den Pseudocode-Algorithmus aus Aufgabenteil b schrittweise durch, um zu erkennen, dass dort fortlaufend ungerade Zahlen aufsummiert werden.
+
+Hinweis 3
+Für die Berechnung der Fakultät in Teil c benötigst du eine Startvariable, die mit 1 initialisiert wird, und eine Schleife, in der diese Variable fortlaufend mit dem Schleifenzähler multipliziert wird.
+
+Siehe Vorlesungsfolien zu Algorithmen und Pseudocode für weitere Details.
+
+### Aufgabe 2: Compiler und Interpreter
+
+Hinweis 1
+Achte darauf, dass ein Compiler Quelltext in Maschinencode oder Bytecode übersetzt, wobei reiner Maschinencode abhängig von der jeweiligen Rechnerarchitektur ist.
+
+Hinweis 2
+Unterscheide genau, was das Eingabeformat ist: Ein Interpreter nimmt meist den menschenlesbaren Programmcode selbst als Eingabe und verarbeitet ihn direkt.
+
+Siehe Vorlesungsfolien zu Compiler und Interpreter für weitere Details.
+
+### Aufgabe 3: Einrichten der IDE und erstes Programm
+
+Hinweis 1
+Wenn du Programme über die Kommandozeile kompilierst und startest, verwendest du javac zum Kompilieren und java zum Ausführen des Programms.
+
+Hinweis 2
+In der Entwicklungsumgebung Eclipse kannst du über die Projekteinstellungen unter Compiler sicherstellen, dass die geforderte Java-Version für die Kompilierung verwendet wird.
+
+Siehe Vorlesungsfolien zur Einrichtung der Entwicklungsumgebung für weitere Details.
+
+## Blatt 2: Datentypen und imperative Programmierung
+
+### Aufgabe 1: Eigenschaften von Algorithmen
+
+Hinweis 1
+Ein deterministischer Algorithmus verläuft immer exakt auf dem gleichen Weg, während ein determinierter Algorithmus lediglich bei gleicher Eingabe immer das gleiche Endergebnis liefert.
+
+Hinweis 2
+Überprüfe für die totale Korrektheit, ob der Algorithmus nicht nur richtige und vollständige Ergebnisse liefert, sondern auch garantiert irgendwann endet beziehungsweise terminiert.
+
+Siehe Vorlesungsfolien zu Eigenschaften von Algorithmen für weitere Details.
+
+### Aufgabe 2: Boolesche Ausdrücke
+
+Hinweis 1
+Das Aufstellen von Wertetabellen ist ein bewährtes Vorgehen. Überprüfe systematisch alle Kombinationen von false und true, um Ausdrücke abzugleichen.
+
+Hinweis 2
+Informiere dich über die De-Morganschen Gesetze, um zu verstehen, warum logische Ausdrücke wie !(b1 && b2) und (!b1) || (!b2) äquivalent sind.
+
+Siehe Vorlesungsfolien zu Booleschen Ausdrücken für weitere Details.
+
+### Aufgabe 3: Variablen in Java
+
+Hinweis 1
+Variablen in Java müssen vor ihrer Verwendung stets deklariert werden, wobei der zugewiesene Datentyp wie zum Beispiel int festlegt, welche Werte die Variable überhaupt annehmen kann.
+
+Siehe Vorlesungsfolien zu Variablen und Datentypen für weitere Details.
+
+### Aufgabe 4: Auswertung von arithmetischen Ausdrücken
+
+Hinweis 1
+Achte bei der Auswertung genau auf den Unterschied zwischen einer Ganzzahldivision wie i/2 und einer Fließkommadivision wie i/2.0. Bei der reinen Ganzzahldivision gehen Nachkommastellen verloren.
+
+Hinweis 2
+Gehe mathematische Ausdrücke Schritt für Schritt durch und beachte den Unterschied der Rückgabetypen. Beispielsweise liefert eine Ganzzahldivision multipliziert mit einem int wieder einen Integer, multipliziert mit einem double hingegen einen Double.
+
+Siehe Vorlesungsfolien zu Operatoren und Typkonvertierung für weitere Details.
+
+## Blatt 3: Erste Programme und Zustand
+
+### Aufgabe 1: for-Schleife
+
+Hinweis 1
+Die for-Schleife besteht aus Initialisierung, Bedingung und Inkrement oder Dekrement. Überlege, wie du den Zähler anpassen musst, zum Beispiel mit i--, um von 10 abwärts zu zählen.
+
+Siehe Vorlesungsfolien zu Kontrollstrukturen für weitere Details.
+
+### Aufgabe 2: while-Schleife
+
+Hinweis 1
+Um innerhalb einer Schleife nur die ungeraden Zahlen abzuarbeiten, kannst du entweder in Zweierschritten hochzählen oder den Modulo-Operator verwenden, um auf ungerade Zahlen zu prüfen.
+
+Siehe Vorlesungsfolien zu Kontrollstrukturen für weitere Details.
+
+### Aufgabe 3: Programmzustände
+
+Hinweis 1
+Gehe das Programm Zeile für Zeile durch. Achte besonders auf den Gültigkeitsbereich von Variablen: Eine im if-Block deklarierte Variable ist außerhalb des Blocks nicht mehr sichtbar.
+
+Hinweis 2
+Lass dich bei Zuweisungen nach Divisionen nicht verwirren: Hier wird oft zuerst eine Ganzzahldivision ausgeführt, bevor das bereits abgerundete Ergebnis einer double-Variablen zugewiesen wird.
+
+Siehe Vorlesungsfolien zu Programmzuständen und Scope für weitere Details.
+
+### Aufgabe 4: Quersumme berechnen
+
+Hinweis 1
+Der Modulo-Operator n % 10 ist ideal, um immer exakt die letzte Ziffer einer Zahl im Dezimalsystem zu isolieren.
+
+Hinweis 2
+Um die bereits verarbeitete letzte Ziffer einer Zahl abzuschneiden, kannst du die Ganzzahldivision n / 10 nutzen. Mache das solange in einer Schleife, bis n den Wert 0 erreicht hat.
+
+Siehe Vorlesungsfolien zu Schleifen und arithmetischen Ausdrücken für weitere Details.
+
+### Aufgabe 5: Fehler kennenlernen
+
+Hinweis 1
+Mach dich damit vertraut, dass Fehlermeldungen des Compilers, wie zum Beispiel bei fehlenden Klammern oder Semikolons, den wahren Grund oder genauen Ort des Fehlers oft nur recht vage einkreisen.
+
 ## Blatt 4: Kontrollstrukturen und Arrays
 
 ### Aufgabe 1: Fehler finden
