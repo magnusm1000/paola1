@@ -13,6 +13,7 @@ export default function CreateSheet() {
   const [selectedCourse, setSelectedCourse] = useState<number>(0)
   const [initialized, setInitialized] = useState<boolean>(false)
   const [message, setMessage] = useState<string>('')
+  const [sheetID, setSheetID] = useState<number>(0)
   const [sheetTitle, setSheetTitle] = useState<string>('')
   const [validFrom, setValidFrom] = useState<string>('')
   const [validUntil, setValidUntil] = useState<string>('')
@@ -77,7 +78,7 @@ export default function CreateSheet() {
       const reader = new FileReader()
       reader.onload = () => {
         const result = reader.result as string
-        resolve(result.split(',')[1]) // strip the data:...;base64, prefix
+        resolve(result.split(',')[1]) // die base64 daten hier an stelle 2, ist im format data:application/pdf;base64:..
       }
       reader.onerror = reject
       reader.readAsDataURL(file)
@@ -94,7 +95,7 @@ export default function CreateSheet() {
     }
 
     if (editingSheet) {
-      // Update existing sheet
+      // update existierendes sheet
       const data = {
         sheet_id: editingSheet.id,
         title: sheetTitle,
@@ -120,7 +121,7 @@ export default function CreateSheet() {
         }
       }
     } else {
-      // Create new sheet
+      // neues sheet wenn es nicht existiert
       const data = {
         course_id: selectedCourse,
         sheet_title: sheetTitle,
@@ -297,16 +298,19 @@ export default function CreateSheet() {
                     </tr>
                   </thead>
                   <tbody>
-                    {sheets.map(s => (
-                      <tr key={s.id} className="border-b border-gray-200 hover:bg-gray-50">
-                        <td className="px-4 py-3 text-sm">{s.id}</td>
-                        <td className="px-4 py-3 font-medium">{s.title}</td>
+                    {sheets.map(sheet => (
+                      <tr key={sheet.id} className="border-b border-gray-200 hover:bg-gray-50">
+                        <td className="px-4 py-3 text-sm">{sheet.id}</td>
+                        <td className="px-4 py-3 font-medium">{sheet.title}</td>
                         <td className="px-4 py-3 flex gap-2 justify-end">
-                          {s.pdf_path && (
-                            <a className="btn secondary" href={rootURL + '/paola' + s.pdf_path} download>{t.download}</a>
+                          <button className='btn' onClick={() => router.push(`/teach/tasks/${sheet.id}`)}>
+                            Tasks
+                          </button>
+                          {sheet.pdf_path && (
+                            <a className="btn secondary" href={rootURL + '/paola' + sheet.pdf_path} download>{t.download}</a>
                           )}
-                          <button className="btn" onClick={() => handleEdit(s)}>{t.edit}</button>
-                          <button className="btn secondary" onClick={() => handleDelete(s)}>{t.delete}</button>
+                          <button className="btn" onClick={() => handleEdit(sheet)}>{t.edit}</button>
+                          <button className="btn secondary" onClick={() => handleDelete(sheet)}>{t.delete}</button>
                         </td>
                       </tr>
                     ))}
