@@ -20,3 +20,13 @@ CREATE TABLE IF NOT EXISTS `survey_codes` (
   KEY `survey_id` (`survey_id`),
   CONSTRAINT `survey_codes_ibfk_1` FOREIGN KEY (`survey_id`) REFERENCES `survey` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--4. sheet id muss noch in tasks sein
+ALTER TABLE tasks ADD COLUMN sheet_id INT NULL, ADD FOREIGN KEY (sheet_id) REFERENCES exercise_sheet(id) ON DELETE CASCADE;
+
+--5. title fuer tasks
+ALTER TABLE tasks ADD COLUMN title VARCHAR(128) NOT NULL DEFAULT '' AFTER sheet_id;
+
+--6. study_log sheet_id FK auf CASCADE setzen damit sheets geloescht werden koennen
+ALTER TABLE study_log DROP FOREIGN KEY study_log_ibfk_3;
+ALTER TABLE study_log ADD CONSTRAINT study_log_ibfk_3 FOREIGN KEY (sheet_id) REFERENCES exercise_sheet(id) ON DELETE CASCADE;

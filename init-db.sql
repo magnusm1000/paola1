@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS `study_log` (
   KEY `sheet_id` (`sheet_id`),
   CONSTRAINT `study_log_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `user` (`id`),
   CONSTRAINT `study_log_ibfk_2` FOREIGN KEY (`exercise_id`) REFERENCES `exercise` (`id`) ON DELETE SET NULL ON UPDATE SET NULL,
-  CONSTRAINT `study_log_ibfk_3` FOREIGN KEY (`sheet_id`) REFERENCES `exercise_sheet` (`id`)
+  CONSTRAINT `study_log_ibfk_3` FOREIGN KEY (`sheet_id`) REFERENCES `exercise_sheet` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=69 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Daten-Export vom Benutzer nicht ausgewählt
@@ -182,13 +182,17 @@ CREATE TABLE IF NOT EXISTS `survey_codes` (
 CREATE TABLE IF NOT EXISTS `tasks` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
+  `sheet_id` int(11) NULL,
+  `title` varchar(128) NOT NULL DEFAULT '',
   `text` varchar(255) NOT NULL,
   `completed` tinyint(1) NOT NULL DEFAULT 0,
   `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
   `is_public` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `sheet_id` (`sheet_id`),
+  CONSTRAINT `tasks_ibfk_1` FOREIGN KEY (`sheet_id`) REFERENCES `exercise_sheet` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Daten-Export vom Benutzer nicht ausgewählt
