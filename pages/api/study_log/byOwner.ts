@@ -17,9 +17,8 @@ export default async function getLogsByOwner(req: NextApiRequest, res: NextApiRe
     if (user) {
         try {
             conn = await pool.getConnection();
-             // Fetch the latest sheet for the user
             const latestSheet = await getSheet(user.id);
-            const logs = await conn.query("SELECT * FROM study_log WHERE student_id = ? AND sheet_id =?", [user.id, latestSheet]);
+            const logs = await conn.query("SELECT * FROM study_log WHERE student_id = ?", [user.id]);
             res.status(200).json({ logs: logs, latestSheet: latestSheet });
         } catch (err) {
             console.log('Error: ' + err);

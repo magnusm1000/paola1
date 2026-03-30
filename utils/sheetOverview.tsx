@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useSyncExternalStore } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Exercise_Log, Exercise_Sheet, Study_Log } from '../types/db'
 import { FullExerciseLog } from '../types/logs';
 import { Check, X, ThumbsUp, ThumbsDown, Minus } from 'lucide-react';
@@ -45,53 +45,47 @@ const moods = [
 
 const SheetOverview = ({ logs }: SheetOverviewProps) => {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
-    //const sheetIDs = [...new Set(logs.map((log)=>log.sheet_id))]
+    const sheetIDs = useMemo(() => [...new Set(logs.map((log) => log.sheet_id))], [logs])
+    const [selectedSheetId, setSelectedSheetId] = useState<number | null>(null)
     const [sheet, setSheet] = useState<Exercise_Sheet>()
     const [fullExerciseLogs, setFullExerciseLogs] = useState<FullExerciseLog[]>([])
     const [values, setValues] = useState<number[]>([])
     const [unit, setUnit] = useState<Unit>('minutes')
 
     useEffect(() => {
-        const sheetID = logs.length > 0 ? logs[logs.length - 1].sheet_id : null;
-
-        // Nur Anfragen senden, wenn eine gültige sheetID vorhanden ist
-        if (sheetID) {
-            console.log("Fetching data for sheetID:", sheetID);
-
-
-            const fetchSheet = async () => {
-                try {
-                    const response = await fetch(`${rootURL}/paola/api/sheet/${sheetID}`)
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`)
-                    }
-                    const data = await response.json()
-                    setSheet(data.sheet)
-
-                } catch (err) {
-                    console.error('Error loading sheet: ', err)
-                }
-            }
-
-            const fetchExercises = async () => {
-                try {
-
-                    const response = await fetch(`${rootURL}/paola/api/exercise/withLogs/${sheetID}`)
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`)
-                    }
-                    const data = await response.json()
-                    setFullExerciseLogs(data.fullExerciseLogs)
-
-                } catch (err) {
-                    console.error('Error loading exercises: ', err)
-                }
-            }
-
-            fetchSheet();
-            fetchExercises();
+        if (sheetIDs.length > 0 && selectedSheetId === null) {
+            setSelectedSheetId(sheetIDs[sheetIDs.length - 1])
         }
-    }, [logs])
+    }, [sheetIDs])
+
+    useEffect(() => {
+        if (!selectedSheetId) return;
+
+        const fetchSheet = async () => {
+            try {
+                const response = await fetch(`${rootURL}/paola/api/sheet/${selectedSheetId}`)
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
+                const data = await response.json()
+                setSheet(data.sheet)
+            } catch (err) {
+                console.error('Error loading sheet: ', err)
+            }
+        }
+
+        const fetchExercises = async () => {
+            try {
+                const response = await fetch(`${rootURL}/paola/api/exercise/withLogs/${selectedSheetId}`)
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
+                const data = await response.json()
+                setFullExerciseLogs(data.fullExerciseLogs)
+            } catch (err) {
+                console.error('Error loading exercises: ', err)
+            }
+        }
+
+        fetchSheet();
+        fetchExercises();
+    }, [selectedSheetId])
 
     useEffect(() => {
         if (fullExerciseLogs) {
@@ -121,8 +115,20 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
 
 
     return (
+        // Aufgaben Übersicht
         <div className='col-span-2 p-3 border-green-700 border-2 mb-3'>
-            <h2 className='text-xl font-bold text-center'>{sheet ? sheet.title : "Übersicht"}</h2>
+            <div className='flex justify-between items-center mb-2'>
+                <h2 className='text-xl font-bold'>{sheet ? sheet.title : "Übersicht"}</h2>
+                <select
+                    value={selectedSheetId ?? ''}
+                    onChange={(e) => setSelectedSheetId(parseInt(e.target.value))}
+                    className='border border-gray-300 rounded-md px-6 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 cursor-pointer'
+                >
+                    {sheetIDs.map((id) => (
+                        <option key={id} value={id}>Blatt {id}</option>
+                    ))}
+                </select>
+            </div>
             <div className='flex justify-evenly'>
                 {units.map((unitOption, i) =>
                     <button

@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react'
 import { Study_Log } from '../types/db'
-import { ChevronDown } from 'lucide-react'
 
 interface TimelineProps {
     logs: Study_Log[]
@@ -148,29 +147,26 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
         : formatWeekLabel(getWeekStart(selectedWeekOffset, today), false);
 
     return (
+        // Wöchentliche Übersicht
         <div className='col-span-2 p-3 border-green-700 border-2 mb-3'>
             <div className='flex justify-between items-center mb-2'>
                 <h2 className='text-xl font-bold'>Wöchentliche Übersicht</h2>
-                <div className='relative inline-block'>
-                    <select
-                        value={selectedWeekOffset}
-                        onChange={(e) => setSelectedWeekOffset(parseInt(e.target.value))}
-                        className='appearance-none bg-white border border-gray-300 rounded-md px-3 py-1.5 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 cursor-pointer'
-                    >
-                        {weekOptions.map((option) => (
-                            <option
-                                key={option.value}
-                                value={option.value}
-                                disabled={!option.hasData}
-                                className={!option.hasData ? 'text-gray-400' : ''}
-                                style={!option.hasData ? { color: '#9ca3af' } : {}}
-                            >
-                                {option.label}{!option.hasData ? ' (keine Daten)' : ''}
-                            </option>
-                        ))}
-                    </select>
-                    <ChevronDown className='absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none text-gray-500' />
-                </div>
+                <select
+                    value={selectedWeekOffset}
+                    onChange={(e) => setSelectedWeekOffset(parseInt(e.target.value))}
+                    className='border border-gray-300 rounded-md px-6 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 cursor-pointer'
+                >
+                    {weekOptions.map((option) => (
+                        <option
+                            key={option.value}
+                            value={option.value}
+                            disabled={!option.hasData}
+                            style={!option.hasData ? { color: '#9ca3af' } : {}}
+                        >
+                            {option.label}{!option.hasData ? ' (keine Daten)' : ''}
+                        </option>
+                    ))}
+                </select>
             </div>
             <div className='flex justify-evenly'>
                 {units.map((unitOption, i) =>
