@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react'
+import React, { useState, useMemo } from 'react'
 import { Study_Log } from '../types/db'
 import { ChevronDown } from 'lucide-react'
 
@@ -85,7 +85,6 @@ interface WeekOption {
 
 const Timeline = ({ logs, mock = false }: TimelineProps) => {
     const [unit, setUnit] = useState<Unit>('logs')
-    const [values, setValues] = useState<number[]>([])
     const [selectedWeekOffset, setSelectedWeekOffset] = useState<number>(0)
 
     const daysToToday = [6, 5, 4, 3, 2, 1, 0]
@@ -126,20 +125,20 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
 
     // 1day = 1000ms/s * 60s/min * 60min/h * 24h/day * 1day = 86.400.000
 
-    const lastSevenDays = daysToToday.map((days) => (selectedWeekEnd - (days * oneDay)))
+    const lastSevenDays = useMemo(
+        () => daysToToday.map((days) => (selectedWeekEnd - (days * oneDay))),
+        [selectedWeekEnd]
+    )
     const lastSevenWeekdays = lastSevenDays.map((d) => {
         return new Date(d).toLocaleDateString('de-DE', { weekday: 'short' })
     })
 
-    const hits = lastSevenDays.map(
-        (day) => logs.filter(
-            (log) => isSameDay(log.end, day)
+    const values = useMemo(() => {
+        const hits = lastSevenDays.map(
+            (day) => logs.filter((log) => isSameDay(log.end, day))
         )
-    )
-
-    useEffect(() => {
-        setValues(hits.map((dayLogs) => getValue(dayLogs, unit)))
-    }, [unit, hits])
+        return hits.map((dayLogs) => getValue(dayLogs, unit))
+    }, [unit, logs, lastSevenDays])
 
     const max = Math.max(...values)
     const scaleMax = max + 5 - max % 5
