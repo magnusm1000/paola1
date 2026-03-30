@@ -32,6 +32,13 @@ interface Exercise{
     solution: string
 }
 
+interface ExerciseHint{
+    id: number,
+    exercise_id: number,
+    text: string,
+    order: number
+}
+
 // für die eingabe von tasks für ein blatt zusammen mit einer pdf z.B.
 interface Task {
     id: number,
@@ -102,4 +109,4 @@ interface Survey_results{
     submitted_at: number
 }
 
-export type {User, Course, Exercise_Sheet, Exercise, Task, Exercise_Log, Study_Log, Survey, Survey_question, Survey_results, Mood};
+export type {User, Course, Exercise_Sheet, Exercise, ExerciseHint, Task, Exercise_Log, Study_Log, Survey, Survey_question, Survey_results, Mood};
