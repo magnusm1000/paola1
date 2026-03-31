@@ -88,15 +88,14 @@ export default function Home() {
         if (response.ok) {
           const data = await response.json();
 
-          // Name setzen
-          setName(data.user.nickname || 'Nutzer');
+          // Name setzen: localStorage hat Vorrang, sonst DB-Wert
+          const savedName = localStorage.getItem('userName');
+          setName(savedName || data.user.nickname || 'Nutzer');
 
           // 2. Rolle setzen (is_tutor kommt aus deinem API-User-Objekt)
           // const tutorStatus = !!data.user.is_tutor;
           const tutorStatus = false;
           setIsTutor(tutorStatus);
-
-          localStorage.setItem('userName', data.user.nickname);
           localStorage.setItem('isTutor', String(tutorStatus));
         }
       } catch (error) {

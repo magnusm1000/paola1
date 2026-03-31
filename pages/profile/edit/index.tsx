@@ -74,41 +74,33 @@ export default function EditProfilePage() {
   // Speichern aller Änderungen
   const handleSave = async () => {
     setIsSaving(true);
-    localStorage.setItem('userName', name);
-    console.log("Hallo Welt", user)
-    if (user) {
-      const preferences = {
-        gate: gateConnected ? true : false,
-        dataSharing: dataShared ? true : false,
-        gamification: showGamification ? true : false,
-        //language: language,
-        //theme: theme,
-      };
-
-      const updateUser = {
-        ...user,
-        nickname: name,
-        preferences: JSON.stringify(preferences),
-      };
-  console.log("Hallo Welt", updateUser, preferences)
-      try {
-        const response = await fetch(`/api/user/update`, {
+    try {
+      localStorage.setItem('userName', name);
+      if (user) {
+        const preferences = {
+          gate: gateConnected ? true : false,
+          dataSharing: dataShared ? true : false,
+          gamification: showGamification ? true : false,
+        };
+        const updateUser = {
+          ...user,
+          nickname: name,
+          preferences: JSON.stringify(preferences),
+        };
+        const response = await fetch(`/paola/api/user/update`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(updateUser),
         });
-          console.log("Hallo Update")
-        if (response.ok) {
-          console.log("User data saved successfully");
-           alert('Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.');
-        } else {
+        if (!response.ok) {
           console.error("Failed to save user data");
         }
-      } catch (e) {
-        console.error("Fehler beim Speichern", e);
-      } finally {
-        setIsSaving(false);
       }
+      alert('Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.');
+    } catch (e) {
+      console.error("Fehler beim Speichern", e);
+    } finally {
+      setIsSaving(false);
     }
   };
 
