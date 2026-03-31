@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/router'
 import { Exercise_Log, Exercise_Sheet, Study_Log } from '../types/db'
 import { FullExerciseLog } from '../types/logs';
 import { Check, X, ThumbsUp, ThumbsDown, Minus } from 'lucide-react';
@@ -45,12 +46,19 @@ const moods = [
 
 const SheetOverview = ({ logs }: SheetOverviewProps) => {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
+    const router = useRouter()
     const sheetIDs = useMemo(() => [...new Set(logs.map((log) => log.sheet_id))], [logs])
+
     const [selectedSheetId, setSelectedSheetId] = useState<number | null>(null)
     const [sheet, setSheet] = useState<Exercise_Sheet>()
     const [fullExerciseLogs, setFullExerciseLogs] = useState<FullExerciseLog[]>([])
     const [values, setValues] = useState<number[]>([])
     const [unit, setUnit] = useState<Unit>('minutes')
+
+    const isEditable = useMemo(() => {
+        const fourteenDaysAgo = Date.now() - 14 * 24 * 60 * 60 * 1000
+        return logs.some(log => log.sheet_id === selectedSheetId && new Date(log.end).getTime() > fourteenDaysAgo)
+    }, [logs, selectedSheetId])
 
     useEffect(() => {
         if (sheetIDs.length > 0 && selectedSheetId === null) {
@@ -145,7 +153,12 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
                     {values.map((value, i) => {
                         const progressPercentage = (value / scaleMax) * 100
                         return (
-                            <div className='h-5 bg-stone-400 w-full flex flex-col relative mb-3 mt-8' key={i}>
+                            <div
+                                className={'h-5 bg-stone-400 w-full flex flex-col relative mb-3 mt-8' + (isEditable ? ' cursor-pointer' : '')}
+                                key={i}
+                                onClick={() => isEditable && router.push(`/self_assessment/sheet/${selectedSheetId}`)}
+                                title={isEditable ? 'Klicken zum Bearbeiten' : undefined}
+                            >
                                 <div className='text-sm text-center absolute h-4 left-1 top-0 m-0 p-0'>
                                     <p className='text-stone-200'>{Math.round(value)}</p>
                                 </div>

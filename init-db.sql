@@ -328,6 +328,47 @@ INSERT INTO `study_log` (`student_id`, `exercise_id`, `sheet_id`, `start`, `end`
 (1, 2, 1, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 26 DAY) + INTERVAL 9 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 26 DAY) + INTERVAL 9 HOUR + INTERVAL 30 MINUTE, 1800),
 (1, 3, 1, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 25 DAY) + INTERVAL 15 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 25 DAY) + INTERVAL 15 HOUR + INTERVAL 40 MINUTE, 2400);
 
+-- Blatt 2 and Blatt 3 test data
+INSERT INTO `exercise_sheet` (`id`, `title`, `course_id`) VALUES
+(2, 'Übungsblatt 2', 1),
+(3, 'Übungsblatt 3', 1)
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
+
+INSERT INTO `exercise` (`id`, `sheet_id`, `title`, `description`, `solution`) VALUES
+(10, 2, 'Aufgabe 1', 'Beschreibung Aufgabe 1 (Blatt 2)', 'Lösung 1'),
+(11, 2, 'Aufgabe 2', 'Beschreibung Aufgabe 2 (Blatt 2)', 'Lösung 2'),
+(12, 2, 'Aufgabe 3', 'Beschreibung Aufgabe 3 (Blatt 2)', 'Lösung 3'),
+(20, 3, 'Aufgabe 1', 'Beschreibung Aufgabe 1 (Blatt 3)', 'Lösung 1'),
+(21, 3, 'Aufgabe 2', 'Beschreibung Aufgabe 2 (Blatt 3)', 'Lösung 2'),
+(22, 3, 'Aufgabe 3', 'Beschreibung Aufgabe 3 (Blatt 3)', 'Lösung 3')
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
+
+-- Study logs for Blatt 2 (last week)
+INSERT INTO `study_log` (`student_id`, `exercise_id`, `sheet_id`, `start`, `end`, `duration`) VALUES
+(1, 10, 2, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 7 DAY) + INTERVAL 9 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 7 DAY) + INTERVAL 9 HOUR + INTERVAL 30 MINUTE, 1800),
+(1, 11, 2, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 6 DAY) + INTERVAL 14 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 6 DAY) + INTERVAL 14 HOUR + INTERVAL 45 MINUTE, 2700),
+(1, 12, 2, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 5 DAY) + INTERVAL 10 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 5 DAY) + INTERVAL 10 HOUR + INTERVAL 20 MINUTE, 1200);
+
+-- Study logs for Blatt 3 (2 weeks ago)
+INSERT INTO `study_log` (`student_id`, `exercise_id`, `sheet_id`, `start`, `end`, `duration`) VALUES
+(1, 20, 3, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 14 DAY) + INTERVAL 11 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 14 DAY) + INTERVAL 11 HOUR + INTERVAL 60 MINUTE, 3600),
+(1, 21, 3, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 13 DAY) + INTERVAL 15 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 13 DAY) + INTERVAL 15 HOUR + INTERVAL 25 MINUTE, 1500),
+(1, 22, 3, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 12 DAY) + INTERVAL 9 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 12 DAY) + INTERVAL 9 HOUR + INTERVAL 40 MINUTE, 2400);
+
+-- Exercise logs (mood ratings) for Blatt 2
+INSERT INTO `exercise_log` (`student_id`, `exercise_id`, `correct`, `answers`, `notes`) VALUES
+(1, 10, 1, '{"mood": {"name": "gut", "color": "green", "meaning": "Gut"}}', ''),
+(1, 11, 1, '{"mood": {"name": "perfekt", "color": "teal", "meaning": "Sehr gut / Alles klar"}}', ''),
+(1, 12, 0, '{"mood": {"name": "normal", "color": "yellow", "meaning": "Befriedigend / Einige Herausforderungen"}}', '')
+ON DUPLICATE KEY UPDATE `answers` = VALUES(`answers`);
+
+-- Exercise logs (mood ratings) for Blatt 3
+INSERT INTO `exercise_log` (`student_id`, `exercise_id`, `correct`, `answers`, `notes`) VALUES
+(1, 20, 1, '{"mood": {"name": "perfekt", "color": "teal", "meaning": "Sehr gut / Alles klar"}}', ''),
+(1, 21, 0, '{"mood": {"name": "schlecht", "color": "amber", "meaning": "Ausreichend / Großteil geschafft"}}', ''),
+(1, 22, 1, '{"mood": {"name": "gut", "color": "green", "meaning": "Gut"}}', '')
+ON DUPLICATE KEY UPDATE `answers` = VALUES(`answers`);
+
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
 /*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
