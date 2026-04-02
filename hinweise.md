@@ -1,5 +1,110 @@
 # Hinweise zu den Aufgaben
 
+## Blatt 7: Klassen & Vererbung
+
+### Aufgabe 1: Modellierung Polymorphismus
+
+Hinweis 1
+Identifiziere die Gemeinsamkeiten aller Rollen, diese kann man in eine abstrakte Oberklasse Person zusammenzufassen. Spezifische Attribute können in ableitenden Unterklassen definiert werden.
+
+Hinweis 2
+Achte auf die Hierarchie: Nicht jeder Student ist Personnel, aber jeder WiMi und jeder Professor gehört zum Personal. Nutze abstrakte Klassen (z.B. Personnel), um gemeinsame Eigenschaften von Gruppen zusammenzufassen, ohne dass diese Klasse direkt instanziiert werden soll.
+
+Hinweis 3
+Die Methode introduce() kann in den Unterklassen durch Überschreiben erweitert werden. Nutze super.introduce(), um den Text der Oberklasse wiederzuverwenden, bevor zusätzlich die spezifischen Informationen der Unterklasse ausgegeben werden.
+
+Siehe Seite 14 von "EiP-06: Grundkonzepte der objektorientierten Programmierung II: Vererbung und Interface" für weitere Details.
+
+
+### Aufgabe 2: Abstrakte Klassen und Polymorphismus
+
+Hinweis 1
+Um verschiedene Formen in einem einzigen Array zu speichern, muss das Array vom Typ der gemeinsamen Oberklasse sein. Überlege dir, welche der gegebenen Klassen das ist.
+
+Hinweis 2
+Damit du auf jedem Element im Array .printShape() aufrufen kannst, muss diese Methode bereits in der Oberklasse Shape existieren. Da Shape aber nicht weiß, wie es sich zeichnen soll, muss die Methode dort als abstract deklariert werden.
+
+Hinweis 3
+Beim Einlesen der Benutzereingaben: Verwende .equals() (Wertevergleich) für den String-Vergleich. Achte darauf, dass die Schleife korrekt abgebrochen wird, wenn "Ende" eingegeben wird oder das Array voll ist.
+
+Siehe Seite 35 von "EiP-06: Grundkonzepte der objektorientierten Programmierung II: Vererbung und Interface" für weitere Details.
+
+### Aufgabe 3: Quiz
+
+Hinweis 1
+Unterscheide genau zwischen den Keywords "extends" (Klassenvererbung) und "implements" (Interfaces). Überlege, wie viele Klassen man erweitern darf und wie viele Interfaces man implementieren kann.
+
+Hinweis 2
+Sichtbarkeitsmodifikatoren (private, protected, public) bestimmen, worauf Unterklassen zugreifen dürfen, überlege, was das für die Sichbarkeit der Methoden aus einer Oberklasse bedeutet.
+
+Hinweis 3
+Statische Methoden (static) gehören zur Klasse, aber zu einem Objekt. Überlege, ob das Schlüsselwort this in einem solchen Kontext Bedeutung hat.
+
+Siehe Seite 17 von "EiP-06: Grundkonzepte der objektorientierten Programmierung II: Vererbung und Interface" für weitere Details.
+
+### Aufgabe 4: Fun with Strings
+
+Hinweis 1
+Für countWords: Die Methode split(" ") teilt einen String an den Leerzeichen. Beachte Sonderfälle wie null oder leere Strings, um Fehler zu vermeiden.
+
+Hinweis 2
+Für getQuotedText: Methoden wie indexOf und lastIndexOf können benutzt werden, um die Positionen der Anführungszeichen zu finden. Überlege, was substring genau zurückgibt (Start-Index inklusiv, End-Index exklusiv).
+
+Hinweis 3
+Für commonPrefix: Man kann ein von den beiden Strings als initialen Prefix annehmen und diesen so lange um verkürzen, bis der zweite String tatsächlich mit diesem Prefix beginnt (startsWith Methode ist hier hilfreich).
+
+## Blatt 8: Komplexität und Vertiefung zu Klassen
+
+### Aufgabe 1: Komplexität
+
+Hinweis 1
+Bei verschachtelten Schleifen (eine Schleife in einer anderen) multipliziert sich in der Regel die Laufzeit. Wenn beide Schleifen bis n (im Worst-Case) laufen, ergibt sich oft quadratische Laufzeit.
+
+Hinweis 2
+Wenn eine Schleife nur bis zu einer Konstanten läuft, hängt ihre Laufzeit nicht unbegrenzt von der Eingabegröße ab und ist damit Konstant.
+
+Hinweis 3
+In der O-Notation werden konstante Faktoren ignoriert. Eine äussere Schleife mit konstanter Laufzeit ändert die Komplexitätsklasse der inneren Schleife nicht.
+
+Siehe Seite 42 von "EiP-08: Grundkonzepte der Programmierung IV: Sortieralgorithmen und Komplexität" für weitere Details.
+
+### Aufgabe 2: Verkettete Listen
+
+Hinweis 1
+Du benötigst eine innere Klasse oder Hilfsklasse, die den eigentlichen int-Wert und eine Referenz auf das nächste Element (next) speichert, damit Elemente "verkettet" werden können.
+
+Hinweis 2
+Für append (Hinzufügen am Ende), schaue ob die Liste leer ist, dann müssen nämlich head und tail beide auf das neue Element zeigen. Ist sie nicht leer, dann hänge das neue Element an tail.next an und setze den tail-Zeiger neu.
+
+Hinweis 3
+Für remove (Entfernen am Anfang): Hier muss der head-Zeiger auf das nächste Element (head.next) verschoben werden. Denke daran, Sonderfälle zu behandeln.
+
+Siehe Seite 9 von "EiP-07: Grundkonzepte der Programmierung III: Dynamische Datenstrukturen" für weitere Details.
+
+### Aufgabe 3: Binärer Suchbaum
+
+Hinweis 1
+Die fundamentale Eigenschaft eines binären Suchbaums ist: Alle Werte im linken Teilbaum sind kleiner als der Wurzelknoten, alle Werte im rechten Teilbaum sind größer.
+
+Hinweis 2
+Gehe die Zahlen der Reihe nach durch. Beginne für jede Zahl wieder oben bei der Wurzel und entscheide Schritt für Schritt (links oder rechts), bis du an einer freien Stelle landest, wo du den neuen Wert einfügen kannst.
+
+Siehe Seite 59 von "EiP-07: Grundkonzepte der Programmierung III: Dynamische Datenstrukturen" für weitere Details.
+
+### Aufgabe 4: Zahlen Raten
+
+Hinweis 1
+Überlege, wie die Suche heißt, wo der Suchraum (sortiert) in jedem Schritt halbiert wird.
+
+Hinweis 2
+Definiere die untere und obere Grenze des Suchraums, sowie ein mittleres Element (Pivotwert).
+
+Hinweis 3
+Reagiere auf die Antwort "ja" (Zahl ist größer): Die neue Untergrenze wird hochgesetzt auf das Pivotwert + 1. Bei "nein" muss die Obergrenze auf das Pivotwert gesetzt werden.
+
+
+Siehe Seite 60 von "EiP-07: Grundkonzepte der Programmierung III: Dynamische Datenstrukturen" für weitere Details.
+
 ## Blatt 9: Komplexität, Rekursion und dynamische Datenstrukturen
 
 ### Aufgabe 1: Backus-Naur-Form

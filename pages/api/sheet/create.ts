@@ -5,7 +5,7 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse){
       res.setHeader('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    const {course_id, sheet_title} = req.body
+    const {course_id, sheet_title, valid_from, valid_until} = req.body
 
     if (!course_id || !sheet_title) {
         return res.status(400).json({error: "course_id and sheet_title are required"})
@@ -23,7 +23,10 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse){
     try {
         conn = await pool.getConnection()
 
-        const result = await conn.query("INSERT INTO exercise_sheet (title, course_id) VALUES (?, ?)", [sheet_title, course_id])
+        const result = await conn.query(
+            "INSERT INTO exercise_sheet (title, course_id, valid_from, valid_until) VALUES (?, ?, ?, ?)",
+            [sheet_title, course_id, valid_from || null, valid_until || null]
+        )
         
         if(result.affectedRows === 1) {
             res.status(200).json({

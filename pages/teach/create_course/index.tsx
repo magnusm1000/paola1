@@ -3,8 +3,10 @@ import Head from "next/head";
 import Link from "next/link";
 import { useState, useEffect, FormEvent } from "react";
 import { Course } from "../../../types/db";
+import { useTranslation } from "../../../hooks/useTranslation";
 
 export default function CreateCourse(){
+    const { t } = useTranslation()
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
     const [courseTitle, setCourseTitle] = useState<string>('')
     const [courseDescription, setCourseDescription] = useState<string>('')
@@ -92,7 +94,7 @@ export default function CreateCourse(){
     }
 
     const handleDelete = async (course: Course) => {
-        if (!confirm(`Are you sure you want to delete "${course.title}"?`)) return
+        if (!confirm(`${t.confirmDeleteCourse} "${course.title}"`)) return
 
         try {
             const response = await axios.post(rootURL + '/paola/api/course/deleteCourse', {
@@ -119,12 +121,12 @@ export default function CreateCourse(){
 
         <div className="w-full max-w-2xl">
           <h1 className="text-3xl font-bold text-center mb-6">
-            {editingCourse ? 'Edit Course' : 'Create a Course'}
+            {editingCourse ? t.editCourseTitle : t.createCourseTitle}
           </h1>
 
           <form className="mb-8" onSubmit={(e) => handleSubmit(e)}>
             <div className="flex items-center gap-4 mb-4">
-              <label className="w-32 text-right font-medium shrink-0">Course Title</label>
+              <label className="w-32 text-right font-medium shrink-0">{t.courseTitle}</label>
               <input
                 className="flex-1 border border-gray-300 rounded px-3 py-2"
                 type="text"
@@ -134,7 +136,7 @@ export default function CreateCourse(){
               />
             </div>
             <div className="flex items-start gap-4 mb-4">
-              <label className="w-32 text-right font-medium shrink-0 pt-2">Description</label>
+              <label className="w-32 text-right font-medium shrink-0 pt-2">{t.courseDescription}</label>
               <textarea
                 className="flex-1 border border-gray-300 rounded px-3 py-2 min-h-[80px]"
                 value={courseDescription}
@@ -144,13 +146,13 @@ export default function CreateCourse(){
             </div>
             <div className="flex justify-end gap-3">
               {editingCourse && (
-                <button type="button" className="btn secondary" onClick={handleCancelEdit}>Cancel</button>
+                <button type="button" className="btn secondary" onClick={handleCancelEdit}>{t.cancel}</button>
               )}
               <button type="submit" className="btn">
-                {editingCourse ? 'Update Course' : 'Create Course'}
+                {editingCourse ? t.updateCourse : t.createCourse}
               </button>
               {!editingCourse && (
-                <a className="btn secondary" onClick={() => window.history.back()}>Back</a>
+                <a className="btn secondary" onClick={() => window.history.back()}>{t.back}</a>
               )}
             </div>
           </form>
@@ -159,14 +161,14 @@ export default function CreateCourse(){
 
           <hr className="border-gray-300 mb-6" />
 
-          <h2 className="text-xl font-bold mb-4">Your Courses</h2>
+          <h2 className="text-xl font-bold mb-4">{t.yourCourses}</h2>
           <div className="max-h-80 overflow-y-auto border border-gray-200 rounded">
             {courses.length > 0 ? (
               <table className="w-full">
                 <thead className="bg-gray-100 sticky top-0">
                   <tr>
-                    <th className="text-left px-4 py-2">Title</th>
-                    <th className="text-left px-4 py-2">Description</th>
+                    <th className="text-left px-4 py-2">{t.title}</th>
+                    <th className="text-left px-4 py-2">{t.courseDescription}</th>
                     <th className="px-4 py-2"></th>
                   </tr>
                 </thead>
@@ -176,16 +178,16 @@ export default function CreateCourse(){
                       <td className="px-4 py-3 font-medium">{c.title}</td>
                       <td className="px-4 py-3 text-sm">{c.description}</td>
                       <td className="px-4 py-3 flex gap-2 justify-end">
-                        <Link href={`${rootURL}/paola/teach/create_sheet?course_id=${c.id}`} className="btn">Sheets</Link>
-                        <button className="btn" onClick={() => handleEdit(c)}>Edit</button>
-                        <button className="btn secondary" onClick={() => handleDelete(c)}>Delete</button>
+                        <Link href={`${rootURL}/paola/teach/create_sheet?course_id=${c.id}`} className="btn">{t.sheets}</Link>
+                        <button className="btn" onClick={() => handleEdit(c)}>{t.edit}</button>
+                        <button className="btn secondary" onClick={() => handleDelete(c)}>{t.delete}</button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             ) : (
-              <p className="text-center py-6">No courses yet.</p>
+              <p className="text-center py-6">{t.noCoursesYet}</p>
             )}
           </div>
         </div>
