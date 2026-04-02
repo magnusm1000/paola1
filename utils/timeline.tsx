@@ -1,6 +1,5 @@
-import React, { useEffect, useState, useMemo } from 'react'
+import React, { useState, useMemo } from 'react'
 import { Study_Log } from '../types/db'
-import { ChevronDown } from 'lucide-react'
 
 interface TimelineProps {
     logs: Study_Log[]
@@ -85,7 +84,6 @@ interface WeekOption {
 
 const Timeline = ({ logs, mock = false }: TimelineProps) => {
     const [unit, setUnit] = useState<Unit>('logs')
-    const [values, setValues] = useState<number[]>([])
     const [selectedWeekOffset, setSelectedWeekOffset] = useState<number>(0)
 
     const daysToToday = [6, 5, 4, 3, 2, 1, 0]
@@ -126,20 +124,20 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
 
     // 1day = 1000ms/s * 60s/min * 60min/h * 24h/day * 1day = 86.400.000
 
-    const lastSevenDays = daysToToday.map((days) => (selectedWeekEnd - (days * oneDay)))
+    const lastSevenDays = useMemo(
+        () => daysToToday.map((days) => (selectedWeekEnd - (days * oneDay))),
+        [selectedWeekEnd]
+    )
     const lastSevenWeekdays = lastSevenDays.map((d) => {
         return new Date(d).toLocaleDateString('de-DE', { weekday: 'short' })
     })
 
-    const hits = lastSevenDays.map(
-        (day) => logs.filter(
-            (log) => isSameDay(log.end, day)
+    const values = useMemo(() => {
+        const hits = lastSevenDays.map(
+            (day) => logs.filter((log) => isSameDay(log.end, day))
         )
-    )
-
-    useEffect(() => {
-        setValues(hits.map((dayLogs) => getValue(dayLogs, unit)))
-    }, [unit, hits])
+        return hits.map((dayLogs) => getValue(dayLogs, unit))
+    }, [unit, logs, lastSevenDays])
 
     const max = Math.max(...values)
     const scaleMax = max + 5 - max % 5
@@ -149,29 +147,26 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
         : formatWeekLabel(getWeekStart(selectedWeekOffset, today), false);
 
     return (
+        // Wöchentliche Übersicht
         <div className='col-span-2 p-3 border-green-700 border-2 mb-3'>
             <div className='flex justify-between items-center mb-2'>
                 <h2 className='text-xl font-bold'>Wöchentliche Übersicht</h2>
-                <div className='relative inline-block'>
-                    <select
-                        value={selectedWeekOffset}
-                        onChange={(e) => setSelectedWeekOffset(parseInt(e.target.value))}
-                        className='appearance-none bg-white border border-gray-300 rounded-md px-3 py-1.5 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 cursor-pointer'
-                    >
-                        {weekOptions.map((option) => (
-                            <option
-                                key={option.value}
-                                value={option.value}
-                                disabled={!option.hasData}
-                                className={!option.hasData ? 'text-gray-400' : ''}
-                                style={!option.hasData ? { color: '#9ca3af' } : {}}
-                            >
-                                {option.label}{!option.hasData ? ' (keine Daten)' : ''}
-                            </option>
-                        ))}
-                    </select>
-                    <ChevronDown className='absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none text-gray-500' />
-                </div>
+                <select
+                    value={selectedWeekOffset}
+                    onChange={(e) => setSelectedWeekOffset(parseInt(e.target.value))}
+                    className='border border-gray-300 rounded-md px-6 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 cursor-pointer'
+                >
+                    {weekOptions.map((option) => (
+                        <option
+                            key={option.value}
+                            value={option.value}
+                            disabled={!option.hasData}
+                            style={!option.hasData ? { color: '#9ca3af' } : {}}
+                        >
+                            {option.label}{!option.hasData ? ' (keine Daten)' : ''}
+                        </option>
+                    ))}
+                </select>
             </div>
             <div className='flex justify-evenly'>
                 {units.map((unitOption, i) =>

@@ -1,14 +1,289 @@
 # Hinweise zu den Aufgaben
 
+## Blatt 1: Pseudocode und Programmcode
+
+### Aufgabe 1: Pseudocode und Programmcode
+
+Hinweis 1
+Überlege, wer die jeweilige Sprache lesen und ausführen soll. Pseudocode richtet sich an den Menschen und hat keine feste Syntax, während Programmcode an eine formale Sprache für die Maschine gebunden ist.
+
+Hinweis 2
+Gehe den Pseudocode-Algorithmus aus Aufgabenteil b schrittweise durch, um zu erkennen, dass dort fortlaufend ungerade Zahlen aufsummiert werden.
+
+Hinweis 3
+Für die Berechnung der Fakultät in Teil c benötigst du eine Startvariable, die mit 1 initialisiert wird, und eine Schleife, in der diese Variable fortlaufend mit dem Schleifenzähler multipliziert wird.
+
+Siehe Vorlesungsfolien zu Algorithmen und Pseudocode für weitere Details.
+
+### Aufgabe 2: Compiler und Interpreter
+
+Hinweis 1
+Achte darauf, dass ein Compiler Quelltext in Maschinencode oder Bytecode übersetzt, wobei reiner Maschinencode abhängig von der jeweiligen Rechnerarchitektur ist.
+
+Hinweis 2
+Unterscheide genau, was das Eingabeformat ist: Ein Interpreter nimmt meist den menschenlesbaren Programmcode selbst als Eingabe und verarbeitet ihn direkt.
+
+Siehe Vorlesungsfolien zu Compiler und Interpreter für weitere Details.
+
+### Aufgabe 3: Einrichten der IDE und erstes Programm
+
+Hinweis 1
+Wenn du Programme über die Kommandozeile kompilierst und startest, verwendest du javac zum Kompilieren und java zum Ausführen des Programms.
+
+Hinweis 2
+In der Entwicklungsumgebung Eclipse kannst du über die Projekteinstellungen unter Compiler sicherstellen, dass die geforderte Java-Version für die Kompilierung verwendet wird.
+
+Siehe Vorlesungsfolien zur Einrichtung der Entwicklungsumgebung für weitere Details.
+
+## Blatt 2: Datentypen und imperative Programmierung
+
+### Aufgabe 1: Eigenschaften von Algorithmen
+
+Hinweis 1
+Ein deterministischer Algorithmus verläuft immer exakt auf dem gleichen Weg, während ein determinierter Algorithmus lediglich bei gleicher Eingabe immer das gleiche Endergebnis liefert.
+
+Hinweis 2
+Überprüfe für die totale Korrektheit, ob der Algorithmus nicht nur richtige und vollständige Ergebnisse liefert, sondern auch garantiert irgendwann endet beziehungsweise terminiert.
+
+Siehe Vorlesungsfolien zu Eigenschaften von Algorithmen für weitere Details.
+
+### Aufgabe 2: Boolesche Ausdrücke
+
+Hinweis 1
+Das Aufstellen von Wertetabellen ist ein bewährtes Vorgehen. Überprüfe systematisch alle Kombinationen von false und true, um Ausdrücke abzugleichen.
+
+Hinweis 2
+Informiere dich über die De-Morganschen Gesetze, um zu verstehen, warum logische Ausdrücke wie !(b1 && b2) und (!b1) || (!b2) äquivalent sind.
+
+Siehe Vorlesungsfolien zu Booleschen Ausdrücken für weitere Details.
+
+### Aufgabe 3: Variablen in Java
+
+Hinweis 1
+Variablen in Java müssen vor ihrer Verwendung stets deklariert werden, wobei der zugewiesene Datentyp wie zum Beispiel int festlegt, welche Werte die Variable überhaupt annehmen kann.
+
+Siehe Vorlesungsfolien zu Variablen und Datentypen für weitere Details.
+
+### Aufgabe 4: Auswertung von arithmetischen Ausdrücken
+
+Hinweis 1
+Achte bei der Auswertung genau auf den Unterschied zwischen einer Ganzzahldivision wie i/2 und einer Fließkommadivision wie i/2.0. Bei der reinen Ganzzahldivision gehen Nachkommastellen verloren.
+
+Hinweis 2
+Gehe mathematische Ausdrücke Schritt für Schritt durch und beachte den Unterschied der Rückgabetypen. Beispielsweise liefert eine Ganzzahldivision multipliziert mit einem int wieder einen Integer, multipliziert mit einem double hingegen einen Double.
+
+Siehe Vorlesungsfolien zu Operatoren und Typkonvertierung für weitere Details.
+
+## Blatt 3: Erste Programme und Zustand
+
+### Aufgabe 1: for-Schleife
+
+Hinweis 1
+Die for-Schleife besteht aus Initialisierung, Bedingung und Inkrement oder Dekrement. Überlege, wie du den Zähler anpassen musst, zum Beispiel mit i--, um von 10 abwärts zu zählen.
+
+Siehe Vorlesungsfolien zu Kontrollstrukturen für weitere Details.
+
+### Aufgabe 2: while-Schleife
+
+Hinweis 1
+Um innerhalb einer Schleife nur die ungeraden Zahlen abzuarbeiten, kannst du entweder in Zweierschritten hochzählen oder den Modulo-Operator verwenden, um auf ungerade Zahlen zu prüfen.
+
+Siehe Vorlesungsfolien zu Kontrollstrukturen für weitere Details.
+
+### Aufgabe 3: Programmzustände
+
+Hinweis 1
+Gehe das Programm Zeile für Zeile durch. Achte besonders auf den Gültigkeitsbereich von Variablen: Eine im if-Block deklarierte Variable ist außerhalb des Blocks nicht mehr sichtbar.
+
+Hinweis 2
+Lass dich bei Zuweisungen nach Divisionen nicht verwirren: Hier wird oft zuerst eine Ganzzahldivision ausgeführt, bevor das bereits abgerundete Ergebnis einer double-Variablen zugewiesen wird.
+
+Siehe Vorlesungsfolien zu Programmzuständen und Scope für weitere Details.
+
+### Aufgabe 4: Quersumme berechnen
+
+Hinweis 1
+Der Modulo-Operator n % 10 ist ideal, um immer exakt die letzte Ziffer einer Zahl im Dezimalsystem zu isolieren.
+
+Hinweis 2
+Um die bereits verarbeitete letzte Ziffer einer Zahl abzuschneiden, kannst du die Ganzzahldivision n / 10 nutzen. Mache das solange in einer Schleife, bis n den Wert 0 erreicht hat.
+
+Siehe Vorlesungsfolien zu Schleifen und arithmetischen Ausdrücken für weitere Details.
+
+### Aufgabe 5: Fehler kennenlernen
+
+Hinweis 1
+Mach dich damit vertraut, dass Fehlermeldungen des Compilers, wie zum Beispiel bei fehlenden Klammern oder Semikolons, den wahren Grund oder genauen Ort des Fehlers oft nur recht vage einkreisen.
+
+## Blatt 4: Kontrollstrukturen und Arrays
+
+### Aufgabe 1: Fehler finden
+
+Hinweis 1
+Achte auf die strikten Namenskonventionen von Klassen in Java.
+
+Hinweis 2
+Prüfe genau die Signatur der main-Methode.
+
+Hinweis 3
+Unterscheide zwischen Zuweisungen und Vergleichen und überlege, wie logische Ausdrücke formuliert sein müssen.
+
+Siehe Seite 31 von "EiP-03: Grundkonzepte der imperativen Programmierung II: Kontrollfluss und Prozeduren" für weitere Details.
+
+### Aufgabe 2: Verschachtelte Schleifen
+
+Hinweis 1
+Überlege, wie man eine äußere- und innere Schleife für die Zeilen des Dreiecks (und die jeweilige Anzahl der Sterne) verwenden kann.
+
+Hinweis 2
+Die Anzahl der Sterne, die in der inneren Schleife gezeichnet werden, hängt direkt davon ab, in der wievielten Zeile (welcher Durchlauf der äußeren Schleife) du dich gerade befindest.
+
+Hinweis 3
+Mit System.out.print("*") können in der inneren Schleife die Sterne nebeneinander ausgegeben werden. System.out.println() kann danach verwendet werden, um in die nächste Zeile zu springen.
+
+Siehe Seite 16 von "EiP-03: Grundkonzepte der imperativen Programmierung II: Kontrollfluss und Prozeduren" für weitere Details.
+
+### Aufgabe 3: Buchstaben zählen
+
+Hinweis 1
+Schleifen können genutzt werden, um über jedes Element eines Objekts zu iterieren und jedes Zeichen einzeln zu prüfen.
+
+Hinweis 2
+Achte auf Groß- und Kleinbuchstaben, hier kann man zum Beispiel mit dem logischen ODER Operator arbeiten.
+
+Hinweis 3
+Benutze verschiedene Zähler um die Anzahl von verschiedenen Elementen rauszufinden und achte bei der Ausgabe auf das exakt geforderte Format inklusive Anführungszeichen.
+
+Siehe Seite 8 von "EiP-04: Grundkonzepte der Programmierung II: Zusammengesetzte Datentypen" für weitere Details.
+
+### Aufgabe 4: Reverse an Array
+
+Hinweis 1
+Es wird ein neues Array mit der gleichen Länge gebraucht, was die Elemente in umgekehrter Reihenfolge speichern kann.
+
+Hinweis 2
+Denke an den Edge-Case:  Man sollte erst prüfen, ob das Array null ist, um einen Absturz des Programms zu verhindern.
+
+Hinweis 3
+Das Element am Index i des Original-Arrays muss im neuen Array an der Stelle (Länge - 1) - i gespeichert werden.
+
+Siehe Seite 4 von "EiP-04: Grundkonzepte der Programmierung II: Zusammengesetzte Datentypen" für weitere Details.
+
+## Blatt 5: Klassen und UML
+
+### Aufgabe 1: Konzepte der objektorientierten Programmierung
+
+Hinweis 1
+Unterscheide konzeptionell zwischen einem generellen "Bauplan" und einer existierenden Instanz, die aus diesem Bauplan hervorgeht.
+
+Hinweis 2
+Eigenschaften beschreiben den Zustand (Variablen), während Operationen das Verhalten (Funktionen) definieren.
+
+Siehe Seite 4 von "EiP-05: Grundkonzepte der objektorientierten Programmierung I: Klassen und Objekte" für weitere Details.
+
+### Aufgabe 2: UML Diagramm zu Java-Code
+
+Hinweis 1
+Achte in UML-Diagrammen auf die Sichtbarkeiten. Attribute sollten in der Regel privat sein, während Konstruktoren sowie Getter- und Setter-Methoden in der Regel öffentlich sind.
+
+Hinweis 2
+Für die Methoden zur Berechnung: Die Fläche eines Quadrats ist das Quadrat seiner Seitenlänge.
+
+Hinweis 3
+In der SquareApplication musst du den von dir definierten Konstruktor verwenden und ihm die passenden Datentypen übergeben.
+
+Siehe Seite 40 von "EiP-05: Grundkonzepte der objektorientierten Programmierung I: Klassen und Objekte" für weitere Details.
+
+### Aufgabe 3: Bruchrechnung
+
+Hinweis 1
+Kapsle den Zähler und Nenner ab. Im Konstruktor musst du prüfen, ob der übergebene Nenner 0 ist, und diesen Edge-Case behandeln (auf 1 setzen).
+
+Hinweis 2
+Orientiere dich für die Addition und Multiplikation an den mathematischen Formeln: Bring die Brüche bei der Addition auf einen gemeinsamen Nenner (n1 * n2).
+
+Hinweis 3
+Bei asDouble(): Casten kann verwendet werden, um die Ganzzahldivision zu vermeiden.
+
+Siehe Seite 27 von "EiP-02: Grundkonzepte der imperativen Programmierung I: Datenrepräsentation und Imperative Variable" für weitere Details.
+
+### Aufgabe 4: Quiz
+
+Hinweis 1
+Denke bei der Frage zum Vergleichen von Arrays mit == daran, ob wirklich die Inhalte verglichen werden.
+
+Hinweis 2
+Überlege, ob Arrays nach der Initialisierung statisch in ihrer Größe sind oder ob sie dynamisch wachsen können.
+
+Siehe Seite 18 von "EiP-04: Grundkonzepte der Programmierung II: Zusammengesetzte Datentypen" für weitere Details.
+
+### Aufgabe 5: Code lesen und verstehen
+
+Hinweis 1
+Das 2D-Array numbers speichert die Umsätze. Überlege, ob die Zeilen oder die Spalten den Monaten entsprechen.
+
+Hinweis 2
+Die Variable temp rechnet die Werte einer Zeile zusammen. Überlege, was das inhaltlich bedeutet.
+
+Hinweis 3
+Die äußere Schleife vergleicht das aktuelle temp mit result. Hier wird nach dem Monat gesucht, der einen bestimmten Extremwert (Maximum oder Minimum) aufweist.
+
+Siehe Seite 10 von "EiP-04: Grundkonzepte der Programmierung II: Zusammengesetzte Datentypen" für weitere Details.
+
+## Blatt 6: Vertiefung zu Klassen
+
+### Aufgabe 1: Pythagoras
+
+Hinweis 1
+Die Methode calculate soll static sein. Das bedeutet, sie kann ohne ein existierendes Objekt der Klasse aufgerufen werden.
+
+Hinweis 2
+Den Satz des Pythagoras nach c umzustellen erleichtert die Berechnung. Zur Berechnung von Quadratwurzeln kann Math.sqrt() in Java benutzt werden.
+
+Siehe Seite 27 von "EiP-03: Grundkonzepte der imperativen Programmierung II: Kontrollfluss und Prozeduren" für weitere Details.
+
+### Aufgabe 2: Punkte
+
+Hinweis 1
+Damit die Punktkoordinaten x und y gekapselt bleiben, sollten sie private sein. Der Zugriff erfolgt ausschließlich über deine Methoden.
+
+Hinweis 2
+Für distanceTo: Du kannst die Differenz der x-Koordinaten und y-Koordinaten zweier Punkte wie die Katheten a und b in einem rechtwinkligen Dreieck betrachten. Nutze hierfür deine Pythagoras-Klasse.
+
+Siehe Seite 17 von "EiP-05: Grundkonzepte der objektorientierten Programmierung I: Klassen und Objekte" für weitere Details.
+
+### Aufgabe 3: Dreiecke
+
+Hinweis 1
+Berechne zuerst die drei Seitenlängen mithilfe der distanceTo-Methode der Punkte, damit du prüfen kannst, ob es beispielsweise gleichseitig oder gleichschenklig ist.
+
+Hinweis 2
+Bei Aufgabe 3b: Kommazahlen (double) können durch interne Rundungen winzige Ungenauigkeiten aufweisen. Vergleiche sie besser nicht mit ==, sondern prüfe, ob die Differenz der Werte kleiner als ein sehr kleiner Wert ist.
+
+Siehe Seite 21 von "EiP-03: Grundkonzepte der imperativen Programmierung II: Kontrollfluss und Prozeduren" für weitere Details.
+
+### Aufgabe 4: Uhrzeiten
+
+Hinweis 1
+Konstruktoren mit weniger Parametern können Standardwerte annehmen. Man kann dafür mehrere Konstruktoren untereinander mit this(...) aufrufen.
+
+Hinweis 2
+Bei Methoden wie add(Time) oder tick() musst man auf Überläufe achten: Wenn Sekunden oder Minuten über 59 steigen, erhöht sich die nächstgrößere Zeiteinheit.
+
+Hinweis 3
+Für die Methode differenceTo können beide Zeiten in Sekunden seit Mitternacht umgewandelt werden, um dann die absolute Differenz auszurechnen und die Sekunden danach wieder in ein Time-Objekt umzuwandeln.
+
+Siehe Seite 21 von "EiP-05: Grundkonzepte der objektorientierten Programmierung I: Klassen und Objekte" für weitere Details.
+
 ## Blatt 7: Klassen & Vererbung
 
 ### Aufgabe 1: Modellierung Polymorphismus
 
 Hinweis 1
-Identifiziere die Gemeinsamkeiten aller Rollen, diese kann man in eine abstrakte Oberklasse Person zusammenzufassen. Spezifische Attribute können in ableitenden Unterklassen definiert werden.
+Identifiziere die Gemeinsamkeiten aller Rollen, diese kann man in einer Oberklasse zusammenzufassen. Spezifische Attribute können dann in Unterklassen davon definiert werden.
 
 Hinweis 2
-Achte auf die Hierarchie: Nicht jeder Student ist Personnel, aber jeder WiMi und jeder Professor gehört zum Personal. Nutze abstrakte Klassen (z.B. Personnel), um gemeinsame Eigenschaften von Gruppen zusammenzufassen, ohne dass diese Klasse direkt instanziiert werden soll.
+Achte auf die Hierarchie: Nicht jeder Student ist Personnel, aber jeder WiMi und jeder Professor gehört zum Personal. Nutze abstrakte Klassen, um gemeinsame Eigenschaften von Gruppen zusammenzufassen, ohne dass diese Klasse direkt instanziiert werden soll.
 
 Hinweis 3
 Die Methode introduce() kann in den Unterklassen durch Überschreiben erweitert werden. Nutze super.introduce(), um den Text der Oberklasse wiederzuverwenden, bevor zusätzlich die spezifischen Informationen der Unterklasse ausgegeben werden.
@@ -357,30 +632,30 @@ Die Hauptmethode muss warten, bis alle Zähl-Threads fertig sind. Man kann die T
 Siehe Seite 37 von "EiP-13: Grundkonzepte der objektorientierten Programmierung IX: Korrektheit und Threads" für weitere Details.
 
 
-## Blatt 14: 
+## Blatt 14:
 
 ### Aufgabe 1: Strichmännchen zeichnen
 
-Hinweis 1 
+Hinweis 1
 In der Methode paint(Graphics g) der Klasse JFrame wird gezeichnet. Das an die paint-Methode übergebene Graphics-Objekt stellt Methoden wie drawLine, fillOval oder fillRect bereit.
 
-Hinweis 2 
+Hinweis 2
 Farben werden mit g.setColor(Color.farbe) gesetzt und gelten für alle nachfolgenden Zeichenoperationen. Es können vordefinierte Farben benutzt werden, wie Color.RED, und es können neue mit RGB-Werten erstellt werden.
 
-Hinweis 3 
+Hinweis 3
 Mit fillPolygon lassen sich komplexere Formen realisieren (wie der Rock). Diese Methode benötigt zwei Arrays (eines für die X-Koordinaten und eines für die Y-Koordinaten) sowie die Anzahl der Eckpunkte.
 
 Siehe Seite 45 von "EiP-14: Grundkonzepte der Programmierung X: Graphische BenutzeroberflächenFile " für weitere Details.
 
 ### Aufgabe 2: TicTacToe
 
-Hinweis 1 
+Hinweis 1
 Verwenden Sie ein GridLayout für das Spielfeld, um die Buttons gleichmäßig anzuordnen. Die Referenzen zu den JButton-Objekten können zusätzlich in einem zweidimensionalen Array (JButton[][] grid) gespeichert werden, um später gezielt auf Zeilen und Spalten zugreifen zu können.
 
-Hinweis 2 
+Hinweis 2
 Um auf Klicks zu reagieren, muss das Interface ActionListener implementiert und bei jedem Button mit der addActionListener(this) Methode registriert werden. In der Methode actionPerformed liefert event.getSource() den gedrückten Button, dessen Beschriftung Sie dann dementsprechend mit setText() ändern können.
 
-Hinweis 3 
+Hinweis 3
 Die Gewinnprüfung sollte nach jedem Zug erfolgen. Überlege, was die Gewinnbedingungen sind und überprüfe, ob sie erfühlt sind, etwa durch das durchiterieren über das 2D-Array. Achte darauf, leere Felder (getText().isBlank()) bei der Prüfung zu ignorieren.
 
 Siehe Seite 14 von "EiP-14: Grundkonzepte der Programmierung X: Graphische BenutzeroberflächenFile " für weitere Details.

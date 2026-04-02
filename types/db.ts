@@ -19,15 +19,38 @@ interface Exercise_Sheet{
     title: string,
     course_id: number,
     valid_from: string | null,
-    valid_until: string | null
+    valid_until: string | null,
+    pdf_path: string | null
 }
 
+// für das zeittracking usw
 interface Exercise{
     id: number,
     sheet_id: number,
     title: string,
     description: string,
     solution: string
+}
+
+interface ExerciseHint{
+    id: number,
+    exercise_id: number,
+    text: string,
+    order: number
+}
+
+// für die eingabe von tasks für ein blatt zusammen mit einer pdf z.B.
+interface Task {
+    id: number,
+    user_id: number,
+    sheet_id: number | null,
+    title: string,
+    text: string,
+    completed: number,
+    is_deleted: number,
+    is_public: number,
+    created_at: string,
+    deleted_at: string | null
 }
 
 type Mood = {
@@ -86,4 +109,4 @@ interface Survey_results{
     submitted_at: number
 }
 
-export type {User, Course, Exercise_Sheet, Exercise, Exercise_Log, Study_Log, Survey, Survey_question, Survey_results, Mood};
+export type {User, Course, Exercise_Sheet, Exercise, ExerciseHint, Task, Exercise_Log, Study_Log, Survey, Survey_question, Survey_results, Mood};
