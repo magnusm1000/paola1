@@ -11,6 +11,85 @@ body {
   color: #333;
   padding: 0;
   margin: 0;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* ========== Dark Mode ========== */
+body.dark {
+  background-color: #1e1e1e;
+  color: #ffffff;
+}
+
+body.dark .navbar,
+body.dark .card,
+body.dark .card-content,
+body.dark .sd-question {
+  background-color: #2a2a2a;
+  border-color: #3a3a3a;
+}
+
+body.dark .navbar ul li a {
+  color: #ffffff;
+}
+
+body.dark .survey-title,
+body.dark .survey-description,
+body.dark .sd-title {
+  color: #ffffff;
+}
+
+body.dark header {
+  background-color: #2a2a2a !important;
+}
+
+body.dark .sv-nav {
+  background-color: #2a2a2a;
+  border-color: #3a3a3a;
+}
+
+/* Force all text white in dark mode, then re-apply specific colors */
+body.dark * {
+  color: #ffffff;
+}
+
+/* Keep green accent bright */
+body.dark [class*="text-green-"] {
+  color: #4ade80 !important;
+}
+
+/* Keep colored mood badges readable */
+body.dark [class*="mood-"] {
+  color: #ffffff;
+}
+
+/* Keep red for pomodoro */
+body.dark [class*="text-red-"] {
+  color: #f87171 !important;
+}
+
+/* Card and panel backgrounds via Tailwind classes */
+body.dark [class*="bg-white"],
+body.dark [class*="bg-gray-50"] {
+  background-color: #2a2a2a !important;
+}
+
+body.dark [class*="bg-gray-100"],
+body.dark [class*="bg-gray-200"] {
+  background-color: #333333 !important;
+}
+
+/* Borders */
+body.dark [class*="border-gray-"],
+body.dark [class*="border-stone-"] {
+  border-color: #3a3a3a !important;
+}
+
+/* Select/input elements */
+body.dark select,
+body.dark input {
+  background-color: #333333;
+  color: #ffffff;
+  border-color: #3a3a3a;
 }
 
 /* Globaler Box-Sizing-Reset */

@@ -10,7 +10,9 @@ import {
   PlusCircle,
   ScanQrCodeIcon,
   Languages,
-  HelpCircle
+  HelpCircle,
+  Moon,
+  Sun
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '../utils/utils';
@@ -52,6 +54,26 @@ export function MainNav() {
   const pathname = usePathname();
   const [hasNewTask, setHasNewTask] = useState(false);
   const { startTour } = useTour();
+  const [darkMode, setDarkMode] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('darkMode');
+    if (saved === 'true') {
+      setDarkMode(true);
+      document.body.classList.add('dark');
+    }
+  }, []);
+
+  const toggleDarkMode = () => {
+    const next = !darkMode;
+    setDarkMode(next);
+    if (next) {
+      document.body.classList.add('dark');
+    } else {
+      document.body.classList.remove('dark');
+    }
+    localStorage.setItem('darkMode', String(next));
+  };
 
   useEffect(() => {
     // This effect should only run once on mount.
@@ -142,6 +164,16 @@ export function MainNav() {
               )}
           </Link>
         ))}
+
+        {/* Dark Mode Toggle */}
+        <button
+          onClick={toggleDarkMode}
+          className="flex flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-primary"
+          aria-label={darkMode ? 'Light Mode' : 'Dark Mode'}
+        >
+          {darkMode ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}
+          <span className="text-xs font-medium">{darkMode ? 'Hell' : 'Dunkel'}</span>
+        </button>
 
         {/* tour starten mit hilfe button im menu */}
         <button
