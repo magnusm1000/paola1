@@ -112,6 +112,7 @@ CREATE TABLE IF NOT EXISTS `study_log` (
   `start` datetime NOT NULL,
   `end` datetime NOT NULL,
   `duration` int(11) NOT NULL COMMENT 'seconds from start to end',
+  `is_pomodoro` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 if pomodoro timer was used',
   PRIMARY KEY (`id`),
   KEY `student_id` (`student_id`),
   KEY `exercise_id` (`exercise_id`),
@@ -248,6 +249,20 @@ CREATE TABLE IF NOT EXISTS `user_badges` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Daten-Export vom Benutzer nicht ausgewählt
+
+-- Exportiere Struktur von Tabelle testdb.bookmark
+CREATE TABLE IF NOT EXISTS `bookmark` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `exercise_id` int(11) NOT NULL,
+  `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_user_exercise` (`user_id`, `exercise_id`),
+  KEY `user_id` (`user_id`),
+  KEY `exercise_id` (`exercise_id`),
+  CONSTRAINT `bookmark_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `bookmark_ibfk_2` FOREIGN KEY (`exercise_id`) REFERENCES `exercise` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Exportiere Struktur von Tabelle testdb.notification
 CREATE TABLE IF NOT EXISTS `notification` (
