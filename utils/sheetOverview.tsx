@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/router'
 import { Exercise_Log, Exercise_Sheet, Study_Log } from '../types/db'
 import { FullExerciseLog } from '../types/logs';
-import { Check, X, ThumbsUp, ThumbsDown, Minus } from 'lucide-react';
+import { Check, X, ThumbsUp, ThumbsDown, Minus, Bookmark } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
 interface SheetOverviewProps {
@@ -54,6 +54,7 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
     const [fullExerciseLogs, setFullExerciseLogs] = useState<FullExerciseLog[]>([])
     const [values, setValues] = useState<number[]>([])
     const [unit, setUnit] = useState<Unit>('minutes')
+    const [bookmarkedIds, setBookmarkedIds] = useState<Set<number>>(new Set())
 
     const isEditable = useMemo(() => {
         const fourteenDaysAgo = Date.now() - 14 * 24 * 60 * 60 * 1000
@@ -100,6 +101,41 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
             setValues(fullExerciseLogs.map((log) => getValue(log.logs, unit)))
         }
     }, [unit, fullExerciseLogs])
+
+    useEffect(() => {
+        const fetchBookmarks = async () => {
+            try {
+                const response = await fetch(`${rootURL}/paola/api/bookmark/byUser`)
+                if (!response.ok) return
+                const data = await response.json()
+                setBookmarkedIds(new Set(data.bookmarks.map((b: any) => b.exercise_id)))
+            } catch (err) {
+                console.error('Error loading bookmarks:', err)
+            }
+        }
+        fetchBookmarks()
+    }, [])
+
+    const toggleBookmark = async (exerciseId: number, e: React.MouseEvent) => {
+        e.stopPropagation()
+        try {
+            const response = await fetch(`${rootURL}/paola/api/bookmark/toggle`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ exercise_id: exerciseId })
+            })
+            if (!response.ok) return
+            const data = await response.json()
+            setBookmarkedIds(prev => {
+                const next = new Set(prev)
+                if (data.bookmarked) next.add(exerciseId)
+                else next.delete(exerciseId)
+                return next
+            })
+        } catch (err) {
+            console.error('Error toggling bookmark:', err)
+        }
+    }
 
     const getMoodColor = (log: Exercise_Log | undefined) => {
         if (!log) return 'mood-neutral'
@@ -163,7 +199,16 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
                                     <p className='text-stone-200'>{Math.round(value)}</p>
                                 </div>
                                 <div>
-                                    <div className='text-green absolute bottom-5 left-0'>{fullExerciseLogs[i].exercise.title}</div>
+                                    <div className='text-green absolute bottom-5 left-0 flex items-center gap-1'>
+                                        <Bookmark
+                                            size={16}
+                                            className='cursor-pointer flex-shrink-0'
+                                            fill={bookmarkedIds.has(fullExerciseLogs[i].exercise.id) ? 'currentColor' : 'none'}
+                                            onClick={(e) => toggleBookmark(fullExerciseLogs[i].exercise.id, e)}
+                                            title={bookmarkedIds.has(fullExerciseLogs[i].exercise.id) ? 'Lesezeichen entfernen' : 'Lesezeichen setzen'}
+                                        />
+                                        {fullExerciseLogs[i].exercise.title}
+                                    </div>
                                 </div>
                                 <div
                                     className={'h-5 mt-auto ' + getMoodColor(fullExerciseLogs[i].log)}

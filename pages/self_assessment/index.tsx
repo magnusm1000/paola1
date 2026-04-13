@@ -6,7 +6,7 @@ import Timeline from "../../utils/timeline";
 import SheetOverview from "../../utils/sheetOverview";
 import { X } from "react-feather";
 // Daumenbewertung eintragen/anzeigen
-import { Check, ThumbsUp, ThumbsDown, Minus } from 'lucide-react';
+import { Check, ThumbsUp, ThumbsDown, Minus, Bookmark } from 'lucide-react';
 
 
 //import Navbar from "../components/navbar";
@@ -108,6 +108,19 @@ export default function Home() {
       </Head>
            <div className="w-full max-w-5xl mx-auto"> 
       <div className="flex flex-col gap-6 pt-20"> 
+         {/* ======================================================= */}
+                {/* 0. LESEZEICHEN-LINK */}
+                {/* ======================================================= */}
+                <div className="flex justify-end w-full">
+                    <a
+                        href={rootURL + "/paola/self_assessment/bookmarks"}
+                        className="flex items-center gap-1 text-green-700 hover:font-semibold cursor-pointer"
+                    >
+                        <Bookmark size={18} />
+                        Lesezeichen
+                    </a>
+                </div>
+
          {/* ======================================================= */}
                 {/* 1. BUTTON-REIHE (Sheet/Weekly Overview Umschalter) */}
                 {/* ======================================================= */}
