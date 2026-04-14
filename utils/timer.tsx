@@ -1,6 +1,7 @@
 import axios from "axios"
 import React, { Dispatch, SetStateAction, useEffect, useState } from "react"
 import { Check, CheckSquare, CheckCircle, HelpCircle, Pause, Play, StopCircle, X } from "react-feather"
+import { Minus, Plus, Timer as TimerIcon } from "lucide-react"
 import { Exercise_Log } from "../types/db"
 import { FullExerciseLog } from "../types/logs"
 
@@ -46,6 +47,12 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
     const [previousDuration, setPreviousDuration] = useState<number>(0)
     const [hint, setHint] = useState<boolean>(false)
 
+    // Pomodoro state
+    const [pomodoroEnabled, setPomodoroEnabled] = useState<boolean>(false)
+    const [pomodoroMinutes, setPomodoroMinutes] = useState<number>(25)
+    const [pomodoroRemainingMs, setPomodoroRemainingMs] = useState<number>(25 * 60 * 1000)
+    const [pomodoroFinished, setPomodoroFinished] = useState<boolean>(false)
+
     // exerciseLog immer auf selectedLog setzen, wenn selectedLog sich ändert
     useEffect(() => {
         setExerciseLog(selectedLog);
@@ -60,7 +67,7 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
     }
 
     // Funktion zum Speichern der Logs
-    const logTime = async (exercise_id: number, durationSeconds: number) => {
+    const logTime = async (exercise_id: number, durationSeconds: number, isPomodoro: boolean = false) => {
 
         const data = {
             exercise_id: exercise_id,
@@ -68,7 +75,8 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
             // Wichtig: Start und Endzeitpunkt der aktuellen Messung
             start: currentRunStart || Date.now(),
             end: Date.now(),
-            duration: durationSeconds // Dauer in Sekunden
+            duration: durationSeconds, // Dauer in Sekunden
+            is_pomodoro: isPomodoro
         }
 //console.log("Logging PlACE: ", process.env.NEXT_PUBLIC_ROOT_URL);
         try {
@@ -134,6 +142,26 @@ const logHintClick = async (exercise_id: number, sheet_id: number) => {
                 // Aktualisiere die verstrichene Zeit: bisherige Zeit + Zeit seit dem letzten Start
                 const totalTimeMs = elapsedTime + (now - (currentRunStart ?? now));
                 updateTimeDisplay(totalTimeMs);
+
+                // Pomodoro: Countdown aktualisieren und prüfen ob abgelaufen
+                if (pomodoroEnabled) {
+                    const totalPomodoroMs = pomodoroMinutes * 60 * 1000;
+                    const remaining = totalPomodoroMs - totalTimeMs;
+                    setPomodoroRemainingMs(Math.max(0, remaining));
+
+                    if (remaining <= 0 && !pomodoroFinished) {
+                        setPomodoroFinished(true);
+                        setIsRunning(false);
+                        // Automatisch speichern
+                        const finalDurationSeconds = Math.floor(totalTimeMs / 1000);
+                        if (exerciseLog && finalDurationSeconds > 0) {
+                            logTime(exerciseLog.exercise.id, finalDurationSeconds, true);
+                        }
+                        setTakingTime(undefined);
+                        setElapsedTime(0);
+                        setCurrentRunStart(null);
+                    }
+                }
             }, 1000);
 
         }
@@ -151,8 +179,8 @@ const logHintClick = async (exercise_id: number, sheet_id: number) => {
             // Speichere die Zeit (in Sekunden)
             const finalDurationSeconds = Math.floor(finalTimeMs / 1000);
 
-            if (finalDurationSeconds > 0) {
-                logTime(exerciseLog.exercise.id, finalDurationSeconds);
+            if (finalDurationSeconds > 0 && !pomodoroFinished) {
+                logTime(exerciseLog.exercise.id, finalDurationSeconds, pomodoroEnabled);
             }
 
             // Setze alle Timer-relevanten States zurück
@@ -163,6 +191,8 @@ const logHintClick = async (exercise_id: number, sheet_id: number) => {
             setHours(0);
             setMinutes(0);
             setSeconds(0);
+            setPomodoroFinished(false);
+            setPomodoroRemainingMs(pomodoroMinutes * 60 * 1000);
         }
 
         // Cleanup: Intervall immer beenden
@@ -210,6 +240,8 @@ useEffect(() => {
         setTakingTime(log);
         setIsRunning(true);
         setCurrentRunStart(Date.now()); // Der Zähler startet ab jetzt
+        setPomodoroFinished(false);
+        if (pomodoroEnabled) setPomodoroRemainingMs(pomodoroMinutes * 60 * 1000);
 
         // Hole die Gesamt-Gespeicherte Zeit von der DB beim Start (falls Logs existieren)
         if (log.logs.length > 0) {
@@ -259,20 +291,43 @@ useEffect(() => {
     const minTimeForHintSeconds = 0; // 1 Minute
 
     // Formatierte Zeit für die Anzeige
-    const displayHours = Math.floor(currentTotalTimeMs / (1000 * 60 * 60));
-    const displayMinutes = Math.floor((currentTotalTimeMs / (1000 * 60)) % 60);
-    const displaySeconds = Math.floor((currentTotalTimeMs / 1000) % 60);
+    const displayTimeMs = pomodoroEnabled ? pomodoroRemainingMs : currentTotalTimeMs;
+    const displayHours = Math.floor(displayTimeMs / (1000 * 60 * 60));
+    const displayMinutes = Math.floor((displayTimeMs / (1000 * 60)) % 60);
+    const displaySeconds = Math.floor((displayTimeMs / 1000) % 60);
 
+    const canAdjustPomodoro = !takingTime; // Nur anpassen wenn Timer nicht läuft
 
     return (
         <div className="col-span-2 text-center border-stone-600 border-2 rounded-full p-3 gap-3">
-            <div className="font-mono text-xl">
+            <div className={`font-mono text-xl ${pomodoroEnabled ? 'text-red-600' : ''}`}>
                 {displayHours > 0 && displayHours + ":"}
                 {displayMinutes >= 10 ? displayMinutes : "0" + displayMinutes}:
                 {displaySeconds >= 10 ? displaySeconds : "0" + displaySeconds}
+                {pomodoroFinished && <span className="ml-2 text-green-600 text-base">Pomodoro fertig!</span>}
             </div>
-            <div className="text-lg">{(selectedLog ? selectedLog.exercise.title :
-                "Starte eine Aufgabe!")}</div>
+            <div className="text-lg flex items-center justify-center">
+                <span className="flex-1 text-center">{selectedLog ? selectedLog.exercise.title : "Starte eine Aufgabe!"}</span>
+                {/* Pomodoro Toggle — far right */}
+                <button
+                    onClick={() => {
+                        if (!takingTime) {
+                            const next = !pomodoroEnabled;
+                            setPomodoroEnabled(next);
+                            if (next) setPomodoroRemainingMs(pomodoroMinutes * 60 * 1000);
+                        }
+                    }}
+                    className={`flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-full border-2 transition-colors text-sm ${
+                        pomodoroEnabled
+                            ? 'bg-red-100 border-red-500 text-red-600'
+                            : 'border-gray-300 text-gray-400 hover:border-gray-500'
+                    } ${takingTime ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                    title={pomodoroEnabled ? 'Pomodoro deaktivieren' : 'Pomodoro aktivieren'}
+                >
+                    <TimerIcon size={22} />
+                    <span>Pomodoro {pomodoroEnabled ? 'an' : 'aus'}</span>
+                </button>
+            </div>
 
             {/* max-w-sm anstelle von max-w-36 für mehr Platz */}
             <div className="col-span-2 flex max-w-sm m-auto justify-evenly text-sm space-x-8">
@@ -374,6 +429,39 @@ useEffect(() => {
                         size={48}
                         className="cursor-not-allowed ml-2"
                     />
+                )}
+
+                {/* Pomodoro +/- Kontrollen (nur sichtbar wenn Pomodoro aktiv) */}
+                {pomodoroEnabled && (
+                    <div className="flex items-center gap-1 ml-4">
+                        <button
+                            onClick={() => {
+                                if (canAdjustPomodoro && pomodoroMinutes > 5) {
+                                    const newMin = pomodoroMinutes - 5;
+                                    setPomodoroMinutes(newMin);
+                                    setPomodoroRemainingMs(newMin * 60 * 1000);
+                                }
+                            }}
+                            className={`${canAdjustPomodoro && pomodoroMinutes > 5 ? 'text-red-500 cursor-pointer hover:font-semibold' : 'text-gray-300 cursor-not-allowed'}`}
+                            title="Zeit verringern"
+                        >
+                            <Minus size={24} />
+                        </button>
+                        <span className="text-base text-red-600 font-mono">{pomodoroMinutes}m</span>
+                        <button
+                            onClick={() => {
+                                if (canAdjustPomodoro) {
+                                    const newMin = pomodoroMinutes + 5;
+                                    setPomodoroMinutes(newMin);
+                                    setPomodoroRemainingMs(newMin * 60 * 1000);
+                                }
+                            }}
+                            className={`${canAdjustPomodoro ? 'text-red-500 cursor-pointer hover:font-semibold' : 'text-gray-300 cursor-not-allowed'}`}
+                            title="Zeit erhöhen"
+                        >
+                            <Plus size={24} />
+                        </button>
+                    </div>
                 )}
             </div>
 

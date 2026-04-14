@@ -5,7 +5,7 @@ import getUser from "../helpers/getUser"
 import{ getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary
 
 export default async function POST(req: NextApiRequest, res: NextApiResponse) {
-    const { exercise_id, sheet_id, start, end, duration } = req.body
+    const { exercise_id, sheet_id, start, end, duration, is_pomodoro } = req.body
 
     if (!exercise_id || !sheet_id || !start || !end) {
         console.log("Missing parameters:", { exercise_id, sheet_id, start, end, duration })
@@ -33,8 +33,8 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
             conn = await pool.getConnection()
             // ToDo: Prüfen, ob doch Duration in sekunden umgewandelt werden muss
             const result = await conn.query(
-                "INSERT INTO study_log (student_id, exercise_id, sheet_id, start, end, duration) VALUES (?, ?, ?, FROM_UNIXTIME(? / 1000), FROM_UNIXTIME(? / 1000), ?)",
-                [user.id, exercise_id, sheet_id, start, end, duration]
+                "INSERT INTO study_log (student_id, exercise_id, sheet_id, start, end, duration, is_pomodoro) VALUES (?, ?, ?, FROM_UNIXTIME(? / 1000), FROM_UNIXTIME(? / 1000), ?, ?)",
+                [user.id, exercise_id, sheet_id, start, end, duration, is_pomodoro ? 1 : 0]
             )
 
             if (result.affectedRows === 1) {
