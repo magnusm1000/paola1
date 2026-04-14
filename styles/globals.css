@@ -47,27 +47,44 @@ body.dark .sv-nav {
   border-color: #3a3a3a;
 }
 
-/* Force all text white in dark mode, then re-apply specific colors */
+/* erstmal text alles weiß */
 body.dark * {
   color: #ffffff;
 }
 
-/* Keep green accent bright */
+/* grüner akzent soll so bleieben in dark mode */
 body.dark [class*="text-green-"] {
   color: #4ade80 !important;
 }
 
-/* Keep colored mood badges readable */
+/* mood badges */
 body.dark [class*="mood-"] {
   color: #ffffff;
 }
 
-/* Keep red for pomodoro */
+/* rot für pomodoro */
 body.dark [class*="text-red-"] {
   color: #f87171 !important;
 }
 
-/* Card and panel backgrounds via Tailwind classes */
+body.dark [class*="bg-red-100"] {
+  background-color: #7f1d1d !important;
+  color: #fca5a5 !important;
+  border-color: #f87171 !important;
+}
+
+
+/* ausgewählte aufgabe bei zeiterfassung */
+body.dark .bg-green-200 {
+  background-color: #166534 !important;
+}
+
+/* trend pill auf homepage */
+body.dark .analysis-card .rounded-full[style] {
+  background-color: #166534 !important;
+}
+
+/* Card and panel backgrounds */
 body.dark [class*="bg-white"],
 body.dark [class*="bg-gray-50"] {
   background-color: #2a2a2a !important;
@@ -84,7 +101,7 @@ body.dark [class*="border-stone-"] {
   border-color: #3a3a3a !important;
 }
 
-/* Select/input elements */
+/* Select/input Elemente */
 body.dark select,
 body.dark input {
   background-color: #333333;
