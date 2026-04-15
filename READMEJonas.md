@@ -1,0 +1,131 @@
+
+# 17.03.2026
+
+## Gemacht:
+- [ ] hinweise
+- [X] pdf upload blätter
+- [ ] tasks seite für jedes blatt
+    -> bySheet api für GET, POST, PATCH, DELETE
+    -> tasks/[sheet_id].tsx für anwendung der api
+
+## TODO:
+- [ ] hinweise fertig
+    -> referenzen vorlesungsfolien für blatt 1-3
+- [ ] evtl. mehr features für tasks, andere attribute auch darstellen
+    -> completed, created_at einbauen?
+- [ ] (pdf lesen)
+- [X] exerciese nutzen statt tasks
+- [X] lösungen exercises
+- [ ] hinweise exercises einbauen
+- [x] analysen bug fixen
+- [ ] custom tasks übernehmen als idee -> bei lernzeit unten
+- [ ] hinweise wenn zeit läuft wenn seite verlassen, daten speichern
+- [ ] pomodoro timer toggle -> zeit tracken vs pomodoro optionen mit hinweisen
+    -> neue spalte in study_log
+- [ ] letzte woche unten dran lernzeit, hinweis z.B. ausgrauen
+- [x] dropdown bei aktivität wie bei wöchentliche übersicht
+- [ ] logs/zeiten bearbeiten können, für diese und letzte woche
+- [ ] überlegen was bei übersichten hilfreich
+    -> heat map/grid mit zeiten wo man mehr oder weniger gemacht hat
+- [ ] pomodoro stats?
+- [ ] bookmark/star/tagging für aufgaben -> zusammenfassung der aufgaben mit denen man probleme hatte
+    -> auch für die "custom" tasks aus offene Fragen
+- [ ] offene aufgaben für studierende in offene Fragen -> public und private
+- [ ] profile edit Name/Nickname anpassen, andere einstellungen anschauen 
+
+# 31.03.2026
+
+# Gemacht
+
+## bug fix Analysen
+
+    - hits array bei jedem rerender neu initialisiert -> jedes mal neues array und referenz
+    - set values für hits in useeffect verursacht re-render da hits dependancy war und sich verändert hat
+    - fängt wieder an, geht als endlosschleife weiter
+    - alternative useMemo schaut auf die werte statt auf die referenzen und es wird gecached
+
+- [ ] hinweise fertig
+    -> referenzen vorlesungsfolien für blatt 1-3
+- [x] exerciese nutzen statt tasks
+- [x] lösungen exercises
+- [x] analysen bug fixen
+- [x] dropdown bei aktivität wie bei wöchentliche übersicht
+- [x] profile edit Name/Nickname anpassen
+- [x] logs/zeiten bearbeiten können, für diese und letzte woche
+
+## TODO:
+
+- [ ] evtl. mehr features für tasks, andere attribute auch darstellen
+    -> completed, created_at einbauen?
+- [ ] (pdf lesen)
+- [ ] custom tasks übernehmen als idee -> bei lernzeit unten
+- [ ] hinweise wenn zeit läuft wenn seite verlassen, daten speichern
+- [ ] pomodoro timer toggle -> zeit tracken vs pomodoro optionen mit hinweisen
+    -> neue spalte in study_log
+- [x] letzte woche unten dran lernzeit, hinweis z.B. ausgrauen
+- [ ] überlegen was bei übersichten hilfreich
+    -> heat map/grid mit zeiten wo man mehr oder weniger gemacht hat
+- [ ] pomodoro stats?
+- [x] bookmark/star/tagging für aufgaben -> zusammenfassung der aufgaben mit denen man probleme hatte
+- [ ]   -> auch für die "custom" tasks aus offene Fragen
+- [ ] offene aufgaben für studierende in offene Fragen -> public und private
+- [ ] überlegen wie man bei zeiterfassung rückgängig machen kann -> undo button bei zeiten für den letten wert
+- [ ] neus blatt unter dem aktuellen bei zeiterfassung
+- [ ] todos als seperates readme
+- [ ] hinweis bei verlassen der lernzeit seite
+- [x] dark mode
+- [ ] präferenzen, datenschutz, gate daten
+- [ ] aufgaben filtern zeit die gebraucht wurde und selbsteinsch. und bookmarks
+    -> evtl. bookmarks usw. unten drunter bei lernzeit
+
+## Punkte
+- [ ] wie hinweise integrieren, damit diese unter exercises gut darstellbar sind
+- [ ] hinweise exercises einbauen mit feedback/rückmeldung funktion
+    -> evtl. nur als erweiterter teil (idee für ba thesis)
+- [ ] neue aufgaben generieren lassen (auch ba thesis idee)
+
+
+# 15.04.2026
+
+## Gemacht
+
+- [ ] dark mode
+    - momentan in local storage und toggle in header
+    - vllt in datenbank für nutzer speichern -> und toggle in settings seite
+- [ ] letzte woche blatt zeiterfassung unter aktuelle
+    - zeit lässt sich im nachhinein anpassen
+- [ ] pomodoro timer
+    - is_pomodoro auf true in study_log wenn pomodoro benutzt/ wenn timer abgelaufen
+- [ ] bookmarks
+    - momentan nur auf der Übersichtseite die Option bookmarks zu setzen (für die Aufgaben der vergangenen Woche)
+    - noch keine automatischen bookmarks wenn eine bestimmte leistung nicht erreicht wurde
+
+## TODO
+
+- [ ] pomodoro und timer persistent machen, dass es bleibt 
+- [ ] automatisches bookmarking
+- [ ] sortierung anschauen bookmarks als feat
+- [ ] bookmarks auch bei lernzeit
+- [ ] bookmarks attribute
+    - is_deleted
+    - deleted_at
+    - deleted_time
+    - evtl. user_created/auto_created
+- [ ] pomodoro auch 2min als option
+- [ ] pomodoro endnachricht als alert
+- [ ] pomodoro aufgabe wechseln beachten
+- [ ] testen
+- [ ] alters als bestätigung für seite verlassen etc.
+- [ ] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
+- [ ] icons -> tooltips
+- [ ] dark mode in profile edit und db
+- [ ] in header profile editor/anmeldung, hilfe button und so da
+- [ ] tages/monats übersicht bei analysen statt wöchentlich
+- [ ] logs raus, exercises -> tasks, sheets -> lernaktivität?
+- [ ] paola feeback darkmode und nach oben
+- [ ] gespeichertes Lernziel, plus button für neue Meilensteine, Meilensteine in die db
+- [ ] home offene fragen unter lernaktivitäten und progress pill
+    - letzte woche und letzten zwei wochen zum vergleichen
+- [ ] user managment überlegen wie rechte gestalten -> student, tutor, prof, forscher
+
+
