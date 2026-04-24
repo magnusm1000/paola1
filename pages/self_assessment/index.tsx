@@ -3,10 +3,15 @@ import { useEffect, useState } from "react";
 import { Study_Log, User } from "../../types/db"; //User wurde ergäntz AE
 import ProgressBar from "../../utils/progressBar";
 import Timeline from "../../utils/timeline";
+import DailyOverview from "../../utils/dailyOverview";
+import MonthlyOverview from "../../utils/monthlyOverview";
 import SheetOverview from "../../utils/sheetOverview";
 import { X } from "react-feather";
 // Daumenbewertung eintragen/anzeigen
 import { Check, ThumbsUp, ThumbsDown, Minus, Bookmark } from 'lucide-react';
+import { useTranslation } from '../../hooks/useTranslation';
+
+type OverviewMode = 'sheet' | 'daily' | 'weekly' | 'monthly';
 
 
 //import Navbar from "../components/navbar";
@@ -14,10 +19,11 @@ import { Check, ThumbsUp, ThumbsDown, Minus, Bookmark } from 'lucide-react';
 
 export default function Home() {
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
+  const { t } = useTranslation();
   const [logs, setLogs] = useState<Study_Log[]>([])
   const [allTimeSeconds, setAllTimeSeconds] = useState(0)
   const [nextGoal, setNextGoal] = useState(420)
-  const [sheetView, setSheetView] = useState<boolean>(true)
+  const [overviewMode, setOverviewMode] = useState<OverviewMode>('sheet')
   const [denied, setDenied] = useState<string>('')
 //  const [currentSheetId, setCurrentSheetId] = useState<number>(); // NEU: state für die sheetId
 
@@ -122,41 +128,40 @@ export default function Home() {
                 </div>
 
          {/* ======================================================= */}
-                {/* 1. BUTTON-REIHE (Sheet/Weekly Overview Umschalter) */}
+                {/* 1. MODE SWITCHER */}
                 {/* ======================================================= */}
-                <div className="flex justify-center w-full">
-                    {/* Der aktuelle Text dient als Button, der zum jeweils anderen View wechselt */}
-                    {sheetView ? (
-                        <div 
-                            className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold" 
-                            onClick={() => setSheetView(false)}
+                <div className="flex flex-wrap justify-center gap-4 w-full">
+                    {([
+                        { key: 'sheet', label: t.showSheetOverview },
+                        { key: 'daily', label: t.showDailyOverview },
+                        { key: 'weekly', label: t.showWeeklyOverview },
+                        { key: 'monthly', label: t.showMonthlyOverview },
+                    ] as { key: OverviewMode; label: string }[]).filter(opt => opt.key !== overviewMode).map(opt => (
+                        <div
+                            key={opt.key}
+                            className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold"
+                            onClick={() => setOverviewMode(opt.key)}
                         >
-                            Wöchentliche Übersicht anzeigen
+                            {opt.label}
                         </div>
-                    ) : (
-                        <div 
-                            className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold" 
-                            onClick={() => setSheetView(true)}
-                        >
-                            Aktivitäten Übersicht anzeigen
-                        </div>
-                    )}
+                    ))}
                 </div>
 
                 {/* ======================================================= */}
-                {/* 2. INHALT-REIHE (SheetOverview / Timeline Card) */}
+                {/* 2. INHALT-REIHE */}
                 {/* ======================================================= */}
                 <div className="card-content bg-white p-6 shadow-xl rounded-lg border border-gray-200">
                     <h2 className="text-2xl font-bold text-gray-800 mb-4 text-center">
-                        {sheetView ? 'Aufgaben Übersicht' : 'Wöchentliche Übersicht'}
+                        {overviewMode === 'sheet' && t.overviewSheet}
+                        {overviewMode === 'daily' && t.overviewDaily}
+                        {overviewMode === 'weekly' && t.overviewWeekly}
+                        {overviewMode === 'monthly' && t.overviewMonthly}
                     </h2>
-                    
-                    {/* Anzeige der gewählten Komponente */}
-                    {sheetView ? (
-                        <SheetOverview logs={logs} />
-                    ) : (
-                        <Timeline logs={logs} />
-                    )}
+
+                    {overviewMode === 'sheet' && <SheetOverview logs={logs} />}
+                    {overviewMode === 'daily' && <DailyOverview logs={logs} />}
+                    {overviewMode === 'weekly' && <Timeline logs={logs} />}
+                    {overviewMode === 'monthly' && <MonthlyOverview logs={logs} />}
                 </div>
                 
               </div>

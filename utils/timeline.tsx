@@ -1,14 +1,15 @@
 import React, { useState, useMemo } from 'react'
 import { Study_Log } from '../types/db'
+import { useTranslation } from '../hooks/useTranslation'
 
 interface TimelineProps {
     logs: Study_Log[]
     mock?: boolean
 }
 
-type Unit = "logs" | "minutes" | "exercises" | "sheets"
+type Unit = "minutes" | "tasks" | "lernaktivitaeten"
 
-const units: Unit[] = ["logs", "minutes", "exercises", "sheets"];
+const units: Unit[] = ["minutes", "tasks", "lernaktivitaeten"];
 
 const isSameDay = (date1: string | number | Date, date2: string | number | Date) => {
     const d1 = new Date(date1)
@@ -22,14 +23,11 @@ const isSameDay = (date1: string | number | Date, date2: string | number | Date)
 const getValue = (dayLogs: Study_Log[], unit: Unit) => {
     var value: number = 0
     switch (unit) {
-        case 'logs':
-            value = dayLogs.length
-            break
-        case 'exercises':
+        case 'tasks':
             let exerciseIDs = new Set(dayLogs.map((log) => log.exercise_id))
             value = [...exerciseIDs].length
             break
-        case 'sheets':
+        case 'lernaktivitaeten':
             let sheetIDs = new Set(dayLogs.map((log) => log.sheet_id))
             value = [...sheetIDs].length
             break
@@ -64,17 +62,6 @@ const getWeekEnd = (monday: Date): Date => {
     return sunday;
 };
 
-// Helper: Wochentag-Label formatieren
-const formatWeekLabel = (weekStart: Date, isCurrentWeek: boolean): string => {
-    if (isCurrentWeek) {
-        return 'Diese Woche';
-    }
-    const weekEnd = getWeekEnd(weekStart);
-    const startStr = `${weekStart.getDate()}.${weekStart.getMonth() + 1}`;
-    const endStr = `${weekEnd.getDate()}.${weekEnd.getMonth() + 1}`;
-    return `${startStr} - ${endStr}`;
-};
-
 interface WeekOption {
     value: number;
     label: string;
@@ -83,12 +70,30 @@ interface WeekOption {
 }
 
 const Timeline = ({ logs, mock = false }: TimelineProps) => {
-    const [unit, setUnit] = useState<Unit>('logs')
+    const { t } = useTranslation()
+    const [unit, setUnit] = useState<Unit>('minutes')
     const [selectedWeekOffset, setSelectedWeekOffset] = useState<number>(0)
 
     const daysToToday = [6, 5, 4, 3, 2, 1, 0]
     const oneDay = 86400000
     const today = mock ? 1727481600000 : Date.now()
+
+    const unitLabels: Record<Unit, string> = {
+        minutes: t.unitMinutes,
+        tasks: t.unitTasks,
+        lernaktivitaeten: t.unitLernaktivitaeten,
+    }
+
+    // Helper: Wochentag-Label formatieren
+    const formatWeekLabel = (weekStart: Date, isCurrentWeek: boolean): string => {
+        if (isCurrentWeek) {
+            return t.thisWeek;
+        }
+        const weekEnd = getWeekEnd(weekStart);
+        const startStr = `${weekStart.getDate()}.${weekStart.getMonth() + 1}`;
+        const endStr = `${weekEnd.getDate()}.${weekEnd.getMonth() + 1}`;
+        return `${startStr} - ${endStr}`;
+    };
 
     // Helper: schauen, ob in der gegebenen Woche Daten vorhanden sind
     const weekHasData = (weekStart: Date, weekEnd: Date): boolean => {
@@ -113,7 +118,7 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
             });
         }
         return options;
-    }, [today, logs]);
+    }, [today, logs, t])
 
     // Berechne das Ende der ausgewählten Woche
     const selectedWeekEnd = useMemo(() => {
@@ -143,14 +148,13 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
     const scaleMax = max + 5 - max % 5
 
     const selectedWeekLabel = selectedWeekOffset === 0
-        ? 'Letzte sieben Tage'
+        ? t.lastSevenDays
         : formatWeekLabel(getWeekStart(selectedWeekOffset, today), false);
 
     return (
-        // Wöchentliche Übersicht
         <div className='col-span-2 p-3 border-green-700 border-2 mb-3'>
             <div className='flex justify-between items-center mb-2'>
-                <h2 className='text-xl font-bold'>Wöchentliche Übersicht</h2>
+                <h2 className='text-xl font-bold'>{t.overviewWeekly}</h2>
                 <select
                     value={selectedWeekOffset}
                     onChange={(e) => setSelectedWeekOffset(parseInt(e.target.value))}
@@ -163,7 +167,7 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
                             disabled={!option.hasData}
                             style={!option.hasData ? { color: '#9ca3af' } : {}}
                         >
-                            {option.label}{!option.hasData ? ' (keine Daten)' : ''}
+                            {option.label}{!option.hasData ? ` (${t.noDataWeek})` : ''}
                         </option>
                     ))}
                 </select>
@@ -175,7 +179,7 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
                         className={'cursor-pointer text-green-700 hover:font-semibold' + (unit === unitOption ? ' font-semibold' : '')}
                         onClick={() => setUnit(unitOption)}
                     >
-                        {unitOption}
+                        {unitLabels[unitOption]}
                     </button>
                 )}
             </div>
@@ -199,7 +203,7 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
 
                 )}
             </div>
-            <div className='text-center'>{unit} / Tag ({selectedWeekLabel})</div>
+            <div className='text-center'>{unitLabels[unit]} {t.perDay} ({selectedWeekLabel})</div>
 
         </div>
 

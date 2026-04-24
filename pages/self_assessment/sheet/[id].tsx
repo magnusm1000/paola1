@@ -13,6 +13,7 @@ import SheetDropdown from '../../../components/SheetDropdown';
 import RatingBarometer from "../../../utils/ratingBarometer";
 import { Aperture, PersonStanding, Rat } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../../components/ui/card';
+import { useTranslation } from '../../../hooks/useTranslation';
 
 interface idProps {
     id: string
@@ -54,6 +55,7 @@ const formatDuration = (totalSeconds: number): string => {
 const Sheet: NextPage<idProps> = () => {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
     const router = useRouter()
+    const { t } = useTranslation()
     const [sheet, setSheet] = useState<Exercise_Sheet>()
     const [fullExerciseLogs, setFullExerciseLogs] = useState<FullExerciseLog[]>([])
     const [selectedExercise, setSelectedExercise] = useState<number>(0)
@@ -196,13 +198,13 @@ const Sheet: NextPage<idProps> = () => {
         const durationInMinutesByUser = parseInt(manualDuration, 10);
         const duration = durationInMinutesByUser*60; // in Sekunden
         if (isNaN(duration) || duration <= 0) {
-            alert("Bitte eine gültige Dauer in Minuten eingeben.");
+            alert(t.alertInvalidDuration);
             return;
         }
 
 
         if (!sheet) {
-            alert("Keine Aufgabe gefunden.");
+            alert(t.alertNoSheet);
             return;
         }
 
@@ -225,7 +227,7 @@ const Sheet: NextPage<idProps> = () => {
             console.log("Daten senden an ", endpoint, " mit Payload:", payload);
             const response = await axios.post(`/paola/api/study_log/${endpoint}`, payload);
             console.log("✅ Zeit gespeichert:", response.data);
-            alert('Die Daten wurden erfolgreich übermittelt.');
+            alert(t.alertDataSaved);
             setEditingLog(undefined);
             setManualDuration('');
             setLastUpdated(new Date());
@@ -233,8 +235,8 @@ const Sheet: NextPage<idProps> = () => {
             console.error("❗ Fehler beim Speichern:", err);
             const errorMessage = axios.isAxiosError(err)
                 ? err.response?.data?.error || err.message
-                : "Unbekannter Fehler.";
-                alert(`Fehler: ${errorMessage}`);
+                : t.errorUnknown;
+                alert(`${t.alertErrorPrefix}: ${errorMessage}`);
         }
     };
     /* const durationInMinutes = parseInt(manualDuration, 10);
@@ -303,11 +305,11 @@ const errorMessage = axios.isAxiosError(err)
         const durationInMinutesByUser = parseInt(prevManualDuration, 10);
         const duration = durationInMinutesByUser * 60;
         if (isNaN(duration) || duration <= 0) {
-            alert("Bitte eine gültige Dauer in Minuten eingeben.");
+            alert(t.alertInvalidDuration);
             return;
         }
         if (!prevSheet) {
-            alert("Keine Aufgabe gefunden.");
+            alert(t.alertNoSheet);
             return;
         }
         const start = Date.now();
@@ -321,7 +323,7 @@ const errorMessage = axios.isAxiosError(err)
         };
         try {
             const response = await axios.post(`/paola/api/study_log/create`, payload);
-            alert('Die Daten wurden erfolgreich übermittelt.');
+            alert(t.alertDataSaved);
             setPrevEditingLog(undefined);
             setPrevManualDuration('');
             setLastUpdated(new Date());
@@ -329,8 +331,8 @@ const errorMessage = axios.isAxiosError(err)
             console.error("Fehler beim Speichern:", err);
             const errorMessage = axios.isAxiosError(err)
                 ? err.response?.data?.error || err.message
-                : "Unbekannter Fehler.";
-                alert(`Fehler: ${errorMessage}`);
+                : t.errorUnknown;
+                alert(`${t.alertErrorPrefix}: ${errorMessage}`);
         }
     };
 
@@ -347,7 +349,7 @@ const errorMessage = axios.isAxiosError(err)
         <div className="w-full max-w-5xl mx-auto">
 
         {/* aktuelle woche */}
-        <Card className="border-0 p-10 min-h-screen flex flex-col justify-center">
+        <Card className="border-0 p-10 min-h-screen flex flex-col justify-top">
         <CardHeader>
         <CardTitle className="w-full text-2xl text-center gap-y-4">
         Aktuelle Zeiterfassung für {sheet ? sheet.title : message}
@@ -390,6 +392,14 @@ const errorMessage = axios.isAxiosError(err)
                             : 'hover:bg-gray-200'
                         }`}
                         onClick={() => {
+                            if (takingTime && takingTime.exercise.id !== log.exercise.id) {
+                                const proceed = window.confirm(
+                                    t.confirmTimerRunning
+                                        .replace(/\{current\}/g, takingTime.exercise.title)
+                                        .replace(/\{new\}/g, log.exercise.title)
+                                );
+                                if (!proceed) return;
+                            }
                             setSelectedLog(log);
                             setSelectedExercise(log.exercise.id);
                         }}
