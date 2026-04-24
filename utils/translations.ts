@@ -67,15 +67,68 @@ export const translations = {
 
     //Analysis Page
 
+    // Zeiterfassung Page - pages/self-assessment/sheet/[id].tsx
+    leavingPageAlertMessage: "Ein Timer läuft noch, Seite wirklich verlassen? Ungespeicherte Zeit geht verloren.",
 
     // Upcoming
     learningAnalysisTitle: "Lernanalyse",
-thisWeek: "Diese Woche",
-lastWeek: "Letzte Woche",
-noData: "keine Daten",
-noAnalysisData: "Noch keine Lernzeit erfasst",
-showDetails: "Details ansehen",
-startTracking: "Lernzeit erfassen",
+    thisWeek: "Diese Woche",
+    lastWeek: "Letzte Woche",
+    noData: "keine Daten",
+    noAnalysisData: "Noch keine Lernzeit erfasst",
+    showDetails: "Details ansehen",
+    startTracking: "Lernzeit erfassen",
+
+    // Self-Assessment Übersichten - pages/self_assessment/index.tsx, utils/timeline.tsx
+    overviewWeekly: "Wöchentliche Übersicht",
+    overviewDaily: "Tägliche Übersicht",
+    overviewMonthly: "Monatliche Übersicht",
+    overviewSheet: "Aufgaben Übersicht",
+    showSheetOverview: "Aktivitäten Übersicht anzeigen",
+    showWeeklyOverview: "Wöchentliche Übersicht anzeigen",
+    showDailyOverview: "Tägliche Übersicht anzeigen",
+    showMonthlyOverview: "Monatliche Übersicht anzeigen",
+    unitTasks: "Aufgaben",
+    unitLernaktivitaeten: "Lernaktivitäten",
+    unitMinutes: "Minuten",
+    perDay: "pro Tag",
+    lastSevenDays: "Letzte sieben Tage",
+    noDataWeek: "keine Daten",
+    // Daily
+    dailyTitle: "Tägliche Übersicht",
+    dailyTimeSpent: "Lernzeit",
+    dailyTasksDone: "Aufgaben bearbeitet",
+    dailyLernaktivitaeten: "Lernaktivitäten",
+    dailyLogs: "Einträge",
+    today: "Heute",
+    yesterday: "Gestern",
+    noActivityDay: "An diesem Tag wurde keine Aktivität erfasst.",
+    minutesShort: "Min.",
+    hoursShort: "Std.",
+    // Monthly
+    monthlyTitle: "Monatliche Übersicht",
+    monthlyLess: "Weniger",
+    monthlyMore: "Mehr",
+    monthlyLegend: "Produktivität",
+    weekdayMon: "Mo",
+    weekdayTue: "Di",
+    weekdayWed: "Mi",
+    weekdayThu: "Do",
+    weekdayFri: "Fr",
+    weekdaySat: "Sa",
+    weekdaySun: "So",
+    monthJan: "Januar",
+    monthFeb: "Februar",
+    monthMar: "März",
+    monthApr: "April",
+    monthMay: "Mai",
+    monthJun: "Juni",
+    monthJul: "Juli",
+    monthAug: "August",
+    monthSep: "September",
+    monthOct: "Oktober",
+    monthNov: "November",
+    monthDec: "Dezember",
 
 
 // ----------Lehrenden Sicht--------
@@ -229,6 +282,57 @@ noAnalysisData: "No learning time recorded yet",
 showDetails: "Show details",
 startTracking: "Start tracking learning time",
 
+    // Self-Assessment Overviews
+    overviewWeekly: "Weekly Overview",
+    overviewDaily: "Daily Overview",
+    overviewMonthly: "Monthly Overview",
+    overviewSheet: "Tasks Overview",
+    showSheetOverview: "Show activities overview",
+    showWeeklyOverview: "Show weekly overview",
+    showDailyOverview: "Show daily overview",
+    showMonthlyOverview: "Show monthly overview",
+    unitTasks: "Tasks",
+    unitLernaktivitaeten: "Learning Activities",
+    unitMinutes: "Minutes",
+    perDay: "per day",
+    lastSevenDays: "Last seven days",
+    noDataWeek: "no data",
+    // Daily
+    dailyTitle: "Daily Overview",
+    dailyTimeSpent: "Time spent",
+    dailyTasksDone: "Tasks worked on",
+    dailyLernaktivitaeten: "Learning activities",
+    dailyLogs: "Entries",
+    today: "Today",
+    yesterday: "Yesterday",
+    noActivityDay: "No activity was recorded on this day.",
+    minutesShort: "min",
+    hoursShort: "h",
+    // Monthly
+    monthlyTitle: "Monthly Overview",
+    monthlyLess: "Less",
+    monthlyMore: "More",
+    monthlyLegend: "Productivity",
+    weekdayMon: "Mon",
+    weekdayTue: "Tue",
+    weekdayWed: "Wed",
+    weekdayThu: "Thu",
+    weekdayFri: "Fri",
+    weekdaySat: "Sat",
+    weekdaySun: "Sun",
+    monthJan: "January",
+    monthFeb: "February",
+    monthMar: "March",
+    monthApr: "April",
+    monthMay: "May",
+    monthJun: "June",
+    monthJul: "July",
+    monthAug: "August",
+    monthSep: "September",
+    monthOct: "October",
+    monthNov: "November",
+    monthDec: "December",
+
 // Teach Overview - /teach
     teachTitle: "Manage Teaching",
     courses: "Courses",
@@ -271,7 +375,13 @@ startTracking: "Start tracking learning time",
     confirmDeleteSheet: "Are you sure you want to delete this sheet?",
     worksheetPdf: "Worksheet (PDF)",
     download: "PDF Download",
+    leavingPageAlertMessage: "A timer is still running, are you sure you want to leave the page? Time recordings will be lost if not saved",
 }
+
+// Current time recording - pages/self-assessment/sheet/[id].tsx
+
+
+
 };
 /*export const translations = {
   DE: {
