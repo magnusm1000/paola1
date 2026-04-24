@@ -68,10 +68,11 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 - Keep it simple - einfache Umsetzung des Tools! Nicht das Tool überladen und die Features organische einbauen in Lehrveranstaltung! 
     - Wie kommen die Nutzer leicht zur Eingabe der Daten? QR Code als einfacher Einstieg  / Alternative Eingabe
      - Eingabe sollte nicht viel Zeit beanspruchen! (max 2-3 min)
+     - Nach Eingabe sollte für USER ein FEEDBACK sichtbar werden
 - Motivation zur Teilnahme
     - Eigenes Lernziel eingeben, an welches immer erinnert wird... passt das noch? Kann ich das noch erreichen? Passt der Prozess hierzu noch?
     - Gamifikation - "besser als mein altes selbst" / Peer Infos zu Aufgaben, Badges, Ranking(?)
-    - Hinweise, Lösungen, Hilfestellungen
+    - Hinweise, Lösungen, Hilfestellungen (Wer stellt diese bereit? Welche Granularität?)
     - Peer Support möglich
     - Klausurvorbereitung unterstützen - schwierige Themen zusammenstellen ()
     - Einblick in "Was hab ich schon verstanden" - basierend auf Topics-Liste
@@ -80,6 +81,7 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
     -  Feedback pro Blatt angeriggert (max. 1-2 min Umfrage)
 
 - Ablauf im Tutorium: Am Ende Reflexion (über [QR] Code) zur eigenen Bewertung der Aufgaben (Feedback: lief gut) ...nur zugänglich für Personen im Tutorium, da sonst keine eindeutige Einschätzung möglich
+    - Teilnehmende haben Einblick in die Ergebnisse (transparente Erhebung, wenn teilgenommen), ggf. als Vergleich der eigener Antwort vs. Gruppe 
 
 ### Features
 # Offene Punkte / Ideen
