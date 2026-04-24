@@ -10,7 +10,8 @@ import {
   PlusCircle,
   ScanQrCodeIcon,
   Languages,
-  HelpCircle
+  HelpCircle,
+  Settings,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '../utils/utils';
@@ -119,12 +120,14 @@ export function MainNav() {
     { href: '/tasks', icon: ClipboardList, label: t.labelquestions },
     { href: '/self_assessment/sheet/1', icon: ClockPlusIcon, label: t.labellearningTime },
     { href: '/self_assessment', icon: LayoutDashboard, label: t.labelanalysis },
+    { href: '/profile/edit', icon: Settings, label: t.labelprofilesettings },
   ];
 
   const tutorItems = [
     { href: '/', icon: Home, label: t.labelhomeTutor },
     { href: '/tasks', icon: ClipboardList, label: t.labeltasksTutor },
-    { href: '/tutor', icon: LayoutDashboard, label: t.labelresultsTutor },
+    { href: '/tutor', icon: Settings, label: t.labelresultsTutor },
+    { href: '/profile/edit', icon: Settings, label: t.labelprofilesettings },
   ];
 
   // 4. Auswahl der Items basierend auf dem State
