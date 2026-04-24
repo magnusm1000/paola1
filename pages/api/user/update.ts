@@ -16,7 +16,7 @@ export default async function updateUser(req: NextApiRequest, res: NextApiRespon
     }
 
     try {
-        const { nickname, preferences } = userToUpdate;
+        const { nickname, preferences, dark_mode } = userToUpdate;
 
         // Preferences müssen JSON-String sein
         const preferencesJson =
@@ -24,20 +24,23 @@ export default async function updateUser(req: NextApiRequest, res: NextApiRespon
                 ? preferences
                 : JSON.stringify(preferences || {});
 
+        const darkModeFlag = dark_mode ? 1 : 0;
+
         const sql = `
             UPDATE user
-            SET nickname = ?, preferences = ?
+            SET nickname = ?, preferences = ?, dark_mode = ?
             WHERE id = ?
         `;
 
-        await pool.query(sql, [nickname, preferencesJson, userToUpdate.id]);
+        await pool.query(sql, [nickname, preferencesJson, darkModeFlag, userToUpdate.id]);
 
         // Rückgabe
         res.status(200).json({
             success: true,
             user: {
                 ...userToUpdate,
-                preferences: preferencesJson
+                preferences: preferencesJson,
+                dark_mode: darkModeFlag
             }
         });
 

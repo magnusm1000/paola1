@@ -106,22 +106,21 @@
 - [ ] automatisches bookmarking
 - [ ] sortierung anschauen bookmarks als feat
 - [ ] bookmarks auch bei lernzeit
-- [ ] bookmarks attribute
+- [x] bookmarks attribute
     - is_deleted
     - deleted_at
     - deleted_time
     - evtl. user_created/auto_created
-- [ ] pomodoro auch 2min als option
+- [x] pomodoro auch 2min als option
 - [ ] pomodoro endnachricht als alert
-- [ ] pomodoro aufgabe wechseln beachten
-- [ ] testen
-- [ ] alters als bestätigung für seite verlassen etc.
+- [x] pomodoro aufgabe wechseln beachten -> alert
+- [x] alterts als bestätigung für seite verlassen etc.
 - [ ] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
 - [ ] icons -> tooltips
-- [ ] dark mode in profile edit und db
+- [x] dark mode in profile edit und db
 - [ ] in header profile editor/anmeldung, hilfe button und so da
-- [ ] tages/monats übersicht bei analysen statt wöchentlich
-- [ ] logs raus, exercises -> tasks, sheets -> lernaktivität?
+- [x] tages/monats übersicht bei analysen statt wöchentlich
+- [x] logs raus, exercises -> tasks, sheets -> lernaktivität?
 - [ ] paola feeback darkmode und nach oben
 - [ ] gespeichertes Lernziel, plus button für neue Meilensteine, Meilensteine in die db
 - [ ] home offene fragen unter lernaktivitäten und progress pill

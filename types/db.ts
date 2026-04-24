@@ -3,7 +3,8 @@ interface User{
     sso_id: string,
     nickname: string,
     preferences: string,
-    is_tutor: number
+    is_tutor: number,
+    dark_mode: number
 }
 
 interface Course{

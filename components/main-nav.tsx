@@ -10,9 +10,7 @@ import {
   PlusCircle,
   ScanQrCodeIcon,
   Languages,
-  HelpCircle,
-  Moon,
-  Sun
+  HelpCircle
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '../utils/utils';
@@ -54,26 +52,29 @@ export function MainNav() {
   const pathname = usePathname();
   const [hasNewTask, setHasNewTask] = useState(false);
   const { startTour } = useTour();
-  const [darkMode, setDarkMode] = useState(false);
 
+  // dark mode bool aus db lesen und auf body anwenden
   useEffect(() => {
-    const saved = localStorage.getItem('darkMode');
-    if (saved === 'true') {
-      setDarkMode(true);
-      document.body.classList.add('dark');
-    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/paola/api/user/get');
+        const data = await res.json();
+        if (cancelled) return;
+        const isDark = data?.user?.dark_mode === 1 || data?.user?.dark_mode === true;
+        if (isDark) {
+          document.body.classList.add('dark');
+        } else {
+          document.body.classList.remove('dark');
+        }
+      } catch (err) {
+        console.error('Dark-Mode-Status konnte nicht geladen werden:', err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
-  const toggleDarkMode = () => {
-    const next = !darkMode;
-    setDarkMode(next);
-    if (next) {
-      document.body.classList.add('dark');
-    } else {
-      document.body.classList.remove('dark');
-    }
-    localStorage.setItem('darkMode', String(next));
-  };
 
   useEffect(() => {
     // This effect should only run once on mount.
@@ -164,16 +165,6 @@ export function MainNav() {
               )}
           </Link>
         ))}
-
-        {/* Dark Mode Toggle */}
-        <button
-          onClick={toggleDarkMode}
-          className="flex flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-primary"
-          aria-label={darkMode ? 'Light Mode' : 'Dark Mode'}
-        >
-          {darkMode ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}
-          <span className="text-xs font-medium">{darkMode ? 'Hell' : 'Dunkel'}</span>
-        </button>
 
         {/* tour starten mit hilfe button im menu */}
         <button

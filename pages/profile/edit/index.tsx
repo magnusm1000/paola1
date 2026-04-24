@@ -17,6 +17,7 @@ export default function EditProfilePage() {
   const [gateConnected, setGateConnected] = useState(true);
   const [dataShared, setDataShared] = useState(true);
   const [showGamification, setShowGamification] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [language, setLanguage] = useState('de'); // Standardwert: Deutsch
   const [theme, setTheme] = useState('light'); // Standardwert: Hell
@@ -28,11 +29,9 @@ export default function EditProfilePage() {
     const savedName = localStorage.getItem('userName');
     setName(savedName || 'Max Mustermann');
 
-    const ssoId = localStorage.getItem('sso_id');
-    if (!ssoId) return;
     console.log("USer Name:", savedName)
     try {
-      const response = await fetch(`/api/user/get?sso_id=${ssoId}`);
+      const response = await fetch(`/paola/api/user/get`);
       const data = await response.json();
 
       if (!data.user) {
@@ -43,10 +42,20 @@ export default function EditProfilePage() {
       setUser(data.user);
       console.log("Loaded user data:", data.user);
 
-      // Preferences sicher verarbeiten
-      let preferences = {};
+      // Dark Mode aus DB laden und auf body anwenden
+      const isDark = data.user.dark_mode === 1 || data.user.dark_mode === true;
+      setDarkMode(isDark);
+      if (isDark) {
+        document.body.classList.add('dark');
+      } else {
+        document.body.classList.remove('dark');
+      }
+
+      // Preferences sicher verarbeiten (DB kann Objekt oder JSON-String liefern)
       if (data.user.preferences) {
-        const prefs = JSON.parse(data.user.preferences);
+        const prefs = typeof data.user.preferences === 'string'
+          ? JSON.parse(data.user.preferences)
+          : data.user.preferences;
 
         setGateConnected(prefs.gate === true || prefs.gate === 1);
         setDataShared(prefs.dataSharing === true || prefs.dataSharing === 1);
@@ -86,6 +95,7 @@ export default function EditProfilePage() {
           ...user,
           nickname: name,
           preferences: JSON.stringify(preferences),
+          dark_mode: darkMode ? 1 : 0,
         };
         const response = await fetch(`/paola/api/user/update`, {
           method: 'POST',
@@ -174,6 +184,30 @@ export default function EditProfilePage() {
                   id="gamification"
                   checked={showGamification}
                   onChange={(e) => setShowGamification(e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <label htmlFor="dark-mode" className="flex flex-col space-y-1">
+                  <span className="text-xs font-bold text-muted-foreground">Dark Mode</span>
+                  <span className="text-sm font-medium leading-none">
+                    Dunkles Farbschema für die App aktivieren.
+                  </span>
+                </label>
+                <input
+                  type="checkbox"
+                  id="dark-mode"
+                  checked={darkMode}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    setDarkMode(next);
+                    if (next) {
+                      document.body.classList.add('dark');
+                    } else {
+                      document.body.classList.remove('dark');
+                    }
+                  }}
                   className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                 />
               </div>

@@ -218,12 +218,31 @@ CREATE TABLE IF NOT EXISTS `user` (
   `nickname` varchar(255) NOT NULL DEFAULT 'Nutzer',
   `preferences` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`preferences`)),
   `is_tutor` int(1) NOT NULL DEFAULT 1 COMMENT 'Gibt an ob es ein Student ist (1) oder ein Tutor (2) oder Lehrender/Admin (0)',
+  `dark_mode` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 if user prefers dark mode',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Nutzereinstellungen';
 
 -- Daten-Export vom Benutzer nicht ausgewählt
 
-CREATE TABLE hint_log (
+-- Exportiere Struktur von Tabelle testdb.bookmark
+CREATE TABLE IF NOT EXISTS `bookmark` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `exercise_id` int(11) NOT NULL,
+  `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `deleted_at` timestamp,
+  `user_created` tinyint(1) NOT NULL DEFAULT 0,
+  `auto_created` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_user_exercise` (`user_id`, `exercise_id`),
+  KEY `user_id` (`user_id`),
+  KEY `exercise_id` (`exercise_id`),
+  CONSTRAINT `bookmark_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `bookmark_ibfk_2` FOREIGN KEY (`exercise_id`) REFERENCES `exercise` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS hint_log (
     id INT AUTO_INCREMENT PRIMARY KEY,
     student_id INT NOT NULL,
     exercise_id INT NOT NULL,
@@ -249,20 +268,6 @@ CREATE TABLE IF NOT EXISTS `user_badges` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Daten-Export vom Benutzer nicht ausgewählt
-
--- Exportiere Struktur von Tabelle testdb.bookmark
-CREATE TABLE IF NOT EXISTS `bookmark` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `user_id` int(11) NOT NULL,
-  `exercise_id` int(11) NOT NULL,
-  `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `unique_user_exercise` (`user_id`, `exercise_id`),
-  KEY `user_id` (`user_id`),
-  KEY `exercise_id` (`exercise_id`),
-  CONSTRAINT `bookmark_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `bookmark_ibfk_2` FOREIGN KEY (`exercise_id`) REFERENCES `exercise` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Exportiere Struktur von Tabelle testdb.notification
 CREATE TABLE IF NOT EXISTS `notification` (
