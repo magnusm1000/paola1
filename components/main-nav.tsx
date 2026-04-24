@@ -54,7 +54,7 @@ export function MainNav() {
   const [hasNewTask, setHasNewTask] = useState(false);
   const { startTour } = useTour();
 
-  // dark mode bool aus db lesen und auf body anwenden
+  // dark mode und sprache aus db lesen und anwenden
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -68,8 +68,19 @@ export function MainNav() {
         } else {
           document.body.classList.remove('dark');
         }
+
+        // Sprache aus DB mit localStorage abgleichen; bei Abweichung neu laden,
+        // damit useTranslation() den aktuellen Wert liest
+        const serverLang = data?.user?.language === 1 ? 'EN' : 'DE';
+        const currentLang = localStorage.getItem('appLang');
+        if (currentLang !== serverLang) {
+          localStorage.setItem('appLang', serverLang);
+          if (currentLang !== null) {
+            window.location.reload();
+          }
+        }
       } catch (err) {
-        console.error('Dark-Mode-Status konnte nicht geladen werden:', err);
+        console.error('Benutzereinstellungen konnten nicht geladen werden:', err);
       }
     })();
     return () => {

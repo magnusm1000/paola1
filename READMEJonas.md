@@ -112,13 +112,13 @@
     - deleted_time
     - evtl. user_created/auto_created
 - [x] pomodoro auch 2min als option
-- [ ] pomodoro endnachricht als alert
+- [x] pomodoro endnachricht als alert
 - [x] pomodoro aufgabe wechseln beachten -> alert
 - [x] alterts als bestätigung für seite verlassen etc.
 - [ ] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
 - [ ] icons -> tooltips
 - [x] dark mode in profile edit und db
-- [ ] in header profile editor/anmeldung, hilfe button und so da
+- [x] in header profile editor/anmeldung, hilfe button und so da
 - [x] tages/monats übersicht bei analysen statt wöchentlich
 - [x] logs raus, exercises -> tasks, sheets -> lernaktivität?
 - [ ] paola feeback darkmode und nach oben
@@ -126,5 +126,7 @@
 - [ ] home offene fragen unter lernaktivitäten und progress pill
     - letzte woche und letzten zwei wochen zum vergleichen
 - [ ] user managment überlegen wie rechte gestalten -> student, tutor, prof, forscher
+- [x] sprachen toggle in einstellungen
+
 
 

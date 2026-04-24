@@ -109,6 +109,15 @@ body.dark input {
   border-color: #3a3a3a;
 }
 
+/* Checkboxen und Radiobuttons vom Dark-Mode-Input-Styling ausnehmen,
+   damit die native accent-color sichtbar bleibt */
+body.dark input[type="checkbox"],
+body.dark input[type="radio"] {
+  background-color: initial;
+  color: initial;
+  border-color: initial;
+}
+
 /* Globaler Box-Sizing-Reset */
 *,
 *::before,

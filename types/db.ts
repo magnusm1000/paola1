@@ -4,7 +4,8 @@ interface User{
     nickname: string,
     preferences: string,
     is_tutor: number,
-    dark_mode: number
+    dark_mode: number,
+    language: number
 }
 
 interface Course{
