@@ -27,6 +27,7 @@ export const translations = {
     labellearningTime: "Lernzeit",
     labelanalysis: "Analysen",
     labelhelp: "Hilfe",
+    labelprofilesettings: "Profil",
     // Joyride Tour - pages/index.tsx
     tourStepNotifications: "Hier siehst du die verschiedenene Seiten von Paola.",
     tourStepAnalysis: "Deine Lernfortschritts-Analyse findest du hier.",
@@ -211,6 +212,7 @@ export const translations = {
     labellearningTime: "Study Time",
     labelanalysis: "Analytics",
     labelhelp: "Help",
+    labelprofilesettings: "Profile",
     // Joyride Tour
     tourStepNotifications: "Here you can see the pages available on Paola.",
     tourStepAnalysis: "Your learning progress analysis can be found here.",
