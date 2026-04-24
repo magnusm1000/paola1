@@ -69,6 +69,13 @@ export const translations = {
 
     // Zeiterfassung Page - pages/self-assessment/sheet/[id].tsx
     leavingPageAlertMessage: "Ein Timer läuft noch, Seite wirklich verlassen? Ungespeicherte Zeit geht verloren.",
+    pomodoroFinishedMessage: "Pomodoro Timer ist fertig!",
+    alertInvalidDuration: "Bitte eine gültige Dauer in Minuten eingeben.",
+    alertNoSheet: "Keine Aufgabe gefunden.",
+    alertDataSaved: "Die Daten wurden erfolgreich übermittelt.",
+    alertErrorPrefix: "Fehler",
+    errorUnknown: "Unbekannter Fehler.",
+    confirmTimerRunning: 'Achtung: Der Timer läuft gerade für "{current}". Wenn Sie zu "{new}" wechseln, läuft der Timer weiter für "{current}". Trotzdem wechseln?',
 
     // Upcoming
     learningAnalysisTitle: "Lernanalyse",
@@ -376,6 +383,13 @@ startTracking: "Start tracking learning time",
     worksheetPdf: "Worksheet (PDF)",
     download: "PDF Download",
     leavingPageAlertMessage: "A timer is still running, are you sure you want to leave the page? Time recordings will be lost if not saved",
+    pomodoroFinishedMessage: "Pomodoro Timer is finished!",
+    alertInvalidDuration: "Please enter a valid duration in minutes.",
+    alertNoSheet: "No task found.",
+    alertDataSaved: "Data was submitted successfully.",
+    alertErrorPrefix: "Error",
+    errorUnknown: "Unknown error.",
+    confirmTimerRunning: 'Warning: the timer is currently running for "{current}". If you switch to "{new}", the timer will keep running for "{current}". Switch anyway?',
 }
 
 // Current time recording - pages/self-assessment/sheet/[id].tsx

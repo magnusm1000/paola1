@@ -1,9 +1,11 @@
 import axios from "axios"
+import { useRouter } from "next/router"
 import React, { Dispatch, SetStateAction, useEffect, useState } from "react"
 import { Check, CheckSquare, CheckCircle, HelpCircle, Pause, Play, StopCircle, X } from "react-feather"
 import { Minus, Plus, Timer as TimerIcon } from "lucide-react"
 import { Exercise_Log } from "../types/db"
 import { FullExerciseLog } from "../types/logs"
+import { t } from '../utils/translations';
 
 interface TimerProps {
     takingTime: FullExerciseLog | undefined
@@ -13,6 +15,7 @@ interface TimerProps {
     selectedLog: FullExerciseLog | undefined
     setLastUpdated: React.Dispatch<React.SetStateAction<Date>>;
     totalDuration: number; // Nicht direkt im Timer verwendet, aber beibehalten
+    fullExerciseLogs?: FullExerciseLog[]
 }
 
 const dummyLog = (studentID: number, exerciseID: number) => {
@@ -28,13 +31,15 @@ const dummyLog = (studentID: number, exerciseID: number) => {
     return dummyLog
 }
 
-const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLog, setLastUpdated }: TimerProps) => {
+const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLog, setLastUpdated, fullExerciseLogs }: TimerProps) => {
 
-    // NEU: Hält fest, ob der Timer läuft oder pausiert ist
+    const router = useRouter();
+
+    // ob der Timer läuft oder pausiert ist
     const [isRunning, setIsRunning] = useState<boolean>(false);
-    // NEU: Speichert den Zeitpunkt, zu dem der aktuelle Zähler gestartet wurde
+    // zeitpunkt, zu dem der aktuelle timer gestartet wurde
     const [currentRunStart, setCurrentRunStart] = useState<number | null>(null);
-    // NEU: Speichert die Zeit, die bereits vor dem aktuellen Start oder der Pause verstrichen ist (in Millisekunden)
+    // zeit, die bereits vor dem aktuellen Start oder der Pause verstrichen ist (in Millisekunden)
     const [elapsedTime, setElapsedTime] = useState<number>(0);
 
     // Die Stunden/Minuten/Sekunden werden jetzt aus elapsedTime berechnet (Beibehalten für Konsistenz, aber nicht mehr Haupt-State)
@@ -57,6 +62,16 @@ const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLo
     useEffect(() => {
         setExerciseLog(selectedLog);
     }, [selectedLog]);
+
+    // Alert anzeigen wenn Pomodoro fertig wird
+    useEffect(() => {
+        if (pomodoroFinished) {
+            // timout damit alert nicht den State-Update blockiert
+            setTimeout(() => {
+                window.alert(t.pomodoroFinishedMessage);
+            }, 0);
+        }
+    }, [pomodoroFinished]);
 
     // Funktion zur Berechnung und Aktualisierung der Anzeige
     const updateTimeDisplay = (totalTimeMs: number) => {
@@ -213,7 +228,7 @@ useEffect(() => {
         if (isRunning) {
             // Warnung im Browser
             event.preventDefault();
-            event.returnValue = 'Der Timer läuft noch! Möchten Sie die Zeitmessung wirklich beenden? Ungespeicherte Zeit kann verloren gehen.';
+            event.returnValue = t.leavingPageAlertMessage;
 
             // Verstrichene Zeit im LocalStorage speichern
             const totalTimeMs = elapsedTime + (currentRunStart ? Date.now() - currentRunStart : 0);
@@ -233,6 +248,26 @@ useEffect(() => {
         window.removeEventListener('beforeunload', handleBeforeUnload);
     };
 }, [isRunning, elapsedTime, currentRunStart, exerciseLog]);
+
+// Interne Navigation (next router) abfangen, solange Timer läuft
+useEffect(() => {
+    const handleRouteChangeStart = (url: string) => {
+        if (!isRunning) return;
+        const confirmed = window.confirm(
+            t.leavingPageAlertMessage
+        );
+        if (!confirmed) {
+            router.events.emit('routeChangeError');
+            // eslint-disable-next-line no-throw-literal
+            throw 'routeChange aborted by timer guard.';
+        }
+    };
+
+    router.events.on('routeChangeStart', handleRouteChangeStart);
+    return () => {
+        router.events.off('routeChangeStart', handleRouteChangeStart);
+    };
+}, [isRunning, router]);
 
 
     // Hilfsfunktion zum Starten oder Wiederaufnehmen
@@ -304,10 +339,13 @@ useEffect(() => {
                 {displayHours > 0 && displayHours + ":"}
                 {displayMinutes >= 10 ? displayMinutes : "0" + displayMinutes}:
                 {displaySeconds >= 10 ? displaySeconds : "0" + displaySeconds}
-                {pomodoroFinished && <span className="ml-2 text-green-600 text-base">Pomodoro fertig!</span>}
             </div>
             <div className="text-lg flex items-center justify-center">
-                <span className="flex-1 text-center">{selectedLog ? selectedLog.exercise.title : "Starte eine Aufgabe!"}</span>
+                <span className="flex-1 text-center">
+                    {takingTime
+                        ? `Timer läuft für: ${takingTime.exercise.title}`
+                        : (selectedLog ? selectedLog.exercise.title : "Starte eine Aufgabe!")}
+                </span>
                 {/* Pomodoro Toggle — far right */}
                 <button
                     onClick={() => {
@@ -436,13 +474,13 @@ useEffect(() => {
                     <div className="flex items-center gap-1 ml-4">
                         <button
                             onClick={() => {
-                                if (canAdjustPomodoro && pomodoroMinutes > 5) {
-                                    const newMin = pomodoroMinutes - 5;
+                                if (canAdjustPomodoro && pomodoroMinutes > 2) {
+                                    const newMin = pomodoroMinutes > 5 ? pomodoroMinutes - 5 : 2;
                                     setPomodoroMinutes(newMin);
                                     setPomodoroRemainingMs(newMin * 60 * 1000);
                                 }
                             }}
-                            className={`${canAdjustPomodoro && pomodoroMinutes > 5 ? 'text-red-500 cursor-pointer hover:font-semibold' : 'text-gray-300 cursor-not-allowed'}`}
+                            className={`${canAdjustPomodoro && pomodoroMinutes > 2 ? 'text-red-500 cursor-pointer hover:font-semibold' : 'text-gray-300 cursor-not-allowed'}`}
                             title="Zeit verringern"
                         >
                             <Minus size={24} />
@@ -451,7 +489,7 @@ useEffect(() => {
                         <button
                             onClick={() => {
                                 if (canAdjustPomodoro) {
-                                    const newMin = pomodoroMinutes + 5;
+                                    const newMin = pomodoroMinutes === 2 ? 5 : pomodoroMinutes + 5;
                                     setPomodoroMinutes(newMin);
                                     setPomodoroRemainingMs(newMin * 60 * 1000);
                                 }
