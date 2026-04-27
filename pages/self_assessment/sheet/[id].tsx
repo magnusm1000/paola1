@@ -2,28 +2,41 @@ import { Dispatch, FormEvent, SetStateAction, useEffect, useState, Fragment } fr
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { Exercise, Exercise_Sheet } from "../../../types/db";
-import { ChevronDown, Watch, Play, Pause, Square, ChevronUp, CheckSquare, Clock, Check, User, ThumbsDown, ThumbsUp } from 'react-feather'
+import {
+    ChevronDown,
+    Watch,
+    Play,
+    Pause,
+    Square,
+    ChevronUp,
+    CheckSquare,
+    Clock,
+    Check,
+    User,
+    ThumbsDown,
+    ThumbsUp,
+} from "react-feather";
 import Timer from "../../../utils/timer";
 import { GetServerSideProps, NextPage } from "next";
 import MoodBarometer from "../../../utils/moodBarometer";
 import { FullExerciseLog } from "../../../types/logs";
-import axios from 'axios';
-import { X } from 'react-feather';
-import SheetDropdown from '../../../components/SheetDropdown';
+import axios from "axios";
+import { X } from "react-feather";
+import SheetDropdown from "../../../components/SheetDropdown";
 import RatingBarometer from "../../../utils/ratingBarometer";
-import { Aperture, PersonStanding, Rat } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../../components/ui/card';
-import { useTranslation } from '../../../hooks/useTranslation';
+import { Aperture, Bookmark, PersonStanding, Rat } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../../components/ui/card";
+import { useTranslation } from "../../../hooks/useTranslation";
 
 interface idProps {
-    id: string
+    id: string;
 }
 
 const fetchSheets = async (studentId: any) => {
     try {
         const response = await fetch(`/paola/api/user/${studentId}`);
         if (!response.ok) {
-            throw new Error('Failed to fetch sheets');
+            throw new Error("Failed to fetch sheets");
         }
         const data = await response.json();
         return data.sheets;
@@ -38,10 +51,10 @@ let currentId = 1;
 export const getServerSideProps: GetServerSideProps<idProps> = async (context) => {
     const { id } = context.params as { id: string };
     return { props: { id } };
-}
+};
 
 const formatDuration = (totalSeconds: number): string => {
-    if (totalSeconds === 0) return '0m';
+    if (totalSeconds === 0) return "0m";
     const h = Math.floor(totalSeconds / 3600);
     const m = Math.floor((totalSeconds % 3600) / 60);
     const s = totalSeconds % 60;
@@ -49,37 +62,73 @@ const formatDuration = (totalSeconds: number): string => {
     if (h > 0) parts.push(`${h}h`);
     if (m > 0) parts.push(`${m}m`);
     if (s > 0 && h === 0 && m === 0) parts.push(`${s}s`);
-    return parts.join(' ');
+    return parts.join(" ");
 };
 
 const Sheet: NextPage<idProps> = () => {
-    const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
-    const router = useRouter()
-    const { t } = useTranslation()
-    const [sheet, setSheet] = useState<Exercise_Sheet>()
-    const [fullExerciseLogs, setFullExerciseLogs] = useState<FullExerciseLog[]>([])
-    const [selectedExercise, setSelectedExercise] = useState<number>(0)
-    const [message, setMessage] = useState<string>("Fehlende Lernaktivität")
-    const [lastUpdated, setLastUpdated] = useState(new Date())
-    const [sheets, setSheets] = useState<{ id: number; title: string }[]>([])
-    const [takingTime, setTakingTime] = useState<FullExerciseLog>()
-    const [questioning, setQuestioning] = useState<number>(0)
-    const [hint, setHint] = useState<number>(0)
-    const [selectedLog, setSelectedLog] = useState<FullExerciseLog | undefined>(undefined)
+    const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;
+    const router = useRouter();
+    const { t } = useTranslation();
+    const [sheet, setSheet] = useState<Exercise_Sheet>();
+    const [fullExerciseLogs, setFullExerciseLogs] = useState<FullExerciseLog[]>([]);
+    const [selectedExercise, setSelectedExercise] = useState<number>(0);
+    const [message, setMessage] = useState<string>("Fehlende Lernaktivität");
+    const [lastUpdated, setLastUpdated] = useState(new Date());
+    const [sheets, setSheets] = useState<{ id: number; title: string }[]>([]);
+    const [takingTime, setTakingTime] = useState<FullExerciseLog>();
+    const [questioning, setQuestioning] = useState<number>(0);
+    const [hint, setHint] = useState<number>(0);
+    const [selectedLog, setSelectedLog] = useState<FullExerciseLog | undefined>(undefined);
     const [editingLog, setEditingLog] = useState<FullExerciseLog | undefined>(undefined);
-    const [manualDuration, setManualDuration] = useState<string>('');
+    const [manualDuration, setManualDuration] = useState<string>("");
     const [hasMounted, setHasMounted] = useState(false);
     const [totalSheetDuration, setTotalSheetDuration] = useState<number>(0);
     const [prevSheet, setPrevSheet] = useState<Exercise_Sheet>();
     const [prevFullExerciseLogs, setPrevFullExerciseLogs] = useState<FullExerciseLog[]>([]);
     const [prevSelectedExercise, setPrevSelectedExercise] = useState<number>(0);
     const [prevEditingLog, setPrevEditingLog] = useState<FullExerciseLog | undefined>(undefined);
-    const [prevManualDuration, setPrevManualDuration] = useState<string>('');
+    const [prevManualDuration, setPrevManualDuration] = useState<string>("");
     const [prevTotalSheetDuration, setPrevTotalSheetDuration] = useState<number>(0);
+    const [bookmarkedIds, setBookmarkedIds] = useState<Set<number>>(new Set());
 
     useEffect(() => {
         setHasMounted(true);
     }, []);
+
+    useEffect(() => {
+        const fetchBookmarks = async () => {
+            try {
+                const response = await fetch(`/paola/api/bookmark/byUser`);
+                if (!response.ok) return;
+                const data = await response.json();
+                setBookmarkedIds(new Set(data.bookmarks.map((b: any) => b.exercise_id)));
+            } catch (err) {
+                console.error("Error loading bookmarks:", err);
+            }
+        };
+        fetchBookmarks();
+    }, []);
+
+    const toggleBookmark = async (exerciseId: number, e: React.MouseEvent) => {
+        e.stopPropagation();
+        try {
+            const response = await fetch(`/paola/api/bookmark/toggle`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ exercise_id: exerciseId }),
+            });
+            if (!response.ok) return;
+            const data = await response.json();
+            setBookmarkedIds((prev) => {
+                const next = new Set(prev);
+                if (data.bookmarked) next.add(exerciseId);
+                else next.delete(exerciseId);
+                return next;
+            });
+        } catch (err) {
+            console.error("Error toggling bookmark:", err);
+        }
+    };
 
     useEffect(() => {
         const totalDuration = fullExerciseLogs.reduce((total, log) => {
@@ -98,48 +147,48 @@ const Sheet: NextPage<idProps> = () => {
     }, [prevFullExerciseLogs]);
 
     const fetchExercises = async () => {
-        const sheetID = Number(router.query.id)
+        const sheetID = Number(router.query.id);
         if (!sheetID) return;
         try {
-            const response = await fetch(`/paola/api/exercise/withLogs/${sheetID}`)
+            const response = await fetch(`/paola/api/exercise/withLogs/${sheetID}`);
             if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`)
+                throw new Error(`HTTP error! status: ${response.status}`);
             }
-            const data = await response.json()
+            const data = await response.json();
             if (data.fullExerciseLogs) {
-                setFullExerciseLogs(data.fullExerciseLogs)
+                setFullExerciseLogs(data.fullExerciseLogs);
             }
         } catch (err) {
-            console.error('Error loading exercises: ', err)
+            console.error("Error loading exercises: ", err);
         }
-    }
+    };
 
     useEffect(() => {
-        const sheetID = Number(router.query.id)
+        const sheetID = Number(router.query.id);
         currentId = sheetID;
         const fetchSheet = async () => {
             try {
-                const response = await fetch(`/paola/api/sheet/${sheetID}`)
+                const response = await fetch(`/paola/api/sheet/${sheetID}`);
                 if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`)
+                    throw new Error(`HTTP error! status: ${response.status}`);
                 }
-                const data = await response.json()
-                setSheet(data.sheet)
+                const data = await response.json();
+                setSheet(data.sheet);
             } catch (err) {
-                console.error('Error loading sheet: ', err)
+                console.error("Error loading sheet: ", err);
             }
-        }
+        };
         if (router.isReady) {
             if (!questioning) {
                 fetchSheet();
                 fetchExercises();
             } else {
-                setMessage('Questioning active on Exercise ' + questioning)
+                setMessage("Questioning active on Exercise " + questioning);
             }
         } else {
-            setMessage('Error: sheet ID ' + sheetID)
+            setMessage("Error: sheet ID " + sheetID);
         }
-    }, [router.isReady, questioning, lastUpdated])
+    }, [router.isReady, questioning, lastUpdated]);
 
     // vorheriges Sheet vom gleichen Kurs holen
     useEffect(() => {
@@ -152,7 +201,7 @@ const Sheet: NextPage<idProps> = () => {
                 const courseSheets: Exercise_Sheet[] = data.sheets;
                 // Sort by id to find the sheet before the current one
                 const sorted = courseSheets.sort((a, b) => a.id - b.id);
-                const currentIndex = sorted.findIndex(s => s.id === sheet.id);
+                const currentIndex = sorted.findIndex((s) => s.id === sheet.id);
                 if (currentIndex > 0) {
                     const prev = sorted[currentIndex - 1];
                     setPrevSheet(prev);
@@ -166,7 +215,7 @@ const Sheet: NextPage<idProps> = () => {
                     }
                 }
             } catch (err) {
-                console.error('Error fetching previous sheet:', err);
+                console.error("Error fetching previous sheet:", err);
             }
         };
         fetchPrevSheet();
@@ -196,12 +245,11 @@ const Sheet: NextPage<idProps> = () => {
     const handleSaveTime = async (e: FormEvent, log: FullExerciseLog) => {
         e.preventDefault();
         const durationInMinutesByUser = parseInt(manualDuration, 10);
-        const duration = durationInMinutesByUser*60; // in Sekunden
+        const duration = durationInMinutesByUser * 60; // in Sekunden
         if (isNaN(duration) || duration <= 0) {
             alert(t.alertInvalidDuration);
             return;
         }
-
 
         if (!sheet) {
             alert(t.alertNoSheet);
@@ -229,14 +277,12 @@ const Sheet: NextPage<idProps> = () => {
             console.log("✅ Zeit gespeichert:", response.data);
             alert(t.alertDataSaved);
             setEditingLog(undefined);
-            setManualDuration('');
+            setManualDuration("");
             setLastUpdated(new Date());
         } catch (err) {
             console.error("❗ Fehler beim Speichern:", err);
-            const errorMessage = axios.isAxiosError(err)
-                ? err.response?.data?.error || err.message
-                : t.errorUnknown;
-                alert(`${t.alertErrorPrefix}: ${errorMessage}`);
+            const errorMessage = axios.isAxiosError(err) ? err.response?.data?.error || err.message : t.errorUnknown;
+            alert(`${t.alertErrorPrefix}: ${errorMessage}`);
         }
     };
     /* const durationInMinutes = parseInt(manualDuration, 10);
@@ -325,14 +371,12 @@ const errorMessage = axios.isAxiosError(err)
             const response = await axios.post(`/paola/api/study_log/create`, payload);
             alert(t.alertDataSaved);
             setPrevEditingLog(undefined);
-            setPrevManualDuration('');
+            setPrevManualDuration("");
             setLastUpdated(new Date());
         } catch (err) {
             console.error("Fehler beim Speichern:", err);
-            const errorMessage = axios.isAxiosError(err)
-                ? err.response?.data?.error || err.message
-                : t.errorUnknown;
-                alert(`${t.alertErrorPrefix}: ${errorMessage}`);
+            const errorMessage = axios.isAxiosError(err) ? err.response?.data?.error || err.message : t.errorUnknown;
+            alert(`${t.alertErrorPrefix}: ${errorMessage}`);
         }
     };
 
@@ -342,297 +386,357 @@ const errorMessage = axios.isAxiosError(err)
 
     return (
         <div className="flex flex-col items-center text-3xl font-bold p-4">
-        <Head>
-        <title>{sheet ? sheet.title : message}</title>
-        <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/paola/favicon.ico"} />
-        </Head>
-        <div className="w-full max-w-5xl mx-auto">
-
-        {/* aktuelle woche */}
-        <Card className="border-0 p-10 min-h-screen flex flex-col justify-top">
-        <CardHeader>
-        <CardTitle className="w-full text-2xl text-center gap-y-4">
-        Aktuelle Zeiterfassung für {sheet ? sheet.title : message}
-        </CardTitle>
-        <CardDescription className="text-left gap-y-4">
-        {sheet && <Timer
-            takingTime={takingTime}
-            setTakingTime={setTakingTime}
-            setQuestioning={setQuestioning}
-            sheet_id={sheet.id}
-            selectedLog={selectedLog}
-            setLastUpdated={setLastUpdated}
-            totalDuration={totalSheetDuration}
-            />}
-            </CardDescription>
-            </CardHeader>
-            <CardContent className="w-full auto">
-            <div className="h-4"></div>
-            {fullExerciseLogs.length > 0 ? (
-                <table className="w-full text-left text-base">
-                <thead>
-                <tr>
-                <th>Aktivität</th>
-                <th> </th>
-                <th>Status</th>
-                </tr>
-                </thead>
-                <tbody>
-                {fullExerciseLogs.map(log => {
-                    //const totalDurationInSeconds = (log.logs || []).reduce((acc, currentLog) => acc + currentLog.duration, 0);
-                    const totalDurationInSeconds = (log.logs || []).reduce((acc, currentLog) => acc + currentLog.duration, 0);
-                    const hasTime = totalDurationInSeconds > 60;
-                    //  const hasUser = !!log.log?.student_id;
-                    const hasAperture = !!log.log?.answers?.mood;
-                    return (
-                        <Fragment key={log.exercise.id}>
-                        <tr
-                        className={`border-t-2 border-gray-200 ${selectedLog?.exercise.id === log.exercise.id
-                            ? 'bg-green-200'
-                            : 'hover:bg-gray-200'
-                        }`}
-                        onClick={() => {
-                            if (takingTime && takingTime.exercise.id !== log.exercise.id) {
-                                const proceed = window.confirm(
-                                    t.confirmTimerRunning
-                                        .replace(/\{current\}/g, takingTime.exercise.title)
-                                        .replace(/\{new\}/g, log.exercise.title)
-                                );
-                                if (!proceed) return;
-                            }
-                            setSelectedLog(log);
-                            setSelectedExercise(log.exercise.id);
-                        }}
-                        >
-                        <td className="p-2 text-lg">{log.exercise.title}</td>
-                        <td className="p-2">
-                        {log.exercise.id === selectedExercise ? (
-                            <ChevronUp
-                            color="green"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedExercise(0);
-                            }}
-                            />
+            <Head>
+                <title>{sheet ? sheet.title : message}</title>
+                <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/paola/favicon.ico"} />
+            </Head>
+            <div className="w-full max-w-5xl mx-auto">
+                {/* aktuelle woche */}
+                <Card className="border-0 p-10 flex flex-col justify-top" style={{ minHeight: "75vh" }}>
+                    <CardHeader>
+                        <CardTitle className="w-full text-2xl text-center gap-y-4">
+                            Aktuelle Zeiterfassung für {sheet ? sheet.title : message}
+                        </CardTitle>
+                        <CardDescription className="text-left gap-y-4">
+                            {sheet && (
+                                <Timer
+                                    takingTime={takingTime}
+                                    setTakingTime={setTakingTime}
+                                    setQuestioning={setQuestioning}
+                                    sheet_id={sheet.id}
+                                    selectedLog={selectedLog}
+                                    setLastUpdated={setLastUpdated}
+                                    totalDuration={totalSheetDuration}
+                                />
+                            )}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="w-full auto">
+                        <div className="h-4"></div>
+                        {fullExerciseLogs.length > 0 ? (
+                            <table className="w-full text-left text-base">
+                                <thead>
+                                    <tr>
+                                        <th>Aktivität</th>
+                                        <th> </th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {fullExerciseLogs.map((log) => {
+                                        //const totalDurationInSeconds = (log.logs || []).reduce((acc, currentLog) => acc + currentLog.duration, 0);
+                                        const totalDurationInSeconds = (log.logs || []).reduce(
+                                            (acc, currentLog) => acc + currentLog.duration,
+                                            0
+                                        );
+                                        const hasTime = totalDurationInSeconds > 60;
+                                        //  const hasUser = !!log.log?.student_id;
+                                        const hasAperture = !!log.log?.answers?.mood;
+                                        return (
+                                            <Fragment key={log.exercise.id}>
+                                                <tr
+                                                    className={`border-t-2 border-gray-200 ${
+                                                        selectedLog?.exercise.id === log.exercise.id
+                                                            ? "bg-green-200"
+                                                            : "hover:bg-gray-200"
+                                                    }`}
+                                                    onClick={() => {
+                                                        if (takingTime && takingTime.exercise.id !== log.exercise.id) {
+                                                            const proceed = window.confirm(
+                                                                t.confirmTimerRunning
+                                                                    .replace(/\{current\}/g, takingTime.exercise.title)
+                                                                    .replace(/\{new\}/g, log.exercise.title)
+                                                            );
+                                                            if (!proceed) return;
+                                                        }
+                                                        setSelectedLog(log);
+                                                        setSelectedExercise(log.exercise.id);
+                                                    }}
+                                                >
+                                                    <td className="p-2 text-lg">
+                                                        <div className="flex items-center gap-2">
+                                                            <Bookmark
+                                                                size={18}
+                                                                className="cursor-pointer flex-shrink-0 text-green-700"
+                                                                fill={
+                                                                    bookmarkedIds.has(log.exercise.id)
+                                                                        ? "currentColor"
+                                                                        : "none"
+                                                                }
+                                                                onClick={(e) => toggleBookmark(log.exercise.id, e)}
+                                                            />
+                                                            {log.exercise.title}
+                                                        </div>
+                                                    </td>
+                                                    <td className="p-2">
+                                                        {log.exercise.id === selectedExercise ? (
+                                                            <ChevronUp
+                                                                color="green"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setSelectedExercise(0);
+                                                                }}
+                                                            />
+                                                        ) : (
+                                                            <ChevronDown color="green" />
+                                                        )}
+                                                    </td>
+                                                    <td className="p-2 flex flex-row items-center mr-4">
+                                                        <Clock
+                                                            className="ml-4 mr-4"
+                                                            color={hasTime ? "green" : "gray"}
+                                                        />
+                                                        {/*   <User className="ml-4 mr-4" color={hasUser ? "green" : "gray"} />*/}
+                                                        {/*  <ThumbsUp className="ml-4 mr-4" color="green" />*/}
+                                                        <Aperture
+                                                            className="ml-4 mr-4"
+                                                            color={hasAperture ? "green" : "gray"}
+                                                        />
+                                                    </td>
+                                                </tr>
+                                                {log.exercise.id === selectedExercise && (
+                                                    <tr>
+                                                        <td colSpan={3} className="p-4 bg-gray-50">
+                                                            <div className="flex justify-between items-center text-sm">
+                                                                <span>
+                                                                    {log.log && log.log.answers && log.log.answers.mood
+                                                                        ? `Selbsteinschätzung: ${log.log.answers.mood.name}`
+                                                                        : "Bisher keine Selbsteinschätzung angegeben."}
+                                                                </span>
+                                                                {log.log && (
+                                                                    <button
+                                                                        onClick={() => setQuestioning(log.exercise.id)}
+                                                                        className="btn secondary"
+                                                                    >
+                                                                        Einschätzung ändern
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                            {editingLog?.exercise.id === log.exercise.id ? (
+                                                                <form
+                                                                    className="flex items-center text-sm"
+                                                                    onSubmit={(e) => handleSaveTime(e, log)}
+                                                                >
+                                                                    <input
+                                                                        type="number"
+                                                                        // value={manualDuration}  // Kein Wert angeben
+                                                                        onChange={(e) =>
+                                                                            setManualDuration(e.target.value)
+                                                                        }
+                                                                        placeholder="Dauer in Minuten"
+                                                                        className="p-1 border rounded"
+                                                                        autoFocus
+                                                                    />
+                                                                    <button type="submit" className="btn ml-2">
+                                                                        Speichern
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn secondary ml-2"
+                                                                        onClick={() => setEditingLog(undefined)}
+                                                                    >
+                                                                        Abbruch
+                                                                    </button>
+                                                                </form>
+                                                            ) : (
+                                                                <div className="flex justify-between items-center text-sm">
+                                                                    <span>
+                                                                        {`Insgesamt benötigte Zeit: ${Math.round(totalDurationInSeconds / 60)} Minuten`}
+                                                                    </span>
+                                                                    <button
+                                                                        onClick={() => {
+                                                                            setEditingLog(log);
+                                                                            setManualDuration(log.toString());
+                                                                        }}
+                                                                        className="btn"
+                                                                    >
+                                                                        {log.logs && log.logs.length > 0
+                                                                            ? "Weitere Zeiten ergänzen"
+                                                                            : "Zeit manuell eintragen"}
+                                                                    </button>
+                                                                </div>
+                                                            )}
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                            </Fragment>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
                         ) : (
-                        <ChevronDown color="green" />
+                            <p className="col-span-2">Bisher keine Lernaktivität vorhanden.</p>
                         )}
-                        </td>
-                        <td className="p-2 flex flex-row items-center mr-4">
-                        <Clock className="ml-4 mr-4" color={hasTime ? "green" : "gray"} />
-                        {/*   <User className="ml-4 mr-4" color={hasUser ? "green" : "gray"} />*/}
-                        {/*  <ThumbsUp className="ml-4 mr-4" color="green" />*/}
-                        <Aperture className="ml-4 mr-4" color={hasAperture ? "green" : "gray"} />
-                        </td>
-                        </tr>
-                        {log.exercise.id === selectedExercise && (
-                            <tr>
-                            <td colSpan={3} className="p-4 bg-gray-50">
-                            <div className="flex justify-between items-center text-sm">
-                            <span>
-                            {log.log && log.log.answers && log.log.answers.mood
-                                ? `Selbsteinschätzung: ${log.log.answers.mood.name}`
-                                : "Bisher keine Selbsteinschätzung angegeben."
-                            }
-                            </span>
-                            {log.log && (
-                                <button
-                                onClick={() => setQuestioning(log.exercise.id)}
-                                className="btn secondary"
-                                >
-                                Einschätzung ändern
-                                </button>
-                            )} 
-                            </div>
-                            {editingLog?.exercise.id === log.exercise.id ? (
-                                <form
-                                className="flex items-center text-sm"
-                                onSubmit={(e) => handleSaveTime(e, log)}
-                                >
-                                <input
-                                type="number"
-                                // value={manualDuration}  // Kein Wert angeben
-                                onChange={(e) => setManualDuration(e.target.value)}
-                                placeholder="Dauer in Minuten"
-                                className="p-1 border rounded"
-                                autoFocus
-                                />
-                                <button type="submit" className="btn ml-2">Speichern</button>
-                                <button
-                                type="button"
-                                className="btn secondary ml-2"
-                                onClick={() => setEditingLog(undefined)}
-                                >
-                                Abbruch
-                                </button>
-                                </form>
-                            ) : (
-                            <div className="flex justify-between items-center text-sm">
-                            <span>
-                            {`Insgesamt benötigte Zeit: ${Math.round(totalDurationInSeconds / 60)} Minuten`}
-                            </span>
-                            <button
-                            onClick={() => {
-                                setEditingLog(log);
-                                setManualDuration(log.toString());
-                            }}
-                            className="btn"
-                            >
-                            {log.logs && log.logs.length > 0 ? "Weitere Zeiten ergänzen" : "Zeit manuell eintragen"}
-                            </button>
-                            </div>
-                            )}
-                            </td>
-                            </tr>
-                        )}
-                        </Fragment>
-                    );
-                })}
-                </tbody>
-                </table>
-            ) : (
-            <p className="col-span-2">Bisher keine Lernaktivität vorhanden.</p>
-            )}
-            {/*} <SheetDropdown currentSheetId={Number(router.query.id)} sheets={sheets} />*/}
-            </CardContent>
-            </Card>
-
-            {/* Vorherige Woche */}
-            {prevSheet ? (
-                <Card className="border-0 p-10 mt-8 opacity-80">
-                <CardHeader>
-                <CardTitle className="w-full text-2xl text-center gap-y-4">
-                Letzte Woche: Zeiterfassung für {prevSheet.title}
-                </CardTitle>
-                <CardDescription className="text-center text-sm text-gray-500">
-                Hier kannst du noch nachträglich Zeiten für letzte Woche eintragen.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="w-full auto">
-                <div className="h-4"></div>
-                {prevFullExerciseLogs.length > 0 ? (
-                    <table className="w-full text-left text-base">
-                    <thead>
-                    <tr>
-                    <th>Aktivität</th>
-                    <th> </th>
-                    <th>Status</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {prevFullExerciseLogs.map(log => {
-                        const totalDurationInSeconds = (log.logs || []).reduce((acc, currentLog) => acc + currentLog.duration, 0);
-                        const hasTime = totalDurationInSeconds > 60;
-                        const hasAperture = !!log.log?.answers?.mood;
-                        return (
-                            <Fragment key={log.exercise.id}>
-                            <tr
-                            className={`border-t-2 border-gray-200 hover:bg-gray-200`}
-                            onClick={() => {
-                                setPrevSelectedExercise(prevSelectedExercise === log.exercise.id ? 0 : log.exercise.id);
-                            }}
-                            >
-                            <td className="p-2 text-lg">{log.exercise.title}</td>
-                            <td className="p-2">
-                            {log.exercise.id === prevSelectedExercise ? (
-                                <ChevronUp
-                                color="green"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setPrevSelectedExercise(0);
-                                }}
-                                />
-                            ) : (
-                            <ChevronDown color="green" />
-                            )}
-                            </td>
-                            <td className="p-2 flex flex-row items-center mr-4">
-                            <Clock className="ml-4 mr-4" color={hasTime ? "green" : "gray"} />
-                            <Aperture className="ml-4 mr-4" color={hasAperture ? "green" : "gray"} />
-                            </td>
-                            </tr>
-                            {log.exercise.id === prevSelectedExercise && (
-                                <tr>
-                                <td colSpan={3} className="p-4 bg-gray-50">
-                                <div className="flex justify-between items-center text-sm">
-                                <span>
-                                {log.log && log.log.answers && log.log.answers.mood
-                                    ? `Selbsteinschätzung: ${log.log.answers.mood.name}`
-                                    : "Bisher keine Selbsteinschätzung angegeben."
-                                }
-                                </span>
-                                </div>
-                                {prevEditingLog?.exercise.id === log.exercise.id ? (
-                                    <form
-                                    className="flex items-center text-sm"
-                                    onSubmit={(e) => handleSaveTimePrev(e, log)}
-                                    >
-                                    <input
-                                    type="number"
-                                    onChange={(e) => setPrevManualDuration(e.target.value)}
-                                    placeholder="Dauer in Minuten"
-                                    className="p-1 border rounded"
-                                    autoFocus
-                                    />
-                                    <button type="submit" className="btn ml-2">Speichern</button>
-                                    <button
-                                    type="button"
-                                    className="btn secondary ml-2"
-                                    onClick={() => setPrevEditingLog(undefined)}
-                                    >
-                                    Abbruch
-                                    </button>
-                                    </form>
-                                ) : (
-                                <div className="flex justify-between items-center text-sm">
-                                <span>
-                                {`Insgesamt benötigte Zeit: ${Math.round(totalDurationInSeconds / 60)} Minuten`}
-                                </span>
-                                <button
-                                onClick={() => {
-                                    setPrevEditingLog(log);
-                                    setPrevManualDuration('');
-                                }}
-                                className="btn"
-                                >
-                                {log.logs && log.logs.length > 0 ? "Weitere Zeiten ergänzen" : "Zeit manuell eintragen"}
-                                </button>
-                                </div>
-                                )}
-                                </td>
-                                </tr>
-                            )}
-                            </Fragment>
-                        );
-                    })}
-                    </tbody>
-                    </table>
-                ) : (
-                <p className="col-span-2">Bisher keine Lernaktivität vorhanden.</p>
-                )}
-                </CardContent>
+                        {/*} <SheetDropdown currentSheetId={Number(router.query.id)} sheets={sheets} />*/}
+                    </CardContent>
                 </Card>
-            ) : (
-            <Card className="border-0 mt-8 opacity-60">
-            <CardHeader>
-            <CardTitle className="w-full text-xl text-center text-gray-400">
-            Kein vorheriges Übungsblatt vorhanden
-            </CardTitle>
-            </CardHeader>
-            </Card>
-            )}
 
+                {/* Vorherige Woche */}
+                {prevSheet ? (
+                    <Card className="border-0 p-10 mt-8 opacity-80">
+                        <CardHeader>
+                            <CardTitle className="w-full text-2xl text-center gap-y-4">
+                                Letzte Woche: Zeiterfassung für {prevSheet.title}
+                            </CardTitle>
+                            <CardDescription className="text-center text-sm text-gray-500">
+                                Hier kannst du noch nachträglich Zeiten für letzte Woche eintragen.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="w-full auto">
+                            <div className="h-4"></div>
+                            {prevFullExerciseLogs.length > 0 ? (
+                                <table className="w-full text-left text-base">
+                                    <thead>
+                                        <tr>
+                                            <th>Aktivität</th>
+                                            <th> </th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {prevFullExerciseLogs.map((log) => {
+                                            const totalDurationInSeconds = (log.logs || []).reduce(
+                                                (acc, currentLog) => acc + currentLog.duration,
+                                                0
+                                            );
+                                            const hasTime = totalDurationInSeconds > 60;
+                                            const hasAperture = !!log.log?.answers?.mood;
+                                            return (
+                                                <Fragment key={log.exercise.id}>
+                                                    <tr
+                                                        className={`border-t-2 border-gray-200 hover:bg-gray-200`}
+                                                        onClick={() => {
+                                                            setPrevSelectedExercise(
+                                                                prevSelectedExercise === log.exercise.id
+                                                                    ? 0
+                                                                    : log.exercise.id
+                                                            );
+                                                        }}
+                                                    >
+                                                        <td className="p-2 text-lg">
+                                                            <div className="flex items-center gap-2">
+                                                                <Bookmark
+                                                                    size={18}
+                                                                    className="cursor-pointer flex-shrink-0 text-green-700"
+                                                                    fill={
+                                                                        bookmarkedIds.has(log.exercise.id)
+                                                                            ? "currentColor"
+                                                                            : "none"
+                                                                    }
+                                                                    onClick={(e) => toggleBookmark(log.exercise.id, e)}
+                                                                />
+                                                                {log.exercise.title}
+                                                            </div>
+                                                        </td>
+                                                        <td className="p-2">
+                                                            {log.exercise.id === prevSelectedExercise ? (
+                                                                <ChevronUp
+                                                                    color="green"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setPrevSelectedExercise(0);
+                                                                    }}
+                                                                />
+                                                            ) : (
+                                                                <ChevronDown color="green" />
+                                                            )}
+                                                        </td>
+                                                        <td className="p-2 flex flex-row items-center mr-4">
+                                                            <Clock
+                                                                className="ml-4 mr-4"
+                                                                color={hasTime ? "green" : "gray"}
+                                                            />
+                                                            <Aperture
+                                                                className="ml-4 mr-4"
+                                                                color={hasAperture ? "green" : "gray"}
+                                                            />
+                                                        </td>
+                                                    </tr>
+                                                    {log.exercise.id === prevSelectedExercise && (
+                                                        <tr>
+                                                            <td colSpan={3} className="p-4 bg-gray-50">
+                                                                <div className="flex justify-between items-center text-sm">
+                                                                    <span>
+                                                                        {log.log &&
+                                                                        log.log.answers &&
+                                                                        log.log.answers.mood
+                                                                            ? `Selbsteinschätzung: ${log.log.answers.mood.name}`
+                                                                            : "Bisher keine Selbsteinschätzung angegeben."}
+                                                                    </span>
+                                                                </div>
+                                                                {prevEditingLog?.exercise.id === log.exercise.id ? (
+                                                                    <form
+                                                                        className="flex items-center text-sm"
+                                                                        onSubmit={(e) => handleSaveTimePrev(e, log)}
+                                                                    >
+                                                                        <input
+                                                                            type="number"
+                                                                            onChange={(e) =>
+                                                                                setPrevManualDuration(e.target.value)
+                                                                            }
+                                                                            placeholder="Dauer in Minuten"
+                                                                            className="p-1 border rounded"
+                                                                            autoFocus
+                                                                        />
+                                                                        <button type="submit" className="btn ml-2">
+                                                                            Speichern
+                                                                        </button>
+                                                                        <button
+                                                                            type="button"
+                                                                            className="btn secondary ml-2"
+                                                                            onClick={() => setPrevEditingLog(undefined)}
+                                                                        >
+                                                                            Abbruch
+                                                                        </button>
+                                                                    </form>
+                                                                ) : (
+                                                                    <div className="flex justify-between items-center text-sm">
+                                                                        <span>
+                                                                            {`Insgesamt benötigte Zeit: ${Math.round(totalDurationInSeconds / 60)} Minuten`}
+                                                                        </span>
+                                                                        <button
+                                                                            onClick={() => {
+                                                                                setPrevEditingLog(log);
+                                                                                setPrevManualDuration("");
+                                                                            }}
+                                                                            className="btn"
+                                                                        >
+                                                                            {log.logs && log.logs.length > 0
+                                                                                ? "Weitere Zeiten ergänzen"
+                                                                                : "Zeit manuell eintragen"}
+                                                                        </button>
+                                                                    </div>
+                                                                )}
+                                                            </td>
+                                                        </tr>
+                                                    )}
+                                                </Fragment>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            ) : (
+                                <p className="col-span-2">Bisher keine Lernaktivität vorhanden.</p>
+                            )}
+                        </CardContent>
+                    </Card>
+                ) : (
+                    <Card className="border-0 mt-8 opacity-60">
+                        <CardHeader>
+                            <CardTitle className="w-full text-xl text-center text-gray-400">
+                                Kein vorheriges Übungsblatt vorhanden
+                            </CardTitle>
+                        </CardHeader>
+                    </Card>
+                )}
             </div>
             {questioning ? (
-                <div className='fixed top-0 left-0 w-full h-full bg-green-700 text-white'>
-                <MoodBarometer
-                exerciseID={questioning}
-                endAction={setQuestioning}
-                ></MoodBarometer>
+                <div className="fixed top-0 left-0 w-full h-full bg-green-700 text-white">
+                    <MoodBarometer exerciseID={questioning} endAction={setQuestioning}></MoodBarometer>
                 </div>
             ) : null}
-            </div>
-    )
-}
+        </div>
+    );
+};
 
-export default Sheet
+export default Sheet;
