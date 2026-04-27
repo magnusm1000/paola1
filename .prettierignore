@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+dist
+build
+public/uploads
+package-lock.json
+*.min.js
+*.min.css
