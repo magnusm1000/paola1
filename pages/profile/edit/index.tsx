@@ -167,6 +167,7 @@ export default function EditProfilePage() {
             <CardContent className="flex items-center gap-4 p-6">
               <div
                 className="flex shrink-0 items-center justify-center rounded-full text-2xl font-semibold"
+                // profilbild kreis mit dem ersten buchstaben von namen
                 style={{
                   width: '4rem',
                   height: '4rem',
@@ -177,7 +178,7 @@ export default function EditProfilePage() {
               >
                 {initial}
               </div>
-              <div className="min-w-0">
+              <div className="min-w-10">
                 <div className="truncate text-lg font-semibold">{name || t.profileEditUnknownUser}</div>
                 <div className="text-sm text-gray-500">{t.profileEditLoggedIn}</div>
               </div>

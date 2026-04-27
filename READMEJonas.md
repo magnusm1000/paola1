@@ -103,9 +103,10 @@
 ## TODO
 
 - [ ] pomodoro und timer persistent machen, dass es bleibt 
+    -> nötig, da es warnung schon gibt??
 - [ ] automatisches bookmarking
-- [ ] sortierung anschauen bookmarks als feat
-- [ ] bookmarks auch bei lernzeit
+- [x] sortierung anschauen bookmarks als feat
+- [x] bookmarks auch bei lernzeit
 - [x] bookmarks attribute
     - is_deleted
     - deleted_at

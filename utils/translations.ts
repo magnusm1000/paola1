@@ -28,6 +28,7 @@ export const translations = {
     labelanalysis: "Analysen",
     labelhelp: "Hilfe",
     labelprofilesettings: "Profil",
+    labelbookmarks: "Lesezeichen",
     // Joyride Tour - pages/index.tsx
     tourStepNotifications: "Hier siehst du die verschiedenene Seiten von Paola.",
     tourStepAnalysis: "Deine Lernfortschritts-Analyse findest du hier.",
@@ -65,6 +66,8 @@ export const translations = {
     loeschen: "Löschen",
     bestaetigen: "Bestätigen",
     abbruch: "Abbruch",
+    // Bookmarks page -  pages/self-assessment/bookmarks.tsx
+    labelBackOverview: "Zu den Übersichten",
 
     //Analysis Page
 
@@ -235,12 +238,14 @@ export const translations = {
 
   },
   EN: {
+    // Main nav - components/ui/main-nav.tsx
     labelhome: "Home",
     labelquestions: "Open Questions",
     labellearningTime: "Study Time",
     labelanalysis: "Analytics",
     labelhelp: "Help",
     labelprofilesettings: "Profile",
+    labelbookmarks: "Bookmarks",
     // Joyride Tour
     tourStepNotifications: "Here you can see the pages available on Paola.",
     tourStepAnalysis: "Your learning progress analysis can be found here.",
@@ -312,12 +317,12 @@ export const translations = {
     
       // Upcoming
     learningAnalysisTitle: "Learning Analysis",
-thisWeek: "This Week",
-lastWeek: "Last Week",
-noData: "no data",
-noAnalysisData: "No learning time recorded yet",
-showDetails: "Show details",
-startTracking: "Start tracking learning time",
+    thisWeek: "This Week",
+    lastWeek: "Last Week",
+    noData: "no data",
+    noAnalysisData: "No learning time recorded yet",
+    showDetails: "Show details",
+    startTracking: "Start tracking learning time",
 
     // Self-Assessment Overviews
     overviewWeekly: "Weekly Overview",
@@ -450,6 +455,9 @@ startTracking: "Start tracking learning time",
     profileEditLanguageDesc: "Choose the language of the application.",
     profileEditLanguageGerman: "German",
     profileEditLanguageEnglish: "English",
+
+    // Lesezeichen Seite -  pages/self-assessment/bookmarks.tsx
+    labelBackOverview: "To The Overviews",
 }
 
 // Current time recording - pages/self-assessment/sheet/[id].tsx
