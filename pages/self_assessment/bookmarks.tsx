@@ -1,6 +1,7 @@
 import Head from "next/head";
-import { useEffect, useState } from "react";
-import { Bookmark, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Bookmark, Trash2 } from "lucide-react";
+import { useTranslation } from '../../hooks/useTranslation';
 
 interface BookmarkEntry {
     id: number;
@@ -12,11 +13,56 @@ interface BookmarkEntry {
     created_at: string;
 }
 
+type Column = {
+    key: "exercise" | "sheet" | "time";
+    label: string;
+    compare: (a: BookmarkEntry, b: BookmarkEntry) => number;
+};
+
+const byTitle = (a: BookmarkEntry, b: BookmarkEntry) =>
+    a.exercise_title.localeCompare(b.exercise_title, undefined, { numeric: true, sensitivity: "base" });
+
+const columns: Column[] = [
+    { key: "exercise", label: "Aufgabe", compare: byTitle },
+    { key: "sheet", label: "Blatt", compare: (a, b) => a.sheet_id - b.sheet_id || byTitle(a, b) },
+    { key: "time", label: "Zeit", compare: (a, b) => Number(a.total_duration) - Number(b.total_duration) },
+];
+
 export default function Bookmarks() {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;
+    const { t } = useTranslation();
     const [bookmarks, setBookmarks] = useState<BookmarkEntry[]>([]);
     const [loading, setLoading] = useState(true);
     const [hasMounted, setHasMounted] = useState(false);
+    const [sortKey, setSortKey] = useState<Column["key"]>("sheet");
+    const [sortAsc, setSortAsc] = useState(true);
+
+    const toggleSort = (key: Column["key"]) => {
+        if (key === sortKey) {
+            // in die andere richtung sortieren
+            setSortAsc(!sortAsc);
+        } else {
+            // neue key spalte festlegen und aufsteigend sortieren festlegen
+            setSortKey(key);
+            setSortAsc(true);
+        }
+    };
+
+    const sortedBookmarks = useMemo(() => {
+        // key spalte finden
+        const compare = columns.find((c) => c.key === sortKey)!.compare;
+        // nach der key spalte aufsteigend sortieren
+        const sorted = [...bookmarks].sort(compare);
+        // reversen wenn absteigend gebraucht wird
+        return sortAsc ? sorted : sorted.reverse();
+    }, [bookmarks, sortKey, sortAsc]);
+
+    const sortIcon = (key: Column["key"]) => {
+        // für alle nicht key spalten doppelarrow
+        if (key !== sortKey) return <ArrowUpDown size={14} className="text-stone-400" />;
+        const Icon = sortAsc ? ArrowUp : ArrowDown;
+        return <Icon size={14} className="text-green-700" />;
+    };
 
     useEffect(() => {
         setHasMounted(true);
@@ -84,20 +130,29 @@ export default function Bookmarks() {
                             <p className="text-center text-gray-500">Laden...</p>
                         ) : bookmarks.length === 0 ? (
                             <p className="text-center text-gray-500">
-                                Noch keine Lesezeichen gesetzt. Klicke auf das Lesezeichen-Symbol neben einer Aufgabe in der Aufgaben Übersicht.
+                                Noch keine Lesezeichen gesetzt. Klicke auf das Lesezeichen-Symbol neben einer Aufgabe in der Aufgaben Übersicht oder in der Lernzeiterfassungs-Seite.
                             </p>
                         ) : (
                             <table className="w-full text-left">
                                 <thead>
                                     <tr className="text-stone-400 border-b-2 border-gray-200">
-                                        <th className="p-2">Aufgabe</th>
-                                        <th className="p-2">Blatt</th>
-                                        <th className="p-2">Zeit</th>
+                                        {columns.map((col) => (
+                                            <th
+                                                key={col.key}
+                                                className="p-2 cursor-pointer select-none"
+                                                onClick={() => toggleSort(col.key)}
+                                            >
+                                                <span className="inline-flex items-center gap-1">
+                                                    {col.label}
+                                                    {sortIcon(col.key)}
+                                                </span>
+                                            </th>
+                                        ))}
                                         <th className="p-2"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {bookmarks.map((bookmark) => (
+                                    {sortedBookmarks.map((bookmark) => (
                                         <tr
                                             key={bookmark.id}
                                             className="border-t border-gray-200 hover:bg-gray-50"
@@ -124,7 +179,7 @@ export default function Bookmarks() {
                                 className="text-green-700 hover:font-semibold cursor-pointer"
                                 href={rootURL + "/paola/self_assessment"}
                             >
-                                Zurück zur Übersicht
+                                {t.labelBackOverview}
                             </a>
                         </div>
                     </div>
