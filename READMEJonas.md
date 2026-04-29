@@ -105,6 +105,7 @@
 - [ ] pomodoro und timer persistent machen, dass es bleibt 
     -> nötig, da es warnung schon gibt??
 - [ ] automatisches bookmarking
+- [x] dark mode in profile edit und db
 - [x] sortierung anschauen bookmarks als feat
 - [x] bookmarks auch bei lernzeit
 - [x] bookmarks attribute
@@ -118,7 +119,6 @@
 - [x] alterts als bestätigung für seite verlassen etc.
 - [ ] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
 - [ ] icons -> tooltips
-- [x] dark mode in profile edit und db
 - [x] in header profile editor/anmeldung, hilfe button und so da
 - [x] tages/monats übersicht bei analysen statt wöchentlich
 - [x] logs raus, exercises -> tasks, sheets -> lernaktivität?
@@ -130,4 +130,14 @@
 - [x] sprachen toggle in einstellungen
 
 
+29.04.2026
 
+- [ ] alert bei verlassen profile edit seite ohne zu speichern
+- [ ] änderungen speichern als button
+- [ ] user überlassen ob boomarks automatisch gemacht werden
+- [ ] tages und monatliche übersicht verbinden
+    -> uhrzeit beim klicken bei monatlich : tooltip
+- [ ] paola feeback darkmode und nach oben
+- [ ] login seite wie bei https://studie.tel.ifi.lmu.de/
+- [ ] dbml database overview
+- [ ] fix translations (e.g. pomodoro)
