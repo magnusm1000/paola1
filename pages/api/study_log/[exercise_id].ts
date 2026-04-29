@@ -30,7 +30,7 @@ export default async function getLogByID(req: NextApiRequest, res: NextApiRespon
             console.log('Error: ' + err)
             res.status(500).json({ logs: false, error: err })
         } finally {
-            if (conn) return conn.release()
+            if (conn) conn.release()
         }
     } else {
         res.status(403).json({ sheets: false, error: "User authentication failed" })

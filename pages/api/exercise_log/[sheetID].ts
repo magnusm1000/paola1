@@ -25,7 +25,7 @@ export default async function getLogsBySheet(req: NextApiRequest, res: NextApiRe
             console.log('Error: ' + err)
             res.status(500).json({ logs: false, error: err })
         } finally {
-            if (conn) return conn.release()
+            if (conn) conn.release()
         }
     } else {
         res.status(403).json({ sheets: false, error: "User authentication failed" })

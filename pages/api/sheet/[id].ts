@@ -19,6 +19,6 @@ export default async function getSheetByID(req: NextApiRequest, res: NextApiResp
         console.log('Error: '+err)
         res.status(500).json({ sheet: false, error: err})
     }finally{
-        if (conn) return conn.release()
+        if (conn) conn.release()
     }
 }

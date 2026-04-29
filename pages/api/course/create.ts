@@ -33,7 +33,7 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
             console.log('ERROR inserting course into database: ' + err);
             res.status(500).json({ course_id: false, error: err })
         } finally {
-            if (conn) return conn.release();
+            if (conn) conn.release();
         }
     } else {
         res.status(403).json({ sheets: false, error: "User authentication failed" })

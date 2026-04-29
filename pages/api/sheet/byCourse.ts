@@ -19,6 +19,6 @@ export default async function GET(req: NextApiRequest, res: NextApiResponse){
         console.log('ERROR: '+err)
         res.status(500).json({ sheets: false, error: err})
     } finally {
-        if (conn) return conn.release()
+        if (conn) conn.release()
     }
 }

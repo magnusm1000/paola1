@@ -34,7 +34,7 @@ export default async function PUT(req: NextApiRequest, res: NextApiResponse) {
             console.log('ERROR updating course in database: ' + err);
             res.status(500).json({ course_id: false, error: err });
         } finally {
-            if (conn) return conn.release();
+            if (conn) conn.release();
         }
     } else {
         res.status(403).json({ sheets: false, error: "User authentication failed" });

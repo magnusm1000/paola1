@@ -19,6 +19,6 @@ export default async function getCourseByID(req: NextApiRequest, res: NextApiRes
         console.log('ERROR: '+err);
         res.status(500).json({ courses: false, error: err})
     } finally {
-        if (conn) return conn.release();
+        if (conn) conn.release();
     }
 }

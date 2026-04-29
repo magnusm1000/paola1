@@ -37,7 +37,7 @@ services:
       MARIADB_USER: jonas
       MARIADB_PASSWORD: ${MARIADB_PASSWORD}
     volumes:
-      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql:z
     ports:
       - '3306:3306'
 
