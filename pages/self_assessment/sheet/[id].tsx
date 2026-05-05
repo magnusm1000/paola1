@@ -392,7 +392,7 @@ const errorMessage = axios.isAxiosError(err)
             </Head>
             <div className="w-full max-w-5xl mx-auto">
                 {/* aktuelle woche */}
-                <Card className="border-0 p-10 flex flex-col justify-top" style={{ minHeight: "75vh" }}>
+                <Card className="border-0 p-10 flex flex-col justify-top" style={{ minHeight: "55vh" }}>
                     <CardHeader>
                         <CardTitle className="w-full text-2xl text-center gap-y-4">
                             Aktuelle Zeiterfassung für {sheet ? sheet.title : message}
