@@ -1,0 +1,186 @@
+// DBML schema for testdb
+// Generated from init-db.sql
+
+Project paoladev_wdb {
+  database_type: 'MariaDB'
+  Note: 'Schema for the Paola application database'
+}
+
+Table user {
+  id int [pk, increment]
+  sso_id varchar(255) [null]
+  nickname varchar(255) [not null, default: 'Nutzer']
+  preferences longtext [not null, note: 'JSON']
+  is_tutor int [not null, default: 1, note: '0 = Lehrender/Admin, 1 = Student, 2 = Tutor']
+  dark_mode tinyint [not null, default: 0, note: '1 if user prefers dark mode']
+  language tinyint [not null, default: 0, note: '0 = Deutsch, 1 = Englisch']
+  activation_code varchar(16) [unique, null]
+  code_used tinyint [not null, default: 0, note: '1 wenn Aktivierungscode bereits verwendet']
+  username varchar(64) [unique, null]
+  password_hash varchar(255) [null]
+
+  Note: 'Nutzereinstellungen'
+}
+
+Table course {
+  id int [pk, increment]
+  owner_id int [not null, ref: > user.id]
+  title varchar(128) [not null]
+  description text [not null]
+
+  Note: 'Kurse mit owner_id (Lehrender), Titel und Beschreibung'
+}
+
+Table exercise_sheet {
+  id int [pk, increment]
+  title varchar(128) [not null]
+  course_id int [not null, ref: > course.id]
+  valid_from varchar(50) [null]
+  valid_until varchar(50) [null]
+  pdf_path varchar(500) [null]
+}
+
+Table exercise {
+  id int [pk, increment]
+  sheet_id int [not null, ref: > exercise_sheet.id]
+  title tinytext [not null]
+  description text [not null]
+  solution text [not null]
+}
+
+Table exercise_hint {
+  id int [pk, increment]
+  exercise_id int [not null, ref: > exercise.id]
+  text text [not null]
+  order tinyint [not null, default: 1]
+}
+
+Table exercise_log {
+  student_id int [not null, ref: > user.id]
+  exercise_id int [not null, ref: > exercise.id]
+  correct tinyint [not null]
+  answers longtext [not null, note: 'JSON']
+  notes text [not null]
+  rating text [null]
+
+  indexes {
+    (student_id, exercise_id) [pk]
+  }
+}
+
+Table study_log {
+  id int [pk, increment]
+  student_id int [not null, ref: > user.id]
+  exercise_id int [null, ref: > exercise.id]
+  sheet_id int [not null, ref: > exercise_sheet.id]
+  start datetime [not null]
+  end datetime [not null]
+  duration int [not null, note: 'seconds from start to end']
+  is_pomodoro tinyint [not null, default: 0, note: '1 if pomodoro timer was used']
+}
+
+Table tasks {
+  id int [pk, increment]
+  user_id int [not null]
+  sheet_id int [null, ref: > exercise_sheet.id]
+  title varchar(128) [not null, default: '']
+  text varchar(255) [not null]
+  completed tinyint [not null, default: 0]
+  is_deleted tinyint [not null, default: 0]
+  is_public tinyint [not null, default: 0]
+  created_at timestamp [default: `current_timestamp()`]
+  deleted_at timestamp [null]
+}
+
+Table bookmark {
+  id int [pk, increment]
+  user_id int [not null, ref: > user.id]
+  exercise_id int [not null, ref: > exercise.id]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  is_deleted tinyint [not null, default: 0]
+  deleted_at timestamp [null]
+  user_created tinyint [not null, default: 0]
+  auto_created tinyint [not null, default: 0]
+
+  indexes {
+    (user_id, exercise_id) [unique, name: 'unique_user_exercise']
+  }
+}
+
+Table hint_log {
+  id int [pk, increment]
+  student_id int [not null]
+  exercise_id int [not null]
+  sheet_id int [not null]
+  timestamp datetime [not null]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+
+  Note: 'Foreign keys auf student/exercise/sheet sind im DDL auskommentiert'
+}
+
+Table badges {
+  id int [pk, increment]
+  name varchar(255) [not null]
+  description text [not null]
+  icon varchar(255) [not null]
+}
+
+Table user_badges {
+  id int [pk, increment]
+  user_id int [not null, ref: > user.id]
+  badge_id int [not null, ref: > badges.id]
+  unlocked_at datetime [not null]
+}
+
+Table survey {
+  id int [pk, increment]
+  survey_name varchar(255) [not null]
+  description longtext [null]
+  created_at timestamp [default: `current_timestamp()`]
+  code int [null]
+  active tinyint [not null, default: 0, note: '1 = active, 0 = inactive']
+}
+
+Table survey_questions {
+  id int [pk, increment]
+  survey_id int [not null, default: 0]
+  survey_name varchar(255) [not null]
+  question_json longtext [not null, note: 'JSON; default ist eine Kommentarfrage']
+}
+
+Table survey_results {
+  id int [pk, increment]
+  user_id int [null, ref: > user.id]
+  survey_id int [null]
+  survey_name varchar(255) [not null]
+  results_json longtext [not null, note: 'JSON']
+  submitted_at timestamp [not null, default: `current_timestamp()`]
+  code int [null]
+}
+
+Table survey_tracking {
+  id int [pk]
+  user_id int [null]
+  survey_id int [null]
+  tracking_code int [null]
+  zeitstempel timestamp [null]
+  aktion varchar(50) [null]
+}
+
+Table survey_codes {
+  id int [pk, increment]
+  survey_id int [not null, ref: > survey.id]
+  code varchar(50) [not null]
+  created_at timestamp [default: `current_timestamp()`]
+  expires_at timestamp [null]
+  is_active tinyint [not null, default: 1]
+}
+
+Table notification {
+  id int [pk, increment]
+  text_content text [not null]
+  background_color varchar(255) [null]
+  text_color varchar(255) [null]
+  is_active tinyint [not null, default: 1]
+  created_at timestamp [not null, default: `current_timestamp()`]
+}
