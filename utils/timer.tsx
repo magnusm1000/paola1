@@ -5,7 +5,7 @@ import { Check, CheckSquare, CheckCircle, HelpCircle, Pause, Play, StopCircle, X
 import { Minus, Plus, Timer as TimerIcon } from "lucide-react"
 import { Exercise_Log } from "../types/db"
 import { FullExerciseLog } from "../types/logs"
-import { t } from '../utils/translations';
+import { useTranslation } from '../hooks/useTranslation';
 
 interface TimerProps {
     takingTime: FullExerciseLog | undefined
@@ -34,6 +34,7 @@ const dummyLog = (studentID: number, exerciseID: number) => {
 const Timer = ({ takingTime, sheet_id, setTakingTime, setQuestioning, selectedLog, setLastUpdated, fullExerciseLogs }: TimerProps) => {
 
     const router = useRouter();
+    const { t } = useTranslation();
 
     // ob der Timer läuft oder pausiert ist
     const [isRunning, setIsRunning] = useState<boolean>(false);
