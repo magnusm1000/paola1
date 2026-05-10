@@ -112,7 +112,7 @@ export default function Home() {
   if (loading) return <div className="min-h-screen flex items-center justify-center italic text-gray-500">{t.loadingDashboard}</div>;
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center p-4">
+    <div className="min-h-screen flex flex-col justify-top items-center p-4">
       <Head>
         <title>{t.titelTool}</title>
         <link rel="icon" href="/paola/favicon.ico" />
@@ -181,14 +181,10 @@ export default function Home() {
               <CardDescription className="text-center gap-y-4"> {t.tasksDesc}</CardDescription>
             </CardHeader>
 
-            <CardContent className="grid gap-6">
-
-            <div className="survey-list">
-              <SurveyList />
-            </div>
-
-              <div className="h-4"></div>
-
+            <CardContent>
+              <div className="survey-list">
+                <SurveyList />
+              </div>
             </CardContent>
 
           </Card>

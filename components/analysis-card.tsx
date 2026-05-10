@@ -3,12 +3,13 @@
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from './ui/card';
 import { Button } from './ui/button';
 import Link from 'next/link';
-import { ChartAreaIcon, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { ChartAreaIcon, TrendingUp, TrendingDown, Minus, ClipboardList } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -127,7 +128,7 @@ export default function AnalysisCard() {
         <CardTitle>{'Lernaktivitäten Überblick'}</CardTitle>
       </CardHeader>
 
-      <CardContent className="pt-4">
+      <CardContent className="pt-4 border-t">
         {analysis ? (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex gap-6">
@@ -188,6 +189,21 @@ export default function AnalysisCard() {
             </Button>
           </div>
         )}
+      </CardContent>
+
+      <CardHeader className="border-t">
+        <div className="flex items-center gap-3">
+          <div className="rounded-lg bg-primary/10 p-3">
+            <ClipboardList className="h-5 w-5 text-primary" />
+          </div>
+          <CardTitle className="text-lg">{t.labelquestions}</CardTitle>
+        </div>
+        <CardDescription>{t.labelquestionsDesc}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button asChild variant="outline" size="sm" className="w-full">
+          <Link href={'/tasks'}>{t.tasksInput}</Link>
+        </Button>
       </CardContent>
     </Card>
   );
