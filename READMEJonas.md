@@ -102,7 +102,7 @@
 
 ## TODO
 
-- [ ] pomodoro und timer persistent machen, dass es bleibt 
+- [x] pomodoro und timer persistent machen, dass es bleibt 
     -> nötig, da es warnung schon gibt??
 - [ ] automatisches bookmarking
 - [x] dark mode in profile edit und db
@@ -132,12 +132,26 @@
 
 29.04.2026
 
-- [ ] alert bei verlassen profile edit seite ohne zu speichern
-- [ ] änderungen speichern als button
-- [ ] user überlassen ob boomarks automatisch gemacht werden
+- [x] alert bei verlassen profile edit seite ohne zu speichern
+- [x] änderungen speichern als button
+- [x] user überlassen ob boomarks automatisch gemacht werden
+  - momentan als option unter profile/edit
+  - bei manuellem entfernen von bookmarks bleibt es als deleted und kommt nicht automatisch wieder
 - [ ] tages und monatliche übersicht verbinden
     -> uhrzeit beim klicken bei monatlich : tooltip
 - [ ] paola feeback darkmode und nach oben
-- [ ] login seite wie bei https://studie.tel.ifi.lmu.de/
-- [ ] dbml database overview
-- [ ] fix translations (e.g. pomodoro)
+- [x] login seite wie bei https://studie.tel.ifi.lmu.de/
+- [x] dbml database overview
+- [x] fix translations (e.g. pomodoro)
+- [x] login seite
+- [ ] TODO: session managment, cookies?
+- [ ] sicherheit checken -> z.B sql injection aber auch die ux/nachrichten die angezeigt werden 
+- [ ] encryption (crypto.scrypt von node sollte ok sein)
+- [ ] translations ergänzen
+- [ ] linting einrichten?
+
+tests:
+- pomodoro 
+- profile edit
+- bookmarks
+- login
