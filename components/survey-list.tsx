@@ -8,9 +8,8 @@ import {
   } from './ui/card';
 import { Button } from './ui/button';
 import Link from 'next/link';
-import { ListChecks, ClipboardList, QrCodeIcon, Rocket } from 'lucide-react';
+import { ListChecks, QrCodeIcon, Rocket } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import TaskManager from './taskmanager'; 
 import axios from 'axios'; // Import für den API-Aufruf
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -125,145 +124,100 @@ export function SurveyList() {
 
     }, []); 
 console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !extractedLernziel);
+  const gridStyle = {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+    gap: "1.5rem",
+    alignItems: "stretch",
+  } as const;
+
   return (
-    
- <div className="grid space-y-4">
-            
-                {/* 2. Hier wird die Lernziel-Survey gerendert, wenn sie existiert
-                {lernzielSurvey && (
-                    <div
-                        key={lernzielSurvey.id}
-                        className="card flex-col items-start gap-4 rounded-lg border border-yellow-500 p-4 sm:flex-row sm:items-center bg-yellow-50"
-                    >
-                        <div className="flex items-center gap-4">
-                            <div className="rounded-lg bg-yellow-500/10 p-3">
-                                <Clock10Icon className="h-5 w-5 text-yellow-500" /> {/* Oder ein anderes passendes Icon 
-                            </div>
-                            <div className="flex-1 space-y-1">
-                                <p className="font-medium text-lg text-yellow-800">
-                                    {lernzielSurvey.survey_name}
-                                </p>
-                            </div>
-                        </div>
-                        <div className="w-full sm:w-48"> 
-                            <p className="mt-1 text-xs text-yellow-600">
-                                **INHALT:** {lernzielSurvey.description || "Beschreibung fehlt."}
-                            </p>
-                        </div>
-                        <Button asChild variant="default" size="sm" className="card-content w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600">
-                            <Link href={lernzielSurvey.href}>Lernziel Starten</Link>
-                        </Button>
-                    </div>
-                )}*/}
-                {/* 1. Ladezustand anzeigen */}
-               
-            {isLoadingAnswer && lernzielSurvey && (
-                <p className="text-center text-sm text-gray-500">Lade Ihre Lernziele...</p>
-            )}
+    <div className="space-y-6">
+      {/* 1. Ladezustand anzeigen */}
+      {isLoadingAnswer && lernzielSurvey && (
+        <p className="text-center text-sm text-gray-500">Lade Ihre Lernziele...</p>
+      )}
 
-            {/* 2. Ausgabe des extrahierten Textes, falls vorhanden (Antwort gegeben) */}
-            {!isLoadingAnswer && extractedLernziel && lernzielSurvey && (
-                <Card className="bg-yellow-50 border-yellow-500 shadow-lg">
-                    <CardHeader>
-                        <CardTitle className="text-lg text-yellow-800 flex items-center gap-2">
-                            <Rocket className="h-5 w-5" /> 
-                            {t.learningGoalTitle}
-                        </CardTitle>
-                     
-                    </CardHeader>
-                    <CardContent className="pt-0 flex justify-between items-center">
-                        <p className="text-base text-gray-700 p-3 border rounded-md bg-white whitespace-pre-wrap max-w-full sm:max-w-[70%]">
-                            {extractedLernziel}
-                        </p>
-                        <Link href={lernzielSurvey.href} passHref>
-                            <Button variant="outline" size="sm" className="ml-4 flex-shrink-0">
-                                {t.learningGoalNew}
-                            </Button>
-                        </Link>
-                    </CardContent>
-                </Card>
-            )}
+      {/* 2. Ausgabe des extrahierten Textes, falls vorhanden (Antwort gegeben) */}
+      {!isLoadingAnswer && extractedLernziel && lernzielSurvey && (
+        <Card className="bg-yellow-50 border-yellow-500 shadow-lg">
+          <CardHeader>
+            <CardTitle className="text-lg text-yellow-800 flex items-center gap-2">
+              <Rocket className="h-5 w-5" />
+              {t.learningGoalTitle}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0 flex justify-between items-center">
+            <p className="text-base text-gray-700 p-3 border rounded-md bg-white whitespace-pre-wrap max-w-full sm:max-w-[70%]">
+              {extractedLernziel}
+            </p>
+            <Link href={lernzielSurvey.href} passHref>
+              <Button variant="outline" size="sm" className="ml-4 flex-shrink-0">
+                {t.learningGoalNew}
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      )}
 
-            {/* 3. Ausgabe des Umfrage-Links, wenn Umfrage existiert, aber KEINE Antwort vorliegt */}
-            {!isLoadingAnswer && !(!lernzielSurvey) && !extractedLernziel && (
-                <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center">
-                     <div className="flex items-center gap-4">
+      {/* 3. Grid mit allen Aktions-Karten */}
+      <div style={gridStyle}>
+        {/* Lernziel-Survey ohne Antwort */}
+        {!isLoadingAnswer && lernzielSurvey && !extractedLernziel && (
+          <Card className="flex h-full flex-col">
+            <CardHeader>
+              <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-primary/10 p-3">
                   <Rocket className="h-5 w-5 text-primary" />
                 </div>
-                <div className="flex-1 space-y-1">
-                  <p className="font-medium">{lernzielSurvey.survey_name}</p>
-                </div>
+                <CardTitle className="text-lg">{lernzielSurvey.survey_name}</CardTitle>
               </div>
-              <div className="w-full sm:w-48"> <p className="mt-1 text-xs text-muted-foreground">{lernzielSurvey.description}</p>
-                {/*(survey.progress !== null && survey.progress !== undefined) &&
-                 (<p className="mt-1 text-xs text-muted-foreground">
-                   {survey.description}</p>)*/}
-                
-              </div>
-              <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
+              <CardDescription>{lernzielSurvey.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="mt-auto pt-4">
+              <Button asChild variant="outline" size="sm" className="w-full">
                 <Link href={lernzielSurvey.href}>{t.start}</Link>
               </Button>
-            </div>
-          )}
-            <div className="grid space-y-4">
-          {surveys.map((survey: any) => (
-            <div
-              key={survey.id}
-              className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
-            >
-              <div className="flex items-center gap-4">
+            </CardContent>
+          </Card>
+        )}
+
+        {surveys.map((survey: any) => (
+          <Card key={survey.id} className="flex h-full flex-col">
+            <CardHeader>
+              <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-primary/10 p-3">
                   <ListChecks className="h-5 w-5 text-primary" />
                 </div>
-                <div className="flex-1 space-y-1">
-                  <p className="font-medium">{survey.survey_name}</p>
-                </div>
+                <CardTitle className="text-lg">{survey.survey_name}</CardTitle>
               </div>
-              <div className="w-full sm:w-48"> <p className="mt-1 text-xs text-muted-foreground">{survey.description}</p>
-                {/*(survey.progress !== null && survey.progress !== undefined) &&
-                 (<p className="mt-1 text-xs text-muted-foreground">
-                   {survey.description}</p>)*/}
-                
-              </div>
-              <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
+              <CardDescription>{survey.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="mt-auto pt-4">
+              <Button asChild variant="outline" size="sm" className="w-full">
                 <Link href={survey.href}>{t.start}</Link>
               </Button>
-            </div>
-          ))}
-          <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
-            >
-              <div className="flex items-center gap-4">
-                <div className="rounded-lg bg-primary/10 p-3">
-                  <QrCodeIcon className="h-5 w-5 text-primary" />
-                </div>
-                <div className="flex-1 space-y-1">
-                  <p className="font-medium">{t.inputQRTitle}</p>
-                </div>
-              </div>
-              <div className="w-full sm:w-48"> <p className="mt-1 text-xs text-muted-foreground">{t.inputQRDesc}</p>
-         </div>     
-            <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
-                <Link href={'/input_qr'}>{t.inputCQRcode}</Link>
-            </Button>
-            </div>
+            </CardContent>
+          </Card>
+        ))}
 
-          <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
-            >
-              <div className="flex items-center gap-4">
-                <div className="rounded-lg bg-primary/10 p-3">
-                  <ClipboardList className="h-5 w-5 text-primary" />
-                </div>
-                <div className="flex-1 space-y-1">
-                  <p className="font-medium">{t.labelquestions}</p>
-                </div>
+        <Card className="flex h-full flex-col">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg bg-primary/10 p-3">
+                <QrCodeIcon className="h-5 w-5 text-primary" />
               </div>
-              <div className="w-full sm:w-48"> <p className="mt-1 text-xs text-muted-foreground">{t.labelquestionsDesc}</p>
-         </div>     
-            <Button asChild variant="outline" size="sm" className="card-content w-full sm:w-auto">
-                <Link href={'/tasks'}>{t.tasksInput}</Link>
-            </Button>
+              <CardTitle className="text-lg">{t.inputQRTitle}</CardTitle>
             </div>
+            <CardDescription>{t.inputQRDesc}</CardDescription>
+          </CardHeader>
+          <CardContent className="mt-auto pt-4">
+            <Button asChild variant="outline" size="sm" className="w-full">
+              <Link href={'/input_qr'}>{t.inputCQRcode}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
 
             {/*
                    <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center">

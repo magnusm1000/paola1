@@ -23,7 +23,7 @@ export const translations = {
     trendMessageLess: " - lass dich nicht entmutigen!",
     // MainNav Bar - components/main-nav.tsx
     labelhome: "Home",
-    labelquestions: "offene Fragen",
+    labelquestions: "Offene Fragen",
     labellearningTime: "Lernzeit",
     labelanalysis: "Analysen",
     labelhelp: "Hilfe",
@@ -46,7 +46,7 @@ export const translations = {
     // Input QR Code - pages/input_qr/index.tsx
     inputQRTitle: "QR-Code Umfrage",
     inputQRDesc: "Scannen Sie den QR-code oder geben Sie den bereitgestellten Code ein.",
-    labelquestionsDesc: "Notieren Sie unklare Themen und offene Frage als Erinnerung für sich.",
+    labelquestionsDesc: "Stellen Sie offene Fragen zu unklaren Themen oder als private Erinnerung für sich selber.",
     inputCQRcode: "Code eingeben",
     //TasksPage - pages/tasks/index.tsx & components/taskmanager.tsx
     tasksPageTitle: "Offene Fragen & Themen",
@@ -231,10 +231,15 @@ export const translations = {
     profileEditSaving: "Speichern...",
     profileEditSaveButton: "Änderungen speichern",
     profileEditSaveSuccess: "Änderungen wurden erfolgreich gespeichert.",
+    profileEditUnsavedAlert: "Sie haben ungespeicherte Änderungen. Seite trotzdem verlassen?",
     profileEditLanguageTitle: "Sprache",
     profileEditLanguageDesc: "Wählen Sie die Sprache der Anwendung.",
     profileEditLanguageGerman: "Deutsch",
     profileEditLanguageEnglish: "Englisch",
+    profileEditBookmarksTitle: "Lesezeichen",
+    profileEditBookmarksDesc: "Steuern Sie, wie Lesezeichen für Aufgaben gesetzt werden.",
+    profileEditAutoBookmarkLabel: "Automatische Lesezeichen",
+    profileEditAutoBookmarkDesc: "Setzt zusätzlich zu den manuell gesetzten Lesezeichen automatisch Lesezeichen auf Aufgaben anhand der aufgenommenen Lernzeiten.",
 
   },
   EN: {
@@ -293,7 +298,7 @@ export const translations = {
     // Input QR Code
     inputQRTitle: "QR Code Survey",
     inputQRDesc: "Scan the QR code or enter the provided code.",
-    labelquestionsDesc: "Note unclear topics and open questions as a reminder for yourself.",
+    labelquestionsDesc: "Ask open questions about unclear topics or as a private reminder for yourself.",
 
     inputCQRcode: "Enter code",
     tasksInput: "log",
@@ -451,10 +456,15 @@ export const translations = {
     profileEditSaving: "Saving...",
     profileEditSaveButton: "Save changes",
     profileEditSaveSuccess: "Your changes were saved successfully.",
+    profileEditUnsavedAlert: "You have unsaved changes. Are you sure you want to leave the page?",
     profileEditLanguageTitle: "Language",
     profileEditLanguageDesc: "Choose the language of the application.",
     profileEditLanguageGerman: "German",
     profileEditLanguageEnglish: "English",
+    profileEditBookmarksTitle: "Bookmarks",
+    profileEditBookmarksDesc: "Control how bookmarks are set on tasks.",
+    profileEditAutoBookmarkLabel: "Automatic bookmarks",
+    profileEditAutoBookmarkDesc: "In addition to manual bookmarks, automatically bookmark tasks based on your time spent on the task.",
 
     // Lesezeichen Seite -  pages/self-assessment/bookmarks.tsx
     labelBackOverview: "To The Overviews",

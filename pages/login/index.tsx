@@ -52,7 +52,7 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setActivationMsg({ kind: 'ok', text: `Konto angelegt (Username: ${loginUsername}). Du kannst dich jetzt anmelden.` });
+        setActivationMsg({ kind: 'ok', text: `Konto angelegt. Du kannst dich jetzt anmelden.` });
         setCode('');
         setRegUsername('');
         setRegPassword('');
@@ -79,7 +79,7 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setLoginMsg({ kind: 'ok', text: `Anmeldung erfolgreich Username. Willkommen ${loginUsername}` });
+        setLoginMsg({ kind: 'ok', text: `Anmeldung erfolgreich` });
       } else {
         setLoginMsg({ kind: 'err', text: data.error || 'Anmeldung fehlgeschlagen' });
       }

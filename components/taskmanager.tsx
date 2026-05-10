@@ -208,7 +208,7 @@ const TaskManager: React.FC = () => {
     if (loading && tasks.length === 0) return <div className="p-4 flex items-center justify-center"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t.taksLoading}</div>;
 
     return (
-        <div className="min-h-screen flex flex-col justify-center items-center p-4">
+        <div className="min-h-screen flex flex-col justify-top items-center p-4">
                 <div className="w-full max-w-5xl mx-auto">
                     <h2 className="text-2xl font-bold mb-4">{t.tasksPageTitle}</h2>
                     <a style={{ fontSize: '0.8rem' }} className="text-xs mb-3">{t.tasksPageDesc1}  <br /> </a>

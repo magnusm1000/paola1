@@ -118,6 +118,106 @@ body.dark input[type="radio"] {
   border-color: initial;
 }
 
+/* ========== Dark Mode für SurveyJS (sd-* Klassen) ==========
+   survey.css und survey-core setzen helle Hintergründe (teils mit !important),
+   die body.dark sonst nicht überschreiben kann. */
+body.dark .sd-root-modern,
+body.dark .sd-container-modern,
+body.dark .sd-body,
+body.dark .sd-body__page,
+body.dark .sd-page {
+  background-color: #1e1e1e !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.dark .sd-question,
+body.dark .sd-panel,
+body.dark .sd-element,
+body.dark .sd-container-modern__title {
+  background-color: #2a2a2a !important;
+  border-color: #3a3a3a !important;
+}
+
+body.dark .sd-question__title,
+body.dark .sd-question__description,
+body.dark .sd-title,
+body.dark .sd-description,
+body.dark .sd-header__text,
+body.dark .sd-page__title,
+body.dark .sd-page__description {
+  color: #ffffff !important;
+}
+
+/* Eingabefelder, Textareas, Dropdowns innerhalb der Umfrage */
+body.dark .sd-input,
+body.dark .sd-comment,
+body.dark .sd-dropdown,
+body.dark .sd-text {
+  background-color: #333333 !important;
+  color: #ffffff !important;
+  border-color: #3a3a3a !important;
+}
+
+body.dark .sd-input::placeholder,
+body.dark .sd-comment::placeholder {
+  color: #aaaaaa !important;
+}
+
+/* Navigations-Leiste / Buttons */
+body.dark .sd-action-bar,
+body.dark .sd-footer,
+body.dark .sd-body__navigation {
+  background-color: #2a2a2a !important;
+  border-color: #3a3a3a !important;
+}
+
+body.dark .sd-navigation__prev-btn {
+  background-color: #3a3a3a !important;
+  color: #ffffff !important;
+}
+
+body.dark .sd-navigation__prev-btn:hover {
+  background-color: #4a4a4a !important;
+}
+
+/* Radio / Checkbox Items (sd-item-Variante) */
+body.dark .sd-item__control-label,
+body.dark .sd-selectbase__label,
+body.dark .sd-radio__label,
+body.dark .sd-checkbox__label {
+  color: #ffffff !important;
+}
+
+body.dark .sd-item__decorator,
+body.dark .sd-radio__decorator,
+body.dark .sd-checkbox__decorator {
+  background-color: #333333 !important;
+  border-color: #5a5a5a !important;
+}
+
+/* Rating-Skala (Smileys / Sterne / Buttons) */
+body.dark .sd-rating__item,
+body.dark .sd-rating__item-text {
+  background-color: #333333 !important;
+  color: #ffffff !important;
+  border-color: #3a3a3a !important;
+}
+
+body.dark .sd-rating__item--selected {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+}
+
+/* Matrix-Tabellen */
+body.dark .sd-table,
+body.dark .sd-table__cell,
+body.dark .sd-matrix__cell {
+  background-color: #2a2a2a !important;
+  border-color: #3a3a3a !important;
+  color: #ffffff !important;
+}
+
 /* Globaler Box-Sizing-Reset */
 *,
 *::before,
