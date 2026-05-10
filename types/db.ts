@@ -5,7 +5,8 @@ interface User{
     preferences: string,
     is_tutor: number,
     dark_mode: number,
-    language: number
+    language: number,
+    auto_bookmark: number
 }
 
 interface Course{

@@ -1,5 +1,5 @@
-// DBML schema for testdb
-// Generated from init-db.sql
+// DBML schema für die Paola Datenbank
+// Entspricht dem Aufbau von init-db.sql
 
 Project paoladev_wdb {
   database_type: 'MariaDB'
@@ -14,6 +14,7 @@ Table user {
   is_tutor int [not null, default: 1, note: '0 = Lehrender/Admin, 1 = Student, 2 = Tutor']
   dark_mode tinyint [not null, default: 0, note: '1 if user prefers dark mode']
   language tinyint [not null, default: 0, note: '0 = Deutsch, 1 = Englisch']
+  auto_bookmark tinyint [not null, default: 0, note: '0 = keine automatisches Bookmarks erstellt, 1 = automatische Bookmarks erstellt']
   activation_code varchar(16) [unique, null]
   code_used tinyint [not null, default: 0, note: '1 wenn Aktivierungscode bereits verwendet']
   username varchar(64) [unique, null]

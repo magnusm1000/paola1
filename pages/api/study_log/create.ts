@@ -3,6 +3,7 @@ import { getPool } from "../../../utils/db"
 import { User } from "../../../types/db"
 import getUser from "../helpers/getUser"
 import{ getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary
+import { maybeAutoBookmark } from "../../../utils/autoBookmark";
 
 export default async function POST(req: NextApiRequest, res: NextApiResponse) {
     const { exercise_id, sheet_id, start, end, duration, is_pomodoro } = req.body
@@ -38,6 +39,11 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
             )
 
             if (result.affectedRows === 1) {
+                try {
+                    await maybeAutoBookmark(conn, user.id, exercise_id)
+                } catch (autoErr) {
+                    console.error('Error in auto-bookmark check:', autoErr)
+                }
                 res.status(200).json({
                     message: "Study time logged successfully (Studylog create.ts)",
                     //LOG_id: result.insertId.toString()

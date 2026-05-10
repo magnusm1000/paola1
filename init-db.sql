@@ -220,6 +220,7 @@ CREATE TABLE IF NOT EXISTS `user` (
   `is_tutor` int(1) NOT NULL DEFAULT 1 COMMENT 'Gibt an ob es ein Student ist (1) oder ein Tutor (2) oder Lehrender/Admin (0)',
   `dark_mode` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 if user prefers dark mode',
   `language` tinyint(1) NOT NULL DEFAULT 0 COMMENT '0 = Deutsch, 1 = Englisch',
+  `auto_bookmark` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 if Aufgaben should be auto-bookmarked based on study_log heuristics (e.g. duration <= 20 min)',
   `activation_code` varchar(16) DEFAULT NULL,
   `code_used` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 wenn der Aktivierungscode bereits zum Erstellen eines Kontos verwendet wurde',
   `username` varchar(64) DEFAULT NULL,
@@ -385,7 +386,7 @@ INSERT INTO `study_log` (`student_id`, `exercise_id`, `sheet_id`, `start`, `end`
 -- Study logs for Blatt 3 (2 weeks ago)
 INSERT INTO `study_log` (`student_id`, `exercise_id`, `sheet_id`, `start`, `end`, `duration`) VALUES
 (1, 20, 3, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 14 DAY) + INTERVAL 11 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 14 DAY) + INTERVAL 11 HOUR + INTERVAL 60 MINUTE, 3600),
-(1, 21, 3, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 13 DAY) + INTERVAL 15 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 13 DAY) + INTERVAL 15 HOUR + INTERVAL 25 MINUTE, 1500),
+(1, 21, 3, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 13 DAY) + INTERVAL 15 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 13 DAY) + INTERVAL 15 HOUR + INTERVAL 20 MINUTE, 1500),
 (1, 22, 3, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 12 DAY) + INTERVAL 9 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 12 DAY) + INTERVAL 9 HOUR + INTERVAL 40 MINUTE, 2400);
 
 -- Exercise logs (mood ratings) for Blatt 2

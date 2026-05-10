@@ -16,6 +16,7 @@ export default async function getBookmarksByUser(req: NextApiRequest, res: NextA
         conn = await pool.getConnection();
         const bookmarks = await conn.query(
             `SELECT b.id, b.exercise_id, b.created_at,
+                    b.user_created, b.auto_created,
                     e.title AS exercise_title, e.sheet_id,
                     s.title AS sheet_title,
                     COALESCE(SUM(sl.duration), 0) AS total_duration
@@ -23,8 +24,8 @@ export default async function getBookmarksByUser(req: NextApiRequest, res: NextA
              JOIN exercise e ON e.id = b.exercise_id
              JOIN exercise_sheet s ON s.id = e.sheet_id
              LEFT JOIN study_log sl ON sl.exercise_id = b.exercise_id AND sl.student_id = b.user_id
-             WHERE b.user_id = ?
-             GROUP BY b.id, b.exercise_id, b.created_at, e.title, e.sheet_id, s.title
+             WHERE b.user_id = ? AND b.is_deleted = 0
+             GROUP BY b.id, b.exercise_id, b.created_at, b.user_created, b.auto_created, e.title, e.sheet_id, s.title
              ORDER BY b.created_at DESC`,
             [user.id]
         );

@@ -20,15 +20,33 @@ export default async function toggleBookmark(req: NextApiRequest, res: NextApiRe
     try {
         conn = await pool.getConnection();
         const existing = await conn.query(
-            "SELECT id FROM bookmark WHERE user_id = ? AND exercise_id = ?",
+            "SELECT id, is_deleted FROM bookmark WHERE user_id = ? AND exercise_id = ?",
             [user.id, exercise_id]
         );
 
         if (existing.length > 0) {
-            await conn.query("DELETE FROM bookmark WHERE user_id = ? AND exercise_id = ?", [user.id, exercise_id]);
-            res.status(200).json({ bookmarked: false });
+            const row = existing[0];
+            if (row.is_deleted) {
+                // fall wenn bookmark nach dem löschen wieder manuell gesetzt wird
+                await conn.query(
+                    "UPDATE bookmark SET is_deleted = 0, deleted_at = NULL, user_created = 1 WHERE id = ?",
+                    [row.id]
+                );
+                res.status(200).json({ bookmarked: true });
+            } else {
+                // fall wenn bookmark manuell gelöscht wird
+                await conn.query(
+                    "UPDATE bookmark SET is_deleted = 1, deleted_at = CURRENT_TIMESTAMP WHERE id = ?",
+                    [row.id]
+                );
+                res.status(200).json({ bookmarked: false });
+            }
         } else {
-            await conn.query("INSERT INTO bookmark (user_id, exercise_id) VALUES (?, ?)", [user.id, exercise_id]);
+            // fall wenn neuer bookmark gesetzt wird
+            await conn.query(
+                "INSERT INTO bookmark (user_id, exercise_id, user_created, auto_created) VALUES (?, ?, 1, 0)",
+                [user.id, exercise_id]
+            );
             res.status(200).json({ bookmarked: true });
         }
     } catch (err) {
