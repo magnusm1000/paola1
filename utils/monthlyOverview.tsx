@@ -4,6 +4,7 @@ import { useTranslation } from '../hooks/useTranslation'
 
 interface MonthlyOverviewProps {
     logs: Study_Log[]
+    onDayClick?: (dateKey: string) => void
 }
 
 const formatDateKey = (d: Date): string =>
@@ -22,7 +23,7 @@ const INTENSITY_CLASSES = [
 // threshholds für minuten
 const LEVEL_THRESHOLDS_MIN = [0, 1, 15, 30, 60, 120]
 
-const MonthlyOverview = ({ logs }: MonthlyOverviewProps) => {
+const MonthlyOverview = ({ logs, onDayClick }: MonthlyOverviewProps) => {
     const { t } = useTranslation()
     const now = new Date()
     const [year, setYear] = useState<number>(now.getFullYear())
@@ -165,10 +166,20 @@ const MonthlyOverview = ({ logs }: MonthlyOverviewProps) => {
                                     const level = intensityFor(mins)
                                     const tooltip = `${date.toLocaleDateString()}: ${Math.round(mins)} ${t.minutesShort}`
                                     const textColor = level === 0 ? 'text-gray-500' : 'text-white'
+                                    const clickable = !!onDayClick
                                     return (
                                         <div
                                             key={ci}
-                                            className={`w-10 h-10 rounded-md flex items-start justify-end p-1 text-xs font-semibold ${textColor} ${INTENSITY_CLASSES[level]}`}
+                                            role={clickable ? 'button' : undefined}
+                                            tabIndex={clickable ? 0 : undefined}
+                                            onClick={clickable ? () => onDayClick!(key) : undefined}
+                                            onKeyDown={clickable ? (e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault()
+                                                    onDayClick!(key)
+                                                }
+                                            } : undefined}
+                                            className={`w-10 h-10 rounded-md flex items-start justify-end p-1 text-xs font-semibold ${textColor} ${INTENSITY_CLASSES[level]} ${clickable ? 'cursor-pointer hover:ring-2 hover:ring-green-500 focus:outline-none focus:ring-2 focus:ring-green-500' : ''}`}
                                             title={tooltip}
                                         >
                                             {date.getDate()}

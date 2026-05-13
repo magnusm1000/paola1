@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useState, useEffect } from 'react'
 import { Study_Log } from '../types/db'
 import { useTranslation } from '../hooks/useTranslation'
 
 interface DailyOverviewProps {
     logs: Study_Log[]
+    initialDate?: string
 }
 
 const isSameDay = (date1: Date, date2: Date) =>
@@ -14,9 +15,13 @@ const isSameDay = (date1: Date, date2: Date) =>
 const formatDate = (d: Date): string =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-const DailyOverview = ({ logs }: DailyOverviewProps) => {
+const DailyOverview = ({ logs, initialDate }: DailyOverviewProps) => {
     const { t } = useTranslation()
-    const [selectedDate, setSelectedDate] = useState<string>(formatDate(new Date()))
+    const [selectedDate, setSelectedDate] = useState<string>(initialDate ?? formatDate(new Date()))
+
+    useEffect(() => {
+        if (initialDate) setSelectedDate(initialDate)
+    }, [initialDate])
 
     const selected = useMemo(() => {
         const [y, m, d] = selectedDate.split('-').map(Number)
