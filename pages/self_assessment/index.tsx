@@ -24,6 +24,7 @@ export default function Home() {
   const [allTimeSeconds, setAllTimeSeconds] = useState(0)
   const [nextGoal, setNextGoal] = useState(420)
   const [overviewMode, setOverviewMode] = useState<OverviewMode>('sheet')
+  const [dailyInitialDate, setDailyInitialDate] = useState<string | undefined>(undefined)
   const [denied, setDenied] = useState<string>('')
 //  const [currentSheetId, setCurrentSheetId] = useState<number>(); // NEU: state für die sheetId
 
@@ -159,9 +160,17 @@ export default function Home() {
                     </h2>
 
                     {overviewMode === 'sheet' && <SheetOverview logs={logs} />}
-                    {overviewMode === 'daily' && <DailyOverview logs={logs} />}
+                    {overviewMode === 'daily' && <DailyOverview logs={logs} initialDate={dailyInitialDate} />}
                     {overviewMode === 'weekly' && <Timeline logs={logs} />}
-                    {overviewMode === 'monthly' && <MonthlyOverview logs={logs} />}
+                    {overviewMode === 'monthly' && (
+                        <MonthlyOverview
+                            logs={logs}
+                            onDayClick={(dateKey) => {
+                                setDailyInitialDate(dateKey)
+                                setOverviewMode('daily')
+                            }}
+                        />
+                    )}
                 </div>
                 
               </div>

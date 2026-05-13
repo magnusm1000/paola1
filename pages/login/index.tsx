@@ -93,11 +93,10 @@ export default function LoginPage() {
   return (
     <div className="container">
       <div
+        className="bg-white border border-gray-200"
         style={{
           width: '100%',
           maxWidth: '420px',
-          background: '#ffffff',
-          border: '1px solid #eaeaea',
           borderRadius: '10px',
           padding: '1.5rem',
           display: 'flex',
@@ -108,7 +107,7 @@ export default function LoginPage() {
       >
         <section style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
           <h2 style={{ fontSize: '1.1rem', fontWeight: 600, margin: 0 }}>Konto aktivieren</h2>
-          <p style={{ fontSize: '0.85rem', margin: 0, color: '#666' }}>
+          <p className="text-gray-500" style={{ fontSize: '0.85rem', margin: 0 }}>
             Aktivierungscode eingeben und Zugangsdaten festlegen.
           </p>
           <Input
@@ -154,7 +153,7 @@ export default function LoginPage() {
           )}
         </section>
 
-        <hr style={{ border: 0, borderTop: '1px solid #eaeaea', margin: 0 }} />
+        <hr className="border-gray-200" style={{ border: 0, borderTopWidth: '1px', borderTopStyle: 'solid', margin: 0 }} />
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
           <h2 style={{ fontSize: '1.1rem', fontWeight: 600, margin: 0 }}>Anmelden</h2>
@@ -184,7 +183,7 @@ export default function LoginPage() {
           )}
         </section>
 
-        <hr style={{ border: 0, borderTop: '1px solid #eaeaea', margin: 0 }} />
+        <hr className="border-gray-200" style={{ border: 0, borderTopWidth: '1px', borderTopStyle: 'solid', margin: 0 }} />
 
         <section style={{ display: 'flex', justifyContent: 'center' }}>
           <Button asChild variant="outline">
