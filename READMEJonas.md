@@ -63,7 +63,7 @@
 - [ ] pomodoro timer toggle -> zeit tracken vs pomodoro optionen mit hinweisen
     -> neue spalte in study_log
 - [x] letzte woche unten dran lernzeit, hinweis z.B. ausgrauen
-- [ ] überlegen was bei übersichten hilfreich
+- [x] überlegen was bei übersichten hilfreich
     -> heat map/grid mit zeiten wo man mehr oder weniger gemacht hat
 - [ ] pomodoro stats?
 - [x] bookmark/star/tagging für aufgaben -> zusammenfassung der aufgaben mit denen man probleme hatte
@@ -104,7 +104,7 @@
 
 - [x] pomodoro und timer persistent machen, dass es bleibt 
     -> nötig, da es warnung schon gibt??
-- [ ] automatisches bookmarking
+- [x] automatisches bookmarking
 - [x] dark mode in profile edit und db
 - [x] sortierung anschauen bookmarks als feat
 - [x] bookmarks auch bei lernzeit
@@ -122,10 +122,10 @@
 - [x] in header profile editor/anmeldung, hilfe button und so da
 - [x] tages/monats übersicht bei analysen statt wöchentlich
 - [x] logs raus, exercises -> tasks, sheets -> lernaktivität?
-- [ ] paola feeback darkmode und nach oben
+- [x] paola feeback darkmode und nach oben
 - [ ] gespeichertes Lernziel, plus button für neue Meilensteine, Meilensteine in die db
-- [ ] home offene fragen unter lernaktivitäten und progress pill
-    - letzte woche und letzten zwei wochen zum vergleichen
+- [x] home offene fragen unter lernaktivitäten und progress pill
+    - [ ] letzte woche und letzten zwei wochen zum vergleichen
 - [ ] user managment überlegen wie rechte gestalten -> student, tutor, prof, forscher
 - [x] sprachen toggle in einstellungen
 
@@ -139,13 +139,13 @@
   - bei manuellem entfernen von bookmarks bleibt es als deleted und kommt nicht automatisch wieder
 - [ ] tages und monatliche übersicht verbinden
     -> uhrzeit beim klicken bei monatlich : tooltip
-- [ ] paola feeback darkmode und nach oben
+- [x] paola feeback darkmode und nach oben
 - [x] login seite wie bei https://studie.tel.ifi.lmu.de/
 - [x] dbml database overview
 - [x] fix translations (e.g. pomodoro)
 - [x] login seite
+    - sicherheit checken -> z.B sql injection aber auch die ux/nachrichten die angezeigt werden 
 - [ ] TODO: session managment, cookies?
-- [ ] sicherheit checken -> z.B sql injection aber auch die ux/nachrichten die angezeigt werden 
 - [ ] encryption (crypto.scrypt von node sollte ok sein)
 - [ ] translations ergänzen
 - [ ] linting einrichten?
@@ -155,3 +155,33 @@ tests:
 - profile edit
 - bookmarks
 - login
+
+# 13.05.2026
+
+## Gemacht 
+
+- [x] automatisches bookmarking
+- [x] pomodoro endnachricht als alert
+    -> fix translations error bei ende timer
+- [ ] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
+- [x] home offene fragen unter lernaktivitäten und progress pill
+    - [ ] letzte woche und letzten zwei wochen zum vergleichen
+- [x] änderungen speichern als button
+- [x] user überlassen ob boomarks automatisch gemacht werden
+  - momentan als option unter profile/edit
+  - bei manuellem entfernen von bookmarks bleibt es als deleted und kommt nicht automatisch wieder
+- [ ] tages und monatliche übersicht verbinden
+    -> uhrzeit beim klicken bei monatlich : tooltip
+- [x] paola feeback darkmode und nach oben
+- [x] dbml database overview
+- [x] fix translations (e.g. pomodoro)
+- [x] login seite wie bei https://studie.tel.ifi.lmu.de/
+    - [ ] sicherheit checken -> z.B sql injection aber auch die ux/nachrichten die angezeigt werden 
+    - [ ] TODO: session managment, cookies?
+    - [ ] encryption (crypto.scrypt von node sollte ok sein)
+- [ ] translations ergänzen
+- [ ] linting einrichten?
+- [x] milestones auf der homepage
+  - [ ] gespeichertes Lernziel dazu
+  - [ ] akutuell seperate tabelle in db
+  - [ ] überlegen was sinnvolle attribute (zusätzlich wären)

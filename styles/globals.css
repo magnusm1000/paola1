@@ -103,7 +103,8 @@ body.dark [class*="border-stone-"] {
 
 /* Select/input Elemente */
 body.dark select,
-body.dark input {
+body.dark input,
+body.dark textarea {
   background-color: #333333;
   color: #ffffff;
   border-color: #3a3a3a;

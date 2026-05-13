@@ -240,7 +240,14 @@ export const translations = {
     profileEditBookmarksDesc: "Steuern Sie, wie Lesezeichen für Aufgaben gesetzt werden.",
     profileEditAutoBookmarkLabel: "Automatische Lesezeichen",
     profileEditAutoBookmarkDesc: "Setzt zusätzlich zu den manuell gesetzten Lesezeichen automatisch Lesezeichen auf Aufgaben anhand der aufgenommenen Lernzeiten.",
-
+    // Milestones Card - components/milestones-card.tsx
+    milestonesTitle: "Meilensteine",
+    milestonesDesc: "Halten Sie wichtige Meilensteine Ihres Lernfortschritts fest.",
+    milestonesEmpty: "Noch keine Meilensteine. Klicken Sie auf das Plus, um einen hinzuzufügen.",
+    milestoneAdd: "Meilenstein hinzufügen",
+    milestoneDelete: "Meilenstein löschen",
+    milestoneTitlePlaceholder: "Titel",
+    milestoneDescPlaceholder: "Beschreibung",
   },
   EN: {
     // Main nav - components/ui/main-nav.tsx
@@ -468,6 +475,14 @@ export const translations = {
 
     // Lesezeichen Seite -  pages/self-assessment/bookmarks.tsx
     labelBackOverview: "To The Overviews",
+    // Milestones Card - components/milestones-card.tsx
+    milestonesTitle: "Milestones",
+    milestonesDesc: "Capture important stages of your learning progress.",
+    milestonesEmpty: "No milestones yet. Click the plus to add one.",
+    milestoneAdd: "Add milestone",
+    milestoneDelete: "Delete milestone",
+    milestoneTitlePlaceholder: "Title",
+    milestoneDescPlaceholder: "Description",
 }
 
 // Current time recording - pages/self-assessment/sheet/[id].tsx
