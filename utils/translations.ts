@@ -402,6 +402,9 @@ export const translations = {
     milestoneDelete: "Meilenstein löschen",
     milestoneTitlePlaceholder: "Titel",
     milestoneDescPlaceholder: "Beschreibung",
+    milestoneSave: "Speichern",
+    milestoneSaving: "Speichere…",
+    milestoneSaved: "Gespeichert",
   },
   EN: {
     // general
@@ -798,5 +801,8 @@ export const translations = {
     milestoneDelete: "Delete milestone",
     milestoneTitlePlaceholder: "Title",
     milestoneDescPlaceholder: "Description",
+    milestoneSave: "Save",
+    milestoneSaving: "Saving…",
+    milestoneSaved: "Saved",
   },
 };

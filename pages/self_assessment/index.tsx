@@ -10,6 +10,7 @@ import { X } from "react-feather";
 // Daumenbewertung eintragen/anzeigen
 import { Check, ThumbsUp, ThumbsDown, Minus, Bookmark } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
+import { MilestonesCard } from "../../components/milestones-card";
 
 type OverviewMode = 'sheet' | 'daily' | 'weekly' | 'monthly';
 
@@ -172,7 +173,7 @@ export default function Home() {
                         />
                     )}
                 </div>
-                
+
               </div>
                {/*    <div className="col-span-2 text-4xl text-center">
           Hallo, {personName}! 

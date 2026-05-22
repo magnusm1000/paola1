@@ -27,6 +27,7 @@ import RatingBarometer from "../../../utils/ratingBarometer";
 import { Aperture, Bookmark, PersonStanding, Rat } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../../components/ui/card";
 import { useTranslation } from "../../../hooks/useTranslation";
+import { MilestonesCard } from "../../../components/milestones-card";
 
 interface idProps {
     id: string;
@@ -735,6 +736,7 @@ const errorMessage = axios.isAxiosError(err)
                     <MoodBarometer exerciseID={questioning} endAction={setQuestioning}></MoodBarometer>
                 </div>
             ) : null}
+        <MilestonesCard />
         </div>
     );
 };
