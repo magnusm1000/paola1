@@ -163,7 +163,7 @@ tests:
 - [X] automatisches bookmarking
 - [x] pomodoro endnachricht als alert
     -> fix translations error bei ende timer
-- [ ] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
+- [X] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
 - [x] home offene fragen unter lernaktivitäten und progress pill
     - [ ] letzte woche und letzten zwei wochen zum vergleichen
 - [x] änderungen speichern als button
@@ -176,11 +176,11 @@ tests:
 - [x] dbml database overview
 - [x] fix translations (e.g. pomodoro)
 - [x] login seite wie bei https://studie.tel.ifi.lmu.de/
-    - [ ] sicherheit checken -> z.B sql injection aber auch die ux/nachrichten die angezeigt werden 
+    - [X] sicherheit checken -> z.B sql injection aber auch die ux/nachrichten die angezeigt werden 
         -> sollte durch mariadb connector escaping gelöst sein
-    - [ ] TODO: session managment, cookies?
-    - [ ] encryption (crypto.scrypt von node sollte ok sein)
-- [ ] translations ergänzen
+    - [X] TODO: session managment, cookies? -> nein
+    - [X] encryption (crypto.scrypt von node sollte ok sein)
+- [X] translations ergänzen
 - [ ] linting einrichten?
 - [x] milestones auf der homepage
   - [ ] gespeichertes Lernziel dazu
@@ -188,10 +188,11 @@ tests:
   - [ ] überlegen was sinnvolle attribute (zusätzlich wären)
 
 
-* [ ] sso login als option
+* [X] sso login als option
+  * [ ] hat momentan keine echte anbindung zu SSO, muss verbunden werden
+* [ ] sso_id als username speichert wenn keine username per sso vorhanden
 * [ ] bezug user zu kurs -> mehrere Kurse, aktivierungscode/qr als registrierung zum kurs
 * [ ] rechte überlegen z.B. als tutor und student, mehrere Vorlesungen
-* [ ] sso_id als username speichert wenn keine username per sso vorhanden
 * [ ] preferences table machen user_preferences inklusive nickname
 * [ ] bei is_tutor kurs angeben -> aber was wenn mehrere Kurse
 * [ ] neue zeilen bei bookmarks bei situation beide flags vorhanden (auto und user created)

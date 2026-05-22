@@ -135,7 +135,7 @@ console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !
     <div className="space-y-6">
       {/* 1. Ladezustand anzeigen */}
       {isLoadingAnswer && lernzielSurvey && (
-        <p className="text-center text-sm text-gray-500">Lade Ihre Lernziele...</p>
+        <p className="text-center text-sm text-gray-500">{t.learningGoalLoading}</p>
       )}
 
       {/* 2. Ausgabe des extrahierten Textes, falls vorhanden (Antwort gegeben) */}

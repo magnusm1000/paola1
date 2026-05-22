@@ -22,15 +22,14 @@ type Column = {
 const byTitle = (a: BookmarkEntry, b: BookmarkEntry) =>
     a.exercise_title.localeCompare(b.exercise_title, undefined, { numeric: true, sensitivity: "base" });
 
-const columns: Column[] = [
-    { key: "exercise", label: "Aufgabe", compare: byTitle },
-    { key: "sheet", label: "Blatt", compare: (a, b) => a.sheet_id - b.sheet_id || byTitle(a, b) },
-    { key: "time", label: "Zeit", compare: (a, b) => Number(a.total_duration) - Number(b.total_duration) },
-];
-
 export default function Bookmarks() {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;
     const { t } = useTranslation();
+    const columns: Column[] = useMemo(() => [
+        { key: "exercise", label: t.bookmarkColExercise, compare: byTitle },
+        { key: "sheet", label: t.bookmarkColSheet, compare: (a, b) => a.sheet_id - b.sheet_id || byTitle(a, b) },
+        { key: "time", label: t.bookmarkColTime, compare: (a, b) => Number(a.total_duration) - Number(b.total_duration) },
+    ], [t]);
     const [bookmarks, setBookmarks] = useState<BookmarkEntry[]>([]);
     const [loading, setLoading] = useState(true);
     const [hasMounted, setHasMounted] = useState(false);
@@ -55,7 +54,7 @@ export default function Bookmarks() {
         const sorted = [...bookmarks].sort(compare);
         // reversen wenn absteigend gebraucht wird
         return sortAsc ? sorted : sorted.reverse();
-    }, [bookmarks, sortKey, sortAsc]);
+    }, [bookmarks, sortKey, sortAsc, columns]);
 
     const sortIcon = (key: Column["key"]) => {
         // für alle nicht key spalten doppelarrow
@@ -100,22 +99,22 @@ export default function Bookmarks() {
     };
 
     const formatDuration = (seconds: number): string => {
-        if (seconds === 0) return "0 Min.";
+        if (seconds === 0) return t.durationZero;
         const h = Math.floor(seconds / 3600);
         const m = Math.floor((seconds % 3600) / 60);
-        if (h > 0 && m > 0) return `${h} Std. ${m} Min.`;
-        if (h > 0) return `${h} Std.`;
-        return `${m} Min.`;
+        if (h > 0 && m > 0) return `${h} ${t.hoursShort} ${m} ${t.minutesShort}`;
+        if (h > 0) return `${h} ${t.hoursShort}`;
+        return `${m} ${t.minutesShort}`;
     };
 
     if (!hasMounted) {
-        return <div className="min-h-screen flex flex-col items-center justify-center p-4">Laden...</div>;
+        return <div className="min-h-screen flex flex-col items-center justify-center p-4">{t.loading}</div>;
     }
 
     return (
         <div className="min-h-screen flex flex-col items-center p-4">
             <Head>
-                <title>Lesezeichen - Paola</title>
+                <title>{t.bookmarksPageTitle}</title>
                 <link rel="icon" href={rootURL + "/paola/favicon.ico"} />
             </Head>
             <div className="w-full max-w-5xl mx-auto">
@@ -123,14 +122,14 @@ export default function Bookmarks() {
                     <div className="card-content bg-white p-6 shadow-xl rounded-lg border border-gray-200">
                         <h2 className="text-2xl font-bold text-gray-800 mb-4 text-center flex items-center justify-center gap-2">
                             <Bookmark size={24} />
-                            Lesezeichen
+                            {t.bookmarksTitle}
                         </h2>
 
                         {loading ? (
-                            <p className="text-center text-gray-500">Laden...</p>
+                            <p className="text-center text-gray-500">{t.loading}</p>
                         ) : bookmarks.length === 0 ? (
                             <p className="text-center text-gray-500">
-                                Noch keine Lesezeichen gesetzt. Klicke auf das Lesezeichen-Symbol neben einer Aufgabe in der Aufgaben Übersicht oder in der Lernzeiterfassungs-Seite.
+                                {t.bookmarksEmpty}
                             </p>
                         ) : (
                             <table className="w-full text-left">
@@ -165,7 +164,7 @@ export default function Bookmarks() {
                                                     size={18}
                                                     className="cursor-pointer text-red-400 hover:text-red-600"
                                                     onClick={() => removeBookmark(bookmark.exercise_id)}
-                                                    title="Lesezeichen entfernen"
+                                                    title={t.bookmarkRemove}
                                                 />
                                             </td>
                                         </tr>

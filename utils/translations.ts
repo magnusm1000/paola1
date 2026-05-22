@@ -5,6 +5,9 @@ export const translations = {
     // allgemeines
     titelTool: "PAOLA - Entwicklungsumgebung",
     start: "Starten",
+    save: "Speichern",
+    loading: "Laden...",
+    contact: "Kontakt",
 // ----------Studierenden Sicht--------
     // Home Seite - pages/index.tsx
     loadingDashboard: "Lade Dashboard...",
@@ -40,14 +43,21 @@ export const translations = {
     tourSkip: "Überspringen",
     //SurveyList - components/survey-list.tsx
     noSurveys: "Keine Umfragen verfügbar.",
-    learningGoalLoading: "Lade Lernziele...",  
+    learningGoalLoading: "Lade Ihre Lernziele...",
     learningGoalTitle: "Ihr gespeichertes Lernziel",
-    learningGoalNew: "Lernziel neu setzen",  
+    learningGoalNew: "Lernziel neu setzen",
     // Input QR Code - pages/input_qr/index.tsx
     inputQRTitle: "QR-Code Umfrage",
     inputQRDesc: "Scannen Sie den QR-code oder geben Sie den bereitgestellten Code ein.",
     labelquestionsDesc: "Stellen Sie offene Fragen zu unklaren Themen oder als private Erinnerung für sich selber.",
     inputCQRcode: "Code eingeben",
+    inputQRHeader: "Bitte QR-Code scannen oder Code eingeben:",
+    inputQRPlaceholder: "6-stelligen Code eingeben",
+    inputQRValidating: "Prüfe Code...",
+    inputQRContinue: "Weiter",
+    inputQRInvalid: "Ungültiger Code",
+    inputQRError: "Fehler beim Prüfen des Codes",
+    inputQRRequired: "Bitte 6-stelligen Code eingeben",
     //TasksPage - pages/tasks/index.tsx & components/taskmanager.tsx
     tasksPageTitle: "Offene Fragen & Themen",
     tasksPageDesc1: "Notieren Sie unklare Themen und offene Fragen als Erinnerung für sich.",
@@ -55,19 +65,30 @@ export const translations = {
     taksLoading: "Lade Aufgaben...",
     currentTasksOpen: "Aktuelle offene Aufgaben",
     noCurrentTasks: "Derzeit sind keine offenen Aufgaben vorhanden.",
-    createAt: "Erstellt am",    
+    createAt: "Erstellt am",
     addTasksPlaceholder: "Neue offene Frage oder Thema hinzufügen...",
     addTaskButton: "Hinzufügen",
     markComplete: "Als erledigt markieren",
     deleteTask: "Aufgabe löschen",
     taskArchiveTitle: "Archivierte und ältere Aufgaben",
     noArchivedTasks: "Es sind keine archivierten Aufgaben vorhanden.",
+    taskPrivate: "Private",
+    taskPublic: "Public",
+    taskErrorPrefix: "Fehler",
     //Learning Time Page -  pages/self-assessment/index.tsx
     loeschen: "Löschen",
     bestaetigen: "Bestätigen",
     abbruch: "Abbruch",
     // Bookmarks page -  pages/self-assessment/bookmarks.tsx
     labelBackOverview: "Zu den Übersichten",
+    bookmarksTitle: "Lesezeichen",
+    bookmarksPageTitle: "Lesezeichen - Paola",
+    bookmarksEmpty: "Noch keine Lesezeichen gesetzt. Klicke auf das Lesezeichen-Symbol neben einer Aufgabe in der Aufgaben-Übersicht oder auf der Lernzeiterfassungs-Seite.",
+    bookmarkColExercise: "Aufgabe",
+    bookmarkColSheet: "Blatt",
+    bookmarkColTime: "Zeit",
+    bookmarkRemove: "Lesezeichen entfernen",
+    bookmarkAdd: "Lesezeichen setzen",
 
     //Analysis Page
 
@@ -80,6 +101,53 @@ export const translations = {
     alertErrorPrefix: "Fehler",
     errorUnknown: "Unbekannter Fehler.",
     confirmTimerRunning: 'Achtung: Der Timer läuft gerade für "{current}". Wenn Sie zu "{new}" wechseln, läuft der Timer weiter für "{current}". Trotzdem wechseln?',
+    sheetMissingActivity: "Fehlende Lernaktivität",
+    sheetCurrentTimeTracking: "Aktuelle Zeiterfassung für",
+    sheetPrevWeekTimeTracking: "Letzte Woche: Zeiterfassung für",
+    sheetPrevWeekDesc: "Hier kannst du noch nachträglich Zeiten für letzte Woche eintragen.",
+    sheetNoPrevSheet: "Kein vorheriges Übungsblatt vorhanden",
+    sheetColActivity: "Aktivität",
+    sheetColStatus: "Status",
+    sheetSelfAssessmentLabel: "Selbsteinschätzung:",
+    sheetNoSelfAssessment: "Bisher keine Selbsteinschätzung angegeben.",
+    sheetChangeAssessment: "Einschätzung ändern",
+    sheetDurationPlaceholder: "Dauer in Minuten",
+    sheetTotalTimeNeeded: "Insgesamt benötigte Zeit:",
+    sheetMinutes: "Minuten",
+    sheetAddMoreTime: "Weitere Zeiten ergänzen",
+    sheetEnterTimeManually: "Zeit manuell eintragen",
+    sheetNoActivityYet: "Bisher keine Lernaktivität vorhanden.",
+
+    // Timer - utils/timer.tsx
+    timerRunningFor: "Timer läuft für:",
+    timerStartTask: "Starte eine Aufgabe",
+    timerPomodoroEnable: "Pomodoro aktivieren",
+    timerPomodoroDisable: "Pomodoro deaktivieren",
+    timerPomodoroOn: "an",
+    timerPomodoroOff: "aus",
+    timerPomodoroLabel: "Pomodoro",
+    timerDecreaseTime: "Zeit verringern",
+    timerIncreaseTime: "Zeit erhöhen",
+
+    // Mood Barometer - utils/moodBarometer.tsx
+    moodQuestion: "Wie würdest du deine Leistung bei dieser Aktivität einschätzen?",
+    moodThoughtsPlaceholder: "Teile deine Gedanken hierzu ...",
+    moodSavedSuccess: "Eingabe erfolgreich gespeichert.",
+    moodTop: "top",
+    moodNormal: "normal",
+    moodBad: "miserabel",
+
+    // Sheet Overview - utils/sheetOverview.tsx
+    sheetOverviewTitle: "Übersicht",
+    sheetOverviewSheetLabel: "Blatt",
+    sheetOverviewEditHint: "Klicken zum Bearbeiten",
+    sheetOverviewPerActivity: "/ Aktivität",
+
+    // Notification bar - components/notificationbar.tsx
+    notificationClose: "Benachrichtigung schließen",
+
+    // Self-Assessment Page - pages/self_assessment/index.tsx
+    dashboardTitle: "Dashboard - Paola",
 
     // Upcoming
     learningAnalysisTitle: "Lernanalyse",
@@ -116,6 +184,7 @@ export const translations = {
     noActivityDay: "An diesem Tag wurde keine Aktivität erfasst.",
     minutesShort: "Min.",
     hoursShort: "Std.",
+    durationZero: "0 Min.",
     // Monthly
     monthlyTitle: "Monatliche Übersicht",
     monthlyLess: "Weniger",
@@ -141,6 +210,45 @@ export const translations = {
     monthNov: "November",
     monthDec: "Dezember",
 
+    // Badges - pages/user/badges.tsx
+    loadingBadges: "Lade Badges...",
+    yourBadges: "Deine Badges",
+    noBadgesUnlocked: "Du hast noch keine Badges freigeschaltet",
+
+    // Under Construction - pages/under_construction/index.tsx
+    comingSoon: "Kommt bald!",
+    comingSoonDesc: "An dieser Stelle wird in Kürze eine neue Funktion bereitstehen.",
+    comingSoonHint: "Lassen Sie sich überraschen.",
+
+    // Survey Page - pages/survey/index.tsx
+    surveyLoading: "Umfrage wird noch geladen...",
+    surveyThankYou: "Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.",
+    surveyError: "Ein Fehler ist aufgetreten. Bitte später erneut versuchen.",
+
+    // Login Page - pages/login/index.tsx
+    loginActivateTitle: "Konto aktivieren",
+    loginActivateDesc: "Aktivierungscode eingeben und Zugangsdaten festlegen.",
+    loginActivationCode: "Aktivierungscode",
+    loginCheckCode: "Code prüfen",
+    loginChecking: "Prüfe…",
+    loginUsername: "Benutzername",
+    loginPasswordMin: "Passwort (min. 6 Zeichen)",
+    loginCreateAccount: "Konto erstellen",
+    loginSaving: "Speichere…",
+    loginTitle: "Anmelden",
+    loginPassword: "Passwort",
+    loginCodeValid: "Code gültig. Bitte Zugangsdaten festlegen.",
+    loginCodeInvalid: "Ungültiger Code",
+    loginCheckError: "Fehler beim Prüfen des Codes",
+    loginAccountCreated: "Konto angelegt. Du kannst dich jetzt anmelden.",
+    loginRegisterFailed: "Registrierung fehlgeschlagen",
+    loginRegisterError: "Fehler bei der Registrierung",
+    loginSuccess: "Anmeldung erfolgreich",
+    loginFailed: "Anmeldung fehlgeschlagen",
+    loginError: "Fehler bei der Anmeldung",
+    loginWithSSO: "Mit SSO anmelden",
+    loginSSOError: "Error bei der SSO anmeldung",
+
 
 // ----------Lehrenden Sicht--------
 
@@ -155,13 +263,27 @@ export const translations = {
     revision: "Überarbeitung",
     revisionDesc: "Vorschläge für neue Features",
     results: "Ergebnisse",
-   
+
 // Tutor Dashboard - tutor/index.tsx
     studentQuestions: "Aktuelle Fragen Ihrer Studierenden",
     noQuestions: "Momentan liegen keine Fragen vor.",
     createdAt: "Erstellt am",
     tutorTitle: "Tutor-Management Übersicht",
     tutorTitleDesc: "Verwalten Sie Ihre aktiven Umfragen und werten Sie die Ergebnisse Ihrer Studierenden aus.",
+    tutorAnalyzing: "Analysiere Datenbank und lade Ergebnisse...",
+    tutorSurveyResultsTitle: "Umfrageergebnisse",
+    tutorNoSurveyResults: "Es konnten keine aktiven Umfragen oder Ergebnisse für Ihren Account gefunden werden.",
+    tutorBackToArea: "Zurück zum Tutor-Bereich",
+    tutorResultsHeading: "Analyse der Umfrageergebnisse",
+    tutorTotalResponses: "Antworten insgesamt:",
+    tutorQuantitativeAnalysis: "Quantitative Analyse",
+    tutorAverage: "Durchschnittswert:",
+    tutorFrequencyDistribution: "Häufigkeitsverteilung der Antworten",
+    tutorTextResponses: "Freitextantworten",
+    tutorNoDataForQuestion: "Keine verwertbaren Daten für diese Frage.",
+    tutorPrintReport: "Gesamtergebnisse als Bericht drucken (PDF)",
+    tutorBasisForPercent: "Basis für 100% (N):",
+    tutorResponsesWord: "Antworten",
 
 // Teach Uebersicht - /teach
     teachTitle: "Lehre verwalten",
@@ -205,6 +327,38 @@ export const translations = {
     confirmDeleteSheet: "Sicher, dass Sie das Blatt löschen möchten?",
     worksheetPdf: "Arbeitsblatt (PDF)",
     download: "PDF Herunterladen",
+
+// Teach Sheet Detail - pages/teach/sheet/[id].tsx
+    sheetNotExist: "Übungsblatt existiert nicht",
+    teachExercisesHeading: "Aufgaben",
+    teachColTitle: "Titel",
+    teachColDescription: "Beschreibung",
+    teachColSolution: "Lösung",
+    teachNoExercises: "Noch keine Aufgaben vorhanden.",
+    teachAddExercise: "Aufgabe hinzufügen",
+
+// Teach Create Exercise - pages/teach/create_exercise/[sheet_id].tsx
+    createExerciseHeading: "Aufgabe für Blatt erstellen",
+    exerciseTitleLabel: "Aufgaben-Titel",
+    exerciseDescriptionLabel: "Aufgaben-Beschreibung",
+    exerciseSolutionLabel: "Lösung / Hinweis",
+    createExerciseButton: "Aufgabe erstellen",
+    backToSheet: "Zurück zum Blatt",
+    backToSheetEllipsis: "Zurück zum Blatt ...",
+
+// Teach Exercises - pages/teach/exercises/[sheet_id].tsx
+    exercisesForSheet: "Aufgaben für Blatt",
+    editExerciseSuffix: "bearbeiten",
+    exerciseTitlePlaceholder: "Aufgabe Titel...",
+    exerciseDescriptionPlaceholder: "Aufgabe Beschreibung...",
+    exerciseSolutionPlaceholder: "Aufgabe Lösung...",
+    update: "Aktualisieren",
+    addExerciseButton: "Aufgabe hinzufügen",
+    cancelShort: "Abbrechen",
+    noExercisesAvailable: "Keine Aufgaben vorhanden.",
+    loadExercisesError: "Fehler beim Laden der Aufgaben",
+    saveExerciseError: "Fehler beim Speichern der Aufgabe",
+    deleteExerciseError: "Fehler beim Löschen der Aufgabe",
 
 // Profil bearbeiten - pages/profile/edit/index.tsx
     profileEditTitle: "Profil bearbeiten",
@@ -250,7 +404,28 @@ export const translations = {
     milestoneDescPlaceholder: "Beschreibung",
   },
   EN: {
-    // Main nav - components/ui/main-nav.tsx
+    // general
+    titelTool: "PAOLA - Development Environment",
+    start: "Start",
+    save: "Save",
+    loading: "Loading...",
+    contact: "Contact",
+    // Home Page - pages/index.tsx
+    loadingDashboard: "Loading dashboard...",
+    welcome: "Welcome back",
+    tasks: "Tasks of the current week",
+    tasksDesc: "Here you can find an overview of current activities. Log your study activities to get an overview.",
+    tasksInput: "log",
+    activityTitle : "Study Activities Overview",
+    analysisTitle: "Logged This Week",
+    lastWeekTitle: "Last Week",
+    trendMore: "more",
+    trendLess: "less",
+    trendAppendage: "than last week",
+    trendSame: "Same as last week",
+    trendMessageMore: " - keep it up!",
+    trendMessageLess: " - don't get discouraged!",
+    // Main nav - components/main-nav.tsx
     labelhome: "Home",
     labelquestions: "Open Questions",
     labellearningTime: "Study Time",
@@ -265,69 +440,114 @@ export const translations = {
     tourBack: "Back",
     tourClose: "Close",
     tourLast: "Finish",
+    tourNext: "Next",
     tourSkip: "Skip",
-        tourNext: "Next",
-    revision: "Revision",
-    results: "Results",
-     welcome: "Welcome back",
-    tasks: "Tasks of the current week",
-    tutorTitle: "Tutor Management Overview",
-    lastSurveyResults: "Latest Survey Results", 
-    viewLastResults: "View statistics and charts",
-    revisionDesc: "Suggestions for new features",
-    studentQuestions: "Current Student Questions",
-    noQuestions: "No questions available at the moment.",
-    createdAt: "Created at",
-    tasksDesc: "Here you can find an overview of current activities. Log your study activities to get an overview.",
-
-    activityTitle : "Study Activities Overview",
-    analysisTitle: "Logged This Week",
-    lastWeekTitle: "Last Week",
-    trendMore: "more",
-    trendLess: "less",
-    trendAppendage: "than last week",
-    trendSame: "Same as last week",
-    trendMessageMore: " - keep it up!",
-    trendMessageLess: " - don't get discouraged!",
-
-    loadingDashboard: "Loading dashboard...",   
-    titelTool: "PAOLA - DEVELOPMENT Environment",
-    tutorTitleDesc: "Manage your active surveys and evaluate the results of your students.",
-    labelhomeTutor: "Home",
-    labeltasksTutor: "Revision Suggestions",
-    labelresultsTutor: "Results",
-    start: "Start",
     //SurveyList
     noSurveys: "No surveys available.",
-    learningGoalLoading: "Loading learning goals...",  
+    learningGoalLoading: "Loading your learning goals...",
     learningGoalTitle: "Your saved learning goal",
     learningGoalNew: "Set new learning goal",
     // Input QR Code
     inputQRTitle: "QR Code Survey",
     inputQRDesc: "Scan the QR code or enter the provided code.",
     labelquestionsDesc: "Ask open questions about unclear topics or as a private reminder for yourself.",
-
     inputCQRcode: "Enter code",
-    tasksInput: "log",
+    inputQRHeader: "Please scan QR code or enter code:",
+    inputQRPlaceholder: "Enter 6-digit code",
+    inputQRValidating: "Validating code...",
+    inputQRContinue: "Continue",
+    inputQRInvalid: "Invalid code",
+    inputQRError: "Error validating the code",
+    inputQRRequired: "Please enter a 6-digit code",
     //TasksPage
     tasksPageTitle: "Open Questions & Topics",
     tasksPageDesc1: "Note unclear topics and open questions as a reminder for yourself.",
     tasksPageDesc2: "Note: Private entries are only visible to you, while public entries can also be viewed by your instructors and tutors.",
-    taksLoading: "Loading tasks...",    
+    taksLoading: "Loading tasks...",
     currentTasksOpen: "Current Open Tasks",
-    addTaskButton: "Add Task",
     noCurrentTasks: "There are currently no open tasks.",
-    createAt: "Created at",    
+    createAt: "Created at",
     addTasksPlaceholder: "Add new open question or topic...",
+    addTaskButton: "Add",
     markComplete: "Mark as complete",
     deleteTask: "Delete task",
     taskArchiveTitle: "Archived and Older Tasks",
-    noArchivedTasks: "No archived tasks available.",   
+    noArchivedTasks: "No archived tasks available.",
+    taskPrivate: "Private",
+    taskPublic: "Public",
+    taskErrorPrefix: "Error",
     loeschen: "delete",
     bestaetigen: "confirm",
     abbruch: "cancel",
-    
-      // Upcoming
+    // Bookmarks page
+    labelBackOverview: "To The Overviews",
+    bookmarksTitle: "Bookmarks",
+    bookmarksPageTitle: "Bookmarks - Paola",
+    bookmarksEmpty: "No bookmarks set yet. Click the bookmark icon next to a task in the task overview or on the time tracking page.",
+    bookmarkColExercise: "Exercise",
+    bookmarkColSheet: "Sheet",
+    bookmarkColTime: "Time",
+    bookmarkRemove: "Remove bookmark",
+    bookmarkAdd: "Add bookmark",
+
+    // Time tracking page - pages/self-assessment/sheet/[id].tsx
+    leavingPageAlertMessage: "A timer is still running, are you sure you want to leave the page? Time recordings will be lost if not saved.",
+    pomodoroFinishedMessage: "Pomodoro timer is finished!",
+    alertInvalidDuration: "Please enter a valid duration in minutes.",
+    alertNoSheet: "No task found.",
+    alertDataSaved: "Data was submitted successfully.",
+    alertErrorPrefix: "Error",
+    errorUnknown: "Unknown error.",
+    confirmTimerRunning: 'Warning: the timer is currently running for "{current}". If you switch to "{new}", the timer will keep running for "{current}". Switch anyway?',
+    sheetMissingActivity: "Missing learning activity",
+    sheetCurrentTimeTracking: "Current time tracking for",
+    sheetPrevWeekTimeTracking: "Last week: time tracking for",
+    sheetPrevWeekDesc: "You can still add times for last week here.",
+    sheetNoPrevSheet: "No previous exercise sheet available",
+    sheetColActivity: "Activity",
+    sheetColStatus: "Status",
+    sheetSelfAssessmentLabel: "Self-assessment:",
+    sheetNoSelfAssessment: "No self-assessment provided yet.",
+    sheetChangeAssessment: "Change assessment",
+    sheetDurationPlaceholder: "Duration in minutes",
+    sheetTotalTimeNeeded: "Total time needed:",
+    sheetMinutes: "minutes",
+    sheetAddMoreTime: "Add more time",
+    sheetEnterTimeManually: "Enter time manually",
+    sheetNoActivityYet: "No learning activity yet.",
+
+    // Timer
+    timerRunningFor: "Timer running for:",
+    timerStartTask: "Start a task!",
+    timerPomodoroEnable: "Enable Pomodoro",
+    timerPomodoroDisable: "Disable Pomodoro",
+    timerPomodoroOn: "on",
+    timerPomodoroOff: "off",
+    timerPomodoroLabel: "Pomodoro",
+    timerDecreaseTime: "Decrease time",
+    timerIncreaseTime: "Increase time",
+
+    // Mood Barometer
+    moodQuestion: "How would you rate your performance on this activity?",
+    moodThoughtsPlaceholder: "Share your thoughts here ...",
+    moodSavedSuccess: "Entry saved successfully.",
+    moodTop: "top",
+    moodNormal: "normal",
+    moodBad: "terrible",
+
+    // Sheet Overview
+    sheetOverviewTitle: "Overview",
+    sheetOverviewSheetLabel: "Sheet",
+    sheetOverviewEditHint: "Click to edit",
+    sheetOverviewPerActivity: "/ Activity",
+
+    // Notification bar
+    notificationClose: "Close notification",
+
+    // Self-Assessment Page
+    dashboardTitle: "Dashboard - Paola",
+
+    // Upcoming
     learningAnalysisTitle: "Learning Analysis",
     thisWeek: "This Week",
     lastWeek: "Last Week",
@@ -346,7 +566,7 @@ export const translations = {
     showDailyOverview: "Show daily overview",
     showMonthlyOverview: "Show monthly overview",
     unitTasks: "Tasks",
-    unitLernaktivitaeten: "Learning Activities",
+    unitLernaktivitaeten: "Learning activities",
     unitMinutes: "Minutes",
     perDay: "per day",
     lastSevenDays: "Last seven days",
@@ -362,6 +582,7 @@ export const translations = {
     noActivityDay: "No activity was recorded on this day.",
     minutesShort: "min",
     hoursShort: "h",
+    durationZero: "0 min",
     // Monthly
     monthlyTitle: "Monthly Overview",
     monthlyLess: "Less",
@@ -387,7 +608,79 @@ export const translations = {
     monthNov: "November",
     monthDec: "December",
 
-// Teach Overview - /teach
+    // Badges
+    loadingBadges: "Loading badges...",
+    yourBadges: "Your Badges",
+    noBadgesUnlocked: "You haven't unlocked any badges yet.",
+
+    // Under Construction
+    comingSoon: "Coming soon!",
+    comingSoonDesc: "A new feature will be available here shortly.",
+    comingSoonHint: "Stay tuned.",
+
+    // Survey Page
+    surveyLoading: "Survey is still loading...",
+    surveyThankYou: "Thank you for participating!\nThe results have been successfully submitted.",
+    surveyError: "An error occurred. Please try again later.",
+
+    // Login Page
+    loginActivateTitle: "Activate account",
+    loginActivateDesc: "Enter your activation code and set your credentials.",
+    loginActivationCode: "Activation code",
+    loginCheckCode: "Check code",
+    loginChecking: "Checking…",
+    loginUsername: "Username",
+    loginPasswordMin: "Password (min. 6 characters)",
+    loginCreateAccount: "Create account",
+    loginSaving: "Saving…",
+    loginTitle: "Sign in",
+    loginPassword: "Password",
+    loginCodeValid: "Code valid. Please set your credentials.",
+    loginCodeInvalid: "Invalid code",
+    loginCheckError: "Error validating the code",
+    loginAccountCreated: "Account created. You can now sign in.",
+    loginRegisterFailed: "Registration failed",
+    loginRegisterError: "Error during registration",
+    loginSuccess: "Sign-in successful",
+    loginFailed: "Sign-in failed",
+    loginError: "Error during sign-in",
+    loginWithSSO: "Sign in with SSO",
+    loginSSOError: "Error during SSO login",
+
+    // Tutor Navbar
+    labelhomeTutor: "Home",
+    labeltasksTutor: "Revision Suggestions",
+    labelresultsTutor: "Results",
+
+    // Tutor Dashboard
+    lastSurveyResults: "Latest Survey Results",
+    viewLastResults: "View statistics and charts",
+    revision: "Revision",
+    revisionDesc: "Suggestions for new features",
+    results: "Results",
+
+    // Tutor Dashboard - tutor/index.tsx
+    studentQuestions: "Current Student Questions",
+    noQuestions: "No questions available at the moment.",
+    createdAt: "Created at",
+    tutorTitle: "Tutor Management Overview",
+    tutorTitleDesc: "Manage your active surveys and evaluate the results of your students.",
+    tutorAnalyzing: "Analyzing database and loading results...",
+    tutorSurveyResultsTitle: "Survey Results",
+    tutorNoSurveyResults: "No active surveys or results could be found for your account.",
+    tutorBackToArea: "Back to Tutor Area",
+    tutorResultsHeading: "Survey Results Analysis",
+    tutorTotalResponses: "Total responses:",
+    tutorQuantitativeAnalysis: "Quantitative Analysis",
+    tutorAverage: "Average value:",
+    tutorFrequencyDistribution: "Frequency distribution of responses",
+    tutorTextResponses: "Free-text responses",
+    tutorNoDataForQuestion: "No usable data for this question.",
+    tutorPrintReport: "Print complete results as report (PDF)",
+    tutorBasisForPercent: "Basis for 100% (N):",
+    tutorResponsesWord: "responses",
+
+    // Teach Overview - /teach
     teachTitle: "Manage Teaching",
     courses: "Courses",
     noCoursesYetShort: "No courses yet.",
@@ -395,7 +688,7 @@ export const translations = {
     addCourse: "Add Course",
     addSheet: "Add Sheet",
 
-// Courses Overview - /teach/create_course
+    // Courses Overview - /teach/create_course
     createCourseTitle: "Create a Course",
     editCourseTitle: "Edit Course",
     courseTitle: "Course Title",
@@ -412,7 +705,7 @@ export const translations = {
     noCoursesYet: "No courses yet.",
     confirmDeleteCourse: "Are you sure you want to delete this course?",
 
-// Sheets Overview - /teach/create_sheet
+    // Sheets Overview - /teach/create_sheet
     createSheetTitle: "Create Exercise Sheet",
     editSheetTitle: "Edit Exercise Sheet",
     course: "Course",
@@ -429,16 +722,40 @@ export const translations = {
     confirmDeleteSheet: "Are you sure you want to delete this sheet?",
     worksheetPdf: "Worksheet (PDF)",
     download: "PDF Download",
-    leavingPageAlertMessage: "A timer is still running, are you sure you want to leave the page? Time recordings will be lost if not saved",
-    pomodoroFinishedMessage: "Pomodoro Timer is finished!",
-    alertInvalidDuration: "Please enter a valid duration in minutes.",
-    alertNoSheet: "No task found.",
-    alertDataSaved: "Data was submitted successfully.",
-    alertErrorPrefix: "Error",
-    errorUnknown: "Unknown error.",
-    confirmTimerRunning: 'Warning: the timer is currently running for "{current}". If you switch to "{new}", the timer will keep running for "{current}". Switch anyway?',
 
-// Edit Profile - pages/profile/edit/index.tsx
+    // Teach Sheet Detail
+    sheetNotExist: "Sheet does not exist",
+    teachExercisesHeading: "Exercises",
+    teachColTitle: "Title",
+    teachColDescription: "Description",
+    teachColSolution: "Solution",
+    teachNoExercises: "No exercises yet.",
+    teachAddExercise: "Add Exercise",
+
+    // Teach Create Exercise
+    createExerciseHeading: "Create an Exercise in sheet",
+    exerciseTitleLabel: "Exercise Title",
+    exerciseDescriptionLabel: "Exercise Description",
+    exerciseSolutionLabel: "Solution / Hint",
+    createExerciseButton: "Create Exercise",
+    backToSheet: "Back to Sheet",
+    backToSheetEllipsis: "Back to sheet ...",
+
+    // Teach Exercises
+    exercisesForSheet: "Exercises for sheet",
+    editExerciseSuffix: "edit",
+    exerciseTitlePlaceholder: "Exercise title...",
+    exerciseDescriptionPlaceholder: "Exercise description...",
+    exerciseSolutionPlaceholder: "Exercise solution...",
+    update: "Update",
+    addExerciseButton: "Add exercise",
+    cancelShort: "Cancel",
+    noExercisesAvailable: "No exercises available.",
+    loadExercisesError: "Error loading exercises",
+    saveExerciseError: "Error saving exercise",
+    deleteExerciseError: "Error deleting exercise",
+
+    // Edit Profile - pages/profile/edit/index.tsx
     profileEditTitle: "Edit Profile",
     profileEditBack: "Back",
     profileEditUnknownUser: "Unknown",
@@ -473,8 +790,6 @@ export const translations = {
     profileEditAutoBookmarkLabel: "Automatic bookmarks",
     profileEditAutoBookmarkDesc: "In addition to manual bookmarks, automatically bookmark tasks based on your time spent on the task.",
 
-    // Lesezeichen Seite -  pages/self-assessment/bookmarks.tsx
-    labelBackOverview: "To The Overviews",
     // Milestones Card - components/milestones-card.tsx
     milestonesTitle: "Milestones",
     milestonesDesc: "Capture important stages of your learning progress.",
@@ -483,33 +798,5 @@ export const translations = {
     milestoneDelete: "Delete milestone",
     milestoneTitlePlaceholder: "Title",
     milestoneDescPlaceholder: "Description",
-}
-
-// Current time recording - pages/self-assessment/sheet/[id].tsx
-
-
-
-};
-/*export const translations = {
-  DE: {
-    // Home Seite
-    welcome: "Willkommen zurück",
-    tasks: "Aufgaben der aktuellen Woche",
-    tutorTitle: "Tutor-Management Übersicht",
-    results: "Letzte Umfrage-Ergebnisse",
-    revision: "Überarbeitung",
-    studentQuestions: "Aktuelle Fragen Ihrer Studierenden",
-    noQuestions: "Momentan liegen keine Fragen vor.",
-    createdAt: "Erstellt am",
   },
-  EN: {
-    welcome: "Welcome back",
-    tasks: "Tasks of the current week",
-    tutorTitle: "Tutor Management Overview",
-    results: "Latest Survey Results",
-    revision: "Revision",
-    studentQuestions: "Current Student Questions",
-    noQuestions: "No questions available at the moment.",
-    createdAt: "Created at",
-  }
-};*/
+};

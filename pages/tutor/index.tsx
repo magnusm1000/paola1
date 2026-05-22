@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslation } from '../../hooks/useTranslation';
 
 // --- Hilfs-Komponente für das Balkendiagramm (reines CSS/HTML) ---
 interface BarChartProps {
@@ -12,6 +13,7 @@ interface BarChartProps {
 
 // Eine einfache Komponente, um eine Häufigkeitsverteilung darzustellen
 const SimpleBarChart: React.FC<BarChartProps> = ({ distribution, totalResponses, title }) => {
+    const { t } = useTranslation();
     const sortedKeys = Object.keys(distribution).sort((a, b) => {
         // Logik zum Sortieren (numerisch, falls möglich)
         const numA = parseFloat(a);
@@ -70,7 +72,7 @@ const SimpleBarChart: React.FC<BarChartProps> = ({ distribution, totalResponses,
             </div>
             {/* Legende */}
             <div className="text-xs text-gray-400 mt-2 text-right">
-                Basis für 100% (N): {totalResponses} Antworten
+                {t.tutorBasisForPercent} {totalResponses} {t.tutorResponsesWord}
             </div>
         </div>
     );
@@ -96,6 +98,7 @@ type SurveyResultsSummary = QuestionResult[];
 
 export default function SurveyResultsPage() {
     const router = useRouter();
+    const { t } = useTranslation();
     const [results, setResults] = useState<SurveyResultsSummary | null>(null);
     const [loading, setLoading] = useState(true);
     const [surveyId, setSurveyId] = useState<number | null>(null);
@@ -155,21 +158,21 @@ useEffect(() => {
    if (loading) {
         return (
             <div className="p-8 text-center">
-                <p className="text-lg italic text-gray-500">Analysiere Datenbank und lade Ergebnisse...</p>
+                <p className="text-lg italic text-gray-500">{t.tutorAnalyzing}</p>
             </div>
         );
     }
-    
+
     if (!surveyId || !results || results.length === 0) {
         return (
             <div className="p-8 text-center">
-                <h1 className="text-2xl font-bold mb-4">Umfrageergebnisse</h1>
-                <p>Es konnten keine aktiven Umfragen oder Ergebnisse für Ihren Account gefunden werden.</p>
-                <button 
-                    onClick={() => router.push('/')} 
+                <h1 className="text-2xl font-bold mb-4">{t.tutorSurveyResultsTitle}</h1>
+                <p>{t.tutorNoSurveyResults}</p>
+                <button
+                    onClick={() => router.push('/')}
                     className="mt-4 p-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
                 >
-                    Zurück zum Tutor-Bereich
+                    {t.tutorBackToArea}
                 </button>
             </div>
         );
@@ -178,29 +181,29 @@ useEffect(() => {
     return (
         <div className="container mx-auto p-8">
             <h1 className="text-4xl font-extrabold mb-8 text-center">
-                Analyse der Umfrageergebnisse (ID: {surveyId})
+                {t.tutorResultsHeading} (ID: {surveyId})
             </h1>
-            
+
             <div className="space-y-12">
                 {results.map((result) => (
                     <Card key={result.questionName} title={result.questionText}>
                         <div className="mb-4 text-sm text-gray-600">
-                            Antworten insgesamt: {result.totalResponses}
+                            {t.tutorTotalResponses} {result.totalResponses}
                         </div>
-                        
+
                         {/* --- 1. Darstellung für Zahlenwerte/Auswahl (Rating, Choice) --- */}
                         {(result.type === 'rating' || result.type === 'choice') && result.numericData && (
                             <div className="space-y-6">
-                                <h3 className="text-xl font-semibold border-b pb-2">Quantitative Analyse</h3>
+                                <h3 className="text-xl font-semibold border-b pb-2">{t.tutorQuantitativeAnalysis}</h3>
                                 <p className="text-lg font-bold">
-                                    Durchschnittswert: <span className="text-blue-600 text-2xl">{result.numericData.average.toFixed(2)}</span>
+                                    {t.tutorAverage} <span className="text-blue-600 text-2xl">{result.numericData.average.toFixed(2)}</span>
                                 </p>
 
                                 {Object.keys(result.numericData.distribution).length > 0 && (
-                                    <SimpleBarChart 
-                                        title="Häufigkeitsverteilung der Antworten"
+                                    <SimpleBarChart
+                                        title={t.tutorFrequencyDistribution}
                                         distribution={result.numericData.distribution}
-                                        totalResponses={result.totalResponses}  
+                                        totalResponses={result.totalResponses}
                                     />
                                 )}
                             </div>
@@ -209,7 +212,7 @@ useEffect(() => {
                         {/* --- 2. Darstellung für Freitext (Text) --- */}
                         {result.type === 'text' && result.textData && result.textData.length > 0 && (
                             <div className="mt-8">
-                                <h3 className="text-xl font-semibold border-b pb-2 mb-4">Freitextantworten ({result.textData.length})</h3>
+                                <h3 className="text-xl font-semibold border-b pb-2 mb-4">{t.tutorTextResponses} ({result.textData.length})</h3>
                                 <ul className="list-none space-y-3 max-h-96 overflow-y-auto p-4 bg-gray-50 border rounded-lg">
                                     {result.textData.map((text, index) => (
                                         <li key={index} className="text-base leading-relaxed p-2 border-b last:border-b-0">
@@ -220,21 +223,21 @@ useEffect(() => {
                                 </ul>
                             </div>
                         )}
-                        
+
                         {/* --- 3. Fallback --- */}
                         {result.totalResponses === 0 && (
-                            <p className="text-gray-500 italic mt-4">Keine verwertbaren Daten für diese Frage.</p>
+                            <p className="text-gray-500 italic mt-4">{t.tutorNoDataForQuestion}</p>
                         )}
                     </Card>
                 ))}
             </div>
-            
+
             <div className="mt-12 text-center">
-                <button 
-                    onClick={() => window.print()} 
+                <button
+                    onClick={() => window.print()}
                     className="p-3 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 transition"
                 >
-                    Gesamtergebnisse als Bericht drucken (PDF)
+                    {t.tutorPrintReport}
                 </button>
             </div>
         </div>

@@ -4,10 +4,12 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { NextPage } from "next";
 import { Exercise } from "../../../types/db";
+import { useTranslation } from "../../../hooks/useTranslation";
 
 const ExercisesPage: NextPage = () => {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
     const router = useRouter()
+    const { t } = useTranslation()
     const sheet_id = router.query.sheet_id as string
 
     const [exercises, setExercises] = useState<Exercise[]>([])
@@ -23,7 +25,7 @@ const ExercisesPage: NextPage = () => {
             const response = await axios.get(rootURL + `/paola/api/exercise/bySheet?sheet_id=${sheet_id}`)
             setExercises(response.data)
         } catch (err) {
-            setMessage('Fehler beim Laden der Aufgaben')
+            setMessage(t.loadExercisesError)
         }
     }
 
@@ -54,7 +56,7 @@ const ExercisesPage: NextPage = () => {
             setSolution('')
             fetchExercises()
         } catch (err) {
-            setMessage('Fehler beim Speichern der Aufgabe')
+            setMessage(t.saveExerciseError)
         }
     }
 
@@ -79,7 +81,7 @@ const ExercisesPage: NextPage = () => {
             await axios.delete(rootURL + `/paola/api/exercise/bySheet?sheet_id=${sheet_id}`, { data: { id } })
             fetchExercises()
         } catch (err) {
-            setMessage('Fehler beim Löschen der Aufgabe')
+            setMessage(t.deleteExerciseError)
         }
     }
 
@@ -92,52 +94,52 @@ const ExercisesPage: NextPage = () => {
 
             <div className="w-full max-w-2xl">
                 <h1 className="text-3xl font-bold text-center mb-6">
-                    {editingExercise ? `${editingExercise.title} bearbeiten` : `Aufgaben für Blatt ${sheet_id}`}
+                    {editingExercise ? `${editingExercise.title} ${t.editExerciseSuffix}` : `${t.exercisesForSheet} ${sheet_id}`}
                 </h1>
 
                 <form className="mb-8" onSubmit={handleSubmit}>
                     <div className="flex items-center gap-4 mb-4">
-                        <label className="w-32 text-right font-medium shrink-0">Titel</label>
+                        <label className="w-32 text-right font-medium shrink-0">{t.teachColTitle}</label>
                         <input
                             className="flex-1 border border-gray-300 rounded px-3 py-2"
                             type="text"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            placeholder="Aufgabe Titel..."
+                            placeholder={t.exerciseTitlePlaceholder}
                             required
                         />
                     </div>
                     <div className="flex items-center gap-4 mb-4">
-                        <label className="w-32 text-right font-medium shrink-0">Beschreibung</label>
+                        <label className="w-32 text-right font-medium shrink-0">{t.teachColDescription}</label>
                         <input
                             className="flex-1 border border-gray-300 rounded px-3 py-2"
                             type="text"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
-                            placeholder="Aufgabe Beschreibung..."
+                            placeholder={t.exerciseDescriptionPlaceholder}
                             required
                         />
                     </div>
                     <div className="flex items-center gap-4 mb-4">
-                        <label className="w-32 text-right font-medium shrink-0">Lösung</label>
+                        <label className="w-32 text-right font-medium shrink-0">{t.teachColSolution}</label>
                         <input
                             className="flex-1 border border-gray-300 rounded px-3 py-2"
                             type="text"
                             value={solution}
                             onChange={(e) => setSolution(e.target.value)}
-                            placeholder="Aufgabe Lösung..."
+                            placeholder={t.exerciseSolutionPlaceholder}
                             required
                         />
                     </div>
                     <div className="flex justify-end gap-3">
                         {editingExercise && (
-                            <button type="button" className="btn secondary" onClick={handleCancelEdit}>Abbrechen</button>
+                            <button type="button" className="btn secondary" onClick={handleCancelEdit}>{t.cancelShort}</button>
                         )}
                         <button type="submit" className="btn">
-                            {editingExercise ? 'Aktualisieren' : 'Aufgabe hinzufügen'}
+                            {editingExercise ? t.update : t.addExerciseButton}
                         </button>
                         {!editingExercise && (
-                            <a className="btn secondary" onClick={() => window.history.back()}>Zurück</a>
+                            <a className="btn secondary" onClick={() => window.history.back()}>{t.back}</a>
                         )}
                     </div>
                 </form>
@@ -146,15 +148,15 @@ const ExercisesPage: NextPage = () => {
 
                 <hr className="border-gray-300 mb-6" />
 
-                <h2 className="text-xl font-bold mb-4">Aufgaben</h2>
+                <h2 className="text-xl font-bold mb-4">{t.teachExercisesHeading}</h2>
                 <div className="max-h-80 overflow-y-auto border border-gray-200 rounded">
                     {exercises.length > 0 ? (
                         <table className="w-full">
                             <thead className="bg-gray-100 sticky top-0">
                                 <tr>
-                                    <th className="text-left px-4 py-2">Titel</th>
-                                    <th className="text-left px-4 py-2">Beschreibung</th>
-                                    <th className="text-left px-4 py-2">Lösung</th>
+                                    <th className="text-left px-4 py-2">{t.teachColTitle}</th>
+                                    <th className="text-left px-4 py-2">{t.teachColDescription}</th>
+                                    <th className="text-left px-4 py-2">{t.teachColSolution}</th>
                                     <th className="px-4 py-2"></th>
                                 </tr>
                             </thead>
@@ -165,15 +167,15 @@ const ExercisesPage: NextPage = () => {
                                         <td className="px-4 py-3">{exercise.description}</td>
                                         <td className="px-4 py-3">{exercise.solution}</td>
                                         <td className="px-4 py-3 flex gap-2 justify-end">
-                                            <button className="btn" onClick={() => handleEdit(exercise)}>Bearbeiten</button>
-                                            <button className="btn secondary" onClick={() => handleDelete(exercise.id)}>Löschen</button>
+                                            <button className="btn" onClick={() => handleEdit(exercise)}>{t.edit}</button>
+                                            <button className="btn secondary" onClick={() => handleDelete(exercise.id)}>{t.delete}</button>
                                         </td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     ) : (
-                        <p className="text-center py-6">Keine Aufgaben vorhanden.</p>
+                        <p className="text-center py-6">{t.noExercisesAvailable}</p>
                     )}
                 </div>
             </div>

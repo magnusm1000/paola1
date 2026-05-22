@@ -3,8 +3,10 @@
 import React, { useState } from 'react';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
+import { useTranslation } from '../../hooks/useTranslation';
 
 export default function LoginPage() {
+  const { t } = useTranslation();
   const [code, setCode] = useState('');
   const [codeValid, setCodeValid] = useState(false);
   const [regUsername, setRegUsername] = useState('');
@@ -30,12 +32,12 @@ export default function LoginPage() {
       const data = await res.json();
       if (data.valid) {
         setCodeValid(true);
-        setActivationMsg({ kind: 'ok', text: 'Code gültig. Bitte Zugangsdaten festlegen.' });
+        setActivationMsg({ kind: 'ok', text: t.loginCodeValid });
       } else {
-        setActivationMsg({ kind: 'err', text: data.message || 'Ungültiger Code' });
+        setActivationMsg({ kind: 'err', text: data.message || t.loginCodeInvalid });
       }
     } catch {
-      setActivationMsg({ kind: 'err', text: 'Fehler beim Prüfen des Codes' });
+      setActivationMsg({ kind: 'err', text: t.loginCheckError });
     } finally {
       setActivationBusy(false);
     }
@@ -52,19 +54,24 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setActivationMsg({ kind: 'ok', text: `Konto angelegt. Du kannst dich jetzt anmelden.` });
+        setActivationMsg({ kind: 'ok', text: t.loginAccountCreated });
         setCode('');
         setRegUsername('');
         setRegPassword('');
         setCodeValid(false);
       } else {
-        setActivationMsg({ kind: 'err', text: data.error || 'Registrierung fehlgeschlagen' });
+        setActivationMsg({ kind: 'err', text: data.error || t.loginRegisterFailed });
       }
     } catch {
-      setActivationMsg({ kind: 'err', text: 'Fehler bei der Registrierung' });
+      setActivationMsg({ kind: 'err', text: t.loginRegisterError });
     } finally {
       setActivationBusy(false);
     }
+  };
+
+  const submitSSOLogin = async () => {
+    // TODO: SSO-Flow anbinden (sso_id aus IdP-Header lesen und gegen user.sso_id matchen).
+    setLoginMsg({ kind: 'err', text: t.loginSSOError });
   };
 
   const submitLogin = async () => {
@@ -79,12 +86,12 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setLoginMsg({ kind: 'ok', text: `Anmeldung erfolgreich` });
+        setLoginMsg({ kind: 'ok', text: t.loginSuccess });
       } else {
-        setLoginMsg({ kind: 'err', text: data.error || 'Anmeldung fehlgeschlagen' });
+        setLoginMsg({ kind: 'err', text: data.error || t.loginFailed });
       }
     } catch {
-      setLoginMsg({ kind: 'err', text: 'Fehler bei der Anmeldung' });
+      setLoginMsg({ kind: 'err', text: t.loginError });
     } finally {
       setLoginBusy(false);
     }
@@ -106,12 +113,12 @@ export default function LoginPage() {
         }}
       >
         <section style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 600, margin: 0 }}>Konto aktivieren</h2>
+          <h2 style={{ fontSize: '1.1rem', fontWeight: 600, margin: 0 }}>{t.loginActivateTitle}</h2>
           <p className="text-gray-500" style={{ fontSize: '0.85rem', margin: 0 }}>
-            Aktivierungscode eingeben und Zugangsdaten festlegen.
+            {t.loginActivateDesc}
           </p>
           <Input
-            placeholder="Aktivierungscode"
+            placeholder={t.loginActivationCode}
             value={code}
             onChange={(e) => {
               setCode(e.target.value.trim());
@@ -121,19 +128,19 @@ export default function LoginPage() {
           />
           {!codeValid ? (
             <Button onClick={submitCode} disabled={activationBusy || !code}>
-              {activationBusy ? 'Prüfe…' : 'Code prüfen'}
+              {activationBusy ? t.loginChecking : t.loginCheckCode}
             </Button>
           ) : (
             <>
               <Input
-                placeholder="Benutzername"
+                placeholder={t.loginUsername}
                 value={regUsername}
                 onChange={(e) => setRegUsername(e.target.value)}
                 disabled={activationBusy}
               />
               <Input
                 type="password"
-                placeholder="Passwort (min. 6 Zeichen)"
+                placeholder={t.loginPasswordMin}
                 value={regPassword}
                 onChange={(e) => setRegPassword(e.target.value)}
                 disabled={activationBusy}
@@ -142,7 +149,7 @@ export default function LoginPage() {
                 onClick={submitRegister}
                 disabled={activationBusy || !regUsername || !regPassword}
               >
-                {activationBusy ? 'Speichere…' : 'Konto erstellen'}
+                {activationBusy ? t.loginSaving : t.loginCreateAccount}
               </Button>
             </>
           )}
@@ -156,16 +163,16 @@ export default function LoginPage() {
         <hr className="border-gray-200" style={{ border: 0, borderTopWidth: '1px', borderTopStyle: 'solid', margin: 0 }} />
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 600, margin: 0 }}>Anmelden</h2>
+          <h2 style={{ fontSize: '1.1rem', fontWeight: 600, margin: 0 }}>{t.loginTitle}</h2>
           <Input
-            placeholder="Benutzername"
+            placeholder={t.loginUsername}
             value={loginUsername}
             onChange={(e) => setLoginUsername(e.target.value)}
             disabled={loginBusy}
           />
           <Input
             type="password"
-            placeholder="Passwort"
+            placeholder={t.loginPassword}
             value={loginPassword}
             onChange={(e) => setLoginPassword(e.target.value)}
             disabled={loginBusy}
@@ -174,7 +181,10 @@ export default function LoginPage() {
             onClick={submitLogin}
             disabled={loginBusy || !loginUsername || !loginPassword}
           >
-            {loginBusy ? 'Prüfe…' : 'Anmelden'}
+            {loginBusy ? t.loginChecking : t.loginTitle}
+          </Button>
+          <Button variant="outline" onClick={submitSSOLogin} disabled={loginBusy}>
+            {t.loginWithSSO}
           </Button>
           {loginMsg && (
             <p style={{ fontSize: '0.85rem', margin: 0, color: loginMsg.kind === 'ok' ? '#15803d' : '#b91c1c' }}>
@@ -187,7 +197,7 @@ export default function LoginPage() {
 
         <section style={{ display: 'flex', justifyContent: 'center' }}>
           <Button asChild variant="outline">
-            <a href="mailto:">Kontakt</a>
+            <a href="mailto:">{t.contact}</a>
           </Button>
         </section>
       </div>

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Award, ChefHat, LucideIcon } from 'lucide-react';
 import { BadgeCard, BadgeProps } from '../../components/badge-card';
+import { useTranslation } from '../../hooks/useTranslation';
 
 const iconMap: { [key: string]: LucideIcon } = {
   Award,
@@ -9,6 +10,7 @@ const iconMap: { [key: string]: LucideIcon } = {
 };
 
 export default function Badges() {
+  const { t } = useTranslation();
   const [badges, setBadges] = useState<BadgeProps[]>([]);
   const [loading, setLoading] = useState(true);
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
@@ -39,12 +41,12 @@ export default function Badges() {
   }, []);
 
   if (loading) {
-    return <p className="p-4">Lade Badges...</p>;
+    return <p className="p-4">{t.loadingBadges}</p>;
   }
 
   return (
     <div className="w-full flex-col p-4">
-      <h1 className="text-3xl font-headline mb-4">Deine Badges</h1>
+      <h1 className="text-3xl font-headline mb-4">{t.yourBadges}</h1>
       <div className="grid gap-4">
         {badges.length > 0 ? (
           badges.map((badge) => (
@@ -57,7 +59,7 @@ export default function Badges() {
             />
           ))
         ) : (
-          <p>Du hast noch keine Badges freigeschaltet.</p>
+          <p>{t.noBadgesUnlocked}</p>
         )}
       </div>
     </div>

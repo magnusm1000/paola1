@@ -7,6 +7,7 @@ import { X } from 'react-feather';
 // Mood = Selbsteinschätzung
 // Daumenbewertung eintragen/anzeigen -> Rating (w)
 import { Check, ThumbsUp, ThumbsDown, Minus } from 'lucide-react';
+import { useTranslation } from '../hooks/useTranslation';
 
 interface MoodBarometerProps {
     exerciseID: number,
@@ -42,6 +43,7 @@ interface MoodBarometerProps {
 
 const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
+    const { t } = useTranslation();
     const [selectedMood, setSelectedMood] = useState(-1);
     const [thoughts, setThoughts] = useState('');
     const [message, setMessage] = useState('')
@@ -88,7 +90,7 @@ const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
 
         try {
             const response = await axios.post(rootURL + '/paola/api/exercise_log/create', data)
-            setMessage('Eingabe erfolgreich gespeichert.')
+            setMessage(t.moodSavedSuccess)
 
         } catch (err) {
             if (err instanceof Error) {
@@ -110,18 +112,18 @@ const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
         <div className='container mx-auto p-4 flex flex-col items-center justify-center h-full'>
             <X size={64} onClick={() => endAction(0)} color='white' className='absolute left-5 cursor-pointer}' />
             <form className='max-w-lg grid-cols-1 gap-6' onSubmit={handleSubmit}>
-                <p className='text-center text-3xl text-white'>Wie würdest du deine Leistung bei dieser Aktivität einschätzen?</p>
+                <p className='text-center text-3xl text-white'>{t.moodQuestion}</p>
                  <div className='h-4'></div>
                 <div className='flex justify-evenly text-yellow-100 px-2'>
                     <span></span>
-                    <span>top</span>
+                    <span>{t.moodTop}</span>
                       <span></span>
                       <span></span>
                       <span></span>
-                    <span>normal</span>
+                    <span>{t.moodNormal}</span>
                       <span></span>
                     <span></span>
-                    <span>miserabel</span>
+                    <span>{t.moodBad}</span>
                 </div>
                 <div className='h-4'></div>
                 <div className='flex justify-evenly items-center'>
@@ -143,7 +145,7 @@ const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
                     className="w-full max-w-5xl mx-auto bg-green-200 text-green-700 text-lg rounded-lg p-4"
                     rows={3}
                     name="comment"
-                    placeholder='Teile deine Gedanken hierzu ...'
+                    placeholder={t.moodThoughtsPlaceholder}
                     value={thoughts}
                     onChange={(e) => { setThoughts(e.target.value) }}
                 />

@@ -72,7 +72,7 @@ const Sheet: NextPage<idProps> = () => {
     const [sheet, setSheet] = useState<Exercise_Sheet>();
     const [fullExerciseLogs, setFullExerciseLogs] = useState<FullExerciseLog[]>([]);
     const [selectedExercise, setSelectedExercise] = useState<number>(0);
-    const [message, setMessage] = useState<string>("Fehlende Lernaktivität");
+    const [message, setMessage] = useState<string>(t.sheetMissingActivity);
     const [lastUpdated, setLastUpdated] = useState(new Date());
     const [sheets, setSheets] = useState<{ id: number; title: string }[]>([]);
     const [takingTime, setTakingTime] = useState<FullExerciseLog>();
@@ -186,7 +186,7 @@ const Sheet: NextPage<idProps> = () => {
                 setMessage("Questioning active on Exercise " + questioning);
             }
         } else {
-            setMessage("Error: sheet ID " + sheetID);
+            setMessage(`${t.alertErrorPrefix}: sheet ID ` + sheetID);
         }
     }, [router.isReady, questioning, lastUpdated]);
 
@@ -381,7 +381,7 @@ const errorMessage = axios.isAxiosError(err)
     };
 
     if (!hasMounted) {
-        return <div className="container text-center">Laden...</div>;
+        return <div className="container text-center">{t.loading}</div>;
     }
 
     return (
@@ -395,7 +395,7 @@ const errorMessage = axios.isAxiosError(err)
                 <Card className="border-0 p-10 flex flex-col justify-top" style={{ minHeight: "55vh" }}>
                     <CardHeader>
                         <CardTitle className="w-full text-2xl text-center gap-y-4">
-                            Aktuelle Zeiterfassung für {sheet ? sheet.title : message}
+                            {t.sheetCurrentTimeTracking} {sheet ? sheet.title : message}
                         </CardTitle>
                         <CardDescription className="text-left gap-y-4">
                             {sheet && (
@@ -417,9 +417,9 @@ const errorMessage = axios.isAxiosError(err)
                             <table className="w-full text-left text-base">
                                 <thead>
                                     <tr>
-                                        <th>Aktivität</th>
+                                        <th>{t.sheetColActivity}</th>
                                         <th> </th>
-                                        <th>Status</th>
+                                        <th>{t.sheetColStatus}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -500,15 +500,15 @@ const errorMessage = axios.isAxiosError(err)
                                                             <div className="flex justify-between items-center text-sm">
                                                                 <span>
                                                                     {log.log && log.log.answers && log.log.answers.mood
-                                                                        ? `Selbsteinschätzung: ${log.log.answers.mood.name}`
-                                                                        : "Bisher keine Selbsteinschätzung angegeben."}
+                                                                        ? `${t.sheetSelfAssessmentLabel} ${log.log.answers.mood.name}`
+                                                                        : t.sheetNoSelfAssessment}
                                                                 </span>
                                                                 {log.log && (
                                                                     <button
                                                                         onClick={() => setQuestioning(log.exercise.id)}
                                                                         className="btn secondary"
                                                                     >
-                                                                        Einschätzung ändern
+                                                                        {t.sheetChangeAssessment}
                                                                     </button>
                                                                 )}
                                                             </div>
@@ -523,25 +523,25 @@ const errorMessage = axios.isAxiosError(err)
                                                                         onChange={(e) =>
                                                                             setManualDuration(e.target.value)
                                                                         }
-                                                                        placeholder="Dauer in Minuten"
+                                                                        placeholder={t.sheetDurationPlaceholder}
                                                                         className="p-1 border rounded"
                                                                         autoFocus
                                                                     />
                                                                     <button type="submit" className="btn ml-2">
-                                                                        Speichern
+                                                                        {t.save}
                                                                     </button>
                                                                     <button
                                                                         type="button"
                                                                         className="btn secondary ml-2"
                                                                         onClick={() => setEditingLog(undefined)}
                                                                     >
-                                                                        Abbruch
+                                                                        {t.abbruch}
                                                                     </button>
                                                                 </form>
                                                             ) : (
                                                                 <div className="flex justify-between items-center text-sm">
                                                                     <span>
-                                                                        {`Insgesamt benötigte Zeit: ${Math.round(totalDurationInSeconds / 60)} Minuten`}
+                                                                        {`${t.sheetTotalTimeNeeded} ${Math.round(totalDurationInSeconds / 60)} ${t.sheetMinutes}`}
                                                                     </span>
                                                                     <button
                                                                         onClick={() => {
@@ -551,8 +551,8 @@ const errorMessage = axios.isAxiosError(err)
                                                                         className="btn"
                                                                     >
                                                                         {log.logs && log.logs.length > 0
-                                                                            ? "Weitere Zeiten ergänzen"
-                                                                            : "Zeit manuell eintragen"}
+                                                                            ? t.sheetAddMoreTime
+                                                                            : t.sheetEnterTimeManually}
                                                                     </button>
                                                                 </div>
                                                             )}
@@ -565,7 +565,7 @@ const errorMessage = axios.isAxiosError(err)
                                 </tbody>
                             </table>
                         ) : (
-                            <p className="col-span-2">Bisher keine Lernaktivität vorhanden.</p>
+                            <p className="col-span-2">{t.sheetNoActivityYet}</p>
                         )}
                         {/*} <SheetDropdown currentSheetId={Number(router.query.id)} sheets={sheets} />*/}
                     </CardContent>
@@ -576,10 +576,10 @@ const errorMessage = axios.isAxiosError(err)
                     <Card className="border-0 p-10 mt-8 opacity-80">
                         <CardHeader>
                             <CardTitle className="w-full text-2xl text-center gap-y-4">
-                                Letzte Woche: Zeiterfassung für {prevSheet.title}
+                                {t.sheetPrevWeekTimeTracking} {prevSheet.title}
                             </CardTitle>
                             <CardDescription className="text-center text-sm text-gray-500">
-                                Hier kannst du noch nachträglich Zeiten für letzte Woche eintragen.
+                                {t.sheetPrevWeekDesc}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="w-full auto">
@@ -674,25 +674,25 @@ const errorMessage = axios.isAxiosError(err)
                                                                             onChange={(e) =>
                                                                                 setPrevManualDuration(e.target.value)
                                                                             }
-                                                                            placeholder="Dauer in Minuten"
+                                                                            placeholder={t.sheetDurationPlaceholder}
                                                                             className="p-1 border rounded"
                                                                             autoFocus
                                                                         />
                                                                         <button type="submit" className="btn ml-2">
-                                                                            Speichern
+                                                                            {t.save}
                                                                         </button>
                                                                         <button
                                                                             type="button"
                                                                             className="btn secondary ml-2"
                                                                             onClick={() => setPrevEditingLog(undefined)}
                                                                         >
-                                                                            Abbruch
+                                                                            {t.abbruch}
                                                                         </button>
                                                                     </form>
                                                                 ) : (
                                                                     <div className="flex justify-between items-center text-sm">
                                                                         <span>
-                                                                            {`Insgesamt benötigte Zeit: ${Math.round(totalDurationInSeconds / 60)} Minuten`}
+                                                                            {`${t.sheetTotalTimeNeeded} ${Math.round(totalDurationInSeconds / 60)} ${t.sheetMinutes}`}
                                                                         </span>
                                                                         <button
                                                                             onClick={() => {
@@ -702,8 +702,8 @@ const errorMessage = axios.isAxiosError(err)
                                                                             className="btn"
                                                                         >
                                                                             {log.logs && log.logs.length > 0
-                                                                                ? "Weitere Zeiten ergänzen"
-                                                                                : "Zeit manuell eintragen"}
+                                                                                ? t.sheetAddMoreTime
+                                                                                : t.sheetEnterTimeManually}
                                                                         </button>
                                                                     </div>
                                                                 )}
@@ -716,7 +716,7 @@ const errorMessage = axios.isAxiosError(err)
                                     </tbody>
                                 </table>
                             ) : (
-                                <p className="col-span-2">Bisher keine Lernaktivität vorhanden.</p>
+                                <p className="col-span-2">{t.sheetNoActivityYet}</p>
                             )}
                         </CardContent>
                     </Card>
@@ -724,7 +724,7 @@ const errorMessage = axios.isAxiosError(err)
                     <Card className="border-0 mt-8 opacity-60">
                         <CardHeader>
                             <CardTitle className="w-full text-xl text-center text-gray-400">
-                                Kein vorheriges Übungsblatt vorhanden
+                                {t.sheetNoPrevSheet}
                             </CardTitle>
                         </CardHeader>
                     </Card>

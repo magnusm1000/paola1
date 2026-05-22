@@ -110,7 +110,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col justify-center items-center p-4">
       <Head>
-        <title>Dashboard - Paola</title>
+        <title>{t.dashboardTitle}</title>
         <link rel="icon" href={rootURL + "/paola/favicon.ico"} />
       </Head>
            <div className="w-full max-w-5xl mx-auto"> 
@@ -124,7 +124,7 @@ export default function Home() {
                         className="flex items-center gap-1 text-green-700 hover:font-semibold cursor-pointer"
                     >
                         <Bookmark size={18} />
-                        Lesezeichen
+                        {t.labelbookmarks}
                     </a>
                 </div>
 

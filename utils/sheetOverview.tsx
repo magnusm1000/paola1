@@ -4,6 +4,7 @@ import { Exercise_Log, Exercise_Sheet, Study_Log } from '../types/db'
 import { FullExerciseLog } from '../types/logs';
 import { Check, X, ThumbsUp, ThumbsDown, Minus, Bookmark } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { useTranslation } from '../hooks/useTranslation';
 
 interface SheetOverviewProps {
     logs: Study_Log[]
@@ -47,6 +48,7 @@ const moods = [
 const SheetOverview = ({ logs }: SheetOverviewProps) => {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
     const router = useRouter()
+    const { t } = useTranslation()
     const sheetIDs = useMemo(() => [...new Set(logs.map((log) => log.sheet_id))], [logs])
 
     const [selectedSheetId, setSelectedSheetId] = useState<number | null>(null)
@@ -162,14 +164,14 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
         // Aufgaben Übersicht
         <div className='col-span-2 p-3 border-green-700 border-2 mb-3'>
             <div className='flex justify-between items-center mb-2'>
-                <h2 className='text-xl font-bold'>{sheet ? sheet.title : "Übersicht"}</h2>
+                <h2 className='text-xl font-bold'>{sheet ? sheet.title : t.sheetOverviewTitle}</h2>
                 <select
                     value={selectedSheetId ?? ''}
                     onChange={(e) => setSelectedSheetId(parseInt(e.target.value))}
                     className='border border-gray-300 rounded-md px-6 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 cursor-pointer'
                 >
                     {sheetIDs.map((id) => (
-                        <option key={id} value={id}>Blatt {id}</option>
+                        <option key={id} value={id}>{t.sheetOverviewSheetLabel} {id}</option>
                     ))}
                 </select>
             </div>
@@ -193,7 +195,7 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
                                 className={'h-5 bg-stone-400 w-full flex flex-col relative mb-3 mt-8' + (isEditable ? ' cursor-pointer' : '')}
                                 key={i}
                                 onClick={() => isEditable && router.push(`/self_assessment/sheet/${selectedSheetId}`)}
-                                title={isEditable ? 'Klicken zum Bearbeiten' : undefined}
+                                title={isEditable ? t.sheetOverviewEditHint : undefined}
                             >
                                 <div className='text-sm text-center absolute h-4 left-1 top-0 m-0 p-0'>
                                     <p className='text-stone-200'>{Math.round(value)}</p>
@@ -205,7 +207,7 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
                                             className='cursor-pointer flex-shrink-0'
                                             fill={bookmarkedIds.has(fullExerciseLogs[i].exercise.id) ? 'currentColor' : 'none'}
                                             onClick={(e) => toggleBookmark(fullExerciseLogs[i].exercise.id, e)}
-                                            title={bookmarkedIds.has(fullExerciseLogs[i].exercise.id) ? 'Lesezeichen entfernen' : 'Lesezeichen setzen'}
+                                            title={bookmarkedIds.has(fullExerciseLogs[i].exercise.id) ? t.bookmarkRemove : t.bookmarkAdd}
                                         />
                                         {fullExerciseLogs[i].exercise.title}
                                     </div>
@@ -230,7 +232,7 @@ const SheetOverview = ({ logs }: SheetOverviewProps) => {
                     <div className='w-8 bg-stone-400 h-64 flex flex-col relative mb-5 animate-pulse'></div>
                 </div>
             }
-            <div className='text-center'>{unit} / Aktivität</div>
+            <div className='text-center'>{unit} {t.sheetOverviewPerActivity}</div>
             <div className="flex flex-row flex-wrap justify-around">{moods.map(mood =>
                 <div
                     key={mood.short} // <--- HIER key hinzufügen

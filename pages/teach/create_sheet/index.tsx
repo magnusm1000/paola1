@@ -304,7 +304,7 @@ export default function CreateSheet() {
                         <td className="px-4 py-3 font-medium">{sheet.title}</td>
                         <td className="px-4 py-3 flex gap-2 justify-end">
                           <button className='btn' onClick={() => router.push(`/teach/exercises/${sheet.id}`)}>
-                            Exercises
+                            {t.teachExercisesHeading}
                           </button>
                           {sheet.pdf_path && (
                             <a className="btn secondary" href={rootURL + '/paola' + sheet.pdf_path} download>{t.download}</a>

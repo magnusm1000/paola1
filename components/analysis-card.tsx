@@ -125,7 +125,7 @@ export default function AnalysisCard() {
         <div className="rounded-lg bg-primary/10 p-3">
           <ChartAreaIcon className="h-5 w-5 text-primary" />
         </div>
-        <CardTitle>{'Lernaktivitäten Überblick'}</CardTitle>
+        <CardTitle>{t.activityTitle}</CardTitle>
       </CardHeader>
 
       <CardContent className="pt-4 border-t">
@@ -133,13 +133,13 @@ export default function AnalysisCard() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex gap-6">
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground">Diese Woche</p>
+                <p className="text-xs text-muted-foreground">{t.thisWeek}</p>
                 <p className="text-lg font-semibold text-foreground">
                   {analysis.thisWeek !== null ? formatMinutes(analysis.thisWeek) : '—'}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground">Letzte Woche</p>
+                <p className="text-xs text-muted-foreground">{t.lastWeek}</p>
                 <p className="text-lg font-semibold text-foreground">
                   {analysis.lastWeek !== null ? formatMinutes(analysis.lastWeek) : '—'}
                 </p>

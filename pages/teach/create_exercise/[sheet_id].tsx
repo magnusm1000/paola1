@@ -3,6 +3,7 @@ import axios from "axios";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { GetServerSideProps, NextPage } from "next";
+import { useTranslation } from "../../../hooks/useTranslation";
 
 interface idProps {
   sheet_id: string
@@ -29,6 +30,7 @@ export const getServerSideProps: GetServerSideProps<idProps> = async (context) =
 const CreateSheet:NextPage<idProps> = () => {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
     const router = useRouter()
+    const { t } = useTranslation()
     const sheet_id = Number(router.query.sheet_id)
     const [title, setTitle] = useState<string>('')
     const [description, setDescription] = useState<string>('')
@@ -75,33 +77,33 @@ const CreateSheet:NextPage<idProps> = () => {
 
             <div className="grid gap-3 grid-cols-2">
                 <div className="col-span-2 text-3xl font-bold text-center">
-                    Create an Exercise in sheet {sheet_id}
+                    {t.createExerciseHeading} {sheet_id}
                 </div>
                 <form className="col-span-2 grid grid-cols-1 gap-3" onSubmit={(e) => {handleSubmit(e)}}>
-                    <label>Exercise Title</label>
-                    <input 
-                        type="text" 
-                        value={title} 
+                    <label>{t.exerciseTitleLabel}</label>
+                    <input
+                        type="text"
+                        value={title}
                         onChange={(e)=>{setTitle(e.target.value)}}
                         placeholder="H1 - Aussagenlogik"
                         required
                     />
-                    <label>Exercise Description</label>
+                    <label>{t.exerciseDescriptionLabel}</label>
                     <textarea
                         value={description}
                         onChange={(e)=>{setDescription(e.target.value)}}
                         required
                     />
-                    <label>Solution / Hint</label>
+                    <label>{t.exerciseSolutionLabel}</label>
                     <textarea
                         value={solution}
                         onChange={(e)=>{setSolution(e.target.value)}}
                     />
-                    <button type="submit" className="btn">Create Exercise</button>
+                    <button type="submit" className="btn">{t.createExerciseButton}</button>
                 </form>
                 {((title+description+solution).length == 0)&&sheet_id ?
-                    <a href={rootURL+'/paola/teach/sheet/'+sheet_id} className="btn secondary">Back to Sheet {sheet_id}</a> :
-                    <button className="btn secondary disabled" disabled>Back to sheet ...</button>
+                    <a href={rootURL+'/paola/teach/sheet/'+sheet_id} className="btn secondary">{t.backToSheet} {sheet_id}</a> :
+                    <button className="btn secondary disabled" disabled>{t.backToSheetEllipsis}</button>
                 }
 
                 {message && <p className="msg col-span-2 border-green-700 border rounded-md border-solid p-3">{message}</p>}

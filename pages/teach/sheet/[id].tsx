@@ -3,6 +3,7 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { Exercise, Exercise_Sheet } from "../../../types/db";
 import { GetServerSideProps, NextPage } from "next";
+import { useTranslation } from "../../../hooks/useTranslation";
 
 interface idProps {
   id: string
@@ -17,6 +18,7 @@ export const getServerSideProps: GetServerSideProps<idProps> = async (context) =
 const Sheet:NextPage<idProps> = () => {
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
   const router = useRouter()
+  const { t } = useTranslation()
   const sheet_id = Number(router.query.id)
   const exercise_create_slug = `/teach/create_exercise/${sheet_id}`
   const [sheet, setSheet] = useState<Exercise_Sheet>()
@@ -67,14 +69,14 @@ const Sheet:NextPage<idProps> = () => {
 
       <div className="max-w-4xl m-auto p-4 grid gap-3 grid-cols-2">
         <div className="col-span-2 text-3xl font-bold text-center">
-          {sheet ? sheet.title : "Sheet does not exist"}
+          {sheet ? sheet.title : t.sheetNotExist}
         </div>
-        <h3 className="col-span-2 text-xl">Exercises</h3>
+        <h3 className="col-span-2 text-xl">{t.teachExercisesHeading}</h3>
         {exercises.length > 0 ? <table className="col-span-2">
           <tr>
-            <th>Title</th>
-            <th>Description</th>
-            <th>Solution</th>
+            <th>{t.teachColTitle}</th>
+            <th>{t.teachColDescription}</th>
+            <th>{t.teachColSolution}</th>
           </tr>
           {
             exercises.map(e => {
@@ -85,9 +87,9 @@ const Sheet:NextPage<idProps> = () => {
               </tr>)
             })
           }
-        </table> : <p className="col-span-2">No exercises yet.</p>}
-        <a className="btn" href={rootURL + exercise_create_slug}>Add Exercise</a>
-        <a className="btn secondary" href={rootURL + "/paola/teach"}>Back</a>
+        </table> : <p className="col-span-2">{t.teachNoExercises}</p>}
+        <a className="btn" href={rootURL + exercise_create_slug}>{t.teachAddExercise}</a>
+        <a className="btn secondary" href={rootURL + "/paola/teach"}>{t.back}</a>
       </div>
     </div>
   )

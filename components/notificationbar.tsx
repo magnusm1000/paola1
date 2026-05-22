@@ -2,6 +2,7 @@
 
 import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from '../hooks/useTranslation';
 
 // --- Typdefinition für die Daten vom Backend ---
 type NotificationData = {
@@ -19,6 +20,7 @@ const initialNotificationData: NotificationData = {
 };
 
 export function NotifBar(): JSX.Element | null {
+  const { t } = useTranslation();
   // Zustand für die Sichtbarkeit der Benachrichtigungsleiste
   const [isVisible, setIsVisible] = useState<boolean>(false);
   // Zustand für den eigentlichen Benachrichtigungstext (simuliert DB-Inhalt)
@@ -98,7 +100,7 @@ export function NotifBar(): JSX.Element | null {
         <button 
           onClick={handleClose} 
           className="text-gray-800 hover:text-gray-900 flex-shrink-0"
-          aria-label="Benachrichtigung schließen"
+          aria-label={t.notificationClose}
         >
           <X className="h-5 w-5" />
         </button>

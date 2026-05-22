@@ -6,12 +6,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Layout from '../../components/Layout';
 import dynamic from 'next/dynamic';
+import { useTranslation } from '../../hooks/useTranslation';
 
 const SurveyComponent = dynamic(() => import("../../Docker_alt/Survey"), { ssr: false });
 
 function SurveyPage() {
     const [surveyModel, setSurveyModel] = useState<Model | null>(null);
     const router = useRouter();
+    const { t } = useTranslation();
 
     useEffect(() => {
         const fetchSurvey = async () => {
@@ -40,13 +42,13 @@ function SurveyPage() {
                 credentials: 'include',
             });
             await response.json();
-            alert("Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.");
+            alert(t.surveyThankYou);
             router.push('/');
         } catch (error) {
             console.error("Fehler beim Senden der Umfragedaten:", error);
-            alert("Ein Fehler ist aufgetreten. Bitte später erneut versuchen.");
+            alert(t.surveyError);
         }
-    }, [router]);
+    }, [router, t]);
 
     useEffect(() => {
         if (surveyModel) surveyModel.onComplete.add(handleSurveyComplete);
@@ -55,7 +57,7 @@ function SurveyPage() {
     if (!surveyModel) {
         return (
             <Layout>
-                <div className="container w-50%">Umfrage wird noch geladen...</div>
+                <div className="container w-50%">{t.surveyLoading}</div>
             </Layout>
         );
     }

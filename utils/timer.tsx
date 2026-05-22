@@ -344,8 +344,8 @@ useEffect(() => {
             <div className="text-lg flex items-center justify-center">
                 <span className="flex-1 text-center">
                     {takingTime
-                        ? `Timer läuft für: ${takingTime.exercise.title}`
-                        : (selectedLog ? selectedLog.exercise.title : "Starte eine Aufgabe!")}
+                        ? `${t.timerRunningFor} ${takingTime.exercise.title}`
+                        : (selectedLog ? selectedLog.exercise.title : t.timerStartTask)}
                 </span>
                 {/* Pomodoro Toggle — far right */}
                 <button
@@ -361,10 +361,10 @@ useEffect(() => {
                             ? 'bg-red-100 border-red-500 text-red-600'
                             : 'border-gray-300 text-gray-400 hover:border-gray-500'
                     } ${takingTime ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-                    title={pomodoroEnabled ? 'Pomodoro deaktivieren' : 'Pomodoro aktivieren'}
+                    title={pomodoroEnabled ? t.timerPomodoroDisable : t.timerPomodoroEnable}
                 >
                     <TimerIcon size={22} />
-                    <span>Pomodoro {pomodoroEnabled ? 'an' : 'aus'}</span>
+                    <span>{t.timerPomodoroLabel} {pomodoroEnabled ? t.timerPomodoroOn : t.timerPomodoroOff}</span>
                 </button>
             </div>
 
@@ -482,7 +482,7 @@ useEffect(() => {
                                 }
                             }}
                             className={`${canAdjustPomodoro && pomodoroMinutes > 2 ? 'text-red-500 cursor-pointer hover:font-semibold' : 'text-gray-300 cursor-not-allowed'}`}
-                            title="Zeit verringern"
+                            title={t.timerDecreaseTime}
                         >
                             <Minus size={24} />
                         </button>
@@ -496,7 +496,7 @@ useEffect(() => {
                                 }
                             }}
                             className={`${canAdjustPomodoro ? 'text-red-500 cursor-pointer hover:font-semibold' : 'text-gray-300 cursor-not-allowed'}`}
-                            title="Zeit erhöhen"
+                            title={t.timerIncreaseTime}
                         >
                             <Plus size={24} />
                         </button>

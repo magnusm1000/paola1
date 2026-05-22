@@ -216,7 +216,7 @@ const TaskManager: React.FC = () => {
                     {/* Fehleranzeige */}
                     {error && (
                         <div className="p-3 mb-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
-                        Fehler: {error}
+                        {t.taskErrorPrefix}: {error}
                     </div>
                 )}
 
@@ -230,7 +230,7 @@ const TaskManager: React.FC = () => {
                             size="sm"
                             className={`min-w-[80px] ${visibility === 'public' ? 'bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200' : 'bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200'}`}
                         >
-                            {visibility === 'private' ? 'Private' : 'Public'}
+                            {visibility === 'private' ? t.taskPrivate : t.taskPublic}
                         </Button>
                     </div>
 
@@ -277,7 +277,7 @@ const TaskManager: React.FC = () => {
                                         <span
                                             className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${task.is_public ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'}`}
                                         >
-                                            {task.is_public ? 'Public' : 'Private'}
+                                            {task.is_public ? t.taskPublic : t.taskPrivate}
                                         </span>
                                         <span
                                             className={`truncate text-base flex-1 ${task.completed ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100'}`}
@@ -328,7 +328,7 @@ const TaskManager: React.FC = () => {
                                                 <span
                                                     className={`text-xs font-medium px-1.5 py-0 rounded-full whitespace-nowrap ${task.is_public ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'}`}
                                                 >
-                                                    {task.is_public ? 'Public' : 'Private'}
+                                                    {task.is_public ? t.taskPublic : t.taskPrivate}
                                                 </span>
                                                 <span
                                                     className={`truncate text-sm flex-1 ${task.completed ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}
