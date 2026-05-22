@@ -64,25 +64,31 @@ export default function EditProfilePage() {
   // Daten beim Start laden
   useEffect(() => {
     const loadUserData = async () => {
-      // Namen aus localStorage laden
       const savedName = localStorage.getItem("userName");
       setName(savedName || "Max Mustermann");
 
-      console.log("USer Name:", savedName);
       try {
-        const response = await fetch(`/paola/api/user/get`);
-        const data = await response.json();
+        const [userRes, prefsRes] = await Promise.all([
+          fetch(`/paola/api/user/get`),
+          fetch(`/paola/api/user/preferences`),
+        ]);
+        const userData = await userRes.json();
+        const prefsData = await prefsRes.json();
 
-        if (!data.user) {
+        if (!userData.user) {
           console.error("Keine Userdaten gefunden");
           return;
         }
 
-        setUser(data.user);
-        console.log("Loaded user data:", data.user);
+        setUser(userData.user);
+        if (userData.user.nickname) {
+          setName(userData.user.nickname);
+        }
 
-        // Dark Mode aus DB laden und auf body anwenden
-        const isDark = data.user.dark_mode === 1 || data.user.dark_mode === true;
+        const prefs = prefsData?.preferences;
+        if (!prefs) return;
+
+        const isDark = prefs.dark_mode === 1 || prefs.dark_mode === true;
         setDarkMode(isDark);
         if (isDark) {
           document.body.classList.add("dark");
@@ -90,30 +96,13 @@ export default function EditProfilePage() {
           document.body.classList.remove("dark");
         }
 
-        // Sprache aus DB laden (0 = DE, 1 = EN)
-        const langFlag = data.user.language === 1 || data.user.language === true ? 1 : 0;
+        const langFlag = prefs.language === 1 || prefs.language === true ? 1 : 0;
         setLanguage(langFlag as 0 | 1);
 
-        // Auto-Bookmark Flag aus DB laden
-        setAutoBookmark(data.user.auto_bookmark === 1 || data.user.auto_bookmark === true);
-
-        // Preferences sicher verarbeiten (DB kann Objekt oder JSON-String liefern)
-        if (data.user.preferences) {
-          const prefs =
-            typeof data.user.preferences === "string" ? JSON.parse(data.user.preferences) : data.user.preferences;
-
-          setGateConnected(prefs.gate === true || prefs.gate === 1);
-          setDataShared(prefs.dataSharing === true || prefs.dataSharing === 1);
-          setShowGamification(prefs.gamification === true || prefs.gamification === 1);
-
-          // if (prefs.language) setLanguage(prefs.language);
-          // if (prefs.theme) setTheme(prefs.theme);
-        }
-
-        // Optionaler: Benutzername aus DB statt localStorage
-        if (data.user.nickname) {
-          setName(data.user.nickname);
-        }
+        setAutoBookmark(prefs.auto_bookmark === 1 || prefs.auto_bookmark === true);
+        setGateConnected(prefs.gate_connected === 1 || prefs.gate_connected === true);
+        setDataShared(prefs.data_sharing === 1 || prefs.data_sharing === true);
+        setShowGamification(prefs.gamification === 1 || prefs.gamification === true);
       } catch (err) {
         console.error("Fehler beim Abrufen der Benutzerdaten", err);
       }
@@ -128,35 +117,32 @@ export default function EditProfilePage() {
     try {
       localStorage.setItem("userName", name);
       if (user) {
-        const preferences = {
-          gate: gateConnected ? true : false,
-          dataSharing: dataShared ? true : false,
-          gamification: showGamification ? true : false,
-        };
-        const updateUser = {
-          ...user,
-          nickname: name,
-          preferences: JSON.stringify(preferences),
-          dark_mode: darkMode ? 1 : 0,
-          language: language ? 1 : 0,
-          auto_bookmark: autoBookmark ? 1 : 0,
-        };
-        const response = await fetch(`/paola/api/user/update`, {
+        const userRes = await fetch(`/paola/api/user/update`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(updateUser),
+          body: JSON.stringify({ id: user.id, nickname: name }),
         });
-        if (!response.ok) {
-          console.error("Failed to save user data");
-        }
+        if (!userRes.ok) console.error("Failed to save user data");
+
+        const prefsRes = await fetch(`/paola/api/user/preferences`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            gate_connected: gateConnected ? 1 : 0,
+            data_sharing: dataShared ? 1 : 0,
+            gamification: showGamification ? 1 : 0,
+            dark_mode: darkMode ? 1 : 0,
+            language: language ? 1 : 0,
+            auto_bookmark: autoBookmark ? 1 : 0,
+          }),
+        });
+        if (!prefsRes.ok) console.error("Failed to save preferences");
       }
-      // localStorage direkt setzen, damit useTranslation() beim nächsten Mount passt
       const newLang = language === 1 ? "EN" : "DE";
       const prevLang = localStorage.getItem("appLang");
       localStorage.setItem("appLang", newLang);
       setHasUnsavedChanges(false);
       alert(t.profileEditSaveSuccess);
-      // Bei Sprachwechsel neu laden, damit alle Texte aktualisiert werden
       if (prevLang !== newLang) {
         window.location.reload();
       }

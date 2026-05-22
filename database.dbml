@@ -10,16 +10,23 @@ Table user {
   id int [pk, increment]
   sso_id varchar(255) [null]
   nickname varchar(255) [not null, default: 'Nutzer']
-  preferences longtext [not null, note: 'JSON']
   is_tutor int [not null, default: 1, note: '0 = Lehrender/Admin, 1 = Student, 2 = Tutor']
-  dark_mode tinyint [not null, default: 0, note: '1 if user prefers dark mode']
-  language tinyint [not null, default: 0, note: '0 = Deutsch, 1 = Englisch']
-  auto_bookmark tinyint [not null, default: 0, note: '0 = keine automatisches Bookmarks erstellt, 1 = automatische Bookmarks erstellt']
   activation_code varchar(16) [unique, null]
   code_used tinyint [not null, default: 0, note: '1 wenn Aktivierungscode bereits verwendet']
   username varchar(64) [unique, null]
   password_hash varchar(255) [null]
 
+  Note: 'Nutzerstammdaten'
+}
+
+Table preferences {
+  user_id int [pk, ref: > user.id]
+  gate_connected tinyint [not null, default: 1, note: '1 wenn Integration zum Gate aktiv']
+  data_sharing tinyint [not null, default: 1, note: '1 wenn Daten fuer Lehrende/Tutoren freigegeben']
+  gamification tinyint [not null, default: 1, note: '1 wenn Gamification-Elemente angezeigt werden']
+  dark_mode tinyint [not null, default: 0, note: '1 if user prefers dark mode']
+  language tinyint [not null, default: 0, note: '0 = Deutsch, 1 = Englisch']
+  auto_bookmark tinyint [not null, default: 0, note: '1 = automatische Bookmarks erstellen']
   Note: 'Nutzereinstellungen'
 }
 

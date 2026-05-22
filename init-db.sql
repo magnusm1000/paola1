@@ -216,11 +216,7 @@ CREATE TABLE IF NOT EXISTS `user` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `sso_id` varchar(255) DEFAULT NULL,
   `nickname` varchar(255) NOT NULL DEFAULT 'Nutzer',
-  `preferences` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`preferences`)),
   `is_tutor` int(1) NOT NULL DEFAULT 1 COMMENT 'Gibt an ob es ein Student ist (1) oder ein Tutor (2) oder Lehrender/Admin (0)',
-  `dark_mode` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 if user prefers dark mode',
-  `language` tinyint(1) NOT NULL DEFAULT 0 COMMENT '0 = Deutsch, 1 = Englisch',
-  `auto_bookmark` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 if Aufgaben should be auto-bookmarked based on study_log heuristics (e.g. duration <= 20 min)',
   `activation_code` varchar(16) DEFAULT NULL,
   `code_used` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 wenn der Aktivierungscode bereits zum Erstellen eines Kontos verwendet wurde',
   `username` varchar(64) DEFAULT NULL,
@@ -228,7 +224,20 @@ CREATE TABLE IF NOT EXISTS `user` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_activation_code` (`activation_code`),
   UNIQUE KEY `unique_username` (`username`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Nutzereinstellungen';
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Nutzerstammdaten';
+
+-- Exportiere Struktur von Tabelle testdb.preferences
+CREATE TABLE IF NOT EXISTS `preferences` (
+  `user_id` int(11) NOT NULL,
+  `gate_connected` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1 wenn Integration zum Gate aktiv ist',
+  `data_sharing` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1 wenn Lernfortschritt fuer Lehrende/Tutoren freigegeben ist',
+  `gamification` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1 wenn Gamification-Elemente (Badges, Meilensteine) angezeigt werden',
+  `dark_mode` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 if user prefers dark mode',
+  `language` tinyint(1) NOT NULL DEFAULT 0 COMMENT '0 = Deutsch, 1 = Englisch',
+  `auto_bookmark` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 if Aufgaben should be auto-bookmarked based on study_log heuristics (e.g. duration <= 20 min)',
+  PRIMARY KEY (`user_id`),
+  CONSTRAINT `preferences_ibfk_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Nutzereinstellungen (1:1 zu user)';
 
 -- Daten-Export vom Benutzer nicht ausgewählt
 
@@ -311,15 +320,22 @@ INSERT INTO `survey_questions` (`survey_id`, `survey_name`, `question_json`) VAL
 
 -- TEST DATA FOR STUDY_LOG (Weekly Overview Testing)
 -- First, ensure we have the dev fallback user (sso_id must be 'armin5e' for local dev auth)
-INSERT INTO `user` (`id`, `sso_id`, `nickname`, `preferences`, `is_tutor`) VALUES
-(1, 'armin5e', 'Test Nutzer', '{}', 1)
+INSERT INTO `user` (`id`, `sso_id`, `nickname`, `is_tutor`) VALUES
+(1, 'armin5e', 'Test Nutzer', 1)
 ON DUPLICATE KEY UPDATE `sso_id` = 'armin5e', `nickname` = 'Test Nutzer';
 
+-- Default-Preferences fuer den Dev-User
+INSERT INTO `preferences` (`user_id`) VALUES (1)
+ON DUPLICATE KEY UPDATE `user_id` = `user_id`;
+
 -- Vorgenerierte Aktivierungscodes zum Testen des Login-Flows
-INSERT INTO `user` (`id`, `nickname`, `preferences`, `activation_code`, `code_used`) VALUES
-(101, 'Teilnehmer 1', '{}', 'ABC123', 0),
-(102, 'Teilnehmer 2', '{}', 'XYZ789', 0)
+INSERT INTO `user` (`id`, `nickname`, `activation_code`, `code_used`) VALUES
+(101, 'Teilnehmer 1', 'ABC123', 0),
+(102, 'Teilnehmer 2', 'XYZ789', 0)
 ON DUPLICATE KEY UPDATE `activation_code` = VALUES(`activation_code`);
+
+INSERT INTO `preferences` (`user_id`) VALUES (101), (102)
+ON DUPLICATE KEY UPDATE `user_id` = `user_id`;
 
 -- Add a test course
 INSERT INTO `course` (`id`, `owner_id`, `title`, `description`) VALUES

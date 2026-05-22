@@ -60,10 +60,11 @@ export function MainNav() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch('/paola/api/user/get');
+        const res = await fetch('/paola/api/user/preferences');
         const data = await res.json();
         if (cancelled) return;
-        const isDark = data?.user?.dark_mode === 1 || data?.user?.dark_mode === true;
+        const prefs = data?.preferences;
+        const isDark = prefs?.dark_mode === 1 || prefs?.dark_mode === true;
         if (isDark) {
           document.body.classList.add('dark');
         } else {
@@ -72,7 +73,7 @@ export function MainNav() {
 
         // Sprache aus DB mit localStorage abgleichen; bei Abweichung neu laden,
         // damit useTranslation() den aktuellen Wert liest
-        const serverLang = data?.user?.language === 1 ? 'EN' : 'DE';
+        const serverLang = prefs?.language === 1 ? 'EN' : 'DE';
         const currentLang = localStorage.getItem('appLang');
         if (currentLang !== serverLang) {
           localStorage.setItem('appLang', serverLang);

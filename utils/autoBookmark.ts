@@ -11,11 +11,11 @@ const AUTO_BOOKMARK_THRESHOLD_SECONDS = 25 * 60; // sekunden die nötig sind, da
  **/
 
 export async function maybeAutoBookmark(conn: PoolConnection, userId: number, exerciseId: number,): Promise<void> {
-  const userRows = await conn.query(
-    "SELECT auto_bookmark FROM user WHERE id = ?",
+  const prefRows = await conn.query(
+    "SELECT auto_bookmark FROM preferences WHERE user_id = ?",
     [userId],
   );
-  if (!userRows[0] || !userRows[0].auto_bookmark) return;
+  if (!prefRows[0] || !prefRows[0].auto_bookmark) return;
 
   const sumRows = await conn.query(
     "SELECT COALESCE(SUM(duration), 0) AS total FROM study_log WHERE student_id = ? AND exercise_id = ?",

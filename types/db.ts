@@ -2,11 +2,17 @@ interface User{
     id: number,
     sso_id: string,
     nickname: string,
-    preferences: string,
     is_tutor: number,
+}
+
+interface Preferences{
+    user_id: number,
+    gate_connected: number,
+    data_sharing: number,
+    gamification: number,
     dark_mode: number,
     language: number,
-    auto_bookmark: number
+    auto_bookmark: number,
 }
 
 interface Course{
@@ -112,4 +118,4 @@ interface Survey_results{
     submitted_at: number
 }
 
-export type {User, Course, Exercise_Sheet, Exercise, ExerciseHint, Task, Exercise_Log, Study_Log, Survey, Survey_question, Survey_results, Mood};
+export type {User, Preferences, Course, Exercise_Sheet, Exercise, ExerciseHint, Task, Exercise_Log, Study_Log, Survey, Survey_question, Survey_results, Mood};
