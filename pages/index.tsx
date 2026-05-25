@@ -10,6 +10,7 @@ import { SurveyList } from '../components/survey-list';
 import { useTranslation } from '../hooks/useTranslation';
 import AnalysisCard from "../components/analysis-card";
 import { MilestonesCard } from "../components/milestones-card";
+import { PublicQuestionCard } from "../components/public-question-card";
 import Joyride, { CallBackProps, STATUS, Step } from 'react-joyride';
 import { useTour } from '../contexts/TourContext';
 
@@ -129,6 +130,8 @@ export default function Home() {
         </div>
 
         <MilestonesCard />
+
+        <PublicQuestionCard />
 
         {/* 3. Bedingte Anzeige basierend auf isTutor */}
         {isTutor ? (

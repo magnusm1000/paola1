@@ -160,7 +160,7 @@ const questions = questionContainers
 
   return (
     <Layout>
-      <div className="container">
+      <div className="survey-page">
         <Survey model={surveyModel} />
       </div>
     </Layout>
