@@ -125,7 +125,7 @@
 - [x] paola feeback darkmode und nach oben
 - [ ] gespeichertes Lernziel, plus button für neue Meilensteine, Meilensteine in die db
 - [x] home offene fragen unter lernaktivitäten und progress pill
-    - [ ] letzte woche und letzten zwei wochen zum vergleichen
+    - [X] letzte woche und letzten zwei wochen zum vergleichen
 - [ ] user managment überlegen wie rechte gestalten -> student, tutor, prof, forscher
 - [x] sprachen toggle in einstellungen
 
@@ -165,7 +165,7 @@ tests:
     -> fix translations error bei ende timer
 - [X] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
 - [x] home offene fragen unter lernaktivitäten und progress pill
-    - [ ] letzte woche und letzten zwei wochen zum vergleichen
+    - [X] letzte woche und letzten zwei wochen zum vergleichen
 - [x] änderungen speichern als button
 - [x] user überlassen ob boomarks automatisch gemacht werden
   - momentan als option unter profile/edit
@@ -187,21 +187,22 @@ tests:
   - [ ] akutuell seperate tabelle in db
   - [ ] überlegen was sinnvolle attribute (zusätzlich wären)
 
-
 * [X] sso login als option
   * [ ] hat momentan keine echte anbindung zu SSO, muss verbunden werden
 * [ ] sso_id als username speichert wenn keine username per sso vorhanden
 * [ ] bezug user zu kurs -> mehrere Kurse, aktivierungscode/qr als registrierung zum kurs
 * [ ] rechte überlegen z.B. als tutor und student, mehrere Vorlesungen
-* [ ] preferences table machen user_preferences inklusive nickname
+* [X] preferences table machen user_preferences inklusive nickname
 * [ ] bei is_tutor kurs angeben -> aber was wenn mehrere Kurse
 * [ ] neue zeilen bei bookmarks bei situation beide flags vorhanden (auto und user created)
+  * [ ] oder doch einfach timestamps anstatt von den booleans?
 * [ ] surveys auch kompakter als seite
-* [ ] dark mode anschauen
-* [ ] meilensteine speicherbutton und bei lernzeit auch sichtbar (drunter)
+* [X] dark mode anschauen
+* [X] meilensteine speicherbutton und bei lernzeit auch sichtbar (drunter)
     -> ba meilensteine mit llms
-* [ ] letzte offene frage sichtbar unter home page -> antwort button
+* [X] letzte offene frage sichtbar unter home page -> antwort button
     -> auch ba
-* [ ] bei monatliche übersich KW -> wöchentliche Übersicht mit zurück button
+* [X] bei monatliche übersich KW -> wöchentliche Übersicht mit zurück button
+    * [X] refactor kalender zu react-calendar
     -> evtl. auch zwei Monate, bessere Semesterübersicht
-* [ ] besseres mood eingabe bei der lernzeit mit smilies
+* [X] besseres mood eingabe bei der lernzeit mit smilies
