@@ -27,6 +27,11 @@ export default function Home() {
   const [overviewMode, setOverviewMode] = useState<OverviewMode>('sheet')
   const [dailyInitialDate, setDailyInitialDate] = useState<string | undefined>(undefined)
   const [denied, setDenied] = useState<string>('')
+  const today = new Date()
+  const [monthlyActiveStart, setMonthlyActiveStart] = useState<Date>(
+    new Date(today.getFullYear(), today.getMonth(), 1),
+  )
+  const [cameFromMonthly, setCameFromMonthly] = useState<boolean>(false)
 //  const [currentSheetId, setCurrentSheetId] = useState<number>(); // NEU: state für die sheetId
 
   // AE TODO Dynamisch mit SSO login setzen
@@ -142,7 +147,10 @@ export default function Home() {
                         <div
                             key={opt.key}
                             className="text-lg text-center cursor-pointer text-green-700 hover:font-semibold"
-                            onClick={() => setOverviewMode(opt.key)}
+                            onClick={() => {
+                                setCameFromMonthly(false)
+                                setOverviewMode(opt.key)
+                            }}
                         >
                             {opt.label}
                         </div>
@@ -153,6 +161,18 @@ export default function Home() {
                 {/* 2. INHALT-REIHE */}
                 {/* ======================================================= */}
                 <div className="card-content bg-white p-6 shadow-xl rounded-lg border border-gray-200">
+                    {cameFromMonthly && overviewMode === 'daily' && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setCameFromMonthly(false)
+                                setOverviewMode('monthly')
+                            }}
+                            className="mb-3 text-sm text-green-700 hover:font-semibold cursor-pointer"
+                        >
+                            ← {t.backToMonthly}
+                        </button>
+                    )}
                     <h2 className="text-2xl font-bold text-gray-800 mb-4 text-center">
                         {overviewMode === 'sheet' && t.overviewSheet}
                         {overviewMode === 'daily' && t.overviewDaily}
@@ -166,8 +186,11 @@ export default function Home() {
                     {overviewMode === 'monthly' && (
                         <MonthlyOverview
                             logs={logs}
+                            activeStartDate={monthlyActiveStart}
+                            onActiveStartDateChange={setMonthlyActiveStart}
                             onDayClick={(dateKey) => {
                                 setDailyInitialDate(dateKey)
+                                setCameFromMonthly(true)
                                 setOverviewMode('daily')
                             }}
                         />

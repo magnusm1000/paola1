@@ -44,3 +44,9 @@
     background-color: #d1d5db !important;
 }
 
+.survey-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
