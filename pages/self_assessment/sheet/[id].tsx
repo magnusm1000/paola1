@@ -1,7 +1,7 @@
 import { Dispatch, FormEvent, SetStateAction, useEffect, useState, Fragment } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { Exercise, Exercise_Sheet } from "../../../types/db";
+import { Exercise, Exercise_Sheet, Mood } from "../../../types/db";
 import {
     ChevronDown,
     Watch,
@@ -28,6 +28,7 @@ import { Aperture, Bookmark, PersonStanding, Rat } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../../components/ui/card";
 import { useTranslation } from "../../../hooks/useTranslation";
 import { MilestonesCard } from "../../../components/milestones-card";
+import { InlineMoodControl } from "../../../components/inline-mood-control";
 
 interface idProps {
     id: string;
@@ -128,6 +129,30 @@ const Sheet: NextPage<idProps> = () => {
             });
         } catch (err) {
             console.error("Error toggling bookmark:", err);
+        }
+    };
+
+    // Inline-Mood speichern (Check-Icon in der Aufgaben-Zeile). Vorhandene Notizen
+    // werden mitgeschickt, damit das Upsert sie nicht überschreibt.
+    const saveMood = async (exerciseId: number, mood: Mood, existingNotes: string): Promise<boolean> => {
+        try {
+            const response = await fetch(`/paola/api/exercise_log/create`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                    exercise_id: exerciseId,
+                    answers: JSON.stringify({ mood }),
+                    notes: existingNotes ?? "",
+                }),
+            });
+            if (!response.ok) return false;
+            // Liste neu laden, damit der gespeicherte Mood angezeigt wird
+            setLastUpdated(new Date());
+            return true;
+        } catch (err) {
+            console.error("Error saving mood:", err);
+            return false;
         }
     };
 
@@ -492,6 +517,13 @@ const errorMessage = axios.isAxiosError(err)
                                                         <Aperture
                                                             className="ml-4 mr-4"
                                                             color={hasAperture ? "green" : "gray"}
+                                                        />
+                                                        {/* Inline-Mood (Smiley + +/-) ganz rechts in der Zeile */}
+                                                        <InlineMoodControl
+                                                            currentMood={log.log?.answers?.mood}
+                                                            onSave={(mood) =>
+                                                                saveMood(log.exercise.id, mood, log.log?.notes ?? "")
+                                                            }
                                                         />
                                                     </td>
                                                 </tr>

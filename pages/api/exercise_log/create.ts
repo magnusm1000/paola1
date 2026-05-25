@@ -108,6 +108,21 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
         try {
             conn = await pool.getConnection()
 
+            // Vorhandenen Log finden -> aktualisieren statt neuen Datensatz anlegen (kein Duplikat)
+            const existingLog = await conn.query(
+                "SELECT id FROM exercise_log WHERE student_id = ? AND exercise_id = ?",
+                [user.id, exercise_id]
+            )
+
+            if (existingLog && existingLog.length > 0) {
+                // correct bleibt unverändert; nur answers/notes aktualisieren
+                await conn.query(
+                    "UPDATE exercise_log SET answers = ?, notes = ? WHERE id = ?",
+                    [answers, notes || '', existingLog[0].id]
+                )
+                return res.status(200).json({ message: "Mood log updated successfully" })
+            }
+
             const result = await conn.query(
                 "INSERT INTO exercise_log (student_id, exercise_id, answers, notes, correct) VALUES (?, ?, ?, ?, ?)",
                 [user.id, exercise_id, answers, notes || '', false]

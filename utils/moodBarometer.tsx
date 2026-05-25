@@ -6,7 +6,7 @@ import { X } from 'react-feather';
 // Mood barometer - ToDo... erneuter Zugriff ermöglichen!
 // Mood = Selbsteinschätzung
 // Daumenbewertung eintragen/anzeigen -> Rating (w)
-import { Check, ThumbsUp, ThumbsDown, Minus } from 'lucide-react';
+import { Check, Minus, Plus, Laugh, Smile, Meh, Frown, Angry } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 
 interface MoodBarometerProps {
@@ -44,7 +44,8 @@ interface MoodBarometerProps {
 const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
     const { t } = useTranslation();
-    const [selectedMood, setSelectedMood] = useState(-1);
+    // Startet neutral (Index 2 = "normal"); +/- bewegen sich entlang der moods-Skala
+    const [selectedMood, setSelectedMood] = useState(2);
     const [thoughts, setThoughts] = useState('');
     const [message, setMessage] = useState('')
 
@@ -108,37 +109,51 @@ const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
     }
 
 
+    // Smileys von glücklich (Index 0 = perfekt) bis traurig (Index 4 = miserabel)
+    const moodIcons = [Laugh, Smile, Meh, Frown, Angry];
+    const moodColors = ['text-teal-500', 'text-green-500', 'text-yellow-500', 'text-amber-500', 'text-red-500'];
+    const moodLabels = [t.moodLabelPerfect, t.moodLabelGood, t.moodLabelNeutral, t.moodLabelBad, t.moodLabelTerrible];
+    const CurrentMoodIcon = moodIcons[selectedMood];
+    // "Besser" = glücklicher (kleinerer Index), "Schlechter" = trauriger (größerer Index)
+    const increaseMood = () => setSelectedMood((m) => Math.max(0, m - 1));
+    const decreaseMood = () => setSelectedMood((m) => Math.min(moods.length - 1, m + 1));
+
     return (
         <div className='container mx-auto p-4 flex flex-col items-center justify-center h-full'>
             <X size={64} onClick={() => endAction(0)} color='white' className='absolute left-5 cursor-pointer}' />
             <form className='max-w-lg grid-cols-1 gap-6' onSubmit={handleSubmit}>
                 <p className='text-center text-3xl text-white'>{t.moodQuestion}</p>
                  <div className='h-4'></div>
-                <div className='flex justify-evenly text-yellow-100 px-2'>
-                    <span></span>
-                    <span>{t.moodTop}</span>
-                      <span></span>
-                      <span></span>
-                      <span></span>
-                    <span>{t.moodNormal}</span>
-                      <span></span>
-                    <span></span>
-                    <span>{t.moodBad}</span>
-                </div>
-                <div className='h-4'></div>
-                <div className='flex justify-evenly items-center'>
-                    {moods.map((mood, i) =>
-                        <label key={String(i) + mood.name} className={`mood-${mood.name} p-1 rounded-full flex items-center justify-center w-12 h-12`}>
-                            <input
-                                type="radio"
-                                name="mood"
-                                value={mood.meaning}
-                                className='m-2'
-                                checked={selectedMood === i}
-                                onChange={() => setSelectedMood(i)}
-                            />
-                        </label>
-                    )}
+                <div className='flex items-center justify-center gap-8'>
+                    {/* Minus (links) = Stimmung verschlechtern */}
+                    <button
+                        type="button"
+                        onClick={decreaseMood}
+                        disabled={selectedMood >= moods.length - 1}
+                        className={`transition-colors ${selectedMood >= moods.length - 1 ? 'text-white/30 cursor-not-allowed' : 'text-white hover:text-yellow-200 cursor-pointer'}`}
+                        title={t.moodDecrease}
+                    >
+                        <Minus size={40} />
+                    </button>
+
+                    {/* Aktueller Smiley */}
+                    <div className='flex flex-col items-center gap-2'>
+                        <div className='bg-white rounded-full p-4 shadow-lg'>
+                            <CurrentMoodIcon size={72} className={moodColors[selectedMood]} />
+                        </div>
+                        <span className='text-white text-lg'>{moodLabels[selectedMood]}</span>
+                    </div>
+
+                    {/* Plus (rechts) = Stimmung verbessern */}
+                    <button
+                        type="button"
+                        onClick={increaseMood}
+                        disabled={selectedMood <= 0}
+                        className={`transition-colors ${selectedMood <= 0 ? 'text-white/30 cursor-not-allowed' : 'text-white hover:text-yellow-200 cursor-pointer'}`}
+                        title={t.moodIncrease}
+                    >
+                        <Plus size={40} />
+                    </button>
                 </div>
                     <div className='h-4'></div>
                 <textarea
