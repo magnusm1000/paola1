@@ -34,6 +34,9 @@ npm install survey-core survey-react-ui
 npm install tailwindcss postcss autoprefixer
 npx tailwindcss init -p
 
+Kalender importieren
+npm install react-calendar
+
 Datenbank einrichten
 Das geht z.B. über HeidiSQL und dann bestehende database mit Datensatz (oder nur structure) importieren ggf. Neue Datenstruktur erstellen und neu verbinden
 
