@@ -91,6 +91,8 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 - [ ] React Joyride - Features präsentieren / Paola Info-Texte für jede Seite einbinden (Intension - in Studie Sprache)
 - [ ] Mock Daten für "Erstnutzer"
 - [ ] Mentimeter Features (light) - schnelle (anonyme) Rückmeldung, Aktivierung der Studierenden, als Automatisierte Umsetzung (ONE-Click Lösung)
+- [ ] Auslesen von Daten (über CSV) für Austausch oder externe Datenanalyse
+- [ ] Login Seite als "Einstieg" (über Middleware umsetzbar, beachte Navbar NICHT zugänglich)
  
 ## Bugs
 - [ ] Seitenwechsel von Analysen (Wöchentliche Übersicht) auf Lernzeit etc. funktioniert nicht...
@@ -123,6 +125,7 @@ Send an [email to Simeon](mailto:simeon@sj4jc.de) if questions arise for the ini
 - [ ] Datenschutz und Ethik über Grafiken beschreiben
     - [ ] Anonymer Modus ermöglichen
     - [ ] Löschen der Daten ermöglichen
+- [ ] Interaktion mit Profil-Seite (z.B. Datenschutz hat Konsequenzen) - Internen Prozess definieren und implementieren    
 
 # Punkte von Jonas
 ### Styles
