@@ -89,14 +89,14 @@
 
 ## Gemacht
 
-- [ ] dark mode
+- [x] dark mode
     - momentan in local storage und toggle in header
     - vllt in datenbank für nutzer speichern -> und toggle in settings seite
-- [ ] letzte woche blatt zeiterfassung unter aktuelle
+- [x] letzte woche blatt zeiterfassung unter aktuelle
     - zeit lässt sich im nachhinein anpassen
-- [ ] pomodoro timer
+- [x] pomodoro timer
     - is_pomodoro auf true in study_log wenn pomodoro benutzt/ wenn timer abgelaufen
-- [ ] bookmarks
+- [x] bookmarks
     - momentan nur auf der Übersichtseite die Option bookmarks zu setzen (für die Aufgaben der vergangenen Woche)
     - noch keine automatischen bookmarks wenn eine bestimmte leistung nicht erreicht wurde
 
@@ -117,7 +117,7 @@
 - [x] pomodoro endnachricht als alert
 - [x] pomodoro aufgabe wechseln beachten -> alert
 - [x] alterts als bestätigung für seite verlassen etc.
-- [ ] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
+- [x] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
 - [ ] icons -> tooltips
 - [x] in header profile editor/anmeldung, hilfe button und so da
 - [x] tages/monats übersicht bei analysen statt wöchentlich
@@ -145,9 +145,10 @@
 - [x] fix translations (e.g. pomodoro)
 - [x] login seite
     - sicherheit checken -> z.B sql injection aber auch die ux/nachrichten die angezeigt werden 
-- [ ] TODO: session managment, cookies?
-- [ ] encryption (crypto.scrypt von node sollte ok sein)
-- [ ] translations ergänzen
+- [x] TODO: session managment, cookies?
+    - [x] für login nicht
+- [x] encryption (crypto.scrypt von node sollte ok sein)
+- [x] translations ergänzen
 - [ ] linting einrichten?
 
 tests:
@@ -196,7 +197,7 @@ tests:
 * [ ] bei is_tutor kurs angeben -> aber was wenn mehrere Kurse
 * [ ] neue zeilen bei bookmarks bei situation beide flags vorhanden (auto und user created)
   * [ ] oder doch einfach timestamps anstatt von den booleans?
-* [ ] surveys auch kompakter als seite
+* [x] surveys auch kompakter als seite
 * [X] dark mode anschauen
 * [X] meilensteine speicherbutton und bei lernzeit auch sichtbar (drunter)
     -> ba meilensteine mit llms
@@ -206,3 +207,24 @@ tests:
     * [X] refactor kalender zu react-calendar
     -> evtl. auch zwei Monate, bessere Semesterübersicht
 * [X] besseres mood eingabe bei der lernzeit mit smilies
+* [ ] course membership table
+    * [ ] refactor noch nötig
+
+
+#  meeting 27.05.2026
+
+  * [ ] grüner smiley beim speichern
+    * [ ] symbole links davon weg, ersetzt
+    * [ ] schauen dass sich Self-assessment ändert
+  * [ ] smiley auch bei letzter woche unten bei lernzeit
+  * [ ] monatliche übersicht 2 monate per default
+  * [ ] evtl. ausgrauen profile/edit für nicht implementierte features
+  * [ ] einsichten wechseln können als admin/forscher
+  * [ ] is_deleted_at, auto_created_at, user_created_at, und neue zeile
+  * [ ] bookmarks deleted_at nochmal anschauen
+  * [ ] login seite integrieren anschauen
+  * [ ] drag and drop milestones homepage
+    * [ ] drüberhovern zum beschreibung sehen
+    * [ ] erstmal nach zeit sortiert, rumziehen soll möglich sein, links nach rechts angelegt, plus minus für priorität setzen
+  * [ ] hinweise ui verbessern floating window
+  * [ ] 20 teilnehmer activation codes dsb001, dsb002, ...

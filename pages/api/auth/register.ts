@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getPool } from '../../../utils/db';
 import { hashPassword } from '../../../utils/passwords';
+import { createSessionToken, buildSessionCookie } from '../../../utils/session';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -53,7 +54,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     );
 
     await conn.commit();
-    return res.status(200).json({ success: true, userId: Number(rows[0].id) });
+
+    // Direkt einloggen: Session-Cookie setzen.
+    const userId = Number(rows[0].id);
+    const token = await createSessionToken(userId);
+    res.setHeader('Set-Cookie', buildSessionCookie(token));
+    return res.status(200).json({ success: true, userId });
   } catch (err) {
     if (conn) {
       try {

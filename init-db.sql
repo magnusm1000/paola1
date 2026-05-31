@@ -226,6 +226,20 @@ CREATE TABLE IF NOT EXISTS `user` (
   UNIQUE KEY `unique_username` (`username`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Nutzerstammdaten';
 
+-- CREATE TABLE IF NOT EXISTS `course_membership` (
+--     `id`        int(11)  NOT NULL AUTO_INCREMENT,
+--     `user_id`   int(11)  NOT NULL,
+--     `course_id` int(11)  NOT NULL,
+--     `role`      enum('student','tutor','prof','forsch') NOT NULL,
+--     `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+--     PRIMARY KEY (`id`),
+--     UNIQUE KEY `uq_user_course_role` (`user_id`,`course_id`,`role`),
+--     KEY `course_id` (`course_id`),
+--     KEY `user_id`   (`user_id`),
+--     CONSTRAINT `cm_ibfk_user`   FOREIGN KEY (`user_id`)   REFERENCES `user`   (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+--     CONSTRAINT `cm_ibfk_course` FOREIGN KEY (`course_id`) REFERENCES `course` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+--
 -- Exportiere Struktur von Tabelle testdb.preferences
 CREATE TABLE IF NOT EXISTS `preferences` (
   `user_id` int(11) NOT NULL,
@@ -234,7 +248,7 @@ CREATE TABLE IF NOT EXISTS `preferences` (
   `gamification` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1 wenn Gamification-Elemente (Badges, Meilensteine) angezeigt werden',
   `dark_mode` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 if user prefers dark mode',
   `language` tinyint(1) NOT NULL DEFAULT 0 COMMENT '0 = Deutsch, 1 = Englisch',
-  `auto_bookmark` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 if Aufgaben should be auto-bookmarked based on study_log heuristics (e.g. duration <= 20 min)',
+  `auto_bookmark` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 wenn Aufgaben nach study_log heuristic gesetzt werden sollen',
   PRIMARY KEY (`user_id`),
   CONSTRAINT `preferences_ibfk_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Nutzereinstellungen (1:1 zu user)';
@@ -330,8 +344,16 @@ ON DUPLICATE KEY UPDATE `user_id` = `user_id`;
 
 -- Vorgenerierte Aktivierungscodes zum Testen des Login-Flows
 INSERT INTO `user` (`id`, `nickname`, `activation_code`, `code_used`) VALUES
-(101, 'Teilnehmer 1', 'ABC123', 0),
-(102, 'Teilnehmer 2', 'XYZ789', 0)
+(101, 'Teilnehmer 1', 'akt001', 0),
+(102, 'Teilnehmer 2', 'akt002', 0)
+(103, 'Teilnehmer 3', 'akt003', 0)
+(104, 'Teilnehmer 4', 'akt004', 0)
+(105, 'Teilnehmer 5', 'akt005', 0)
+(106, 'Teilnehmer 6', 'akt006', 0)
+(107, 'Teilnehmer 7', 'akt007', 0)
+(108, 'Teilnehmer 8', 'akt008', 0)
+(109, 'Teilnehmer 9', 'akt009', 0)
+(110, 'Teilnehmer 10', 'akt010', 0)
 ON DUPLICATE KEY UPDATE `activation_code` = VALUES(`activation_code`);
 
 INSERT INTO `preferences` (`user_id`) VALUES (101), (102)

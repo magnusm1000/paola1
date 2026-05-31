@@ -1,12 +1,18 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/router';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { useTranslation } from '../../hooks/useTranslation';
 
 export default function LoginPage() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const redirectAfterAuth = () => {
+    const target = router.query.redirect;
+    router.push(typeof target === 'string' && target.startsWith('/') ? target : '/');
+  };
   const [code, setCode] = useState('');
   const [codeValid, setCodeValid] = useState(false);
   const [regUsername, setRegUsername] = useState('');
@@ -59,6 +65,7 @@ export default function LoginPage() {
         setRegUsername('');
         setRegPassword('');
         setCodeValid(false);
+        redirectAfterAuth();
       } else {
         setActivationMsg({ kind: 'err', text: data.error || t.loginRegisterFailed });
       }
@@ -87,6 +94,7 @@ export default function LoginPage() {
       const data = await res.json();
       if (data.success) {
         setLoginMsg({ kind: 'ok', text: t.loginSuccess });
+        redirectAfterAuth();
       } else {
         setLoginMsg({ kind: 'err', text: data.error || t.loginFailed });
       }
