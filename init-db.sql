@@ -345,14 +345,14 @@ ON DUPLICATE KEY UPDATE `user_id` = `user_id`;
 -- Vorgenerierte Aktivierungscodes zum Testen des Login-Flows
 INSERT INTO `user` (`id`, `nickname`, `activation_code`, `code_used`) VALUES
 (101, 'Teilnehmer 1', 'akt001', 0),
-(102, 'Teilnehmer 2', 'akt002', 0)
-(103, 'Teilnehmer 3', 'akt003', 0)
-(104, 'Teilnehmer 4', 'akt004', 0)
-(105, 'Teilnehmer 5', 'akt005', 0)
-(106, 'Teilnehmer 6', 'akt006', 0)
-(107, 'Teilnehmer 7', 'akt007', 0)
-(108, 'Teilnehmer 8', 'akt008', 0)
-(109, 'Teilnehmer 9', 'akt009', 0)
+(102, 'Teilnehmer 2', 'akt002', 0),
+(103, 'Teilnehmer 3', 'akt003', 0),
+(104, 'Teilnehmer 4', 'akt004', 0),
+(105, 'Teilnehmer 5', 'akt005', 0),
+(106, 'Teilnehmer 6', 'akt006', 0),
+(107, 'Teilnehmer 7', 'akt007', 0),
+(108, 'Teilnehmer 8', 'akt008', 0),
+(109, 'Teilnehmer 9', 'akt009', 0),
 (110, 'Teilnehmer 10', 'akt010', 0)
 ON DUPLICATE KEY UPDATE `activation_code` = VALUES(`activation_code`);
 
