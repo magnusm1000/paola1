@@ -81,7 +81,11 @@ export function SurveyList() {
             try {
                 const response = await fetch(`/paola/api/survey/all`);
                 if (!response.ok) {
-                    throw new Error(`API call failed with status: ${response.status}`);
+                    //  leere Liste statt Fehler
+                    console.warn(`Umfragen konnten nicht geladen werden (Status ${response.status}).`);
+                    setSurveys([]);
+                    setIsLoadingAnswer(false);
+                    return;
                 }
                 const fetchedSurveys = await response.json();
                 const surveysWithLinks: SurveyWithHref[] = fetchedSurveys.map((survey: any) => ({

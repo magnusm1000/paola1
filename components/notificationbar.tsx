@@ -45,12 +45,15 @@ export function NotifBar(): JSX.Element | null {
       const fetchNotification = async () => {
       try {
         // ANGEPASSTER API-AUFRUF: Hier müssen Sie den korrekten Pfad zu Ihrem Backend einfügen!
-        const response = await fetch(`paola/api/notification`);
-        
+        const response = await fetch(`/paola/api/notification`);
+
         if (!response.ok) {
-            throw new Error(`API call failed with status: ${response.status}`);
+            // keine notification wenn endpoint nicht erreichbar (401)
+            // workaround um rendern der Seite für unberechtigte Nutzer zu verhindern
+            setIsVisible(false);
+            return;
         }
-        
+
         const data: NotificationData = await response.json();
         console.log("Geladene Benachrichtigungsdaten:", data.text);
         // Prüft, ob die Benachrichtigung aktiv ist UND ob der Benutzer sie noch nicht geschlossen hat
