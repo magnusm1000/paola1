@@ -24,7 +24,7 @@ import axios from "axios";
 import { X } from "react-feather";
 import SheetDropdown from "../../../components/SheetDropdown";
 import RatingBarometer from "../../../utils/ratingBarometer";
-import { Aperture, Bookmark, PersonStanding, Rat } from "lucide-react";
+import { Bookmark, PersonStanding, Rat } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../../components/ui/card";
 import { useTranslation } from "../../../hooks/useTranslation";
 import { MilestonesCard } from "../../../components/milestones-card";
@@ -457,7 +457,6 @@ const errorMessage = axios.isAxiosError(err)
                                         );
                                         const hasTime = totalDurationInSeconds > 60;
                                         //  const hasUser = !!log.log?.student_id;
-                                        const hasAperture = !!log.log?.answers?.mood;
                                         return (
                                             <Fragment key={log.exercise.id}>
                                                 <tr
@@ -514,10 +513,6 @@ const errorMessage = axios.isAxiosError(err)
                                                         />
                                                         {/*   <User className="ml-4 mr-4" color={hasUser ? "green" : "gray"} />*/}
                                                         {/*  <ThumbsUp className="ml-4 mr-4" color="green" />*/}
-                                                        <Aperture
-                                                            className="ml-4 mr-4"
-                                                            color={hasAperture ? "green" : "gray"}
-                                                        />
                                                         {/* Inline-Mood (Smiley + +/-) ganz rechts in der Zeile */}
                                                         <InlineMoodControl
                                                             currentMood={log.log?.answers?.mood}
@@ -633,7 +628,6 @@ const errorMessage = axios.isAxiosError(err)
                                                 0
                                             );
                                             const hasTime = totalDurationInSeconds > 60;
-                                            const hasAperture = !!log.log?.answers?.mood;
                                             return (
                                                 <Fragment key={log.exercise.id}>
                                                     <tr
@@ -679,9 +673,12 @@ const errorMessage = axios.isAxiosError(err)
                                                                 className="ml-4 mr-4"
                                                                 color={hasTime ? "green" : "gray"}
                                                             />
-                                                            <Aperture
-                                                                className="ml-4 mr-4"
-                                                                color={hasAperture ? "green" : "gray"}
+                                                            {/* Inline-Mood (Smiley + +/-) auch in der Vorwochen-Übersicht */}
+                                                            <InlineMoodControl
+                                                                currentMood={log.log?.answers?.mood}
+                                                                onSave={(mood) =>
+                                                                    saveMood(log.exercise.id, mood, log.log?.notes ?? "")
+                                                                }
                                                             />
                                                         </td>
                                                     </tr>
@@ -765,7 +762,16 @@ const errorMessage = axios.isAxiosError(err)
             </div>
             {questioning ? (
                 <div className="fixed top-0 left-0 w-full h-full bg-green-700 text-white">
-                    <MoodBarometer exerciseID={questioning} endAction={setQuestioning}></MoodBarometer>
+                    <MoodBarometer
+                        exerciseID={questioning}
+                        endAction={setQuestioning}
+                        initialMood={
+                            fullExerciseLogs.find((l) => l.exercise.id === questioning)?.log?.answers?.mood
+                        }
+                        initialNotes={
+                            fullExerciseLogs.find((l) => l.exercise.id === questioning)?.log?.notes ?? ""
+                        }
+                    ></MoodBarometer>
                 </div>
             ) : null}
         <MilestonesCard />

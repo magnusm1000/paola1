@@ -15,7 +15,6 @@ const moods: Mood[] = [
 ];
 
 const moodIcons = [Laugh, Smile, Meh, Frown, Angry];
-const moodColors = ['text-teal-500', 'text-green-500', 'text-yellow-500', 'text-amber-500', 'text-red-500'];
 
 const indexForMood = (mood?: Mood) => {
   if (!mood) return 2; // neutral default
@@ -78,7 +77,8 @@ export function InlineMoodControl({ currentMood, onSave }: InlineMoodControlProp
         <Minus size={18} />
       </button>
 
-      <Icon size={28} className={moodColors[index]} />
+      {/* grün wenn gespeichert */}
+      <Icon size={28} color={hasMood && !dirty ? '#16a34a' : '#9ca3af'} />
 
       {/* Plus = besser (kleines index) */}
       <button

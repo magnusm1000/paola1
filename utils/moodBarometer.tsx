@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Dispatch, FormEvent, SetStateAction, useEffect, useState } from 'react';
+import { Dispatch, FormEvent, SetStateAction, useState } from 'react';
 import { X } from 'react-feather';
 //import { Button } from '../components/ui/button';
 
@@ -8,12 +8,22 @@ import { X } from 'react-feather';
 // Daumenbewertung eintragen/anzeigen -> Rating (w)
 import { Check, Minus, Plus, Laugh, Smile, Meh, Frown, Angry } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
+import { Mood } from '../types/db';
 
 interface MoodBarometerProps {
     exerciseID: number,
-    endAction: Dispatch<SetStateAction<number>>
-
+    endAction: Dispatch<SetStateAction<number>>,
+    // Aktuell gespeicherte Selbsteinschätzung, damit das Popup den vorhandenen Stand zeigt
+    initialMood?: Mood,
+    initialNotes?: string,
 }
+
+// Reihenfolge wie unten in `moods`: 0 = perfekt ... 4 = miserabel
+const moodNameToIndex = (name?: string) => {
+    const order = ['perfekt', 'gut', 'normal', 'schlecht', 'miserabel'];
+    const i = name ? order.indexOf(name) : -1;
+    return i >= 0 ? i : 2; // Default: neutral
+};
 
 /*const RatingControl = ({ rating, onRate }: { rating: Rating, onRate: (newRating: Rating) => void }) => {
   const ratingOptions: { value: Rating; icon: React.ReactNode }[] = [
@@ -41,12 +51,12 @@ interface MoodBarometerProps {
   );
 };*/
 
-const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
+const MoodBarometer = ({ exerciseID, endAction, initialMood, initialNotes }: MoodBarometerProps) => {
     const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
     const { t } = useTranslation();
-    // Startet neutral (Index 2 = "normal"); +/- bewegen sich entlang der moods-Skala
-    const [selectedMood, setSelectedMood] = useState(2);
-    const [thoughts, setThoughts] = useState('');
+    // Vorhandene Selbsteinschätzung übernehmen, sonst neutral (Index 2 = "normal").
+    const [selectedMood, setSelectedMood] = useState(() => moodNameToIndex(initialMood?.name));
+    const [thoughts, setThoughts] = useState(initialNotes ?? '');
     const [message, setMessage] = useState('')
 
     const moods = [
@@ -56,23 +66,6 @@ const MoodBarometer = ({ exerciseID, endAction }: MoodBarometerProps) => {
         { name: "schlecht", color: "amber", meaning: "Ausreichend / Großteil geschafft" },
         { name: "miserabel", color: "red", meaning: "Durchgefallen / Das meiste nicht geschafft" }
     ]
-
-    useEffect(() => {
-        if (selectedMood >= 0) {
-            // Trigger page refresh or re-fetch logic when a new mood is selected
-            const refreshPage = async () => {
-                try {
-                    const response = await axios.get(`${rootURL}/paola/api/exercise_log/${exerciseID}`);
-                    if (response.status === 200) {
-                        console.log('Page refreshed with new data:', response.data);
-                    }
-                } catch (error) {
-                    console.error('Error refreshing page:', error);
-                }
-            };
-            refreshPage();
-        }
-    }, [selectedMood]);
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()

@@ -214,10 +214,11 @@ tests:
 #  meeting 27.05.2026
 
   * [ ] grüner smiley beim speichern
-    * [ ] symbole links davon weg, ersetzt
-    * [ ] schauen dass sich Self-assessment ändert
-  * [ ] smiley auch bei letzter woche unten bei lernzeit
-  * [ ] monatliche übersicht 2 monate per default
+    * [ ] why the fuck is it still grey
+    * [x] symbole links davon weg, ersetzt
+    * [x] schauen dass sich Self-assessment ändert
+  * [x] smiley auch bei letzter woche unten bei lernzeit
+  * [x] monatliche übersicht 2 monate per default
   * [ ] evtl. ausgrauen profile/edit für nicht implementierte features
   * [ ] einsichten wechseln können als admin/forscher
   * [ ] is_deleted_at, auto_created_at, user_created_at, und neue zeile
@@ -227,4 +228,4 @@ tests:
     * [ ] drüberhovern zum beschreibung sehen
     * [ ] erstmal nach zeit sortiert, rumziehen soll möglich sein, links nach rechts angelegt, plus minus für priorität setzen
   * [ ] hinweise ui verbessern floating window
-  * [ ] 20 teilnehmer activation codes dsb001, dsb002, ...
+  * [x] 20 teilnehmer activation codes dsb001, dsb002, ...

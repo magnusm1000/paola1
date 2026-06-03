@@ -27,7 +27,7 @@ const MonthlyOverview = ({
     const [internalActiveStart, setInternalActiveStart] = useState<Date>(
         new Date(now.getFullYear(), now.getMonth(), 1),
     )
-    const [showTwo, setShowTwo] = useState<boolean>(false)
+    const [showTwo, setShowTwo] = useState<boolean>(true)
 
     const activeStart = activeStartDate ?? internalActiveStart
     const setActiveStart = (d: Date) => {
