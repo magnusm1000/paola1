@@ -1,8 +1,10 @@
 {
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "css": "tailwindcss -i ./styles/input.css -o ./styles/output.css",
+    "css:watch": "tailwindcss -i ./styles/input.css -o ./styles/output.css --watch",
+    "dev": "tailwindcss -i ./styles/input.css -o ./styles/output.css && next dev",
+    "build": "tailwindcss -i ./styles/input.css -o ./styles/output.css && next build",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
