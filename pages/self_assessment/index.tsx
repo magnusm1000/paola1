@@ -119,7 +119,7 @@ export default function Home() {
         <title>{t.dashboardTitle}</title>
         <link rel="icon" href={rootURL + "/paola/favicon.ico"} />
       </Head>
-           <div className="w-full max-w-5xl mx-auto"> 
+           <div className="w-full max-w-5xl mx-auto">
       <div className="flex flex-col gap-6 pt-20"> 
          {/* ======================================================= */}
                 {/* 0. LESEZEICHEN-LINK */}

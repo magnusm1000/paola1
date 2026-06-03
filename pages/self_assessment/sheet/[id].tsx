@@ -416,7 +416,7 @@ const errorMessage = axios.isAxiosError(err)
                 <title>{sheet ? sheet.title : message}</title>
                 <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/paola/favicon.ico"} />
             </Head>
-            <div className="w-full max-w-5xl mx-auto">
+            <div className="w-full max-w-5xl min-w-0 mx-auto">
                 {/* aktuelle woche */}
                 <Card className="border-0 p-10 flex flex-col justify-top" style={{ minHeight: "55vh" }}>
                     <CardHeader>

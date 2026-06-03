@@ -413,7 +413,7 @@ export const translations = {
     profileEditAutoBookmarkDesc: "Setzt zusätzlich zu den manuell gesetzten Lesezeichen automatisch Lesezeichen auf Aufgaben anhand der aufgenommenen Lernzeiten.",
     // Milestones Card - components/milestones-card.tsx
     milestonesTitle: "Meilensteine",
-    milestonesDesc: "Halten Sie wichtige Meilensteine Ihres Lernfortschritts fest.",
+    milestonesDesc: "Halten Sie wichtige Meilensteine Ihres Lernfortschritts fest und priorisieren Sie diese durch Drag-and-Drop der Milestone-Karten",
     milestonesEmpty: "Noch keine Meilensteine. Klicken Sie auf das Plus, um einen hinzuzufügen.",
     milestoneAdd: "Meilenstein hinzufügen",
     milestoneDelete: "Meilenstein löschen",
@@ -422,6 +422,10 @@ export const translations = {
     milestoneSave: "Speichern",
     milestoneSaving: "Speichere…",
     milestoneSaved: "Gespeichert",
+    milestoneEdit: "Bearbeiten",
+    milestoneDone: "Fertig",
+    milestoneNoDescription: "Keine Beschreibung",
+    milestoneUntitled: "Ohne Titel",
   },
   EN: {
     // general
@@ -829,7 +833,7 @@ export const translations = {
 
     // Milestones Card - components/milestones-card.tsx
     milestonesTitle: "Milestones",
-    milestonesDesc: "Capture important stages of your learning progress.",
+    milestonesDesc: "Capture important stages of your learning progress and set their priority by re-ordering the milestone cards using drag-and-drop",
     milestonesEmpty: "No milestones yet. Click the plus to add one.",
     milestoneAdd: "Add milestone",
     milestoneDelete: "Delete milestone",
@@ -838,5 +842,9 @@ export const translations = {
     milestoneSave: "Save",
     milestoneSaving: "Saving…",
     milestoneSaved: "Saved",
+    milestoneEdit: "Edit",
+    milestoneDone: "Done",
+    milestoneNoDescription: "No description",
+    milestoneUntitled: "Untitled",
   },
 };

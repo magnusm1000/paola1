@@ -120,7 +120,7 @@ export default function Home() {
         <link rel="icon" href="/paola/favicon.ico" />
       </Head>
 
-      <div className="w-full max-w-5xl mx-auto">
+      <div className="w-full max-w-5xl min-w-0 mx-auto">
         <h1 className="text-lg font-bold w-full flex-col p-4">{t.welcome}, {name}!</h1>
         <div className="notif-bar">
             <NotifBar />

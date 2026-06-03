@@ -222,9 +222,10 @@ tests:
   * [ ] einsichten wechseln können als admin/forscher
   * [ ] is_deleted_at, auto_created_at, user_created_at, und neue zeile
   * [ ] bookmarks deleted_at nochmal anschauen
-  * [ ] login seite integrieren anschauen
-  * [ ] drag and drop milestones homepage
-    * [ ] drüberhovern zum beschreibung sehen
-    * [ ] erstmal nach zeit sortiert, rumziehen soll möglich sein, links nach rechts angelegt, plus minus für priorität setzen
+  * [x] login seite integrieren anschauen
+  * [x] drag and drop milestones homepage
+    * [x] drüberhovern zum beschreibung sehen
+    * [x] erstmal nach zeit sortiert, rumziehen soll möglich sein, links nach rechts angelegt
+    * [ ] plus minus für priorität setzen -> nicht wirklich nötig wegen drag and drop
   * [ ] hinweise ui verbessern floating window
   * [x] 20 teilnehmer activation codes dsb001, dsb002, ...

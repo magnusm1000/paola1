@@ -306,6 +306,7 @@ CREATE TABLE IF NOT EXISTS `milestone` (
   `user_id` int(11) NOT NULL,
   `title` varchar(255) NOT NULL DEFAULT '',
   `description` text NOT NULL,
+  `position` int(11) NOT NULL DEFAULT 0 COMMENT 'Vom Nutzer definierte reihenfolge der milestone karten',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
