@@ -243,34 +243,36 @@ export default function EditProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Integration */}
-            <Card className="flex h-full flex-col">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Link2 className="h-5 w-5" style={{ color: accent }} />
-                  <CardTitle className="text-xl">{t.profileEditIntegrationTitle}</CardTitle>
-                </div>
-                <CardDescription>{t.profileEditIntegrationDesc}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-1">
-                <div className="flex items-start justify-between gap-4">
-                  <label htmlFor="gate-connection" className="flex flex-col space-y-1 pr-4">
-                    <span className="text-sm font-medium">{t.profileEditGateLabel}</span>
-                    <span className="text-sm text-gray-500">{t.profileEditGateDesc}</span>
-                  </label>
-                  <input
-                    type="checkbox"
-                    id="gate-connection"
-                    checked={gateConnected}
-                    onChange={(e) => {
-                      setGateConnected(e.target.checked);
-                      markDirty();
-                    }}
-                    className="mt-1 shrink-0 rounded border-gray-300"
-                    style={{ width: "1.25rem", height: "1.25rem", accentColor: accent }}
-                  />
-                </div>
-              </CardContent>
+            {/* Integration (noch nicht implementiert -> ausgegraut) */}
+            <Card className="relative flex h-full flex-col">
+              <span className="absolute right-4 top-4 z-10 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">
+                {t.profileEditComingSoon}
+              </span>
+              <div className="pointer-events-none flex flex-1 flex-col opacity-50">
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <Link2 className="h-5 w-5 text-gray-400" />
+                    <CardTitle className="text-xl text-gray-400">{t.profileEditIntegrationTitle}</CardTitle>
+                  </div>
+                  <CardDescription>{t.profileEditIntegrationDesc}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-1">
+                  <div className="flex items-start justify-between gap-4">
+                    <label htmlFor="gate-connection" className="flex flex-col space-y-1 pr-4">
+                      <span className="text-sm font-medium">{t.profileEditGateLabel}</span>
+                      <span className="text-sm text-gray-500">{t.profileEditGateDesc}</span>
+                    </label>
+                    <input
+                      type="checkbox"
+                      id="gate-connection"
+                      checked={gateConnected}
+                      disabled
+                      className="mt-1 shrink-0 cursor-not-allowed rounded border-gray-300"
+                      style={{ width: "1.25rem", height: "1.25rem", accentColor: accent }}
+                    />
+                  </div>
+                </CardContent>
+              </div>
             </Card>
 
             {/* Datenschutz */}
@@ -411,11 +413,15 @@ export default function EditProfilePage() {
                   />
                 </div>
 
-                <div className="flex items-start justify-between gap-4">
+                {/* Gamifikation noch nicht implementiert -> ausgegraut */}
+                <div className="flex items-start justify-between gap-4 opacity-50">
                   <label htmlFor="gamification" className="flex flex-col space-y-1 pr-4">
                     <span className="flex items-center gap-2 text-sm font-medium">
                       <Trophy className="h-4 w-4 text-gray-500" />
                       {t.profileEditGamificationLabel}
+                      <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">
+                        {t.profileEditComingSoon}
+                      </span>
                     </span>
                     <span className="text-sm text-gray-500">{t.profileEditGamificationDesc}</span>
                   </label>
@@ -423,11 +429,8 @@ export default function EditProfilePage() {
                     type="checkbox"
                     id="gamification"
                     checked={showGamification}
-                    onChange={(e) => {
-                      setShowGamification(e.target.checked);
-                      markDirty();
-                    }}
-                    className="mt-1 shrink-0 rounded border-gray-300"
+                    disabled
+                    className="mt-1 shrink-0 cursor-not-allowed rounded border-gray-300"
                     style={{ width: "1.25rem", height: "1.25rem", accentColor: accent }}
                   />
                 </div>

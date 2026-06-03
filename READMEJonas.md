@@ -213,13 +213,12 @@ tests:
 
 #  meeting 27.05.2026
 
-  * [ ] grüner smiley beim speichern
-    * [ ] why the fuck is it still grey
+  * [x] grüner smiley beim speichern
     * [x] symbole links davon weg, ersetzt
     * [x] schauen dass sich Self-assessment ändert
   * [x] smiley auch bei letzter woche unten bei lernzeit
   * [x] monatliche übersicht 2 monate per default
-  * [ ] evtl. ausgrauen profile/edit für nicht implementierte features
+  * [x] evtl. ausgrauen profile/edit für nicht implementierte features
   * [ ] einsichten wechseln können als admin/forscher
   * [ ] is_deleted_at, auto_created_at, user_created_at, und neue zeile
   * [ ] bookmarks deleted_at nochmal anschauen
