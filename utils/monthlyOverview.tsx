@@ -55,6 +55,12 @@ const MonthlyOverview = ({
     const locale = lang === 'EN' ? 'en-GB' : 'de-DE'
     const maxDate = new Date(now.getFullYear(), now.getMonth() + 1, 0)
 
+    // activeStart ist aktueller monat
+    // im double view wird der kalender einen monat früher verankert
+    const displayStart = showTwo
+        ? new Date(activeStart.getFullYear(), activeStart.getMonth() - 1, 1)
+        : activeStart
+
     return (
         <div className='col-span-2 p-3 border-green-700 border-2 mb-3'>
             <div className='flex items-center justify-between mb-4 gap-2 flex-wrap'>
@@ -79,9 +85,15 @@ const MonthlyOverview = ({
                     maxDetail='month'
                     minDetail='year'
                     maxDate={maxDate}
-                    activeStartDate={activeStart}
+                    activeStartDate={displayStart}
                     onActiveStartDateChange={({ activeStartDate }) => {
-                        if (activeStartDate) setActiveStart(activeStartDate)
+                        if (!activeStartDate) return
+                        // im double view ist der anchor der linke vormonat,
+                        // der aktuelle monat ist also rechts
+                        const primary = showTwo
+                            ? new Date(activeStartDate.getFullYear(), activeStartDate.getMonth() + 1, 1)
+                            : new Date(activeStartDate.getFullYear(), activeStartDate.getMonth(), 1)
+                        setActiveStart(primary)
                     }}
                     tileClassName={({ date, view }) => {
                         if (view !== 'month') return null
