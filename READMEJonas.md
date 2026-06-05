@@ -220,8 +220,8 @@ tests:
   * [x] monatliche übersicht 2 monate per default
   * [x] evtl. ausgrauen profile/edit für nicht implementierte features
   * [ ] einsichten wechseln können als admin/forscher
-  * [ ] is_deleted_at, auto_created_at, user_created_at, und neue zeile
-  * [ ] bookmarks deleted_at nochmal anschauen
+  * [x] is_deleted_at, auto_created_at, user_created_at, und neue zeile
+    * [x] bookmarks deleted_at nochmal anschauen
   * [x] login seite integrieren anschauen
   * [x] drag and drop milestones homepage
     * [x] drüberhovern zum beschreibung sehen

@@ -105,13 +105,12 @@ Table bookmark {
   user_id int [not null, ref: > user.id]
   exercise_id int [not null, ref: > exercise.id]
   created_at timestamp [default: `CURRENT_TIMESTAMP`]
-  is_deleted tinyint [not null, default: 0]
-  deleted_at timestamp [null]
-  user_created tinyint [not null, default: 0]
-  auto_created tinyint [not null, default: 0]
+  auto_created_at timestamp [null, note: 'gesetzt = automatisch erstellt']
+  user_created_at timestamp [null, note: 'gesetzt = manuell vom user gesetzt']
+  deleted_at timestamp [null, note: 'gesetzt = gelöscht, NULL = aktiv']
 
   indexes {
-    (user_id, exercise_id) [unique, name: 'unique_user_exercise']
+    (user_id, exercise_id) [name: 'user_exercise']
   }
 }
 

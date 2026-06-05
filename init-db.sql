@@ -256,19 +256,25 @@ CREATE TABLE IF NOT EXISTS `preferences` (
 -- Daten-Export vom Benutzer nicht ausgewählt
 
 -- Exportiere Struktur von Tabelle testdb.bookmark
+-- Flags sind als nullable timestamps modelliert: die EXISTENZ eines datums
+-- wirkt als flag.
+--   auto_created_at  -> gesetzt, wenn die zeile automatisch erstellt wurde
+--   user_created_at  -> gesetzt, wenn der user das bookmark manuell gesetzt hat
+--   deleted_at       -> gesetzt, wenn der user das bookmark gelöscht hat (NULL = aktiv)
+-- Keine UNIQUE-constraint auf (user_id, exercise_id): wird ein auto-gesetztes
+-- bookmark gelöscht und später wieder manuell gesetzt, entsteht eine neue zeile.
 CREATE TABLE IF NOT EXISTS `bookmark` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
   `exercise_id` int(11) NOT NULL,
   `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
-  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
-  `deleted_at` timestamp,
-  `user_created` tinyint(1) NOT NULL DEFAULT 0,
-  `auto_created` tinyint(1) NOT NULL DEFAULT 0,
+  `auto_created_at` timestamp NULL DEFAULT NULL,
+  `user_created_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `unique_user_exercise` (`user_id`, `exercise_id`),
   KEY `user_id` (`user_id`),
   KEY `exercise_id` (`exercise_id`),
+  KEY `user_exercise` (`user_id`, `exercise_id`),
   CONSTRAINT `bookmark_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
   CONSTRAINT `bookmark_ibfk_2` FOREIGN KEY (`exercise_id`) REFERENCES `exercise` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

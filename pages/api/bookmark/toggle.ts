@@ -19,32 +19,23 @@ export default async function toggleBookmark(req: NextApiRequest, res: NextApiRe
 
     try {
         conn = await pool.getConnection();
+        // nur das aktuell aktive bookmark suchen (deleted_at IS NULL)
         const existing = await conn.query(
-            "SELECT id, is_deleted FROM bookmark WHERE user_id = ? AND exercise_id = ?",
+            "SELECT id FROM bookmark WHERE user_id = ? AND exercise_id = ? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1",
             [user.id, exercise_id]
         );
 
         if (existing.length > 0) {
-            const row = existing[0];
-            if (row.is_deleted) {
-                // fall wenn bookmark nach dem löschen wieder manuell gesetzt wird
-                await conn.query(
-                    "UPDATE bookmark SET is_deleted = 0, deleted_at = NULL, user_created = 1 WHERE id = ?",
-                    [row.id]
-                );
-                res.status(200).json({ bookmarked: true });
-            } else {
-                // fall wenn bookmark manuell gelöscht wird
-                await conn.query(
-                    "UPDATE bookmark SET is_deleted = 1, deleted_at = CURRENT_TIMESTAMP WHERE id = ?",
-                    [row.id]
-                );
-                res.status(200).json({ bookmarked: false });
-            }
-        } else {
-            // fall wenn neuer bookmark gesetzt wird
+            // fall wenn bookmark manuell gelöscht wird -> deleted_at als flag setzen
             await conn.query(
-                "INSERT INTO bookmark (user_id, exercise_id, user_created, auto_created) VALUES (?, ?, 1, 0)",
+                "UPDATE bookmark SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?",
+                [existing[0].id]
+            );
+            res.status(200).json({ bookmarked: false });
+        } else {
+            // fall wenn bookmark gesetzt wird (auch nach vorherigem löschen) -> neue zeile
+            await conn.query(
+                "INSERT INTO bookmark (user_id, exercise_id, user_created_at) VALUES (?, ?, CURRENT_TIMESTAMP)",
                 [user.id, exercise_id]
             );
             res.status(200).json({ bookmarked: true });
