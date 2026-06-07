@@ -30,7 +30,7 @@ export const translations = {
 
         // MainNav Bar - components/main-nav.tsx
         labelhome: "Home",
-        labelquestions: "offene Fragen",
+        labelquestions: "Offene Fragen",
         labellearningTime: "Lernzeit",
         labelanalysis: "Analysen",
 

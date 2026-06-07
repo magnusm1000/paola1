@@ -220,6 +220,7 @@ tests:
   * [x] monatliche übersicht 2 monate per default
   * [x] evtl. ausgrauen profile/edit für nicht implementierte features
   * [ ] einsichten wechseln können als admin/forscher
+    * [x] dashboard artige übersicht
   * [x] is_deleted_at, auto_created_at, user_created_at, und neue zeile
     * [x] bookmarks deleted_at nochmal anschauen
   * [x] login seite integrieren anschauen
@@ -227,5 +228,5 @@ tests:
     * [x] drüberhovern zum beschreibung sehen
     * [x] erstmal nach zeit sortiert, rumziehen soll möglich sein, links nach rechts angelegt
     * [ ] plus minus für priorität setzen -> nicht wirklich nötig wegen drag and drop
-  * [ ] hinweise ui verbessern floating window
+  * [x] hinweise ui verbessern floating window
   * [x] 20 teilnehmer activation codes dsb001, dsb002, ...

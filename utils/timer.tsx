@@ -506,10 +506,34 @@ useEffect(() => {
 
             {/* Hinweise anzeigen */}
             {hint &&
-                <div className='fixed top-1/3 left-0 w-full h-3/5 bg-green-700 text-white'>
-                    <div className="h-full relative flex flex-col max-w-[500px] m-auto p-5 justify-center items-center overflow-y-auto">
-                        <X color="white" size={48} className="absolute top-3 right-3" onClick={() => setHint(false)} />
-                        <div className="text-white text-lg whitespace-pre-wrap text-left">{exerciseLog?.exercise.solution}</div>
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                    onClick={() => setHint(false)}
+                >
+                    <div
+                        className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Header */}
+                        <div className="flex items-center justify-between bg-green-700 px-5 py-4 text-white">
+                            <div className="flex items-center gap-2">
+                                <HelpCircle size={24} />
+                                <span className="text-lg font-semibold">
+                                    {exerciseLog?.exercise.title ?? t.timerHintTitle}
+                                </span>
+                            </div>
+                            <X
+                                size={24}
+                                className="cursor-pointer transition-opacity hover:opacity-70"
+                                onClick={() => setHint(false)}
+                            />
+                        </div>
+                        {/* Inhalt */}
+                        <div className="overflow-y-auto px-6 py-5">
+                            <p className="whitespace-pre-wrap text-left text-base font-normal leading-relaxed text-gray-800">
+                                {exerciseLog?.exercise.solution}
+                            </p>
+                        </div>
                     </div>
                 </div>}
           
