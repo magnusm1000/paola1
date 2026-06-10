@@ -1,16 +1,16 @@
 // utils/auth.ts
 
-import { IncomingMessage } from 'http';
-import getUser from '../pages/api/helpers/getUser';
-import { User } from '../types/db';
+import { IncomingMessage } from "http";
+import getUser from "../pages/api/helpers/getUser";
+import { User } from "../types/db";
 export async function getAuthenticatedUser(req: IncomingMessage): Promise<User | null> {
   let user: User | null = null;
-    try {
-    const remoteUser = req.headers['eppn'];
+  try {
+    const remoteUser = req.headers["eppn"];
 
-    if (remoteUser && typeof remoteUser === 'string') {
+    if (remoteUser && typeof remoteUser === "string") {
       user = await getUser(remoteUser);
-      console.log(`AUTH User (${JSON.stringify(user?.sso_id)}) requested ${req.url}`)
+      console.log(`AUTH User (${JSON.stringify(user?.sso_id)}) requested ${req.url}`);
     } else {
       // Fallback for local development
       user = await getUser("armin5e");
@@ -56,4 +56,3 @@ export async function getAuthenticatedUser(req: IncomingMessage): Promise<User |
     return null;
 }
 */
-

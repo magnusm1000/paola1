@@ -1,72 +1,71 @@
-interface User{
-    id: number,
-    sso_id: string,
-    nickname: string,
-    is_tutor: number,
+interface User {
+  id: number;
+  sso_id: string;
+  nickname: string;
+  is_tutor: number;
 }
 
-interface Preferences{
-    user_id: number,
-    gate_connected: number,
-    data_sharing: number,
-    gamification: number,
-    dark_mode: number,
-    language: number,
-    auto_bookmark: number,
+interface Preferences {
+  user_id: number;
+  gate_connected: number;
+  data_sharing: number;
+  gamification: number;
+  dark_mode: number;
+  language: number;
+  auto_bookmark: number;
 }
 
-interface Course{
-    id: number,
-    owner_id: number,
-    title: string,
-    description: string,
-
+interface Course {
+  id: number;
+  owner_id: number;
+  title: string;
+  description: string;
 }
 
-interface Exercise_Sheet{
-    id: number,
-    title: string,
-    course_id: number,
-    valid_from: string | null,
-    valid_until: string | null,
-    pdf_path: string | null
+interface Exercise_Sheet {
+  id: number;
+  title: string;
+  course_id: number;
+  valid_from: string | null;
+  valid_until: string | null;
+  pdf_path: string | null;
 }
 
 // für das zeittracking usw
-interface Exercise{
-    id: number,
-    sheet_id: number,
-    title: string,
-    description: string,
-    solution: string
+interface Exercise {
+  id: number;
+  sheet_id: number;
+  title: string;
+  description: string;
+  solution: string;
 }
 
-interface ExerciseHint{
-    id: number,
-    exercise_id: number,
-    text: string,
-    order: number
+interface ExerciseHint {
+  id: number;
+  exercise_id: number;
+  text: string;
+  order: number;
 }
 
 // für die eingabe von tasks für ein blatt zusammen mit einer pdf z.B.
 interface Task {
-    id: number,
-    user_id: number,
-    sheet_id: number | null,
-    title: string,
-    text: string,
-    completed: number,
-    is_deleted: number,
-    is_public: number,
-    created_at: string,
-    deleted_at: string | null
+  id: number;
+  user_id: number;
+  sheet_id: number | null;
+  title: string;
+  text: string;
+  completed: number;
+  is_deleted: number;
+  is_public: number;
+  created_at: string;
+  deleted_at: string | null;
 }
 
 type Mood = {
-    name: string,
-    color: string,
-    meaning: string
-}
+  name: string;
+  color: string;
+  meaning: string;
+};
 
 /*     { name: "perfect", color: "teal", meaning: "Sehr gut / Alles klar" } |
     { name: "good", color: "green", meaning: "Gut" } |
@@ -74,48 +73,62 @@ type Mood = {
     { name: "sufficient", color: "amber", meaning: "Ausreichend / Großteil geschafft" } | 
     { name: "failed", color: "red", meaning: "Durchgefallen / Das meißte nicht geschafft" } */
 
-interface Exercise_Log{
-    student_id: number,
-    exercise_id: number,
-    correct: boolean,
-    answers: {mood: Mood},
-    rating?:string,
-    notes: string
+interface Exercise_Log {
+  student_id: number;
+  exercise_id: number;
+  correct: boolean;
+  answers: { mood: Mood };
+  rating?: string;
+  notes: string;
 }
 
-interface Study_Log{
-    start_time: Date
-    id: number,
-    student_id: number,
-    exercise_id: number,
-    sheet_id: number,
-    start: Date, // SQL datetime
-    end: Date, // SQL datetime
-    duration: number // seconds from start to end
+interface Study_Log {
+  start_time: Date;
+  id: number;
+  student_id: number;
+  exercise_id: number;
+  sheet_id: number;
+  start: Date; // SQL datetime
+  end: Date; // SQL datetime
+  duration: number; // seconds from start to end
 }
 
-interface Survey{
-    id: number,
-    survey_name: string,
-    description: string,
-    code: number,
-    active: number
+interface Survey {
+  id: number;
+  survey_name: string;
+  description: string;
+  code: number;
+  active: number;
 }
 
-interface Survey_question{
-    id: number,
-    survey_id: number,
-    survey_description: string,
-    question_json: string,
-    active: number
+interface Survey_question {
+  id: number;
+  survey_id: number;
+  survey_description: string;
+  question_json: string;
+  active: number;
 }
 
-interface Survey_results{
-    id: number,
-    survey_name: string,
-    user_id: number,
-    result_json: string,
-    submitted_at: number
+interface Survey_results {
+  id: number;
+  survey_name: string;
+  user_id: number;
+  result_json: string;
+  submitted_at: number;
 }
 
-export type {User, Preferences, Course, Exercise_Sheet, Exercise, ExerciseHint, Task, Exercise_Log, Study_Log, Survey, Survey_question, Survey_results, Mood};
+export type {
+  User,
+  Preferences,
+  Course,
+  Exercise_Sheet,
+  Exercise,
+  ExerciseHint,
+  Task,
+  Exercise_Log,
+  Study_Log,
+  Survey,
+  Survey_question,
+  Survey_results,
+  Mood,
+};

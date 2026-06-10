@@ -8,25 +8,24 @@
 # database or a cache. For examples, see the Awesome Compose repository:
 # https://github.com/docker/awesome-compose
 # Produktivserver!
-   # host: process.env.DB_HOST || "qelelevu.pms.ifi.lmu.de",
-   # user: process.env.DB_USER || "paola",
-   # database: process.env.DB_USER || "paola",
-   # password: process.env.DB_PASS || "XCtXfqglFfLMFCh.5o#Fa'",
-   # connectionLimit: 73
-   
-version: '3.8'
+# host: process.env.DB_HOST || "qelelevu.pms.ifi.lmu.de",
+# user: process.env.DB_USER || "paola",
+# database: process.env.DB_USER || "paola",
+# password: process.env.DB_PASS || "XCtXfqglFfLMFCh.5o#Fa'",
+# connectionLimit: 73
+
+version: "3.8"
 services:
   app:
     build: .
     ports:
-      - '3000:8080'
+      - "3000:8080"
     environment:
       DB_HOST: qelelevu.pms.ifi.lmu.de
       DB_USER: paola
       DB_PASS: XCtXfqglFfLMFCh.5o#Fa'
       DB_NAME: paola
 
-      
     depends_on:
       - db
   db:
@@ -39,8 +38,7 @@ services:
     volumes:
       - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql:z
     ports:
-      - '3306:3306'
-
+      - "3306:3306"
 
 # The commented out section below is an example of how to define a PostgreSQL
 # database that your application can use. `depends_on` tells Docker Compose to

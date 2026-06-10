@@ -3,86 +3,92 @@
 @tailwind utilities;
 
 :root {
-    --default-color: #15803d;
-    --active-color: #16a34a;
-    --light-text-color: #57534e;
-    --light-background-color: #fafaf9;
-    /*  wheat;*/
-    --disabled-gray: #a8a29e;
+  --default-color: #15803d;
+  --active-color: #16a34a;
+  --light-text-color: #57534e;
+  --light-background-color: #fafaf9;
+  /*  wheat;*/
+  --disabled-gray: #a8a29e;
 }
 
 * {
-    color: var(--light-text-color);
+  color: var(--light-text-color);
 }
 
 body {
-    background-color: var(--light-background-color);
+  background-color: var(--light-background-color);
 }
 
 .btn {
-    border: 2px solid var(--default-color);
-    height: 48px;
-    width: auto;
-    padding: 10px 20px;
-    max-width: 100%;
-    color: white;
-    background-color: var(--default-color);
-    text-align: center;
-    align-content: center;
+  border: 2px solid var(--default-color);
+  height: 48px;
+  width: auto;
+  padding: 10px 20px;
+  max-width: 100%;
+  color: white;
+  background-color: var(--default-color);
+  text-align: center;
+  align-content: center;
 }
 
 .btn:hover {
-    border: 2px solid var(--active-color);
-    background-color: var(--active-color);
+  border: 2px solid var(--active-color);
+  background-color: var(--active-color);
 }
 
 .btn.secondary {
-    background-color: transparent;
-    color: var(--default-color);
+  background-color: transparent;
+  color: var(--default-color);
 }
 
 .btn:disabled,
 .btn[disabled],
 .btn.disabled {
-    border: 2px solid var(--disabled-gray);
-    background-color: var(--disabled-gray);
-    color: white;
-    cursor: not-allowed;
+  border: 2px solid var(--disabled-gray);
+  background-color: var(--disabled-gray);
+  color: white;
+  cursor: not-allowed;
 }
 
 .container {
-    min-height: 100vh;
-    max-width: 5000px;
-    margin: auto;
-    padding: 0 0.5rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+  min-height: 100vh;
+  max-width: 5000px;
+  margin: auto;
+  padding: 0 0.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
-.mood-perfect, .mood-perfekt {
-    background-color: #14b8a6;
+.mood-perfect,
+.mood-perfekt {
+  background-color: #14b8a6;
 }
 
-.mood-good, .mood-gut {
-    background-color: #22c55e;
+.mood-good,
+.mood-gut {
+  background-color: #22c55e;
 }
 
-.mood-satisfactory, .mood-normal {
-    background-color: #eab308;
+.mood-satisfactory,
+.mood-normal {
+  background-color: #eab308;
 }
 
-.mood-sufficient, .mood-schlecht {
-    background-color: #f59e0b;
+.mood-sufficient,
+.mood-schlecht {
+  background-color: #f59e0b;
 }
 
-.mood-failed, .mood-miserabel {
-    background-color: #ef4444;
+.mood-failed,
+.mood-miserabel {
+  background-color: #ef4444;
 }
 
-.mood-neutral, .mood-neutral{
-    background-color: #737373;
+.mood-neutral,
+.mood-neutral {
+  background-color: #737373;
 }
 /* @tailwind base;
  @tailwind components;
@@ -108,7 +114,7 @@ body {
      Tailwind's Preflight beinhaltet bereits einen robusten Reset. 
      Wenn du Preflight verwendest (was bei @tailwind base der Fall ist),
      könntest du diese Regeln möglicherweise entfernen. */
-  margin: 0; 
+  margin: 0;
   padding: 0;
 }
 
@@ -118,7 +124,7 @@ a {
   text-decoration: none; /* Unterstreichung entfernen */
 }
 
-/* ========== Layout-Container ========== */ 
+/* ========== Layout-Container ========== */
 .wrapper {
   display: flex;
   flex-direction: column;
@@ -160,7 +166,7 @@ a {
   /* text-decoration: none; wird bereits global für <a> gesetzt, 
      aber hier spezifisch zu wiederholen schadet nicht und stellt sicher, 
      dass es nicht von anderen Regeln überschrieben wird. */
-  text-decoration: none; 
+  text-decoration: none;
 }
 
 .navbar ul li a:hover {
@@ -251,7 +257,7 @@ a {
   color: #fff; /* Grundfarbe für alle Buttons 
 }
  */
- /* 
+/* 
 .sv-btn--next {
   background-color: #007bff;
 }
@@ -277,7 +283,7 @@ a {
 }
 
 .hero::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.4); /* Abdunklung */
@@ -316,7 +322,7 @@ a {
   .hero p {
     Gemeinsame responsive Stile, falls vorhanden 
   }*/
-  
+
   .hero h1 {
     font-size: 2.5rem;
   }
@@ -368,22 +374,26 @@ a {
   border-radius: 8px; /* Unterschiede in border-radius (8px vs 10px) */
   overflow: hidden;
   /* display: flex; und flex-direction: column; sind doppelt */
-  display: flex; 
+  display: flex;
   flex-direction: column;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
   /* margin: 0; und padding: 1.5rem; waren doppelt im .card-content */
   margin: 0; /* Entfernen Sie margin, da gap das erledigt */
   padding: 1.5rem;
   text-align: center;
   /* color: inherit; und text-decoration: none; sind doppelt zu globalen <a> Regeln */
-  color: inherit; 
+  color: inherit;
   text-decoration: none;
   border: 1px solid #eaeaea; /* Doppelt */
   border-radius: 10px; /* Unterschiede in border-radius (8px vs 10px) */
-  transition: color 0.15s ease, border-color 0.15s ease; /* Übergang für Farbe und Randfarbe */
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease; /* Übergang für Farbe und Randfarbe */
 
   /* NEU: Wichtig, um die interne Struktur zu kontrollieren */
-  height: 100%; 
+  height: 100%;
   /* display: flex; und flex-direction: column; sind doppelt */
   /* display: flex; */
   /* flex-direction: column; */
@@ -402,7 +412,7 @@ a {
 
 .card-content {
   /* padding: 1.5rem; war doppelt in .card */
-  padding: 1.5rem; 
+  padding: 1.5rem;
   /* flex: 1; und flex-grow: 1; sind doppelt */
   /* flex: 1; */
   flex-grow: 1; /* Lässt den Hauptinhalt den Platz ausfüllen */
@@ -455,7 +465,7 @@ a {
 /* Erzeugt den farbigen Punkt im Kästchen bei Auswahl (anstelle des Häkchens) */
 /* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
 .sd-checkbox--checked .sd-checkbox__box::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 2px;
   left: 2px;
@@ -512,7 +522,7 @@ a {
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-   padding: 0 1rem; /* Fügt links und rechts etwas Abstand hinzu, damit die Elemente nicht am Rand kleben */
+  padding: 0 1rem; /* Fügt links und rechts etwas Abstand hinzu, damit die Elemente nicht am Rand kleben */
 }
 
 .navbar {
@@ -646,14 +656,13 @@ a {
   }
 }
 
-
 /* Gesamtes Layout */
 .sv_main {
   background: #f9fafb; /* helles Grau */
   padding: 2rem;
   border-radius: 1rem;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-  font-family: 'Inter', sans-serif;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  font-family: "Inter", sans-serif;
 }
 
 /* Fragen-Titel */
@@ -692,7 +701,6 @@ a {
 .sv_nav .sv_prev_btn:hover {
   background-color: #d1d5db !important;
 }
-
 
 .navbar {
   width: 100%;

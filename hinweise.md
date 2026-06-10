@@ -33,8 +33,6 @@ Wenn du Programme über die Kommandozeile kompilierst und startest, verwendest d
 Hinweis 2
 In der Entwicklungsumgebung Eclipse kannst du über die Projekteinstellungen unter Compiler sicherstellen, dass die geforderte Java-Version für die Kompilierung verwendet wird.
 
-Siehe Vorlesungsfolien zur Einrichtung der Entwicklungsumgebung für weitere Details.
-
 ## Blatt 2: Datentypen und imperative Programmierung
 
 ### Aufgabe 1: Eigenschaften von Algorithmen
@@ -45,8 +43,6 @@ Ein deterministischer Algorithmus verläuft immer exakt auf dem gleichen Weg, w�
 Hinweis 2
 Überprüfe für die totale Korrektheit, ob der Algorithmus nicht nur richtige und vollständige Ergebnisse liefert, sondern auch garantiert irgendwann endet beziehungsweise terminiert.
 
-Siehe Vorlesungsfolien zu Eigenschaften von Algorithmen für weitere Details.
-
 ### Aufgabe 2: Boolesche Ausdrücke
 
 Hinweis 1
@@ -55,14 +51,10 @@ Das Aufstellen von Wertetabellen ist ein bewährtes Vorgehen. Überprüfe system
 Hinweis 2
 Informiere dich über die De-Morganschen Gesetze, um zu verstehen, warum logische Ausdrücke wie !(b1 && b2) und (!b1) || (!b2) äquivalent sind.
 
-Siehe Vorlesungsfolien zu Booleschen Ausdrücken für weitere Details.
-
 ### Aufgabe 3: Variablen in Java
 
 Hinweis 1
 Variablen in Java müssen vor ihrer Verwendung stets deklariert werden, wobei der zugewiesene Datentyp wie zum Beispiel int festlegt, welche Werte die Variable überhaupt annehmen kann.
-
-Siehe Vorlesungsfolien zu Variablen und Datentypen für weitere Details.
 
 ### Aufgabe 4: Auswertung von arithmetischen Ausdrücken
 
@@ -72,8 +64,6 @@ Achte bei der Auswertung genau auf den Unterschied zwischen einer Ganzzahldivisi
 Hinweis 2
 Gehe mathematische Ausdrücke Schritt für Schritt durch und beachte den Unterschied der Rückgabetypen. Beispielsweise liefert eine Ganzzahldivision multipliziert mit einem int wieder einen Integer, multipliziert mit einem double hingegen einen Double.
 
-Siehe Vorlesungsfolien zu Operatoren und Typkonvertierung für weitere Details.
-
 ## Blatt 3: Erste Programme und Zustand
 
 ### Aufgabe 1: for-Schleife
@@ -81,14 +71,10 @@ Siehe Vorlesungsfolien zu Operatoren und Typkonvertierung für weitere Details.
 Hinweis 1
 Die for-Schleife besteht aus Initialisierung, Bedingung und Inkrement oder Dekrement. Überlege, wie du den Zähler anpassen musst, zum Beispiel mit i--, um von 10 abwärts zu zählen.
 
-Siehe Vorlesungsfolien zu Kontrollstrukturen für weitere Details.
-
 ### Aufgabe 2: while-Schleife
 
 Hinweis 1
 Um innerhalb einer Schleife nur die ungeraden Zahlen abzuarbeiten, kannst du entweder in Zweierschritten hochzählen oder den Modulo-Operator verwenden, um auf ungerade Zahlen zu prüfen.
-
-Siehe Vorlesungsfolien zu Kontrollstrukturen für weitere Details.
 
 ### Aufgabe 3: Programmzustände
 
@@ -98,8 +84,6 @@ Gehe das Programm Zeile für Zeile durch. Achte besonders auf den Gültigkeitsbe
 Hinweis 2
 Lass dich bei Zuweisungen nach Divisionen nicht verwirren: Hier wird oft zuerst eine Ganzzahldivision ausgeführt, bevor das bereits abgerundete Ergebnis einer double-Variablen zugewiesen wird.
 
-Siehe Vorlesungsfolien zu Programmzuständen und Scope für weitere Details.
-
 ### Aufgabe 4: Quersumme berechnen
 
 Hinweis 1
@@ -107,8 +91,6 @@ Der Modulo-Operator n % 10 ist ideal, um immer exakt die letzte Ziffer einer Zah
 
 Hinweis 2
 Um die bereits verarbeitete letzte Ziffer einer Zahl abzuschneiden, kannst du die Ganzzahldivision n / 10 nutzen. Mache das solange in einer Schleife, bis n den Wert 0 erreicht hat.
-
-Siehe Vorlesungsfolien zu Schleifen und arithmetischen Ausdrücken für weitere Details.
 
 ### Aufgabe 5: Fehler kennenlernen
 
@@ -139,7 +121,7 @@ Hinweis 2
 Die Anzahl der Sterne, die in der inneren Schleife gezeichnet werden, hängt direkt davon ab, in der wievielten Zeile (welcher Durchlauf der äußeren Schleife) du dich gerade befindest.
 
 Hinweis 3
-Mit System.out.print("*") können in der inneren Schleife die Sterne nebeneinander ausgegeben werden. System.out.println() kann danach verwendet werden, um in die nächste Zeile zu springen.
+Mit System.out.print("\*") können in der inneren Schleife die Sterne nebeneinander ausgegeben werden. System.out.println() kann danach verwendet werden, um in die nächste Zeile zu springen.
 
 Siehe Seite 16 von "EiP-03: Grundkonzepte der imperativen Programmierung II: Kontrollfluss und Prozeduren" für weitere Details.
 
@@ -162,7 +144,7 @@ Hinweis 1
 Es wird ein neues Array mit der gleichen Länge gebraucht, was die Elemente in umgekehrter Reihenfolge speichern kann.
 
 Hinweis 2
-Denke an den Edge-Case:  Man sollte erst prüfen, ob das Array null ist, um einen Absturz des Programms zu verhindern.
+Denke an den Edge-Case: Man sollte erst prüfen, ob das Array null ist, um einen Absturz des Programms zu verhindern.
 
 Hinweis 3
 Das Element am Index i des Original-Arrays muss im neuen Array an der Stelle (Länge - 1) - i gespeichert werden.
@@ -200,7 +182,7 @@ Hinweis 1
 Kapsle den Zähler und Nenner ab. Im Konstruktor musst du prüfen, ob der übergebene Nenner 0 ist, und diesen Edge-Case behandeln (auf 1 setzen).
 
 Hinweis 2
-Orientiere dich für die Addition und Multiplikation an den mathematischen Formeln: Bring die Brüche bei der Addition auf einen gemeinsamen Nenner (n1 * n2).
+Orientiere dich für die Addition und Multiplikation an den mathematischen Formeln: Bring die Brüche bei der Addition auf einen gemeinsamen Nenner (n1 \* n2).
 
 Hinweis 3
 Bei asDouble(): Casten kann verwendet werden, um die Ganzzahldivision zu vermeiden.
@@ -290,7 +272,6 @@ Die Methode introduce() kann in den Unterklassen durch Überschreiben erweitert 
 
 Siehe Seite 14 von "EiP-06: Grundkonzepte der objektorientierten Programmierung II: Vererbung und Interface" für weitere Details.
 
-
 ### Aufgabe 2: Abstrakte Klassen und Polymorphismus
 
 Hinweis 1
@@ -377,7 +358,6 @@ Definiere die untere und obere Grenze des Suchraums, sowie ein mittleres Element
 Hinweis 3
 Reagiere auf die Antwort "ja" (Zahl ist größer): Die neue Untergrenze wird hochgesetzt auf das Pivotwert + 1. Bei "nein" muss die Obergrenze auf das Pivotwert gesetzt werden.
 
-
 Siehe Seite 60 von "EiP-07: Grundkonzepte der Programmierung III: Dynamische Datenstrukturen" für weitere Details.
 
 ## Blatt 9: Komplexität, Rekursion und dynamische Datenstrukturen
@@ -417,7 +397,7 @@ Hinweis 2
 Für die iterative Lösung (while-Schleife): in jedem Durchlauf gibst du n aus und berechnest dann den neuen Wert von n nach den Collatz-Regeln, bis sie 1 erreicht.
 
 Hinweis 3
-Für die rekursive Lösung: Im rekursiven Fall gibst du n aus und rufst die Methode mit dem neuen Wert (n/2 oder 3*n+1) auf, bis der Basisfall erreicht wird (überlege wann der Algorithmus enden soll).
+Für die rekursive Lösung: Im rekursiven Fall gibst du n aus und rufst die Methode mit dem neuen Wert (n/2 oder 3\*n+1) auf, bis der Basisfall erreicht wird (überlege wann der Algorithmus enden soll).
 
 Siehe Seite 8 von "EiP-09: Grundkonzepte der Programmierung V: Funktionaler Algorithmus und Rekursion" für weitere Details.
 
@@ -433,7 +413,6 @@ Hinweis 3
 Beachte bei den Endlosschleifen-Beispielen den Unterschied zwischen Rekursion und Iteration in Bezug auf Speicher.
 
 Siehe Seite 19 von "EiP-09: Grundkonzepte der Programmierung V: Funktionaler Algorithmus und Rekursion" für weitere Details.
-
 
 ## Blatt 10:
 
@@ -631,7 +610,6 @@ Die Hauptmethode muss warten, bis alle Zähl-Threads fertig sind. Man kann die T
 
 Siehe Seite 37 von "EiP-13: Grundkonzepte der objektorientierten Programmierung IX: Korrektheit und Threads" für weitere Details.
 
-
 ## Blatt 14:
 
 ### Aufgabe 1: Strichmännchen zeichnen
@@ -659,4 +637,3 @@ Hinweis 3
 Die Gewinnprüfung sollte nach jedem Zug erfolgen. Überlege, was die Gewinnbedingungen sind und überprüfe, ob sie erfühlt sind, etwa durch das durchiterieren über das 2D-Array. Achte darauf, leere Felder (getText().isBlank()) bei der Prüfung zu ignorieren.
 
 Siehe Seite 14 von "EiP-14: Grundkonzepte der Programmierung X: Graphische BenutzeroberflächenFile " für weitere Details.
-

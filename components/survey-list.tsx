@@ -1,133 +1,119 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "./ui/button";
+import Link from "next/link";
+import { ListChecks, QrCodeIcon, Rocket } from "lucide-react";
+import { useEffect, useState } from "react";
+import axios from "axios"; // Import für den API-Aufruf
+import { useTranslation } from "../hooks/useTranslation";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  } from './ui/card';
-import { Button } from './ui/button';
-import Link from 'next/link';
-import { ListChecks, QrCodeIcon, Rocket } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import axios from 'axios'; // Import für den API-Aufruf
-import { useTranslation } from '../hooks/useTranslation';
-
-const initialSurveys: SurveyWithHref[] = []; 
+const initialSurveys: SurveyWithHref[] = [];
 
 type SurveyWithHref = {
-    id: number;
-    survey_name: string;
-    description?: string;
-    created_at?: Date;
-    active?: number;
-    code: number;
-    progress?: number | null;
-    href: string; 
+  id: number;
+  survey_name: string;
+  description?: string;
+  created_at?: Date;
+  active?: number;
+  code: number;
+  progress?: number | null;
+  href: string;
 };
 
 export function SurveyList() {
-  const { t } = useTranslation(); 
+  const { t } = useTranslation();
   // const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
   const [surveys, setSurveys] = useState<SurveyWithHref[]>(initialSurveys);
   // const [lernzielSurvey, setLernzielSurvey] = useState<SurveyWithHref | undefined>(undefined);
-// States für das Lernziel
+  // States für das Lernziel
   const [lernzielSurvey, setLernzielSurvey] = useState<SurveyWithHref | undefined>(undefined);
   const [extractedLernziel, setExtractedLernziel] = useState<string | null>(null);
   const [isLoadingAnswer, setIsLoadingAnswer] = useState<boolean>(true);
   // --- Funktion zum Abrufen und Parsen der Benutzerantworten ---
 
- 
-    const fetchUserAnswer = async (surveyId: number) => {
-        setIsLoadingAnswer(true);
-        setExtractedLernziel(null); // Reset
-        console.log("Fetching user answer for survey ID:", surveyId);
-        try {
-            // Ruft die letzte gespeicherte Antwort-JSON für die Survey ID ab
-            // Annahme: Backend-Endpunkt ist /paola/api/survey/showLatestResults?survey_id=ID
-            const answerResponse = await axios.get(`/paola/api/survey/showLatestResults?survey_id=${surveyId}`); //
-          
-            // Die Backend-Antwort sollte { results_json: "...", submitted_at: "..." } enthalten
-            const rawAnswer = answerResponse.data;
-        
-            if (rawAnswer && rawAnswer.results_json) {
-                
-                const parsedJson = rawAnswer.results_json;
+  const fetchUserAnswer = async (surveyId: number) => {
+    setIsLoadingAnswer(true);
+    setExtractedLernziel(null); // Reset
+    console.log("Fetching user answer for survey ID:", surveyId);
+    try {
+      // Ruft die letzte gespeicherte Antwort-JSON für die Survey ID ab
+      // Annahme: Backend-Endpunkt ist /paola/api/survey/showLatestResults?survey_id=ID
+      const answerResponse = await axios.get(`/paola/api/survey/showLatestResults?survey_id=${surveyId}`); //
 
-                // 2. Den Wert des Schlüssels "Lernziel" extrahieren
-                const lernzielText = parsedJson["Lernziel"];
-                
-                if (typeof lernzielText === 'string') {
-                    setExtractedLernziel(lernzielText); // Speichert den reinen Text
-                } else if (lernzielText !== undefined) {
-                    // Fallback, falls der Wert kein einfacher String ist
-                    setExtractedLernziel(JSON.stringify(lernzielText, null, 2));
-                }
-            }
-                  console.log("Raw answer data:", rawAnswer.results_json);
-        } catch (error) {
-            // console.error("Fehler beim Abrufen der Benutzerantwort:", error);
-            // 404 bedeutet oft: keine Antwort gefunden. Wir setzen den Text auf null.
-            console.warn(`Fehler beim Abrufen der Lernziel-Antwort für ID ${surveyId}. Bisher keine Daten enthalten.`, error);
-           // setExtractedLernziel("Kein Lernziel gefunden.");
-        } finally {
-            setIsLoadingAnswer(false);
+      // Die Backend-Antwort sollte { results_json: "...", submitted_at: "..." } enthalten
+      const rawAnswer = answerResponse.data;
+
+      if (rawAnswer && rawAnswer.results_json) {
+        const parsedJson = rawAnswer.results_json;
+
+        // 2. Den Wert des Schlüssels "Lernziel" extrahieren
+        const lernzielText = parsedJson["Lernziel"];
+
+        if (typeof lernzielText === "string") {
+          setExtractedLernziel(lernzielText); // Speichert den reinen Text
+        } else if (lernzielText !== undefined) {
+          // Fallback, falls der Wert kein einfacher String ist
+          setExtractedLernziel(JSON.stringify(lernzielText, null, 2));
         }
-        // console.log('isLoadingAnswer HALLO :', extractedLernziel);
+      }
+      console.log("Raw answer data:", rawAnswer.results_json);
+    } catch (error) {
+      // console.error("Fehler beim Abrufen der Benutzerantwort:", error);
+      // 404 bedeutet oft: keine Antwort gefunden. Wir setzen den Text auf null.
+      console.warn(`Fehler beim Abrufen der Lernziel-Antwort für ID ${surveyId}. Bisher keine Daten enthalten.`, error);
+      // setExtractedLernziel("Kein Lernziel gefunden.");
+    } finally {
+      setIsLoadingAnswer(false);
     }
+    // console.log('isLoadingAnswer HALLO :', extractedLernziel);
+  };
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const response = await fetch(`/paola/api/survey/all`);
-                if (!response.ok) {
-                    //  leere Liste statt Fehler
-                    console.warn(`Umfragen konnten nicht geladen werden (Status ${response.status}).`);
-                    setSurveys([]);
-                    setIsLoadingAnswer(false);
-                    return;
-                }
-                const fetchedSurveys = await response.json();
-                const surveysWithLinks: SurveyWithHref[] = fetchedSurveys.map((survey: any) => ({
-                    id: survey.id,
-                    survey_name: survey.survey_name,
-                    description: survey.description,
-                    code: survey.code,
-                    href: `/survey/${survey.id}`
-                }));
-                // Sucht speziell nach der "Lernziel"-Survey
-                const lernziel = surveysWithLinks.find(
-                    (survey) => survey.survey_name === "Lernziel"
-                );
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch(`/paola/api/survey/all`);
+        if (!response.ok) {
+          //  leere Liste statt Fehler
+          console.warn(`Umfragen konnten nicht geladen werden (Status ${response.status}).`);
+          setSurveys([]);
+          setIsLoadingAnswer(false);
+          return;
+        }
+        const fetchedSurveys = await response.json();
+        const surveysWithLinks: SurveyWithHref[] = fetchedSurveys.map((survey: any) => ({
+          id: survey.id,
+          survey_name: survey.survey_name,
+          description: survey.description,
+          code: survey.code,
+          href: `/survey/${survey.id}`,
+        }));
+        // Sucht speziell nach der "Lernziel"-Survey
+        const lernziel = surveysWithLinks.find((survey) => survey.survey_name === "Lernziel");
 
-               if (lernziel) {
-                    setLernzielSurvey(lernziel);
-                    if (!lernziel.id) {
-                        console.error("❌ FEHLER: Lernziel-Survey gefunden, aber ID fehlt:", lernziel);
-                        setIsLoadingAnswer(false);
-                        return;
-                    }
-                    // 1. Antwort abrufen, sobald die ID bekannt ist
-                    await fetchUserAnswer(lernziel.id); 
-                    // Die Lernziel-Survey aus der Hauptliste entfernen (optional, je nach gewünschtem Layout)
-                    const otherSurveys = surveysWithLinks.filter(
-                        (survey) => survey.survey_name !== "Lernziel"
-                    );
-                    setSurveys(otherSurveys);
-                } else {
-                    setSurveys(surveysWithLinks);
-                    setIsLoadingAnswer(false); // Fertig, da keine Lernziel-Survey gefunden wurde
-                }
-              } catch (error) {
-                console.error("Fehler beim Laden der Umfragen:", error);
-                setSurveys([]); 
-            }
-        };
-        
-        fetchData();
+        if (lernziel) {
+          setLernzielSurvey(lernziel);
+          if (!lernziel.id) {
+            console.error("❌ FEHLER: Lernziel-Survey gefunden, aber ID fehlt:", lernziel);
+            setIsLoadingAnswer(false);
+            return;
+          }
+          // 1. Antwort abrufen, sobald die ID bekannt ist
+          await fetchUserAnswer(lernziel.id);
+          // Die Lernziel-Survey aus der Hauptliste entfernen (optional, je nach gewünschtem Layout)
+          const otherSurveys = surveysWithLinks.filter((survey) => survey.survey_name !== "Lernziel");
+          setSurveys(otherSurveys);
+        } else {
+          setSurveys(surveysWithLinks);
+          setIsLoadingAnswer(false); // Fertig, da keine Lernziel-Survey gefunden wurde
+        }
+      } catch (error) {
+        console.error("Fehler beim Laden der Umfragen:", error);
+        setSurveys([]);
+      }
+    };
 
-    }, []); 
-console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !extractedLernziel);
+    fetchData();
+  }, []);
+  console.log("Lernziel Survey Hallo :", !isLoadingAnswer, !!lernzielSurvey, !extractedLernziel);
   const gridStyle = {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
@@ -217,13 +203,12 @@ console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !
           </CardHeader>
           <CardContent className="mt-auto pt-4">
             <Button asChild variant="outline" size="sm" className="w-full">
-              <Link href={'/input_qr'}>{t.inputCQRcode}</Link>
+              <Link href={"/input_qr"}>{t.inputCQRcode}</Link>
             </Button>
           </CardContent>
         </Card>
 
-
-            {/*
+        {/*
                    <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center">
               
               <div className="flex items-center gap-4">
@@ -239,7 +224,7 @@ console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !
                 <Link href={'/self_assessment/sheet/1'}>Eintragen</Link>
             </Button>
             </div>*/}
-{/*}
+        {/*}
             <div className="card flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
             >
               <div className="flex items-center gap-4">
@@ -255,8 +240,8 @@ console.log("Lernziel Survey Hallo :",  !isLoadingAnswer, !(!lernzielSurvey) , !
                 <Link href={'/self_assessment/sheet/3'}>Eintragen</Link>
             </Button>
             </div> */}
-        </div>
-        </div>
+      </div>
+    </div>
   );
 }
 // ToDo Lernzeit auf aktuelles Übungsblatt eintragen

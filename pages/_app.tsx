@@ -12,20 +12,20 @@ import "../styles/globals.css";
 const NO_LAYOUT_PATHS = ["/login"];
 
 function MyApp({ Component, pageProps }: AppProps) {
-    const router = useRouter();
-    const hideLayout = NO_LAYOUT_PATHS.includes(router.pathname);
+  const router = useRouter();
+  const hideLayout = NO_LAYOUT_PATHS.includes(router.pathname);
 
-    return (
-        <TourProvider>
-            {hideLayout ? (
-                <Component {...pageProps} />
-            ) : (
-                <Layout>
-                    <Component {...pageProps} />
-                </Layout>
-            )}
-        </TourProvider>
-    );
+  return (
+    <TourProvider>
+      {hideLayout ? (
+        <Component {...pageProps} />
+      ) : (
+        <Layout>
+          <Component {...pageProps} />
+        </Layout>
+      )}
+    </TourProvider>
+  );
 }
 
 export default MyApp;

@@ -81,49 +81,47 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
 } */
 
 // Alter code
-import { NextApiRequest, NextApiResponse } from "next"
-import { getPool } from "../../../utils/db"
-import { User } from "../../../types/db"
-import getUser from "../helpers/getUser"
-import { getAuthenticatedUser } from "../../../utils/auth";  // Adjust the path as necessary
+import { NextApiRequest, NextApiResponse } from "next";
+import { getPool } from "../../../utils/db";
+import { User } from "../../../types/db";
+import getUser from "../helpers/getUser";
+import { getAuthenticatedUser } from "../../../utils/auth"; // Adjust the path as necessary
 
 export default async function POST(req: NextApiRequest, res: NextApiResponse) {
-    const { exercise_id, answers, notes } = req.body
+  const { exercise_id, answers, notes } = req.body;
 
-    if (!exercise_id || !answers ) {
-        return res.status(400).json({ error: "start, end and exercise_id are required" })
-    }
+  if (!exercise_id || !answers) {
+    return res.status(400).json({ error: "start, end and exercise_id are required" });
+  }
 
-    if (typeof exercise_id !== 'number' || typeof answers !== 'string' || (notes && typeof notes !== 'string')) {
-        return res.status(400).json({ error: "Invalid data types for exercise_id, answers or notes" })
-    }
+  if (typeof exercise_id !== "number" || typeof answers !== "string" || (notes && typeof notes !== "string")) {
+    return res.status(400).json({ error: "Invalid data types for exercise_id, answers or notes" });
+  }
 
-     const user = await getAuthenticatedUser(req);
-    
+  const user = await getAuthenticatedUser(req);
 
-    if (user) {
-        const pool = getPool()
-        let conn
+  if (user) {
+    const pool = getPool();
+    let conn;
 
-        try {
-            conn = await pool.getConnection()
+    try {
+      conn = await pool.getConnection();
 
-            await conn.query(
-                `INSERT INTO exercise_log (student_id, exercise_id, answers, notes, correct)
+      await conn.query(
+        `INSERT INTO exercise_log (student_id, exercise_id, answers, notes, correct)
                  VALUES (?, ?, ?, ?, ?)
                  ON DUPLICATE KEY UPDATE answers = VALUES(answers), notes = VALUES(notes)`,
-                [user.id, exercise_id, answers, notes || '', false]
-            )
+        [user.id, exercise_id, answers, notes || "", false]
+      );
 
-            return res.status(200).json({ message: "Mood log saved successfully" })
-        } catch (err) {
-            console.error('Error inserting into database: ', err)
-            res.status(500).json({ error: 'Internal Server Error' })
-        } finally {
-            if (conn) conn.release()
-        }
-
-    } else {
-        res.status(403).json({ sheets: false, error: "User authentication failed" })
+      return res.status(200).json({ message: "Mood log saved successfully" });
+    } catch (err) {
+      console.error("Error inserting into database: ", err);
+      res.status(500).json({ error: "Internal Server Error" });
+    } finally {
+      if (conn) conn.release();
     }
-} 
+  } else {
+    res.status(403).json({ sheets: false, error: "User authentication failed" });
+  }
+}

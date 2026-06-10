@@ -1,13 +1,12 @@
-'use client';
+"use client";
 
-import { Model } from 'survey-core';
-import { Survey } from 'survey-react-ui';
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
-import Layout from '../../components/Layout';
+import { Model } from "survey-core";
+import { Survey } from "survey-react-ui";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import Layout from "../../components/Layout";
 // import { headers } from 'next/headers';
-const CODE_STORAGE_KEY = 'survey_code';
-
+const CODE_STORAGE_KEY = "survey_code";
 
 interface SurveyData {
   id: number;
@@ -20,30 +19,30 @@ interface SurveyData {
 function SurveyPage() {
   const router = useRouter();
   const pathname = usePathname();
-  const surveyId = pathname?.split('/').pop();
+  const surveyId = pathname?.split("/").pop();
 
   const [surveyModel, setSurveyModel] = useState<Model | null>(null);
   const [loading, setLoading] = useState(true);
   //console.log("testausgabe SurveyID:", surveyId)
-useEffect(() => {
-   if (!surveyId) return;
+  useEffect(() => {
+    if (!surveyId) return;
 
-   const fetchSurvey = async () => {
-     setLoading(true);
-     try {
-       // ... (API-Aufruf-Code bleibt unverändert) ...
-       const res = await fetch(`/paola/api/survey/${surveyId}`, {
-         method: 'GET',
-         credentials: 'include',
-       });
-       console.log("RES Status:", res.status);
-       if (!res.ok) {
-         const errorText = await res.text();
-         console.error("Fehler-Antworttext:", errorText);
-         throw new Error(`Umfrage konnte nicht geladen werden. Status: ${res.status}`);
-       }
-       const data: SurveyData = await res.json();
-/*
+    const fetchSurvey = async () => {
+      setLoading(true);
+      try {
+        // ... (API-Aufruf-Code bleibt unverändert) ...
+        const res = await fetch(`/paola/api/survey/${surveyId}`, {
+          method: "GET",
+          credentials: "include",
+        });
+        console.log("RES Status:", res.status);
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.error("Fehler-Antworttext:", errorText);
+          throw new Error(`Umfrage konnte nicht geladen werden. Status: ${res.status}`);
+        }
+        const data: SurveyData = await res.json();
+        /*
        // 1. Die Frage-Daten aus der Antwort extrahieren
        const questionContainers = data.question_json ?? [];
 
@@ -60,78 +59,77 @@ useEffect(() => {
          })
          .filter(q => q !== null); // Ungültige (null) Fragen entfernen*/
 
-// 1. Die Frage-Daten aus der Antwort extrahieren //GEMINI Lösung!
-const questionContainers = data.question_json ?? []; // questionContainers ist Array<string>
+        // 1. Die Frage-Daten aus der Antwort extrahieren //GEMINI Lösung!
+        const questionContainers = data.question_json ?? []; // questionContainers ist Array<string>
 
-// 2. WICHTIG: Die JSON-Strings direkt parsen, da questionContainers bereits die Strings enthält
-const questions = questionContainers
-  .map(questionString => { // Verwende questionString, da es bereits der JSON-String ist
-    try {
-      // Jetzt parsen wir DIREKT den String, nicht eine Property des Strings
-      return JSON.parse(questionString); 
-    } catch (e) {
-      console.error("Fehler beim Parsen einer Frage-JSON:", e, questionString);
-      return null;
-    }
-  })
-  .filter(q => q !== null);
+        // 2. WICHTIG: Die JSON-Strings direkt parsen, da questionContainers bereits die Strings enthält
+        const questions = questionContainers
+          .map((questionString) => {
+            // Verwende questionString, da es bereits der JSON-String ist
+            try {
+              // Jetzt parsen wir DIREKT den String, nicht eine Property des Strings
+              return JSON.parse(questionString);
+            } catch (e) {
+              console.error("Fehler beim Parsen einer Frage-JSON:", e, questionString);
+              return null;
+            }
+          })
+          .filter((q) => q !== null);
 
+        const surveyJSON = {
+          title: data.survey_name,
+          description: data.description ?? "",
+          // 3. Das geparste Fragen-Array in die 'pages' Struktur einfügen
+          pages: questions.map((questionObject, idx) => ({
+            name: `page${idx + 1}`,
+            elements: [questionObject], // questionObject ist jetzt ein geparstes JS-Objekt
+          })),
+          showQuestionNumbers: "off",
+          pageNextText: "Weiter",
+          pagePrevText: "Zurück",
+          completeText: "Umfrage abschließen",
+        };
 
-       const surveyJSON = {
-         title: data.survey_name,
-         description: data.description ?? '',
-         // 3. Das geparste Fragen-Array in die 'pages' Struktur einfügen
-         pages: questions.map((questionObject, idx) => ({
-           name: `page${idx + 1}`,
-           elements: [questionObject], // questionObject ist jetzt ein geparstes JS-Objekt
-         })),
-         showQuestionNumbers: 'off',
-         pageNextText: 'Weiter',
-         pagePrevText: 'Zurück',
-         completeText: 'Umfrage abschließen',
-       };
+        setSurveyModel(new Model(surveyJSON));
+      } catch (e) {
+        console.error("Fehler beim Laden der Umfrage!", e);
+        setSurveyModel(null);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-       setSurveyModel(new Model(surveyJSON));
-     } catch (e) {
-       console.error("Fehler beim Laden der Umfrage!", e);
-       setSurveyModel(null);
-     } finally {
-       setLoading(false);
-     }
-   };
+    fetchSurvey();
+  }, [surveyId]);
 
-   fetchSurvey();
- }, [surveyId]);
-
-  
   const handleSurveyComplete = useCallback(
     async (sender: any) => {
       const codeFromStorage = localStorage.getItem(CODE_STORAGE_KEY);
       // 2. Request Body erstellen
-        const requestBody = { 
-            survey_id: surveyId, 
-            answers: sender.data,
-            // 3. Code optional zum Body hinzufügen, falls vorhanden
-            ...(codeFromStorage && { code: codeFromStorage }),
-        };
+      const requestBody = {
+        survey_id: surveyId,
+        answers: sender.data,
+        // 3. Code optional zum Body hinzufügen, falls vorhanden
+        ...(codeFromStorage && { code: codeFromStorage }),
+      };
 
       try {
-        await fetch('/paola/api/survey/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
+        await fetch("/paola/api/survey/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify(requestBody),
         });
 
         // Code aus dem localStorage löschen (optional, aber empfohlen)
         if (codeFromStorage) {
-            localStorage.removeItem(CODE_STORAGE_KEY);
+          localStorage.removeItem(CODE_STORAGE_KEY);
         }
 
-        alert('Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.');
-        router.push('/');
+        alert("Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.");
+        router.push("/");
       } catch {
-        alert('Ein Fehler ist aufgetreten. Bitte später erneut versuchen.');
+        alert("Ein Fehler ist aufgetreten. Bitte später erneut versuchen.");
       }
     },
     [router, surveyId]
@@ -153,7 +151,7 @@ const questions = questionContainers
       <Layout>
         <div className="p-4">
           <p>Keine Umfrage oder Fragen gefunden.</p>
-          <button onClick={() => router.push('/')}>Zurück zur Startseite</button>
+          <button onClick={() => router.push("/")}>Zurück zur Startseite</button>
         </div>
       </Layout>
     );
@@ -168,7 +166,6 @@ const questions = questionContainers
 }
 
 export default SurveyPage;
-
 
 /*
 'use client';

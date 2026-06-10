@@ -1,8 +1,8 @@
-'use client';
-import { useEffect, useState } from 'react';
-import { Award, ChefHat, LucideIcon } from 'lucide-react';
-import { BadgeCard, BadgeProps } from '../../components/badge-card';
-import { useTranslation } from '../../hooks/useTranslation';
+"use client";
+import { useEffect, useState } from "react";
+import { Award, ChefHat, LucideIcon } from "lucide-react";
+import { BadgeCard, BadgeProps } from "../../components/badge-card";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const iconMap: { [key: string]: LucideIcon } = {
   Award,
@@ -13,7 +13,7 @@ export default function Badges() {
   const { t } = useTranslation();
   const [badges, setBadges] = useState<BadgeProps[]>([]);
   const [loading, setLoading] = useState(true);
-  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;//process.env.NEXT_PUBLIC_ROOT_URL
+  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL; //process.env.NEXT_PUBLIC_ROOT_URL
 
   useEffect(() => {
     async function fetchBadges() {
@@ -30,7 +30,7 @@ export default function Badges() {
           setBadges([]);
         }
       } catch (err) {
-        console.error('Error loading badges:', err);
+        console.error("Error loading badges:", err);
         setBadges([]);
       } finally {
         setLoading(false);

@@ -9,10 +9,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const [rows] = await pool.query(
-      "SELECT * FROM exercise_log WHERE id = ?",
-      [id]
-    );
+    const [rows] = await pool.query("SELECT * FROM exercise_log WHERE id = ?", [id]);
 
     if (!Array.isArray(rows) || rows.length === 0) {
       return res.status(404).json({ error: "Log not found" });

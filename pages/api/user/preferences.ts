@@ -12,8 +12,7 @@ const DEFAULTS: Omit<Preferences, "user_id"> = {
   auto_bookmark: 1,
 };
 
-const toFlag = (value: unknown): number =>
-  value === true || value === 1 || value === "1" || value === "true" ? 1 : 0;
+const toFlag = (value: unknown): number => (value === true || value === 1 || value === "1" || value === "true" ? 1 : 0);
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "GET" && req.method !== "POST" && req.method !== "PUT") {
@@ -31,10 +30,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     conn = await pool.getConnection();
 
     if (req.method === "GET") {
-      const rows: Preferences[] = await conn.query(
-        "SELECT * FROM `preferences` WHERE user_id = ?",
-        [user.id],
-      );
+      const rows: Preferences[] = await conn.query("SELECT * FROM `preferences` WHERE user_id = ?", [user.id]);
       if (rows[0]) {
         return res.status(200).json({ preferences: rows[0] });
       }
@@ -71,7 +67,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         preferences.dark_mode,
         preferences.language,
         preferences.auto_bookmark,
-      ],
+      ]
     );
 
     return res.status(200).json({ success: true, preferences: preferences });

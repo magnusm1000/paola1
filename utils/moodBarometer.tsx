@@ -1,28 +1,28 @@
-import axios from 'axios';
-import { Dispatch, FormEvent, SetStateAction, useState } from 'react';
-import { X } from 'react-feather';
+import axios from "axios";
+import { Dispatch, FormEvent, SetStateAction, useState } from "react";
+import { X } from "react-feather";
 //import { Button } from '../components/ui/button';
 
 // Mood barometer - ToDo... erneuter Zugriff ermöglichen!
 // Mood = Selbsteinschätzung
 // Daumenbewertung eintragen/anzeigen -> Rating (w)
-import { Check, Minus, Plus, Laugh, Smile, Meh, Frown, Angry } from 'lucide-react';
-import { useTranslation } from '../hooks/useTranslation';
-import { Mood } from '../types/db';
+import { Check, Minus, Plus, Laugh, Smile, Meh, Frown, Angry } from "lucide-react";
+import { useTranslation } from "../hooks/useTranslation";
+import { Mood } from "../types/db";
 
 interface MoodBarometerProps {
-    exerciseID: number,
-    endAction: Dispatch<SetStateAction<number>>,
-    // Aktuell gespeicherte Selbsteinschätzung, damit das Popup den vorhandenen Stand zeigt
-    initialMood?: Mood,
-    initialNotes?: string,
+  exerciseID: number;
+  endAction: Dispatch<SetStateAction<number>>;
+  // Aktuell gespeicherte Selbsteinschätzung, damit das Popup den vorhandenen Stand zeigt
+  initialMood?: Mood;
+  initialNotes?: string;
 }
 
 // Reihenfolge wie unten in `moods`: 0 = perfekt ... 4 = miserabel
 const moodNameToIndex = (name?: string) => {
-    const order = ['perfekt', 'gut', 'normal', 'schlecht', 'miserabel'];
-    const i = name ? order.indexOf(name) : -1;
-    return i >= 0 ? i : 2; // Default: neutral
+  const order = ["perfekt", "gut", "normal", "schlecht", "miserabel"];
+  const i = name ? order.indexOf(name) : -1;
+  return i >= 0 ? i : 2; // Default: neutral
 };
 
 /*const RatingControl = ({ rating, onRate }: { rating: Rating, onRate: (newRating: Rating) => void }) => {
@@ -52,120 +52,122 @@ const moodNameToIndex = (name?: string) => {
 };*/
 
 const MoodBarometer = ({ exerciseID, endAction, initialMood, initialNotes }: MoodBarometerProps) => {
-    const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
-    const { t } = useTranslation();
-    // Vorhandene Selbsteinschätzung übernehmen, sonst neutral (Index 2 = "normal").
-    const [selectedMood, setSelectedMood] = useState(() => moodNameToIndex(initialMood?.name));
-    const [thoughts, setThoughts] = useState(initialNotes ?? '');
-    const [message, setMessage] = useState('')
+  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;
+  const { t } = useTranslation();
+  // Vorhandene Selbsteinschätzung übernehmen, sonst neutral (Index 2 = "normal").
+  const [selectedMood, setSelectedMood] = useState(() => moodNameToIndex(initialMood?.name));
+  const [thoughts, setThoughts] = useState(initialNotes ?? "");
+  const [message, setMessage] = useState("");
 
-    const moods = [
-        { name: "perfekt", color: "teal", meaning: "Sehr gut / Alles klar" },
-        { name: "gut", color: "green", meaning: "Gut" },
-        { name: "normal", color: "yellow", meaning: "Befriedigend / Einige Herausforderungen" },
-        { name: "schlecht", color: "amber", meaning: "Ausreichend / Großteil geschafft" },
-        { name: "miserabel", color: "red", meaning: "Durchgefallen / Das meiste nicht geschafft" }
-    ]
+  const moods = [
+    { name: "perfekt", color: "teal", meaning: "Sehr gut / Alles klar" },
+    { name: "gut", color: "green", meaning: "Gut" },
+    { name: "normal", color: "yellow", meaning: "Befriedigend / Einige Herausforderungen" },
+    { name: "schlecht", color: "amber", meaning: "Ausreichend / Großteil geschafft" },
+    { name: "miserabel", color: "red", meaning: "Durchgefallen / Das meiste nicht geschafft" },
+  ];
 
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
 
-        if (!(0 <= selectedMood && selectedMood < 5)) {
-            return endAction(0)
-        }
-
-        const data = {
-            exercise_id: exerciseID,
-            answers: JSON.stringify({
-                mood: moods[selectedMood]
-            }),
-            notes: thoughts,
-        }
-
-        try {
-            const response = await axios.post(rootURL + '/paola/api/exercise_log/create', data)
-            setMessage(t.moodSavedSuccess)
-
-        } catch (err) {
-            if (err instanceof Error) {
-                setMessage(`Error ${err.name}: ${err.message}`)
-            } else {
-                console.error('unexpected error', err)
-                setMessage(`Unexpected Error: ${err}`)
-            }
-
-        }
-
-        setTimeout(() => endAction(0), 3777)
-
-
+    if (!(0 <= selectedMood && selectedMood < 5)) {
+      return endAction(0);
     }
 
+    const data = {
+      exercise_id: exerciseID,
+      answers: JSON.stringify({
+        mood: moods[selectedMood],
+      }),
+      notes: thoughts,
+    };
 
-    // Smileys von glücklich (Index 0 = perfekt) bis traurig (Index 4 = miserabel)
-    const moodIcons = [Laugh, Smile, Meh, Frown, Angry];
-    const moodColors = ['text-teal-500', 'text-green-500', 'text-yellow-500', 'text-amber-500', 'text-red-500'];
-    const moodLabels = [t.moodLabelPerfect, t.moodLabelGood, t.moodLabelNeutral, t.moodLabelBad, t.moodLabelTerrible];
-    const CurrentMoodIcon = moodIcons[selectedMood];
-    // "Besser" = glücklicher (kleinerer Index), "Schlechter" = trauriger (größerer Index)
-    const increaseMood = () => setSelectedMood((m) => Math.max(0, m - 1));
-    const decreaseMood = () => setSelectedMood((m) => Math.min(moods.length - 1, m + 1));
+    try {
+      const response = await axios.post(rootURL + "/paola/api/exercise_log/create", data);
+      setMessage(t.moodSavedSuccess);
+    } catch (err) {
+      if (err instanceof Error) {
+        setMessage(`Error ${err.name}: ${err.message}`);
+      } else {
+        console.error("unexpected error", err);
+        setMessage(`Unexpected Error: ${err}`);
+      }
+    }
 
-    return (
-        <div className='container mx-auto p-4 flex flex-col items-center justify-center h-full'>
-            <X size={64} onClick={() => endAction(0)} color='white' className='absolute left-5 cursor-pointer}' />
-            <form className='max-w-lg grid-cols-1 gap-6' onSubmit={handleSubmit}>
-                <p className='text-center text-3xl text-white'>{t.moodQuestion}</p>
-                 <div className='h-4'></div>
-                <div className='flex items-center justify-center gap-8'>
-                    {/* Minus (links) = Stimmung verschlechtern */}
-                    <button
-                        type="button"
-                        onClick={decreaseMood}
-                        disabled={selectedMood >= moods.length - 1}
-                        className={`transition-colors ${selectedMood >= moods.length - 1 ? 'text-white/30 cursor-not-allowed' : 'text-white hover:text-yellow-200 cursor-pointer'}`}
-                        title={t.moodDecrease}
-                    >
-                        <Minus size={40} />
-                    </button>
+    setTimeout(() => endAction(0), 3777);
+  };
 
-                    {/* Aktueller Smiley */}
-                    <div className='flex flex-col items-center gap-2'>
-                        <div className='bg-white rounded-full p-4 shadow-lg'>
-                            <CurrentMoodIcon size={72} className={moodColors[selectedMood]} />
-                        </div>
-                        <span className='text-white text-lg'>{moodLabels[selectedMood]}</span>
-                    </div>
+  // Smileys von glücklich (Index 0 = perfekt) bis traurig (Index 4 = miserabel)
+  const moodIcons = [Laugh, Smile, Meh, Frown, Angry];
+  const moodColors = ["text-teal-500", "text-green-500", "text-yellow-500", "text-amber-500", "text-red-500"];
+  const moodLabels = [t.moodLabelPerfect, t.moodLabelGood, t.moodLabelNeutral, t.moodLabelBad, t.moodLabelTerrible];
+  const CurrentMoodIcon = moodIcons[selectedMood];
+  // "Besser" = glücklicher (kleinerer Index), "Schlechter" = trauriger (größerer Index)
+  const increaseMood = () => setSelectedMood((m) => Math.max(0, m - 1));
+  const decreaseMood = () => setSelectedMood((m) => Math.min(moods.length - 1, m + 1));
 
-                    {/* Plus (rechts) = Stimmung verbessern */}
-                    <button
-                        type="button"
-                        onClick={increaseMood}
-                        disabled={selectedMood <= 0}
-                        className={`transition-colors ${selectedMood <= 0 ? 'text-white/30 cursor-not-allowed' : 'text-white hover:text-yellow-200 cursor-pointer'}`}
-                        title={t.moodIncrease}
-                    >
-                        <Plus size={40} />
-                    </button>
-                </div>
-                    <div className='h-4'></div>
-                <textarea
-                    className="w-full max-w-5xl mx-auto bg-green-200 text-green-700 text-lg rounded-lg p-4"
-                    rows={3}
-                    name="comment"
-                    placeholder={t.moodThoughtsPlaceholder}
-                    value={thoughts}
-                    onChange={(e) => { setThoughts(e.target.value) }}
-                />
- <div className='h-4'></div>
-                <button className='flex justify-evenly items-center m-auto cursor-pointer bg-white rounded-full p-5 shadow-lg' type='submit'>
-                    <Check color='green' size={64} />
-                </button>
-            </form>
+  return (
+    <div className="container mx-auto p-4 flex flex-col items-center justify-center h-full">
+      <X size={64} onClick={() => endAction(0)} color="white" className="absolute left-5 cursor-pointer}" />
+      <form className="max-w-lg grid-cols-1 gap-6" onSubmit={handleSubmit}>
+        <p className="text-center text-3xl text-white">{t.moodQuestion}</p>
+        <div className="h-4"></div>
+        <div className="flex items-center justify-center gap-8">
+          {/* Minus (links) = Stimmung verschlechtern */}
+          <button
+            type="button"
+            onClick={decreaseMood}
+            disabled={selectedMood >= moods.length - 1}
+            className={`transition-colors ${selectedMood >= moods.length - 1 ? "text-white/30 cursor-not-allowed" : "text-white hover:text-yellow-200 cursor-pointer"}`}
+            title={t.moodDecrease}
+          >
+            <Minus size={40} />
+          </button>
 
-            {message && <p className="msg col-span-2 border-white border rounded-md border-solid p-3 text-white mt-4">{message}</p>}
+          {/* Aktueller Smiley */}
+          <div className="flex flex-col items-center gap-2">
+            <div className="bg-white rounded-full p-4 shadow-lg">
+              <CurrentMoodIcon size={72} className={moodColors[selectedMood]} />
+            </div>
+            <span className="text-white text-lg">{moodLabels[selectedMood]}</span>
+          </div>
+
+          {/* Plus (rechts) = Stimmung verbessern */}
+          <button
+            type="button"
+            onClick={increaseMood}
+            disabled={selectedMood <= 0}
+            className={`transition-colors ${selectedMood <= 0 ? "text-white/30 cursor-not-allowed" : "text-white hover:text-yellow-200 cursor-pointer"}`}
+            title={t.moodIncrease}
+          >
+            <Plus size={40} />
+          </button>
         </div>
-    );
+        <div className="h-4"></div>
+        <textarea
+          className="w-full max-w-5xl mx-auto bg-green-200 text-green-700 text-lg rounded-lg p-4"
+          rows={3}
+          name="comment"
+          placeholder={t.moodThoughtsPlaceholder}
+          value={thoughts}
+          onChange={(e) => {
+            setThoughts(e.target.value);
+          }}
+        />
+        <div className="h-4"></div>
+        <button
+          className="flex justify-evenly items-center m-auto cursor-pointer bg-white rounded-full p-5 shadow-lg"
+          type="submit"
+        >
+          <Check color="green" size={64} />
+        </button>
+      </form>
+
+      {message && (
+        <p className="msg col-span-2 border-white border rounded-md border-solid p-3 text-white mt-4">{message}</p>
+      )}
+    </div>
+  );
 };
 
 export default MoodBarometer;

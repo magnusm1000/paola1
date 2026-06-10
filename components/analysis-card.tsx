@@ -1,17 +1,11 @@
-'use client';
+"use client";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from './ui/card';
-import { Button } from './ui/button';
-import Link from 'next/link';
-import { ChartAreaIcon, TrendingUp, TrendingDown, Minus, ClipboardList } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useTranslation } from '../hooks/useTranslation';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "./ui/button";
+import Link from "next/link";
+import { ChartAreaIcon, TrendingUp, TrendingDown, Minus, ClipboardList } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "../hooks/useTranslation";
 
 type LearningAnalysis = {
   thisWeek: number | null;
@@ -27,7 +21,7 @@ const getWeekStart = (weeksAgo: number): Date => {
   const diff = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
 
   const monday = new Date(now);
-  monday.setDate(now.getDate() - diff - (weeksAgo * 7));
+  monday.setDate(now.getDate() - diff - weeksAgo * 7);
   monday.setHours(0, 0, 0, 0);
   return monday;
 };
@@ -65,8 +59,8 @@ export default function AnalysisCard() {
 
     const fetchAnalysis = async () => {
       try {
-        const res = await fetch('/paola/api/study_log/byOwner');
-        if (!res.ok) throw new Error('Failed to fetch analysis');
+        const res = await fetch("/paola/api/study_log/byOwner");
+        if (!res.ok) throw new Error("Failed to fetch analysis");
         const data = await res.json();
 
         const logs = data.logs || [];
@@ -83,10 +77,7 @@ export default function AnalysisCard() {
               const logDate = new Date(log.created_at || log.start);
               return logDate >= from && (to === null || logDate < to);
             })
-            .reduce(
-              (acc: number, obj: { duration: number }) => acc + (Number(obj.duration) || 0),
-              0
-            );
+            .reduce((acc: number, obj: { duration: number }) => acc + (Number(obj.duration) || 0), 0);
 
         setAnalysis({
           thisWeek: sumDurationBetween(firstDayOfWeek, null) / 60,
@@ -118,34 +109,36 @@ export default function AnalysisCard() {
   };
 
   // summiert zwei wochen-werte, null wenn einer fehlt
-  const sumWeeks = (a: number | null, b: number | null) =>
-    a === null || b === null ? null : a + b;
+  const sumWeeks = (a: number | null, b: number | null) => (a === null || b === null ? null : a + b);
 
   // rendert eine progress-pill fuer einen trend-wert (% veraenderung) mit label
   const renderTrendPill = (trend: number | null, label: string) => {
     if (trend === null) return null;
 
-    let backgroundColor = '#f3f4f6';
-    let color = '#6b7280';
+    let backgroundColor = "#f3f4f6";
+    let color = "#6b7280";
     let Icon = Minus;
-    let sign = '';
+    let sign = "";
     if (trend > 0) {
-      backgroundColor = '#dcfce7';
-      color = '#16a34a';
+      backgroundColor = "#dcfce7";
+      color = "#16a34a";
       Icon = TrendingUp;
-      sign = '+';
+      sign = "+";
     } else if (trend < 0) {
-      backgroundColor = '#fee2e2';
-      color = '#dc2626';
+      backgroundColor = "#fee2e2";
+      color = "#dc2626";
       Icon = TrendingDown;
-      sign = '-';
+      sign = "-";
     }
 
     return (
       <div className="flex flex-col items-center gap-1">
         <div className="flex items-center self-center rounded-full px-3 py-1.5" style={{ backgroundColor }}>
           <Icon className="h-4 w-4 mr-2" style={{ color }} />
-          <span className="text-sm font-semibold" style={{ color }}>{sign}{Math.abs(trend)}%</span>
+          <span className="text-sm font-semibold" style={{ color }}>
+            {sign}
+            {Math.abs(trend)}%
+          </span>
         </div>
         <span className="text-[10px] text-muted-foreground">{label}</span>
       </div>
@@ -170,13 +163,13 @@ export default function AnalysisCard() {
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">{t.thisWeek}</p>
                 <p className="text-lg font-semibold text-foreground">
-                  {analysis.thisWeek !== null ? formatMinutes(analysis.thisWeek) : '—'}
+                  {analysis.thisWeek !== null ? formatMinutes(analysis.thisWeek) : "—"}
                 </p>
               </div>
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">{t.lastWeek}</p>
                 <p className="text-lg font-semibold text-foreground">
-                  {analysis.lastWeek !== null ? formatMinutes(analysis.lastWeek) : '—'}
+                  {analysis.lastWeek !== null ? formatMinutes(analysis.lastWeek) : "—"}
                 </p>
               </div>
               {renderTrendPill(getTrend(analysis.thisWeek, analysis.lastWeek), t.trendWeek)}
@@ -190,18 +183,14 @@ export default function AnalysisCard() {
             </div>
 
             <Button asChild variant="outline" size="sm">
-              <Link href="/self_assessment">
-                {t.showDetails ?? 'Details ansehen'}
-              </Link>
+              <Link href="/self_assessment">{t.showDetails ?? "Details ansehen"}</Link>
             </Button>
           </div>
         ) : (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground">{t.noAnalysisData ?? 'Noch keine Lernzeit erfasst'}</p>
+            <p className="text-sm text-muted-foreground">{t.noAnalysisData ?? "Noch keine Lernzeit erfasst"}</p>
             <Button asChild variant="outline" size="sm">
-              <Link href="/self_assessment/sheet/1">
-                {t.startTracking ?? 'Lernzeit erfassen'}
-              </Link>
+              <Link href="/self_assessment/sheet/1">{t.startTracking ?? "Lernzeit erfassen"}</Link>
             </Button>
           </div>
         )}
@@ -218,7 +207,7 @@ export default function AnalysisCard() {
       </CardHeader>
       <CardContent>
         <Button asChild variant="outline" size="sm" className="w-full">
-          <Link href={'/tasks'}>{t.tasksInput}</Link>
+          <Link href={"/tasks"}>{t.tasksInput}</Link>
         </Button>
       </CardContent>
     </Card>

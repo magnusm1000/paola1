@@ -1,4 +1,4 @@
-export type Language = 'DE' | 'EN';
+export type Language = "DE" | "EN";
 
 export const translations = {
   DE: {
@@ -8,17 +8,18 @@ export const translations = {
     save: "Speichern",
     loading: "Laden...",
     contact: "Kontakt",
-// ----------Studierenden Sicht--------
+    // ----------Studierenden Sicht--------
     // Home Seite - pages/index.tsx
     loadingDashboard: "Lade Dashboard...",
     welcome: "Willkommen zurück",
     tasks: "Aufgaben der aktuellen Woche",
-    tasksDesc: "Hier finden Sie einen Überblick über aktuelle Aktivitäten. Notieren Sie ihre Lernaktivitäten, um einen Überblick zu erhalten.",
+    tasksDesc:
+      "Hier finden Sie einen Überblick über aktuelle Aktivitäten. Notieren Sie ihre Lernaktivitäten, um einen Überblick zu erhalten.",
     tasksInput: "Zu den Fragen",
     latestPublicQuestionTitle: "Letzte öffentliche Frage",
     latestPublicQuestionDesc: "Die zuletzt gestellte öffentliche Frage der Community.",
     answerNowButton: "Jetzt beantworten",
-    activityTitle : "Lernaktivitäten Überblick",
+    activityTitle: "Lernaktivitäten Überblick",
     analysisTitle: "Diese Woche bereits erfasst",
     lastWeekTitle: "Letzte Woche",
     trendMore: "mehr",
@@ -64,7 +65,8 @@ export const translations = {
     //TasksPage - pages/tasks/index.tsx & components/taskmanager.tsx
     tasksPageTitle: "Offene Fragen & Themen",
     tasksPageDesc1: "Notieren Sie unklare Themen und offene Fragen als Erinnerung für sich.",
-    tasksPageDesc2: "Hinweis: Private Einträge sind nur für Sie sichtbar, während Public-Einträge auch für Ihre Lehrenden und Tutoren einsehbar sind.",
+    tasksPageDesc2:
+      "Hinweis: Private Einträge sind nur für Sie sichtbar, während Public-Einträge auch für Ihre Lehrenden und Tutoren einsehbar sind.",
     taksLoading: "Lade Aufgaben...",
     currentTasksOpen: "Aktuelle offene Aufgaben",
     noCurrentTasks: "Derzeit sind keine offenen Aufgaben vorhanden.",
@@ -86,7 +88,8 @@ export const translations = {
     labelBackOverview: "Zu den Übersichten",
     bookmarksTitle: "Lesezeichen",
     bookmarksPageTitle: "Lesezeichen - Paola",
-    bookmarksEmpty: "Noch keine Lesezeichen gesetzt. Klicke auf das Lesezeichen-Symbol neben einer Aufgabe in der Aufgaben-Übersicht oder auf der Lernzeiterfassungs-Seite.",
+    bookmarksEmpty:
+      "Noch keine Lesezeichen gesetzt. Klicke auf das Lesezeichen-Symbol neben einer Aufgabe in der Aufgaben-Übersicht oder auf der Lernzeiterfassungs-Seite.",
     bookmarkColExercise: "Aufgabe",
     bookmarkColSheet: "Blatt",
     bookmarkColTime: "Zeit",
@@ -103,7 +106,8 @@ export const translations = {
     alertDataSaved: "Die Daten wurden erfolgreich übermittelt.",
     alertErrorPrefix: "Fehler",
     errorUnknown: "Unbekannter Fehler.",
-    confirmTimerRunning: 'Achtung: Der Timer läuft gerade für "{current}". Wenn Sie zu "{new}" wechseln, läuft der Timer weiter für "{current}". Trotzdem wechseln?',
+    confirmTimerRunning:
+      'Achtung: Der Timer läuft gerade für "{current}". Wenn Sie zu "{new}" wechseln, läuft der Timer weiter für "{current}". Trotzdem wechseln?',
     sheetMissingActivity: "Fehlende Lernaktivität",
     sheetCurrentTimeTracking: "Aktuelle Zeiterfassung für",
     sheetPrevWeekTimeTracking: "Letzte Woche: Zeiterfassung für",
@@ -277,22 +281,21 @@ export const translations = {
     loginWithSSO: "Mit SSO anmelden",
     loginSSOError: "Error bei der SSO anmeldung",
 
+    // ----------Lehrenden Sicht--------
 
-// ----------Lehrenden Sicht--------
-
-// Tutor Navbar - components/main-nav.tsx
+    // Tutor Navbar - components/main-nav.tsx
     labelhomeTutor: "Home",
     labeltasksTutor: "Vorschläge zur Überarbeitung",
     labelresultsTutor: "Ergebnisse",
 
-// Tutor Dashboard -    pages/index.tsx
+    // Tutor Dashboard -    pages/index.tsx
     lastSurveyResults: "Letzte Umfrage-Ergebnisse",
     viewLastResults: "Statistiken und Diagramme einsehen",
     revision: "Überarbeitung",
     revisionDesc: "Vorschläge für neue Features",
     results: "Ergebnisse",
 
-// Tutor Dashboard - tutor/index.tsx
+    // Tutor Dashboard - tutor/index.tsx
     studentQuestions: "Aktuelle Fragen Ihrer Studierenden",
     noQuestions: "Momentan liegen keine Fragen vor.",
     createdAt: "Erstellt am",
@@ -313,7 +316,7 @@ export const translations = {
     tutorBasisForPercent: "Basis für 100% (N):",
     tutorResponsesWord: "Antworten",
 
-// Teach Uebersicht - /teach
+    // Teach Uebersicht - /teach
     teachTitle: "Lehre verwalten",
     courses: "Kurse",
     noCoursesYetShort: "Noch keine Kurse.",
@@ -321,7 +324,7 @@ export const translations = {
     addCourse: "Kurs hinzufügen",
     addSheet: "Blatt hinzufügen",
 
-// Courses Uebersicht - /teach/create_course
+    // Courses Uebersicht - /teach/create_course
     createCourseTitle: "Kurs erstellen",
     editCourseTitle: "Kurs bearbeiten",
     courseTitle: "Kurstitel",
@@ -338,7 +341,7 @@ export const translations = {
     noCoursesYet: "Noch keine Kurse vorhanden.",
     confirmDeleteCourse: "Sind Sie sicher, dass Sie diesen Kurs löschen möchten?",
 
-// Sheets Uebersicht - /teach/create_sheet
+    // Sheets Uebersicht - /teach/create_sheet
     createSheetTitle: "Übungsblatt erstellen",
     editSheetTitle: "Übungsblatt bearbeiten",
     course: "Kurs",
@@ -356,7 +359,7 @@ export const translations = {
     worksheetPdf: "Arbeitsblatt (PDF)",
     download: "PDF Herunterladen",
 
-// Teach Sheet Detail - pages/teach/sheet/[id].tsx
+    // Teach Sheet Detail - pages/teach/sheet/[id].tsx
     sheetNotExist: "Übungsblatt existiert nicht",
     teachExercisesHeading: "Aufgaben",
     teachColTitle: "Titel",
@@ -365,7 +368,7 @@ export const translations = {
     teachNoExercises: "Noch keine Aufgaben vorhanden.",
     teachAddExercise: "Aufgabe hinzufügen",
 
-// Teach Create Exercise - pages/teach/create_exercise/[sheet_id].tsx
+    // Teach Create Exercise - pages/teach/create_exercise/[sheet_id].tsx
     createExerciseHeading: "Aufgabe für Blatt erstellen",
     exerciseTitleLabel: "Aufgaben-Titel",
     exerciseDescriptionLabel: "Aufgaben-Beschreibung",
@@ -374,7 +377,7 @@ export const translations = {
     backToSheet: "Zurück zum Blatt",
     backToSheetEllipsis: "Zurück zum Blatt ...",
 
-// Teach Exercises - pages/teach/exercises/[sheet_id].tsx
+    // Teach Exercises - pages/teach/exercises/[sheet_id].tsx
     exercisesForSheet: "Aufgaben für Blatt",
     editExerciseSuffix: "bearbeiten",
     exerciseTitlePlaceholder: "Aufgabe Titel...",
@@ -388,7 +391,7 @@ export const translations = {
     saveExerciseError: "Fehler beim Speichern der Aufgabe",
     deleteExerciseError: "Fehler beim Löschen der Aufgabe",
 
-// Profil bearbeiten - pages/profile/edit/index.tsx
+    // Profil bearbeiten - pages/profile/edit/index.tsx
     profileEditTitle: "Profil bearbeiten",
     profileEditBack: "Zurück",
     profileEditUnknownUser: "Unbekannt",
@@ -404,7 +407,8 @@ export const translations = {
     profileEditPrivacyTitle: "Datenschutz",
     profileEditPrivacyDesc: "Legen Sie fest, wer Ihre Daten sehen darf.",
     profileEditDataSharingLabel: "Datenfreigabe für Lehrende",
-    profileEditDataSharingDesc: "Erlauben Sie Lehrenden und Tutoren, Daten wie offene Fragen (pseudonymisiert) einzusehen.",
+    profileEditDataSharingDesc:
+      "Erlauben Sie Lehrenden und Tutoren, Daten wie offene Fragen (pseudonymisiert) einzusehen.",
     profileEditAppearanceTitle: "Darstellung",
     profileEditAppearanceDesc: "Passen Sie das Aussehen der App an.",
     profileEditDarkModeLabel: "Dark Mode",
@@ -422,10 +426,12 @@ export const translations = {
     profileEditBookmarksTitle: "Lesezeichen",
     profileEditBookmarksDesc: "Steuern Sie, wie Lesezeichen für Aufgaben gesetzt werden.",
     profileEditAutoBookmarkLabel: "Automatische Lesezeichen",
-    profileEditAutoBookmarkDesc: "Setzt zusätzlich zu den manuell gesetzten Lesezeichen automatisch Lesezeichen auf Aufgaben anhand der aufgenommenen Lernzeiten.",
+    profileEditAutoBookmarkDesc:
+      "Setzt zusätzlich zu den manuell gesetzten Lesezeichen automatisch Lesezeichen auf Aufgaben anhand der aufgenommenen Lernzeiten.",
     // Milestones Card - components/milestones-card.tsx
     milestonesTitle: "Meilensteine",
-    milestonesDesc: "Halten Sie wichtige Meilensteine Ihres Lernfortschritts fest und priorisieren Sie diese durch Drag-and-Drop der Milestone-Karten",
+    milestonesDesc:
+      "Halten Sie wichtige Meilensteine Ihres Lernfortschritts fest und priorisieren Sie diese durch Drag-and-Drop der Milestone-Karten",
     milestonesEmpty: "Noch keine Meilensteine. Klicken Sie auf das Plus, um einen hinzuzufügen.",
     milestoneAdd: "Meilenstein hinzufügen",
     milestoneDelete: "Meilenstein löschen",
@@ -496,7 +502,7 @@ export const translations = {
     latestPublicQuestionTitle: "Latest public question",
     latestPublicQuestionDesc: "The most recently asked public question from the community.",
     answerNowButton: "Answer now",
-    activityTitle : "Study Activities Overview",
+    activityTitle: "Study Activities Overview",
     analysisTitle: "Logged This Week",
     lastWeekTitle: "Last Week",
     trendMore: "more",
@@ -542,7 +548,8 @@ export const translations = {
     //TasksPage
     tasksPageTitle: "Open Questions & Topics",
     tasksPageDesc1: "Note unclear topics and open questions as a reminder for yourself.",
-    tasksPageDesc2: "Note: Private entries are only visible to you, while public entries can also be viewed by your instructors and tutors.",
+    tasksPageDesc2:
+      "Note: Private entries are only visible to you, while public entries can also be viewed by your instructors and tutors.",
     taksLoading: "Loading tasks...",
     currentTasksOpen: "Current Open Tasks",
     noCurrentTasks: "There are currently no open tasks.",
@@ -563,7 +570,8 @@ export const translations = {
     labelBackOverview: "To The Overviews",
     bookmarksTitle: "Bookmarks",
     bookmarksPageTitle: "Bookmarks - Paola",
-    bookmarksEmpty: "No bookmarks set yet. Click the bookmark icon next to a task in the task overview or on the time tracking page.",
+    bookmarksEmpty:
+      "No bookmarks set yet. Click the bookmark icon next to a task in the task overview or on the time tracking page.",
     bookmarkColExercise: "Exercise",
     bookmarkColSheet: "Sheet",
     bookmarkColTime: "Time",
@@ -571,14 +579,16 @@ export const translations = {
     bookmarkAdd: "Add bookmark",
 
     // Time tracking page - pages/self-assessment/sheet/[id].tsx
-    leavingPageAlertMessage: "A timer is still running, are you sure you want to leave the page? Time recordings will be lost if not saved.",
+    leavingPageAlertMessage:
+      "A timer is still running, are you sure you want to leave the page? Time recordings will be lost if not saved.",
     pomodoroFinishedMessage: "Pomodoro timer is finished!",
     alertInvalidDuration: "Please enter a valid duration in minutes.",
     alertNoSheet: "No task found.",
     alertDataSaved: "Data was submitted successfully.",
     alertErrorPrefix: "Error",
     errorUnknown: "Unknown error.",
-    confirmTimerRunning: 'Warning: the timer is currently running for "{current}". If you switch to "{new}", the timer will keep running for "{current}". Switch anyway?',
+    confirmTimerRunning:
+      'Warning: the timer is currently running for "{current}". If you switch to "{new}", the timer will keep running for "{current}". Switch anyway?',
     sheetMissingActivity: "Missing learning activity",
     sheetCurrentTimeTracking: "Current time tracking for",
     sheetPrevWeekTimeTracking: "Last week: time tracking for",
@@ -894,11 +904,13 @@ export const translations = {
     profileEditBookmarksTitle: "Bookmarks",
     profileEditBookmarksDesc: "Control how bookmarks are set on tasks.",
     profileEditAutoBookmarkLabel: "Automatic bookmarks",
-    profileEditAutoBookmarkDesc: "In addition to manual bookmarks, automatically bookmark tasks based on your time spent on the task.",
+    profileEditAutoBookmarkDesc:
+      "In addition to manual bookmarks, automatically bookmark tasks based on your time spent on the task.",
 
     // Milestones Card - components/milestones-card.tsx
     milestonesTitle: "Milestones",
-    milestonesDesc: "Capture important stages of your learning progress and set their priority by re-ordering the milestone cards using drag-and-drop",
+    milestonesDesc:
+      "Capture important stages of your learning progress and set their priority by re-ordering the milestone cards using drag-and-drop",
     milestonesEmpty: "No milestones yet. Click the plus to add one.",
     milestoneAdd: "Add milestone",
     milestoneDelete: "Delete milestone",

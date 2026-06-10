@@ -1,16 +1,18 @@
-'use client'
+"use client";
 
-import { useCallback, useEffect } from 'react';
-import 'survey-core/survey-core.css';
-import { Model } from 'survey-core'
-import { Survey } from 'survey-react-ui'
+import { useCallback, useEffect } from "react";
+import "survey-core/survey-core.css";
+import { Model } from "survey-core";
+import { Survey } from "survey-react-ui";
 
 const surveyJson = {
-  elements: [{
-    name: "survey_key",
-    title: "Enter the key to start the survey:",
-    type: "text"
-  }]
+  elements: [
+    {
+      name: "survey_key",
+      title: "Enter the key to start the survey:",
+      type: "text",
+    },
+  ],
 };
 
 export default function SurveyComponent({ onValidation }: { onValidation?: (isValid: boolean) => void }) {
@@ -35,9 +37,7 @@ export default function SurveyComponent({ onValidation }: { onValidation?: (isVa
     }
   }, [onValidation]);
 
-  return (
-    <Survey model={survey} />
-  );
+  return <Survey model={survey} />;
 }
 
 // function saveSurveyResults(url: string, json: object) {

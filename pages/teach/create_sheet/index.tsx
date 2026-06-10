@@ -1,97 +1,97 @@
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, FormEvent } from "react";
 import Head from "next/head";
-import { useRouter } from 'next/router';
-import axios from 'axios'
-import { Course, Exercise_Sheet } from '../../../types/db';
-import { useTranslation } from '../../../hooks/useTranslation';
+import { useRouter } from "next/router";
+import axios from "axios";
+import { Course, Exercise_Sheet } from "../../../types/db";
+import { useTranslation } from "../../../hooks/useTranslation";
 
 export default function CreateSheet() {
-  const { t } = useTranslation()
-  const router = useRouter()
-  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
-  const [courses, setCourses] = useState<Course[]>([])
-  const [selectedCourse, setSelectedCourse] = useState<number>(0)
-  const [initialized, setInitialized] = useState<boolean>(false)
-  const [message, setMessage] = useState<string>('')
-  const [sheetID, setSheetID] = useState<number>(0)
-  const [sheetTitle, setSheetTitle] = useState<string>('')
-  const [validFrom, setValidFrom] = useState<string>('')
-  const [validUntil, setValidUntil] = useState<string>('')
-  const [sheets, setSheets] = useState<Exercise_Sheet[]>([])
-  const [editingSheet, setEditingSheet] = useState<Exercise_Sheet | null>(null)
-  const [pdfFile, setPdfFile] = useState<File | null>(null)
+  const { t } = useTranslation();
+  const router = useRouter();
+  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [selectedCourse, setSelectedCourse] = useState<number>(0);
+  const [initialized, setInitialized] = useState<boolean>(false);
+  const [message, setMessage] = useState<string>("");
+  const [sheetID, setSheetID] = useState<number>(0);
+  const [sheetTitle, setSheetTitle] = useState<string>("");
+  const [validFrom, setValidFrom] = useState<string>("");
+  const [validUntil, setValidUntil] = useState<string>("");
+  const [sheets, setSheets] = useState<Exercise_Sheet[]>([]);
+  const [editingSheet, setEditingSheet] = useState<Exercise_Sheet | null>(null);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
 
   const fetchCourses = async () => {
     try {
-      const response = await fetch(rootURL + `/paola/api/course/byOwner`)
+      const response = await fetch(rootURL + `/paola/api/course/byOwner`);
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
-      const data = await response.json()
-      setCourses(data.courses || [])
+      const data = await response.json();
+      setCourses(data.courses || []);
     } catch (err) {
-      console.error('Error loading courses: ', err)
+      console.error("Error loading courses: ", err);
     }
-  }
+  };
 
   const fetchSheets = async (courseId: number) => {
     if (courseId === 0) {
-      setSheets([])
-      return
+      setSheets([]);
+      return;
     }
     try {
-      const response = await fetch(rootURL + `/paola/api/sheet/byCourse?course_id=${courseId}`)
+      const response = await fetch(rootURL + `/paola/api/sheet/byCourse?course_id=${courseId}`);
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
-      const data = await response.json()
-      setSheets(data.sheets || [])
+      const data = await response.json();
+      setSheets(data.sheets || []);
     } catch (err) {
-      console.error('Error loading sheets: ', err)
+      console.error("Error loading sheets: ", err);
     }
-  }
+  };
 
   useEffect(() => {
-    fetchCourses()
-  }, [])
+    fetchCourses();
+  }, []);
 
   // Handle course_id from URL query parameter
   useEffect(() => {
     if (router.isReady && courses.length > 0 && !initialized) {
-      const { course_id } = router.query
-      if (course_id && typeof course_id === 'string') {
-        const courseIdNum = parseInt(course_id, 10)
-        if (courses.some(c => c.id === courseIdNum)) {
-          setSelectedCourse(courseIdNum)
+      const { course_id } = router.query;
+      if (course_id && typeof course_id === "string") {
+        const courseIdNum = parseInt(course_id, 10);
+        if (courses.some((c) => c.id === courseIdNum)) {
+          setSelectedCourse(courseIdNum);
         }
       }
-      setInitialized(true)
+      setInitialized(true);
     }
-  }, [router.isReady, router.query, courses, initialized])
+  }, [router.isReady, router.query, courses, initialized]);
 
   useEffect(() => {
-    fetchSheets(selectedCourse)
-  }, [selectedCourse])
+    fetchSheets(selectedCourse);
+  }, [selectedCourse]);
 
   const readFileAsBase64 = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
-      const reader = new FileReader()
+      const reader = new FileReader();
       reader.onload = () => {
-        const result = reader.result as string
-        resolve(result.split(',')[1]) // die base64 daten hier an stelle 2, ist im format data:application/pdf;base64:..
-      }
-      reader.onerror = reject
-      reader.readAsDataURL(file)
-    })
+        const result = reader.result as string;
+        resolve(result.split(",")[1]); // die base64 daten hier an stelle 2, ist im format data:application/pdf;base64:..
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+    event.preventDefault();
 
-    let pdf_base64: string | undefined
-    let pdf_filename: string | undefined
+    let pdf_base64: string | undefined;
+    let pdf_filename: string | undefined;
     if (pdfFile) {
-      pdf_base64 = await readFileAsBase64(pdfFile)
-      pdf_filename = pdfFile.name
+      pdf_base64 = await readFileAsBase64(pdfFile);
+      pdf_filename = pdfFile.name;
     }
 
     if (editingSheet) {
@@ -101,23 +101,23 @@ export default function CreateSheet() {
         title: sheetTitle,
         valid_from: validFrom || null,
         valid_until: validUntil || null,
-        ...(pdf_base64 && { pdf_base64, pdf_filename })
-      }
+        ...(pdf_base64 && { pdf_base64, pdf_filename }),
+      };
       try {
-        const response = await axios.put(rootURL + '/paola/api/sheet/updateSheet', data)
-        setMessage(`Sheet updated successfully: ${response.data.message}`)
-        setEditingSheet(null)
-        setSheetTitle('')
-        setValidFrom('')
-        setValidUntil('')
-        setPdfFile(null)
-        fetchSheets(selectedCourse)
+        const response = await axios.put(rootURL + "/paola/api/sheet/updateSheet", data);
+        setMessage(`Sheet updated successfully: ${response.data.message}`);
+        setEditingSheet(null);
+        setSheetTitle("");
+        setValidFrom("");
+        setValidUntil("");
+        setPdfFile(null);
+        fetchSheets(selectedCourse);
       } catch (error) {
         if (error instanceof Error) {
-          setMessage(`Error ${error.name}: ${error.message}`)
+          setMessage(`Error ${error.name}: ${error.message}`);
         } else {
-          console.error('Unexpected error', error)
-          setMessage(`Unexpected Error: ${error}`)
+          console.error("Unexpected error", error);
+          setMessage(`Unexpected Error: ${error}`);
         }
       }
     } else {
@@ -127,67 +127,67 @@ export default function CreateSheet() {
         sheet_title: sheetTitle,
         valid_from: validFrom || null,
         valid_until: validUntil || null,
-        ...(pdf_base64 && { pdf_base64, pdf_filename })
-      }
+        ...(pdf_base64 && { pdf_base64, pdf_filename }),
+      };
       try {
-        const response = await axios.post(rootURL + '/paola/api/sheet/create', data)
-        setMessage(`Sheet created successfully with ID: ${response.data.sheet_id}`)
-        setSheetTitle('')
-        setValidFrom('')
-        setValidUntil('')
-        setPdfFile(null)
-        fetchSheets(selectedCourse)
+        const response = await axios.post(rootURL + "/paola/api/sheet/create", data);
+        setMessage(`Sheet created successfully with ID: ${response.data.sheet_id}`);
+        setSheetTitle("");
+        setValidFrom("");
+        setValidUntil("");
+        setPdfFile(null);
+        fetchSheets(selectedCourse);
       } catch (error) {
         if (error instanceof Error) {
-          setMessage(`Error ${error.name}: ${error.message}`)
+          setMessage(`Error ${error.name}: ${error.message}`);
         } else {
-          console.error('Unexpected error', error)
-          setMessage(`Unexpected Error: ${error}`)
+          console.error("Unexpected error", error);
+          setMessage(`Unexpected Error: ${error}`);
         }
       }
     }
-  }
+  };
 
   const handleEdit = (sheet: Exercise_Sheet) => {
-    setEditingSheet(sheet)
-    setSheetTitle(sheet.title)
-    setValidFrom(sheet.valid_from || '')
-    setValidUntil(sheet.valid_until || '')
-    setMessage('')
-  }
+    setEditingSheet(sheet);
+    setSheetTitle(sheet.title);
+    setValidFrom(sheet.valid_from || "");
+    setValidUntil(sheet.valid_until || "");
+    setMessage("");
+  };
 
   const handleCancelEdit = () => {
-    setEditingSheet(null)
-    setSheetTitle('')
-    setValidFrom('')
-    setValidUntil('')
-    setPdfFile(null)
-    setMessage('')
-  }
+    setEditingSheet(null);
+    setSheetTitle("");
+    setValidFrom("");
+    setValidUntil("");
+    setPdfFile(null);
+    setMessage("");
+  };
 
   const handleDelete = async (sheet: Exercise_Sheet) => {
-    if (!confirm(`${t.confirmDeleteSheet} "${sheet.title}"`)) return
+    if (!confirm(`${t.confirmDeleteSheet} "${sheet.title}"`)) return;
 
     try {
-      const response = await axios.post(rootURL + '/paola/api/sheet/deleteSheet', {
-        sheet_id: sheet.id
-      })
-      setMessage(response.data.message)
-      fetchSheets(selectedCourse)
+      const response = await axios.post(rootURL + "/paola/api/sheet/deleteSheet", {
+        sheet_id: sheet.id,
+      });
+      setMessage(response.data.message);
+      fetchSheets(selectedCourse);
     } catch (error) {
       if (error instanceof Error) {
-        setMessage(`Error ${error.name}: ${error.message}`)
+        setMessage(`Error ${error.name}: ${error.message}`);
       } else {
-        console.error('Unexpected error', error)
-        setMessage(`Unexpected Error: ${error}`)
+        console.error("Unexpected error", error);
+        setMessage(`Unexpected Error: ${error}`);
       }
     }
-  }
+  };
 
   const getCourseName = (courseId: number) => {
-    const course = courses.find(c => c.id === courseId)
-    return course ? course.title : ''
-  }
+    const course = courses.find((c) => c.id === courseId);
+    return course ? course.title : "";
+  };
 
   return (
     <div className="container">
@@ -197,9 +197,7 @@ export default function CreateSheet() {
       </Head>
 
       <div className="w-full max-w-2xl">
-        <h1 className="text-3xl font-bold text-center mb-6">
-          {editingSheet ? t.editSheetTitle : t.createSheetTitle}
-        </h1>
+        <h1 className="text-3xl font-bold text-center mb-6">{editingSheet ? t.editSheetTitle : t.createSheetTitle}</h1>
 
         <form className="mb-8" onSubmit={(e) => handleSubmit(e)}>
           <div className="flex items-center gap-4 mb-4">
@@ -208,18 +206,20 @@ export default function CreateSheet() {
               className="flex-1 border border-gray-300 rounded px-3 py-2"
               value={selectedCourse}
               onChange={(e) => {
-                setSelectedCourse(Number(e.target.value))
-                setEditingSheet(null)
-                setSheetTitle('')
-                setValidFrom('')
-                setValidUntil('')
+                setSelectedCourse(Number(e.target.value));
+                setEditingSheet(null);
+                setSheetTitle("");
+                setValidFrom("");
+                setValidUntil("");
               }}
               disabled={editingSheet !== null}
               required
             >
               <option value={0}>{t.selectCourse}</option>
-              {courses.map(c => (
-                <option key={c.id} value={c.id}>{c.title}</option>
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}
+                </option>
               ))}
             </select>
           </div>
@@ -269,13 +269,17 @@ export default function CreateSheet() {
           </div>
           <div className="flex justify-end gap-3">
             {editingSheet && (
-              <button type="button" className="btn secondary" onClick={handleCancelEdit}>{t.cancel}</button>
+              <button type="button" className="btn secondary" onClick={handleCancelEdit}>
+                {t.cancel}
+              </button>
             )}
             <button type="submit" className="btn" disabled={selectedCourse === 0}>
               {editingSheet ? t.updateSheet : t.createSheet}
             </button>
             {!editingSheet && (
-              <a className="btn secondary" onClick={() => window.history.back()}>{t.back}</a>
+              <a className="btn secondary" onClick={() => window.history.back()}>
+                {t.back}
+              </a>
             )}
           </div>
         </form>
@@ -286,7 +290,9 @@ export default function CreateSheet() {
           <>
             <hr className="border-gray-300 mb-6" />
 
-            <h2 className="text-xl font-bold mb-4">{t.sheetsIn} "{getCourseName(selectedCourse)}"</h2>
+            <h2 className="text-xl font-bold mb-4">
+              {t.sheetsIn} "{getCourseName(selectedCourse)}"
+            </h2>
             <div className="max-h-80 overflow-y-auto border border-gray-200 rounded">
               {sheets.length > 0 ? (
                 <table className="w-full">
@@ -298,19 +304,25 @@ export default function CreateSheet() {
                     </tr>
                   </thead>
                   <tbody>
-                    {sheets.map(sheet => (
+                    {sheets.map((sheet) => (
                       <tr key={sheet.id} className="border-b border-gray-200 hover:bg-gray-50">
                         <td className="px-4 py-3 text-sm">{sheet.id}</td>
                         <td className="px-4 py-3 font-medium">{sheet.title}</td>
                         <td className="px-4 py-3 flex gap-2 justify-end">
-                          <button className='btn' onClick={() => router.push(`/teach/exercises/${sheet.id}`)}>
+                          <button className="btn" onClick={() => router.push(`/teach/exercises/${sheet.id}`)}>
                             {t.teachExercisesHeading}
                           </button>
                           {sheet.pdf_path && (
-                            <a className="btn secondary" href={rootURL + '/paola' + sheet.pdf_path} download>{t.download}</a>
+                            <a className="btn secondary" href={rootURL + "/paola" + sheet.pdf_path} download>
+                              {t.download}
+                            </a>
                           )}
-                          <button className="btn" onClick={() => handleEdit(sheet)}>{t.edit}</button>
-                          <button className="btn secondary" onClick={() => handleDelete(sheet)}>{t.delete}</button>
+                          <button className="btn" onClick={() => handleEdit(sheet)}>
+                            {t.edit}
+                          </button>
+                          <button className="btn secondary" onClick={() => handleDelete(sheet)}>
+                            {t.delete}
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -324,5 +336,5 @@ export default function CreateSheet() {
         )}
       </div>
     </div>
-  )
+  );
 }

@@ -1,19 +1,18 @@
-
-import { NextApiRequest, NextApiResponse } from 'next';
-import { getPool } from '../../../Docker_alt/db';
-import { getAuthenticatedUser } from '../../../utils/auth';
+import { NextApiRequest, NextApiResponse } from "next";
+import { getPool } from "../../../Docker_alt/db";
+import { getAuthenticatedUser } from "../../../utils/auth";
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
-      res.setHeader('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS'); // Erlaubt GET und OPTIONS
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method !== 'GET') {
+  res.setHeader("Access-Control-Allow-Origin", "https://studie.tel.ifi.lmu.de");
+  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS"); // Erlaubt GET und OPTIONS
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method !== "GET") {
     return res.status(405).end(); // Method Not Allowed
   }
 
   const user = await getAuthenticatedUser(req);
   if (!user) {
-    return res.status(401).json({ message: 'Unauthorized' });
+    return res.status(401).json({ message: "Unauthorized" });
   }
 
   const pool = getPool();
@@ -30,8 +29,8 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     const badges = await conn.query(query, [user.id]);
     res.status(200).json(badges);
   } catch (err) {
-    console.error('Error fetching user badges:', err);
-    res.status(500).json({ message: 'Internal Server Error' });
+    console.error("Error fetching user badges:", err);
+    res.status(500).json({ message: "Internal Server Error" });
   } finally {
     if (conn) conn.release();
   }

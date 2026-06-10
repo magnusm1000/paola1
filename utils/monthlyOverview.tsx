@@ -1,123 +1,114 @@
-import React, { useMemo, useState } from 'react'
-import Calendar from 'react-calendar'
-import { Study_Log } from '../types/db'
-import { useTranslation } from '../hooks/useTranslation'
+import React, { useMemo, useState } from "react";
+import Calendar from "react-calendar";
+import { Study_Log } from "../types/db";
+import { useTranslation } from "../hooks/useTranslation";
 
 interface MonthlyOverviewProps {
-    logs: Study_Log[]
-    onDayClick?: (dateKey: string) => void
-    activeStartDate?: Date
-    onActiveStartDateChange?: (date: Date) => void
+  logs: Study_Log[];
+  onDayClick?: (dateKey: string) => void;
+  activeStartDate?: Date;
+  onActiveStartDateChange?: (date: Date) => void;
 }
 
 const formatDateKey = (d: Date): string =>
-    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 // Schwellwerte (Minuten) -> Heatmap-Level 0..5
-const LEVEL_THRESHOLDS_MIN = [0, 1, 15, 30, 60, 120]
+const LEVEL_THRESHOLDS_MIN = [0, 1, 15, 30, 60, 120];
 
-const MonthlyOverview = ({
-    logs,
-    onDayClick,
-    activeStartDate,
-    onActiveStartDateChange,
-}: MonthlyOverviewProps) => {
-    const { t, lang } = useTranslation()
-    const now = new Date()
-    const [internalActiveStart, setInternalActiveStart] = useState<Date>(
-        new Date(now.getFullYear(), now.getMonth(), 1),
-    )
-    const [showTwo, setShowTwo] = useState<boolean>(true)
+const MonthlyOverview = ({ logs, onDayClick, activeStartDate, onActiveStartDateChange }: MonthlyOverviewProps) => {
+  const { t, lang } = useTranslation();
+  const now = new Date();
+  const [internalActiveStart, setInternalActiveStart] = useState<Date>(new Date(now.getFullYear(), now.getMonth(), 1));
+  const [showTwo, setShowTwo] = useState<boolean>(true);
 
-    const activeStart = activeStartDate ?? internalActiveStart
-    const setActiveStart = (d: Date) => {
-        if (onActiveStartDateChange) onActiveStartDateChange(d)
-        else setInternalActiveStart(d)
+  const activeStart = activeStartDate ?? internalActiveStart;
+  const setActiveStart = (d: Date) => {
+    if (onActiveStartDateChange) onActiveStartDateChange(d);
+    else setInternalActiveStart(d);
+  };
+
+  const minutesByDay = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const log of logs) {
+      const d = new Date(log.end);
+      map.set(formatDateKey(d), (map.get(formatDateKey(d)) ?? 0) + log.duration / 60);
     }
+    return map;
+  }, [logs]);
 
-    const minutesByDay = useMemo(() => {
-        const map = new Map<string, number>()
-        for (const log of logs) {
-            const d = new Date(log.end)
-            map.set(formatDateKey(d), (map.get(formatDateKey(d)) ?? 0) + log.duration / 60)
-        }
-        return map
-    }, [logs])
-
-    const intensityFor = (minutes: number): number => {
-        let level = 0
-        for (let i = 0; i < LEVEL_THRESHOLDS_MIN.length; i++) {
-            if (minutes >= LEVEL_THRESHOLDS_MIN[i]) level = i
-        }
-        return level
+  const intensityFor = (minutes: number): number => {
+    let level = 0;
+    for (let i = 0; i < LEVEL_THRESHOLDS_MIN.length; i++) {
+      if (minutes >= LEVEL_THRESHOLDS_MIN[i]) level = i;
     }
+    return level;
+  };
 
-    const locale = lang === 'EN' ? 'en-GB' : 'de-DE'
-    const maxDate = new Date(now.getFullYear(), now.getMonth() + 1, 0)
+  const locale = lang === "EN" ? "en-GB" : "de-DE";
+  const maxDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
 
-    // activeStart ist aktueller monat
-    // im double view wird der kalender einen monat früher verankert
-    const displayStart = showTwo
-        ? new Date(activeStart.getFullYear(), activeStart.getMonth() - 1, 1)
-        : activeStart
+  // activeStart ist aktueller monat
+  // im double view wird der kalender einen monat früher verankert
+  const displayStart = showTwo ? new Date(activeStart.getFullYear(), activeStart.getMonth() - 1, 1) : activeStart;
 
-    return (
-        <div className='col-span-2 p-3 border-green-700 border-2 mb-3'>
-            <div className='flex items-center justify-between mb-4 gap-2 flex-wrap'>
-                <h2 className='text-xl font-bold'>{t.monthlyTitle}</h2>
-                <button
-                    type='button'
-                    onClick={() => setShowTwo((v) => !v)}
-                    className='text-sm text-green-700 hover:font-semibold cursor-pointer'
-                >
-                    {showTwo ? t.monthlyShowOne : t.monthlyShowTwo}
-                </button>
-            </div>
+  return (
+    <div className="col-span-2 p-3 border-green-700 border-2 mb-3">
+      <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
+        <h2 className="text-xl font-bold">{t.monthlyTitle}</h2>
+        <button
+          type="button"
+          onClick={() => setShowTwo((v) => !v)}
+          className="text-sm text-green-700 hover:font-semibold cursor-pointer"
+        >
+          {showTwo ? t.monthlyShowOne : t.monthlyShowTwo}
+        </button>
+      </div>
 
-            <div className='flex justify-center'>
-                <Calendar
-                    className={`monthly-calendar monthly-calendar--${lang.toLowerCase()}`}
-                    locale={locale}
-                    calendarType='iso8601'
-                    showWeekNumbers
-                    showDoubleView={showTwo}
-                    view='month'
-                    maxDetail='month'
-                    minDetail='year'
-                    maxDate={maxDate}
-                    activeStartDate={displayStart}
-                    onActiveStartDateChange={({ activeStartDate }) => {
-                        if (!activeStartDate) return
-                        // im double view ist der anchor der linke vormonat,
-                        // der aktuelle monat ist also rechts
-                        const primary = showTwo
-                            ? new Date(activeStartDate.getFullYear(), activeStartDate.getMonth() + 1, 1)
-                            : new Date(activeStartDate.getFullYear(), activeStartDate.getMonth(), 1)
-                        setActiveStart(primary)
-                    }}
-                    tileClassName={({ date, view }) => {
-                        if (view !== 'month') return null
-                        const mins = minutesByDay.get(formatDateKey(date)) ?? 0
-                        return `heatmap-level-${intensityFor(mins)}`
-                    }}
-                    tileContent={({ date, view }) => {
-                        if (view !== 'month') return null
-                        const mins = Math.round(minutesByDay.get(formatDateKey(date)) ?? 0)
-                        return <span className='sr-only'>{`${mins} ${t.minutesShort}`}</span>
-                    }}
-                    onClickDay={(date) => onDayClick?.(formatDateKey(date))}
-                />
-            </div>
+      <div className="flex justify-center">
+        <Calendar
+          className={`monthly-calendar monthly-calendar--${lang.toLowerCase()}`}
+          locale={locale}
+          calendarType="iso8601"
+          showWeekNumbers
+          showDoubleView={showTwo}
+          view="month"
+          maxDetail="month"
+          minDetail="year"
+          maxDate={maxDate}
+          activeStartDate={displayStart}
+          onActiveStartDateChange={({ activeStartDate }) => {
+            if (!activeStartDate) return;
+            // im double view ist der anchor der linke vormonat,
+            // der aktuelle monat ist also rechts
+            const primary = showTwo
+              ? new Date(activeStartDate.getFullYear(), activeStartDate.getMonth() + 1, 1)
+              : new Date(activeStartDate.getFullYear(), activeStartDate.getMonth(), 1);
+            setActiveStart(primary);
+          }}
+          tileClassName={({ date, view }) => {
+            if (view !== "month") return null;
+            const mins = minutesByDay.get(formatDateKey(date)) ?? 0;
+            return `heatmap-level-${intensityFor(mins)}`;
+          }}
+          tileContent={({ date, view }) => {
+            if (view !== "month") return null;
+            const mins = Math.round(minutesByDay.get(formatDateKey(date)) ?? 0);
+            return <span className="sr-only">{`${mins} ${t.minutesShort}`}</span>;
+          }}
+          onClickDay={(date) => onDayClick?.(formatDateKey(date))}
+        />
+      </div>
 
-            <div className='flex items-center justify-end gap-2 mt-4 text-sm text-gray-600'>
-                <span>{t.monthlyLess}</span>
-                {[0, 1, 2, 3, 4, 5].map((level) => (
-                    <div key={level} className={`w-6 h-6 rounded-md heatmap-level-${level}`} />
-                ))}
-                <span>{t.monthlyMore}</span>
-            </div>
-        </div>
-    )
-}
+      <div className="flex items-center justify-end gap-2 mt-4 text-sm text-gray-600">
+        <span>{t.monthlyLess}</span>
+        {[0, 1, 2, 3, 4, 5].map((level) => (
+          <div key={level} className={`w-6 h-6 rounded-md heatmap-level-${level}`} />
+        ))}
+        <span>{t.monthlyMore}</span>
+      </div>
+    </div>
+  );
+};
 
-export default MonthlyOverview
+export default MonthlyOverview;

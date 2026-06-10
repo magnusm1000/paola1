@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 module.exports = {
   output: "standalone",
-  basePath: '/paola',
+  basePath: "/paola",
   /* // Weitereleitung der API-Anfragen an die externe API
   async rewrites() {
     return [
@@ -13,8 +13,6 @@ module.exports = {
       },
     ]
   },*/
-    // swcMinify: false, // disables CSS minification
-  assetPrefix: process.env.NODE_ENV === 'development'
-    ? '/paola'
-    : ''
-  };
+  // swcMinify: false, // disables CSS minification
+  assetPrefix: process.env.NODE_ENV === "development" ? "/paola" : "",
+};

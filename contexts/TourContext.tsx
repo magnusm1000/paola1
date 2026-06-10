@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from "react";
 
 interface TourContextType {
   runTour: boolean;
@@ -16,17 +16,13 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const startTour = () => setRunTour(true);
   const stopTour = () => setRunTour(false);
 
-  return (
-    <TourContext.Provider value={{ runTour, startTour, stopTour }}>
-      {children}
-    </TourContext.Provider>
-  );
+  return <TourContext.Provider value={{ runTour, startTour, stopTour }}>{children}</TourContext.Provider>;
 }
 
 export function useTour() {
   const context = useContext(TourContext);
   if (context === undefined) {
-    throw new Error('useTour must be used within a TourProvider');
+    throw new Error("useTour must be used within a TourProvider");
   }
   return context;
 }

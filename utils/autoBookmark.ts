@@ -1,6 +1,5 @@
 import type { PoolConnection } from "mariadb";
 
-
 const AUTO_BOOKMARK_THRESHOLD_SECONDS = 25 * 60; // sekunden die nötig sind, damit eine aufgabe ein bookmark bekommt
 
 /**
@@ -12,23 +11,20 @@ const AUTO_BOOKMARK_THRESHOLD_SECONDS = 25 * 60; // sekunden die nötig sind, da
  *
  **/
 
-export async function maybeAutoBookmark(conn: PoolConnection, userId: number, exerciseId: number,): Promise<void> {
-  const prefRows = await conn.query(
-    "SELECT auto_bookmark FROM preferences WHERE user_id = ?",
-    [userId],
-  );
+export async function maybeAutoBookmark(conn: PoolConnection, userId: number, exerciseId: number): Promise<void> {
+  const prefRows = await conn.query("SELECT auto_bookmark FROM preferences WHERE user_id = ?", [userId]);
   if (!prefRows[0] || !prefRows[0].auto_bookmark) return;
 
   const sumRows = await conn.query(
     "SELECT COALESCE(SUM(duration), 0) AS total FROM study_log WHERE student_id = ? AND exercise_id = ?",
-    [userId, exerciseId],
+    [userId, exerciseId]
   );
   const total = Number(sumRows[0]?.total ?? 0);
   if (total <= 0 || total > AUTO_BOOKMARK_THRESHOLD_SECONDS) return;
 
   const existing = await conn.query(
     "SELECT id, deleted_at, auto_created_at FROM bookmark WHERE user_id = ? AND exercise_id = ?",
-    [userId, exerciseId],
+    [userId, exerciseId]
   );
   if (existing.length > 0) {
     // aktive zeile (deleted_at IS NULL) -> schon gebookmarkt
@@ -43,8 +39,8 @@ export async function maybeAutoBookmark(conn: PoolConnection, userId: number, ex
     return;
   }
 
-  await conn.query(
-    "INSERT INTO bookmark (user_id, exercise_id, auto_created_at) VALUES (?, ?, CURRENT_TIMESTAMP)",
-    [userId, exerciseId],
-  );
+  await conn.query("INSERT INTO bookmark (user_id, exercise_id, auto_created_at) VALUES (?, ?, CURRENT_TIMESTAMP)", [
+    userId,
+    exerciseId,
+  ]);
 }

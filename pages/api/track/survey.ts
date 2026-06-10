@@ -1,23 +1,21 @@
-
-import { NextApiRequest, NextApiResponse } from 'next';
-import { getPool } from '../../../Docker_alt/db';
-import { getAuthenticatedUser } from '../../../utils/auth';
-
+import { NextApiRequest, NextApiResponse } from "next";
+import { getPool } from "../../../Docker_alt/db";
+import { getAuthenticatedUser } from "../../../utils/auth";
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
-  if (req.method !== 'POST') {
+  if (req.method !== "POST") {
     return res.status(405).end(); // Method Not Allowed
   }
 
   const user = await getAuthenticatedUser(req);
   if (!user) {
-    return res.status(401).json({ message: 'Unauthorized' });
+    return res.status(401).json({ message: "Unauthorized" });
   }
 
   const { tracking_code, umfrage_id, aktion } = req.body;
 
   if (!tracking_code || !umfrage_id || !aktion) {
-    return res.status(400).json({ message: 'Missing required fields' });
+    return res.status(400).json({ message: "Missing required fields" });
   }
 
   const pool = getPool();
@@ -29,10 +27,10 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
       VALUES (?, ?, ?, ?, NOW())
     `;
     await conn.query(query, [tracking_code, user.id, umfrage_id, aktion]);
-    res.status(201).json({ message: 'Tracking data saved' });
+    res.status(201).json({ message: "Tracking data saved" });
   } catch (err) {
-    console.error('Error saving tracking data:', err);
-    res.status(500).json({ message: 'Internal Server Error' });
+    console.error("Error saving tracking data:", err);
+    res.status(500).json({ message: "Internal Server Error" });
   } finally {
     if (conn) conn.release();
   }

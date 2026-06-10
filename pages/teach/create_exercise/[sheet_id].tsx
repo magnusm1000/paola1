@@ -6,14 +6,13 @@ import { GetServerSideProps, NextPage } from "next";
 import { useTranslation } from "../../../hooks/useTranslation";
 
 interface idProps {
-  sheet_id: string
+  sheet_id: string;
 }
-
 
 export const getServerSideProps: GetServerSideProps<idProps> = async (context) => {
   const { id } = context.params as { id: string };
   return { props: { sheet_id: id } };
-/*
+  /*
   // Überprüfen, ob data oder sheet_id undefined ist
   if (!id ) {
     return {
@@ -25,96 +24,112 @@ export const getServerSideProps: GetServerSideProps<idProps> = async (context) =
       sheet_id: id || null, // Setzen Sie sheet_id auf null, wenn es undefined ist
     },
   };*/
-}
+};
 
-const CreateSheet:NextPage<idProps> = () => {
-    const rootURL = process.env.NEXT_PUBLIC_ROOT_URL
-    const router = useRouter()
-    const { t } = useTranslation()
-    const sheet_id = Number(router.query.sheet_id)
-    const [title, setTitle] = useState<string>('')
-    const [description, setDescription] = useState<string>('')
-    const [solution, setSolution] = useState<string>('')
-    const [message, setMessage] = useState<string>('')
+const CreateSheet: NextPage<idProps> = () => {
+  const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;
+  const router = useRouter();
+  const { t } = useTranslation();
+  const sheet_id = Number(router.query.sheet_id);
+  const [title, setTitle] = useState<string>("");
+  const [description, setDescription] = useState<string>("");
+  const [solution, setSolution] = useState<string>("");
+  const [message, setMessage] = useState<string>("");
 
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) =>{
-        e.preventDefault()
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
 
-        const data={
-            sheet_id: sheet_id,
-            title: title,
-            description: description,
-            solution: solution
-        }
+    const data = {
+      sheet_id: sheet_id,
+      title: title,
+      description: description,
+      solution: solution,
+    };
 
-        try{
-            const response = await axios.post(rootURL+'/paola/api/exercise/create', data)
-            setMessage(`Exercise created successfully with ID: ${response.data.exercise_id}`)
-            setTitle('')
-            setDescription('')
-            setSolution('')
-
-        }catch(err){
-            if(err instanceof Error){
-                setMessage(`Error ${err.name}: ${err.message}`)
-            }else{
-                console.error('unexpected error', err)
-                setMessage(`Unexpected Error: ${err}`)
-            }
-            
-        }
+    try {
+      const response = await axios.post(rootURL + "/paola/api/exercise/create", data);
+      setMessage(`Exercise created successfully with ID: ${response.data.exercise_id}`);
+      setTitle("");
+      setDescription("");
+      setSolution("");
+    } catch (err) {
+      if (err instanceof Error) {
+        setMessage(`Error ${err.name}: ${err.message}`);
+      } else {
+        console.error("unexpected error", err);
+        setMessage(`Unexpected Error: ${err}`);
+      }
     }
-    //TODO: check if the sheet exists
+  };
+  //TODO: check if the sheet exists
 
-    //TODO: authenticate user access on sheet
+  //TODO: authenticate user access on sheet
 
-    return(
-        <div className="container">
-            <Head>
-                <title>seas - exercise - create</title>
-                <link rel="icon" href={rootURL +"/paola/favicon.ico"}/>
-            </Head>
+  return (
+    <div className="container">
+      <Head>
+        <title>seas - exercise - create</title>
+        <link rel="icon" href={rootURL + "/paola/favicon.ico"} />
+      </Head>
 
-            <div className="grid gap-3 grid-cols-2">
-                <div className="col-span-2 text-3xl font-bold text-center">
-                    {t.createExerciseHeading} {sheet_id}
-                </div>
-                <form className="col-span-2 grid grid-cols-1 gap-3" onSubmit={(e) => {handleSubmit(e)}}>
-                    <label>{t.exerciseTitleLabel}</label>
-                    <input
-                        type="text"
-                        value={title}
-                        onChange={(e)=>{setTitle(e.target.value)}}
-                        placeholder="H1 - Aussagenlogik"
-                        required
-                    />
-                    <label>{t.exerciseDescriptionLabel}</label>
-                    <textarea
-                        value={description}
-                        onChange={(e)=>{setDescription(e.target.value)}}
-                        required
-                    />
-                    <label>{t.exerciseSolutionLabel}</label>
-                    <textarea
-                        value={solution}
-                        onChange={(e)=>{setSolution(e.target.value)}}
-                    />
-                    <button type="submit" className="btn">{t.createExerciseButton}</button>
-                </form>
-                {((title+description+solution).length == 0)&&sheet_id ?
-                    <a href={rootURL+'/paola/teach/sheet/'+sheet_id} className="btn secondary">{t.backToSheet} {sheet_id}</a> :
-                    <button className="btn secondary disabled" disabled>{t.backToSheetEllipsis}</button>
-                }
-
-                {message && <p className="msg col-span-2 border-green-700 border rounded-md border-solid p-3">{message}</p>}
-            </div>
+      <div className="grid gap-3 grid-cols-2">
+        <div className="col-span-2 text-3xl font-bold text-center">
+          {t.createExerciseHeading} {sheet_id}
         </div>
-    )
-}
+        <form
+          className="col-span-2 grid grid-cols-1 gap-3"
+          onSubmit={(e) => {
+            handleSubmit(e);
+          }}
+        >
+          <label>{t.exerciseTitleLabel}</label>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+            }}
+            placeholder="H1 - Aussagenlogik"
+            required
+          />
+          <label>{t.exerciseDescriptionLabel}</label>
+          <textarea
+            value={description}
+            onChange={(e) => {
+              setDescription(e.target.value);
+            }}
+            required
+          />
+          <label>{t.exerciseSolutionLabel}</label>
+          <textarea
+            value={solution}
+            onChange={(e) => {
+              setSolution(e.target.value);
+            }}
+          />
+          <button type="submit" className="btn">
+            {t.createExerciseButton}
+          </button>
+        </form>
+        {(title + description + solution).length == 0 && sheet_id ? (
+          <a href={rootURL + "/paola/teach/sheet/" + sheet_id} className="btn secondary">
+            {t.backToSheet} {sheet_id}
+          </a>
+        ) : (
+          <button className="btn secondary disabled" disabled>
+            {t.backToSheetEllipsis}
+          </button>
+        )}
 
-export default CreateSheet 
+        {message && <p className="msg col-span-2 border-green-700 border rounded-md border-solid p-3">{message}</p>}
+      </div>
+    </div>
+  );
+};
 
- /* import { FormEvent, useState } from "react";
+export default CreateSheet;
+
+/* import { FormEvent, useState } from "react";
 import axios from "axios";
 import Head from "next/head";
 import { useRouter } from "next/router";

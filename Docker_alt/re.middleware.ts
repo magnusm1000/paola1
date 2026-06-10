@@ -5,117 +5,116 @@ import { User } from "../types/db";
 // ** NEUE FUNKTION: Preflight OPTIONS Request Handler **
 // ******************************************************
 function handlePreflight(req: NextRequest) {
-    const response = NextResponse.json(null, { status: 200 });
-    
-    // Setzen der CORS-Header in der Response (für Preflight)
-    response.headers.set('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de');
-    response.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); // Erweitere um POST
-    response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, eppn'); // Füge 'eppn' hinzu, da es verwendet wird
-    response.headers.set('Access-Control-Max-Age', '86400'); // Cache Preflight-Ergebnis für 24 Stunden
+  const response = NextResponse.json(null, { status: 200 });
 
-    return response;
+  // Setzen der CORS-Header in der Response (für Preflight)
+  response.headers.set("Access-Control-Allow-Origin", "https://studie.tel.ifi.lmu.de");
+  response.headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS"); // Erweitere um POST
+  response.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, eppn"); // Füge 'eppn' hinzu, da es verwendet wird
+  response.headers.set("Access-Control-Max-Age", "86400"); // Cache Preflight-Ergebnis für 24 Stunden
+
+  return response;
 }
 
 // ********************************************
 // ** Middleware-Hauptfunktion **
 // ********************************************
 export async function middleware(req: NextRequest) {
+  // 1. CORS Preflight OPTIONS-Request behandeln
+  if (req.method === "OPTIONS") {
+    return handlePreflight(req);
+  }
 
-    // 1. CORS Preflight OPTIONS-Request behandeln
-    if (req.method === 'OPTIONS') {
-        return handlePreflight(req);
+  // 2. Erstelle eine Response mit CORS-Headern (für alle anderen Requests)
+  // Wir erstellen zuerst die Response, um die CORS-Header zu setzen, bevor wir sie verwenden oder weiterleiten.
+  const response = NextResponse.next();
+
+  // Setze die CORS-Header in der finalen Response (für GET/POST/etc.)
+  response.headers.set("Access-Control-Allow-Origin", "https://studie.tel.ifi.lmu.de");
+  response.headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  response.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, eppn");
+
+  // Setze zusätzliche Sicherheitsheader (optional, aber empfohlen)
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "DENY");
+
+  // 3. Bestehende Authentifizierungs-Logik
+  const ssoLogin = req.headers.get("eppn");
+  console.log("User (" + ssoLogin + ") requested " + req.url);
+  console.log(new Headers(req.headers));
+  // Dev Environment Logic
+  if (req.url.includes("localhost")) {
+    const user: User = {
+      id: 1,
+      sso_id: "armin5e",
+      nickname: "User",
+      preferences: JSON.stringify({ gamification: "true", gate: "true", data_sharing: "true" }),
+      is_tutor: 1,
+    };
+    // *Wichtig:* Für die Weitergabe an die Route muss der Header in einer Kopie der Request Headers gesetzt werden.
+    const newHeaders = new Headers(req.headers);
+    newHeaders.set("user", JSON.stringify(user));
+
+    console.log("JSon User aus middleware:", user.id, JSON.stringify(user));
+
+    // Gebe die Response mit den neuen Headern an die Route weiter
+    //return NextResponse.next({ request: { headers: newHeaders } })
+    return NextResponse.next({ request: { headers: newHeaders } });
+  }
+
+  // SSO-API-Aufruf-Logik
+  // const apiURL = process.env.NEXT_PUBLIC_ROOT_URL + `${req.nextUrl.origin}/paola/api/user/getbySSO`
+  // console.log("API-URL:", apiURL)
+
+  try {
+    // +
+    //const fetchURL = process.env.NEXT_PUBLIC_ROOT_URL + '/paola/api/user/getbySSO';
+    // console.log("fetch URL erreicht!", apiURL)
+
+    const fetchResponse = await fetch(`${req.nextUrl.origin}/paola/api/user/getbySSO`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ ssoLogin }),
+    });
+    // Antwort als JSON
+    console.log("Fetch Status Middleware:", fetchResponse.status);
+    const user = await fetchResponse.json();
+
+    console.log("User aus FETCH json:", user.id);
+
+    if (!user || user.error) {
+      // Umleitung bei Fehler oder fehlendem User
+      return NextResponse.redirect(
+        new URL("https://lmuidp.lrz.de/idp/profile/SAML2/Redirect/SSO?execution=e2s1", req.url)
+      );
     }
-    
-    // 2. Erstelle eine Response mit CORS-Headern (für alle anderen Requests)
-    // Wir erstellen zuerst die Response, um die CORS-Header zu setzen, bevor wir sie verwenden oder weiterleiten.
-    const response = NextResponse.next();
-    
-    // Setze die CORS-Header in der finalen Response (für GET/POST/etc.)
-    response.headers.set('Access-Control-Allow-Origin', 'https://studie.tel.ifi.lmu.de');
-    response.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, eppn');
-    
-    // Setze zusätzliche Sicherheitsheader (optional, aber empfohlen)
-    response.headers.set('X-Content-Type-Options', 'nosniff');
-    response.headers.set('X-Frame-Options', 'DENY');
 
-
-    // 3. Bestehende Authentifizierungs-Logik
-    const ssoLogin = req.headers.get('eppn')
-    console.log("User ("+ssoLogin+") requested "+req.url)
-    console.log(new Headers(req.headers))
-    // Dev Environment Logic
-    if(req.url.includes('localhost')){
-        const user: User = {
-            id: 1,
-            sso_id: 'armin5e',
-            nickname: 'User',
-            preferences: JSON.stringify({ gamification: "true", gate: "true", data_sharing: "true" }),
-            is_tutor: 1
-        }
-        // *Wichtig:* Für die Weitergabe an die Route muss der Header in einer Kopie der Request Headers gesetzt werden.
-        const newHeaders = new Headers(req.headers)
-        newHeaders.set('user', JSON.stringify(user))
-
-        console.log("JSon User aus middleware:", user.id,JSON.stringify(user))
-        
-        // Gebe die Response mit den neuen Headern an die Route weiter
-        //return NextResponse.next({ request: { headers: newHeaders } })
-        return NextResponse.next({ request: { headers: newHeaders } })
+    // *Wichtig:* Setze den Header für die Weitergabe an die Route
+    const newHeaders = new Headers(req.headers);
+    newHeaders.set("user", JSON.stringify(user));
+    // console.log("New Header:", newHeaders)
+    for (const [key, value] of newHeaders.entries()) {
+      console.log(key, value);
     }
-
-    // SSO-API-Aufruf-Logik
-   // const apiURL = process.env.NEXT_PUBLIC_ROOT_URL + `${req.nextUrl.origin}/paola/api/user/getbySSO`
-   // console.log("API-URL:", apiURL)
-
-    try {// +
-        //const fetchURL = process.env.NEXT_PUBLIC_ROOT_URL + '/paola/api/user/getbySSO';
-        // console.log("fetch URL erreicht!", apiURL) 
-        
-        const fetchResponse = await fetch(`${req.nextUrl.origin}/paola/api/user/getbySSO`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ ssoLogin })
-        });
-        // Antwort als JSON 
-        console.log("Fetch Status Middleware:", fetchResponse.status);
-        const user = await fetchResponse.json(); 
-
-        console.log("User aus FETCH json:",  user.id)
-        
-        if (!user || user.error) {
-            // Umleitung bei Fehler oder fehlendem User
-            return NextResponse.redirect(new URL('https://lmuidp.lrz.de/idp/profile/SAML2/Redirect/SSO?execution=e2s1', req.url))
-        }
-        
-        // *Wichtig:* Setze den Header für die Weitergabe an die Route
-        const newHeaders = new Headers(req.headers)
-        newHeaders.set('user', JSON.stringify(user));
-        // console.log("New Header:", newHeaders)
-        for (const [key, value] of newHeaders.entries()) {
-             console.log(key, value);
-            }
-        // Gebe die Response mit den neuen Headern an die Route weiter
-        const res = NextResponse.next({ request: { headers: newHeaders } })
-  // User in Cookie schreiben
-  res.cookies.set('user', JSON.stringify(user), { httpOnly: false })
-  return res
-       // return NextResponse.next({ request: { headers: newHeaders } })
-
-    }catch (err){
-        console.log('Error fetching user: ', err)
-        // Im Fehlerfall trotzdem mit den CORS-Headern fortfahren
-        return response; 
-    }
+    // Gebe die Response mit den neuen Headern an die Route weiter
+    const res = NextResponse.next({ request: { headers: newHeaders } });
+    // User in Cookie schreiben
+    res.cookies.set("user", JSON.stringify(user), { httpOnly: false });
+    return res;
+    // return NextResponse.next({ request: { headers: newHeaders } })
+  } catch (err) {
+    console.log("Error fetching user: ", err);
+    // Im Fehlerfall trotzdem mit den CORS-Headern fortfahren
+    return response;
+  }
 }
 
 export const config = {
-    // Schließt API-Routen, statische Assets, Favicon und Login von der Middleware aus
-    matcher: '/((?!api|paola/api|_next/static|favicon.ico|login|output.css).*)'
-}
-
+  // Schließt API-Routen, statische Assets, Favicon und Login von der Middleware aus
+  matcher: "/((?!api|paola/api|_next/static|favicon.ico|login|output.css).*)",
+};
 
 /*import { NextRequest, NextResponse } from "next/server";
 import { User } from "./types/db";

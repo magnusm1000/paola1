@@ -1,52 +1,51 @@
 /* Gesamtes Layout */
 .sd-root-modern {
-    background: #f9fafb; /* helles Grau */
-    padding: 2rem;
-    border-radius: 1rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    font-family: "Inter", sans-serif;
+  background: #f9fafb; /* helles Grau */
+  padding: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  font-family: "Inter", sans-serif;
 }
 
 /* Fragen-Titel */
 .sd-question__title {
-    font-weight: 600;
-    font-size: 1.1rem;
-    color: #111827; /* fast schwarz */
-    margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #111827; /* fast schwarz */
+  margin-bottom: 0.5rem;
 }
 
 /* Navigation Buttons */
 .sd-navigation__next-btn,
 .sd-navigation__complete-btn {
-    background-color: #2563eb !important; /* Blau */
-    color: white !important;
-    border-radius: 0.5rem;
-    padding: 0.6rem 1.2rem;
-    font-weight: 500;
-    transition: background-color 0.2s ease;
+  background-color: #2563eb !important; /* Blau */
+  color: white !important;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
 }
 
 .sd-navigation__next-btn:hover,
 .sd-navigation__complete-btn:hover {
-    background-color: #1e40af !important; /* dunkleres Blau */
+  background-color: #1e40af !important; /* dunkleres Blau */
 }
 
 /* Zurück-Button */
 .sd-navigation__prev-btn {
-    background-color: #e5e7eb !important; /* hellgrau */
-    color: #111827 !important;
-    border-radius: 0.5rem;
-    padding: 0.6rem 1.2rem;
-    font-weight: 500;
+  background-color: #e5e7eb !important; /* hellgrau */
+  color: #111827 !important;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  font-weight: 500;
 }
 
 .sd-navigation__prev-btn:hover {
-    background-color: #d1d5db !important;
+  background-color: #d1d5db !important;
 }
 
 .survey-page {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 0 1rem;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 1rem;
 }
-

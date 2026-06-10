@@ -1,36 +1,37 @@
-
 # 17.03.2026
 
 ## Gemacht:
+
 - [ ] hinweise
-- [X] pdf upload blätter
+- [x] pdf upload blätter
 - [ ] tasks seite für jedes blatt
-    -> bySheet api für GET, POST, PATCH, DELETE
-    -> tasks/[sheet_id].tsx für anwendung der api
+      -> bySheet api für GET, POST, PATCH, DELETE
+      -> tasks/[sheet_id].tsx für anwendung der api
 
 ## TODO:
+
 - [ ] hinweise fertig
-    -> referenzen vorlesungsfolien für blatt 1-3
+      -> referenzen vorlesungsfolien für blatt 1-3
 - [ ] evtl. mehr features für tasks, andere attribute auch darstellen
-    -> completed, created_at einbauen?
+      -> completed, created_at einbauen?
 - [ ] (pdf lesen)
-- [X] exerciese nutzen statt tasks
-- [X] lösungen exercises
+- [x] exerciese nutzen statt tasks
+- [x] lösungen exercises
 - [ ] hinweise exercises einbauen
 - [x] analysen bug fixen
 - [ ] custom tasks übernehmen als idee -> bei lernzeit unten
 - [ ] hinweise wenn zeit läuft wenn seite verlassen, daten speichern
 - [ ] pomodoro timer toggle -> zeit tracken vs pomodoro optionen mit hinweisen
-    -> neue spalte in study_log
+      -> neue spalte in study_log
 - [x] dropdown bei aktivität wie bei wöchentliche übersicht
 - [ ] logs/zeiten bearbeiten können, für diese und letzte woche
 - [ ] überlegen was bei übersichten hilfreich
-    -> heat map/grid mit zeiten wo man mehr oder weniger gemacht hat
+      -> heat map/grid mit zeiten wo man mehr oder weniger gemacht hat
 - [ ] pomodoro stats?
 - [ ] bookmark/star/tagging für aufgaben -> zusammenfassung der aufgaben mit denen man probleme hatte
-    -> auch für die "custom" tasks aus offene Fragen
+      -> auch für die "custom" tasks aus offene Fragen
 - [ ] offene aufgaben für studierende in offene Fragen -> public und private
-- [ ] profile edit Name/Nickname anpassen, andere einstellungen anschauen 
+- [ ] profile edit Name/Nickname anpassen, andere einstellungen anschauen
 
 # 31.03.2026
 
@@ -44,7 +45,7 @@
     - alternative useMemo schaut auf die werte statt auf die referenzen und es wird gecached
 
 - [ ] hinweise fertig
-    -> referenzen vorlesungsfolien für blatt 1-3
+      -> referenzen vorlesungsfolien für blatt 1-3
 - [x] exerciese nutzen statt tasks
 - [x] lösungen exercises
 - [x] analysen bug fixen
@@ -55,18 +56,18 @@
 ## TODO:
 
 - [ ] evtl. mehr features für tasks, andere attribute auch darstellen
-    -> completed, created_at einbauen?
+      -> completed, created_at einbauen?
 - [ ] (pdf lesen)
 - [ ] custom tasks übernehmen als idee -> bei lernzeit unten
 - [ ] hinweise wenn zeit läuft wenn seite verlassen, daten speichern
 - [ ] pomodoro timer toggle -> zeit tracken vs pomodoro optionen mit hinweisen
-    -> neue spalte in study_log
+      -> neue spalte in study_log
 - [x] letzte woche unten dran lernzeit, hinweis z.B. ausgrauen
 - [x] überlegen was bei übersichten hilfreich
-    -> heat map/grid mit zeiten wo man mehr oder weniger gemacht hat
+      -> heat map/grid mit zeiten wo man mehr oder weniger gemacht hat
 - [ ] pomodoro stats?
 - [x] bookmark/star/tagging für aufgaben -> zusammenfassung der aufgaben mit denen man probleme hatte
-- [ ]   -> auch für die "custom" tasks aus offene Fragen
+- [ ] -> auch für die "custom" tasks aus offene Fragen
 - [ ] offene aufgaben für studierende in offene Fragen -> public und private
 - [ ] überlegen wie man bei zeiterfassung rückgängig machen kann -> undo button bei zeiten für den letten wert
 - [ ] neus blatt unter dem aktuellen bei zeiterfassung
@@ -75,43 +76,43 @@
 - [x] dark mode
 - [ ] präferenzen, datenschutz, gate daten
 - [ ] aufgaben filtern zeit die gebraucht wurde und selbsteinsch. und bookmarks
-    -> evtl. bookmarks usw. unten drunter bei lernzeit
+      -> evtl. bookmarks usw. unten drunter bei lernzeit
 
 ## Punkte
+
 - [ ] wie hinweise integrieren, damit diese unter exercises gut darstellbar sind
 - [ ] hinweise exercises einbauen mit feedback/rückmeldung funktion
-    -> evtl. nur als erweiterter teil (idee für ba thesis)
+      -> evtl. nur als erweiterter teil (idee für ba thesis)
 - [ ] neue aufgaben generieren lassen (auch ba thesis idee)
-
 
 # 15.04.2026
 
 ## Gemacht
 
 - [x] dark mode
-    - momentan in local storage und toggle in header
-    - vllt in datenbank für nutzer speichern -> und toggle in settings seite
+  - momentan in local storage und toggle in header
+  - vllt in datenbank für nutzer speichern -> und toggle in settings seite
 - [x] letzte woche blatt zeiterfassung unter aktuelle
-    - zeit lässt sich im nachhinein anpassen
+  - zeit lässt sich im nachhinein anpassen
 - [x] pomodoro timer
-    - is_pomodoro auf true in study_log wenn pomodoro benutzt/ wenn timer abgelaufen
+  - is_pomodoro auf true in study_log wenn pomodoro benutzt/ wenn timer abgelaufen
 - [x] bookmarks
-    - momentan nur auf der Übersichtseite die Option bookmarks zu setzen (für die Aufgaben der vergangenen Woche)
-    - noch keine automatischen bookmarks wenn eine bestimmte leistung nicht erreicht wurde
+  - momentan nur auf der Übersichtseite die Option bookmarks zu setzen (für die Aufgaben der vergangenen Woche)
+  - noch keine automatischen bookmarks wenn eine bestimmte leistung nicht erreicht wurde
 
 ## TODO
 
-- [x] pomodoro und timer persistent machen, dass es bleibt 
-    -> nötig, da es warnung schon gibt??
+- [x] pomodoro und timer persistent machen, dass es bleibt
+      -> nötig, da es warnung schon gibt??
 - [x] automatisches bookmarking
 - [x] dark mode in profile edit und db
 - [x] sortierung anschauen bookmarks als feat
 - [x] bookmarks auch bei lernzeit
 - [x] bookmarks attribute
-    - is_deleted
-    - deleted_at
-    - deleted_time
-    - evtl. user_created/auto_created
+  - is_deleted
+  - deleted_at
+  - deleted_time
+  - evtl. user_created/auto_created
 - [x] pomodoro auch 2min als option
 - [x] pomodoro endnachricht als alert
 - [x] pomodoro aufgabe wechseln beachten -> alert
@@ -123,12 +124,11 @@
 - [x] paola feeback darkmode und nach oben
 - [ ] gespeichertes Lernziel, plus button für neue Meilensteine, Meilensteine in die db
 - [x] home offene fragen unter lernaktivitäten und progress pill
-    - [X] letzte woche und letzten zwei wochen zum vergleichen
+  - [x] letzte woche und letzten zwei wochen zum vergleichen
 - [ ] user managment überlegen wie rechte gestalten -> student, tutor, prof, forscher
 - [x] sprachen toggle in einstellungen
 
-
-29.04.2026
+  29.04.2026
 
 - [x] alert bei verlassen profile edit seite ohne zu speichern
 - [x] änderungen speichern als button
@@ -136,99 +136,99 @@
   - momentan als option unter profile/edit
   - bei manuellem entfernen von bookmarks bleibt es als deleted und kommt nicht automatisch wieder
 - [x] tages und monatliche übersicht verbinden
-    -> uhrzeit beim klicken bei monatlich : tooltip
+      -> uhrzeit beim klicken bei monatlich : tooltip
 - [x] paola feeback darkmode und nach oben
 - [x] login seite wie bei https://studie.tel.ifi.lmu.de/
 - [x] dbml database overview
 - [x] fix translations (e.g. pomodoro)
 - [x] login seite
-    - sicherheit checken -> z.B sql injection aber auch die ux/nachrichten die angezeigt werden 
+  - sicherheit checken -> z.B sql injection aber auch die ux/nachrichten die angezeigt werden
 - [x] TODO: session managment, cookies?
-    - [x] für login nicht
+  - [x] für login nicht
 - [x] encryption (crypto.scrypt von node sollte ok sein)
 - [x] translations ergänzen
 - [ ] linting einrichten?
 
 tests:
-- pomodoro 
+
+- pomodoro
 - profile edit
 - bookmarks
 - login
 
 # 13.05.2026
 
-## Gemacht 
+## Gemacht
 
-- [X] automatisches bookmarking
+- [x] automatisches bookmarking
 - [x] pomodoro endnachricht als alert
-    -> fix translations error bei ende timer
-- [X] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
+      -> fix translations error bei ende timer
+- [x] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
 - [x] home offene fragen unter lernaktivitäten und progress pill
-    - [X] letzte woche und letzten zwei wochen zum vergleichen
+  - [x] letzte woche und letzten zwei wochen zum vergleichen
 - [x] änderungen speichern als button
 - [x] user überlassen ob boomarks automatisch gemacht werden
   - momentan als option unter profile/edit
   - bei manuellem entfernen von bookmarks bleibt es als deleted und kommt nicht automatisch wieder
-- [X] tages und monatliche übersicht verbinden
-    -> uhrzeit beim klicken bei monatlich : tooltip
+- [x] tages und monatliche übersicht verbinden
+      -> uhrzeit beim klicken bei monatlich : tooltip
 - [x] paola feeback darkmode und nach oben
 - [x] dbml database overview
 - [x] fix translations (e.g. pomodoro)
 - [x] login seite wie bei https://studie.tel.ifi.lmu.de/
-    - [X] sicherheit checken -> z.B sql injection aber auch die ux/nachrichten die angezeigt werden 
+  - [x] sicherheit checken -> z.B sql injection aber auch die ux/nachrichten die angezeigt werden
         -> sollte durch mariadb connector escaping gelöst sein
-    - [X] TODO: session managment, cookies? -> nein
-    - [X] encryption (crypto.scrypt von node sollte ok sein)
-- [X] translations ergänzen
+  - [x] TODO: session managment, cookies? -> nein
+  - [x] encryption (crypto.scrypt von node sollte ok sein)
+- [x] translations ergänzen
 - [ ] linting einrichten?
 - [x] milestones auf der homepage
   - [ ] gespeichertes Lernziel dazu
   - [ ] akutuell seperate tabelle in db
   - [ ] überlegen was sinnvolle attribute (zusätzlich wären)
 
-* [X] sso login als option
-  * [ ] hat momentan keine echte anbindung zu SSO, muss verbunden werden
+* [x] sso login als option
+  - [ ] hat momentan keine echte anbindung zu SSO, muss verbunden werden
 * [ ] sso_id als username speichert wenn keine username per sso vorhanden
 * [ ] bezug user zu kurs -> mehrere Kurse, aktivierungscode/qr als registrierung zum kurs
 * [ ] rechte überlegen z.B. als tutor und student, mehrere Vorlesungen
-* [X] preferences table machen user_preferences inklusive nickname
+* [x] preferences table machen user_preferences inklusive nickname
 * [ ] bei is_tutor kurs angeben -> aber was wenn mehrere Kurse
 * [x] neue zeilen bei bookmarks bei situation beide flags vorhanden (auto und user created)
-  * [x] oder doch einfach timestamps anstatt von den booleans?
+  - [x] oder doch einfach timestamps anstatt von den booleans?
 * [x] surveys auch kompakter als seite
-* [X] dark mode anschauen
-* [X] meilensteine speicherbutton und bei lernzeit auch sichtbar (drunter)
-    -> ba meilensteine mit llms
-* [X] letzte offene frage sichtbar unter home page -> antwort button
-    -> auch ba
-* [X] bei monatliche übersich KW -> wöchentliche Übersicht mit zurück button
-    * [X] refactor kalender zu react-calendar
-    -> evtl. auch zwei Monate, bessere Semesterübersicht
-* [X] besseres mood eingabe bei der lernzeit mit smilies
+* [x] dark mode anschauen
+* [x] meilensteine speicherbutton und bei lernzeit auch sichtbar (drunter)
+      -> ba meilensteine mit llms
+* [x] letzte offene frage sichtbar unter home page -> antwort button
+      -> auch ba
+* [x] bei monatliche übersich KW -> wöchentliche Übersicht mit zurück button
+  - [x] refactor kalender zu react-calendar
+        -> evtl. auch zwei Monate, bessere Semesterübersicht
+* [x] besseres mood eingabe bei der lernzeit mit smilies
 * [ ] course membership table
-    * [ ] refactor noch nötig
+  - [ ] refactor noch nötig
 
+# meeting 27.05.2026
 
-#  meeting 27.05.2026
-
-  * [x] grüner smiley beim speichern
-    * [x] symbole links davon weg, ersetzt
-    * [x] schauen dass sich Self-assessment ändert
-  * [x] smiley auch bei letzter woche unten bei lernzeit
-  * [x] monatliche übersicht 2 monate per default
-  * [x] evtl. ausgrauen profile/edit für nicht implementierte features
-  * [ ] einsichten wechseln können als admin/forscher
-    * [x] dashboard artige übersicht
-  * [x] is_deleted_at, auto_created_at, user_created_at, und neue zeile
-    * [x] bookmarks deleted_at nochmal anschauen
-  * [x] login seite integrieren anschauen
-  * [x] drag and drop milestones homepage
-    * [x] drüberhovern zum beschreibung sehen
-    * [x] erstmal nach zeit sortiert, rumziehen soll möglich sein, links nach rechts angelegt
-    * [ ] plus minus für priorität setzen -> nicht wirklich nötig wegen drag and drop
-  * [x] hinweise ui verbessern floating window
-  * [x] 20 teilnehmer activation codes dsb001, dsb002, ...
-  * [x] icons -> tooltips
-    -> tooltips für bookmark, clock und chevron icons bei der lernzeit
-  * [x] letzte woche unten dran lernzeit, hinweis z.B. ausgrauen
-    -> vorwochen-karte ausgegraut
+- [x] grüner smiley beim speichern
+  - [x] symbole links davon weg, ersetzt
+  - [x] schauen dass sich Self-assessment ändert
+- [x] smiley auch bei letzter woche unten bei lernzeit
+- [x] monatliche übersicht 2 monate per default
+- [x] evtl. ausgrauen profile/edit für nicht implementierte features
+- [ ] einsichten wechseln können als admin/forscher
+  - [x] dashboard artige übersicht
+- [x] is_deleted_at, auto_created_at, user_created_at, und neue zeile
+  - [x] bookmarks deleted_at nochmal anschauen
+- [x] login seite integrieren anschauen
+- [x] drag and drop milestones homepage
+  - [x] drüberhovern zum beschreibung sehen
+  - [x] erstmal nach zeit sortiert, rumziehen soll möglich sein, links nach rechts angelegt
+  - [ ] plus minus für priorität setzen -> nicht wirklich nötig wegen drag and drop
+- [x] hinweise ui verbessern floating window
+- [x] 20 teilnehmer activation codes dsb001, dsb002, ...
+- [x] icons -> tooltips
+      -> tooltips für bookmark, clock und chevron icons bei der lernzeit
+- [x] letzte woche unten dran lernzeit, hinweis z.B. ausgrauen
+      -> vorwochen-karte ausgegraut

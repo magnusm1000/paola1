@@ -1,16 +1,10 @@
-'use client';
+"use client";
 
-import Head from 'next/head';
-import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '../../components/ui/card';
-import { Button } from '../../components/ui/button';
+import Head from "next/head";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
+import { Button } from "../../components/ui/button";
 import {
   Users,
   Activity,
@@ -25,10 +19,10 @@ import {
   BookOpen,
   Flame,
   Smile,
-} from 'lucide-react';
-import { useTranslation } from '../../hooks/useTranslation';
+} from "lucide-react";
+import { useTranslation } from "../../hooks/useTranslation";
 
-const rootURL = process.env.NEXT_PUBLIC_ROOT_URL ?? '';
+const rootURL = process.env.NEXT_PUBLIC_ROOT_URL ?? "";
 
 // mock data
 
@@ -47,38 +41,115 @@ type Participant = {
 };
 
 const MOODS = {
-  perfect: { label: '😄', color: '#0d9488' },
-  good: { label: '🙂', color: '#16a34a' },
-  satisfactory: { label: '😐', color: '#ca8a04' },
-  sufficient: { label: '😕', color: '#d97706' },
-  failed: { label: '😟', color: '#dc2626' },
+  perfect: { label: "😄", color: "#0d9488" },
+  good: { label: "🙂", color: "#16a34a" },
+  satisfactory: { label: "😐", color: "#ca8a04" },
+  sufficient: { label: "😕", color: "#d97706" },
+  failed: { label: "😟", color: "#dc2626" },
 } as const;
 
 const PARTICIPANTS: Participant[] = [
-  { id: 'ra86kog', pseudonym: 'Teilnehmer 1', course: 'EiP', lastActive: 'vor 5 Min', progress: 82, mood: 'good', learningTimeMin: 312, tasksDone: 18, openTasks: 3, streak: 6 },
-  { id: 'ra86koh', pseudonym: 'Teilnehmer 2', course: 'EiP', lastActive: 'vor 2 Std', progress: 64, mood: 'satisfactory', learningTimeMin: 198, tasksDone: 12, openTasks: 5, streak: 2 },
-  { id: 'ra86koj', pseudonym: 'Teilnehmer 3', course: 'EiP', lastActive: 'gestern', progress: 91, mood: 'perfect', learningTimeMin: 405, tasksDone: 24, openTasks: 1, streak: 11 },
-  { id: 'ra86kok', pseudonym: 'Teilnehmer 4', course: 'EiP', lastActive: 'vor 3 Tagen', progress: 38, mood: 'sufficient', learningTimeMin: 92, tasksDone: 6, openTasks: 9, streak: 0 },
-  { id: 'ra86kol', pseudonym: 'Teilnehmer 5', course: 'Analysis', lastActive: 'vor 20 Min', progress: 73, mood: 'good', learningTimeMin: 264, tasksDone: 15, openTasks: 4, streak: 4 },
-  { id: 'ra86koy', pseudonym: 'Teilnehmer 6', course: 'Analysis', lastActive: 'vor 1 Std', progress: 55, mood: 'satisfactory', learningTimeMin: 176, tasksDone: 10, openTasks: 6, streak: 3 },
-  { id: 'ra86kox', pseudonym: 'Teilnehmer 7', course: 'Analysis', lastActive: 'vor 4 Tagen', progress: 19, mood: 'failed', learningTimeMin: 41, tasksDone: 2, openTasks: 12, streak: 0 },
+  {
+    id: "ra86kog",
+    pseudonym: "Teilnehmer 1",
+    course: "EiP",
+    lastActive: "vor 5 Min",
+    progress: 82,
+    mood: "good",
+    learningTimeMin: 312,
+    tasksDone: 18,
+    openTasks: 3,
+    streak: 6,
+  },
+  {
+    id: "ra86koh",
+    pseudonym: "Teilnehmer 2",
+    course: "EiP",
+    lastActive: "vor 2 Std",
+    progress: 64,
+    mood: "satisfactory",
+    learningTimeMin: 198,
+    tasksDone: 12,
+    openTasks: 5,
+    streak: 2,
+  },
+  {
+    id: "ra86koj",
+    pseudonym: "Teilnehmer 3",
+    course: "EiP",
+    lastActive: "gestern",
+    progress: 91,
+    mood: "perfect",
+    learningTimeMin: 405,
+    tasksDone: 24,
+    openTasks: 1,
+    streak: 11,
+  },
+  {
+    id: "ra86kok",
+    pseudonym: "Teilnehmer 4",
+    course: "EiP",
+    lastActive: "vor 3 Tagen",
+    progress: 38,
+    mood: "sufficient",
+    learningTimeMin: 92,
+    tasksDone: 6,
+    openTasks: 9,
+    streak: 0,
+  },
+  {
+    id: "ra86kol",
+    pseudonym: "Teilnehmer 5",
+    course: "Analysis",
+    lastActive: "vor 20 Min",
+    progress: 73,
+    mood: "good",
+    learningTimeMin: 264,
+    tasksDone: 15,
+    openTasks: 4,
+    streak: 4,
+  },
+  {
+    id: "ra86koy",
+    pseudonym: "Teilnehmer 6",
+    course: "Analysis",
+    lastActive: "vor 1 Std",
+    progress: 55,
+    mood: "satisfactory",
+    learningTimeMin: 176,
+    tasksDone: 10,
+    openTasks: 6,
+    streak: 3,
+  },
+  {
+    id: "ra86kox",
+    pseudonym: "Teilnehmer 7",
+    course: "Analysis",
+    lastActive: "vor 4 Tagen",
+    progress: 19,
+    mood: "failed",
+    learningTimeMin: 41,
+    tasksDone: 2,
+    openTasks: 12,
+    streak: 0,
+  },
 ];
 
 // Aktive Teilnehmende pro Wochentag (Mo–So)
 const ACTIVITY = [
-  { day: 'Mo', value: 41 },
-  { day: 'Di', value: 53 },
-  { day: 'Mi', value: 48 },
-  { day: 'Do', value: 62 },
-  { day: 'Fr', value: 57 },
-  { day: 'Sa', value: 22 },
-  { day: 'So', value: 15 },
+  { day: "Mo", value: 41 },
+  { day: "Di", value: 53 },
+  { day: "Mi", value: 48 },
+  { day: "Do", value: 62 },
+  { day: "Fr", value: 57 },
+  { day: "Sa", value: 22 },
+  { day: "So", value: 15 },
 ];
 
 const COURSES = [
-  { id: 1, title: 'Analysis I', participants: 124, progress: 71 },
-  { id: 2, title: 'Lineare Algebra', participants: 98, progress: 64 },
-  { id: 3, title: 'Statistik (Studie A)', participants: 56, progress: 49 },
+  { id: 1, title: "Analysis I", participants: 124, progress: 71 },
+  { id: 2, title: "Lineare Algebra", participants: 98, progress: 64 },
+  { id: 3, title: "Statistik (Studie A)", participants: 56, progress: 49 },
 ];
 
 // ============================================================================
@@ -125,21 +196,16 @@ export default function DashboardPage() {
   const { t } = useTranslation();
 
   // 'admin' bzw. 'research' – nur für die Rollen-Pille in der Demo
-  const [role, setRole] = useState<'teacher' | 'scientist'>('scientist');
-  const [selectedId, setSelectedId] = useState<string>('');
-  const [search, setSearch] = useState('');
+  const [role, setRole] = useState<"teacher" | "scientist">("scientist");
+  const [selectedId, setSelectedId] = useState<string>("");
+  const [search, setSearch] = useState("");
 
-  const selected = useMemo(
-    () => PARTICIPANTS.find((p) => p.id === selectedId) ?? null,
-    [selectedId]
-  );
+  const selected = useMemo(() => PARTICIPANTS.find((p) => p.id === selectedId) ?? null, [selectedId]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return PARTICIPANTS;
-    return PARTICIPANTS.filter(
-      (p) => p.id.toLowerCase().includes(q) || p.pseudonym.toLowerCase().includes(q)
-    );
+    return PARTICIPANTS.filter((p) => p.id.toLowerCase().includes(q) || p.pseudonym.toLowerCase().includes(q));
   }, [search]);
 
   const maxActivity = Math.max(...ACTIVITY.map((a) => a.value));
@@ -161,18 +227,22 @@ export default function DashboardPage() {
           {/* Rollen-Umschalter (Demo) */}
           <div className="inline-flex rounded-full border bg-white p-1 text-sm">
             <button
-              onClick={() => setRole('teacher')}
+              onClick={() => setRole("teacher")}
               className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium transition-colors ${
-                role === 'teacher' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                role === "teacher"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <GraduationCap className="h-4 w-4" />
               {t.dashRoleTeacher}
             </button>
             <button
-              onClick={() => setRole('scientist')}
+              onClick={() => setRole("scientist")}
               className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium transition-colors ${
-                role === 'scientist' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                role === "scientist"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <FlaskConical className="h-4 w-4" />
@@ -225,7 +295,7 @@ export default function DashboardPage() {
               </select>
 
               {selected && (
-                <Button variant="outline" size="sm" onClick={() => setSelectedId('')}>
+                <Button variant="outline" size="sm" onClick={() => setSelectedId("")}>
                   <EyeOff className="h-4 w-4" />
                   {t.dashExitPerspective}
                 </Button>
@@ -236,7 +306,7 @@ export default function DashboardPage() {
             {selected && (
               <div className="flex flex-col gap-2 rounded-md border border-blue-300 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-blue-900">
-                  {t.dashViewingAs}{' '}
+                  {t.dashViewingAs}{" "}
                   <span className="font-semibold">
                     {selected.id} · {selected.pseudonym}
                   </span>
@@ -300,7 +370,7 @@ export default function DashboardPage() {
                       return (
                         <tr
                           key={p.id}
-                          className={`border-b transition-colors hover:bg-gray-50 ${isSelected ? 'bg-blue-50' : ''}`}
+                          className={`border-b transition-colors hover:bg-gray-50 ${isSelected ? "bg-blue-50" : ""}`}
                         >
                           <td className="px-4 py-2 font-mono text-xs">{p.id}</td>
                           <td className="px-4 py-2">{p.pseudonym}</td>
@@ -319,7 +389,7 @@ export default function DashboardPage() {
                           </td>
                           <td className="px-4 py-2 text-right">
                             <Button
-                              variant={isSelected ? 'secondary' : 'ghost'}
+                              variant={isSelected ? "secondary" : "ghost"}
                               size="sm"
                               onClick={() => setSelectedId(p.id)}
                             >
@@ -401,18 +471,12 @@ export default function DashboardPage() {
 // Teilnehmer-Vorschau – mockt das, was der/die Teilnehmer:in sehen würde
 // ============================================================================
 
-function ParticipantPreview({
-  p,
-  t,
-}: {
-  p: Participant;
-  t: ReturnType<typeof useTranslation>['t'];
-}) {
+function ParticipantPreview({ p, t }: { p: Participant; t: ReturnType<typeof useTranslation>["t"] }) {
   const tiles = [
-    { icon: Clock, label: t.dashPreviewLearningTime, value: formatMinutes(p.learningTimeMin), color: '#7c3aed' },
-    { icon: CheckCircle2, label: t.dashPreviewTasksDone, value: String(p.tasksDone), color: '#0d9488' },
-    { icon: MessageCircleQuestion, label: t.dashPreviewOpenTasks, value: String(p.openTasks), color: '#d97706' },
-    { icon: Flame, label: t.dashPreviewStreak, value: `${p.streak}`, color: '#dc2626' },
+    { icon: Clock, label: t.dashPreviewLearningTime, value: formatMinutes(p.learningTimeMin), color: "#7c3aed" },
+    { icon: CheckCircle2, label: t.dashPreviewTasksDone, value: String(p.tasksDone), color: "#0d9488" },
+    { icon: MessageCircleQuestion, label: t.dashPreviewOpenTasks, value: String(p.openTasks), color: "#d97706" },
+    { icon: Flame, label: t.dashPreviewStreak, value: `${p.streak}`, color: "#dc2626" },
   ];
 
   return (

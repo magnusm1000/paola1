@@ -52,15 +52,17 @@ import getUser from "../helpers/getUser";
 const pool = getPool();
 let conn;
 try {
-    conn = await pool.getConnection();
-    const user = await getUser(req.headers['EPPN']);
-    // ... perform query using conn
-    const result = await conn.query("INSERT INTO ...", [/* params */]);
-    // ... handle result
+  conn = await pool.getConnection();
+  const user = await getUser(req.headers["EPPN"]);
+  // ... perform query using conn
+  const result = await conn.query("INSERT INTO ...", [
+    /* params */
+  ]);
+  // ... handle result
 } catch (err) {
-    // ... handle error
+  // ... handle error
 } finally {
-    if (conn) conn.release();
+  if (conn) conn.release();
 }
 // ...
 ```

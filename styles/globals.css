@@ -11,7 +11,9 @@ body {
   color: #333;
   padding: 0;
   margin: 0;
-  transition: background-color 0.3s, color 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
 }
 
 /* ========== Dark Mode ========== */
@@ -72,7 +74,6 @@ body.dark [class*="bg-red-100"] {
   color: #fca5a5 !important;
   border-color: #f87171 !important;
 }
-
 
 /* ausgewählte aufgabe bei zeiterfassung */
 body.dark .bg-green-200 {
@@ -231,7 +232,7 @@ body.dark .sd-matrix__cell {
      Tailwind's Preflight beinhaltet bereits einen robusten Reset. 
      Wenn du Preflight verwendest (was bei @tailwind base der Fall ist),
      könntest du diese Regeln möglicherweise entfernen. */
-  margin: 0; 
+  margin: 0;
   padding: 0;
 }
 
@@ -241,7 +242,7 @@ a {
   text-decoration: none; /* Unterstreichung entfernen */
 }
 
-/* ========== Layout-Container ========== */ 
+/* ========== Layout-Container ========== */
 .wrapper {
   display: flex;
   flex-direction: column;
@@ -283,7 +284,7 @@ a {
   /* text-decoration: none; wird bereits global für <a> gesetzt, 
      aber hier spezifisch zu wiederholen schadet nicht und stellt sicher, 
      dass es nicht von anderen Regeln überschrieben wird. */
-  text-decoration: none; 
+  text-decoration: none;
 }
 
 .navbar ul li a:hover {
@@ -398,7 +399,7 @@ a {
 }
 
 .hero::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.4); /* Abdunklung */
@@ -437,7 +438,7 @@ a {
   .hero p {
     Gemeinsame responsive Stile, falls vorhanden 
   }*/
-  
+
   .hero h1 {
     font-size: 2.5rem;
   }
@@ -489,22 +490,26 @@ a {
   border-radius: 8px; /* Unterschiede in border-radius (8px vs 10px) */
   overflow: hidden;
   /* display: flex; und flex-direction: column; sind doppelt */
-  display: flex; 
+  display: flex;
   flex-direction: column;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
   /* margin: 0; und padding: 1.5rem; waren doppelt im .card-content */
   margin: 0; /* Entfernen Sie margin, da gap das erledigt */
   padding: 1.5rem;
   text-align: center;
   /* color: inherit; und text-decoration: none; sind doppelt zu globalen <a> Regeln */
-  color: inherit; 
+  color: inherit;
   text-decoration: none;
   border: 1px solid #eaeaea; /* Doppelt */
   border-radius: 10px; /* Unterschiede in border-radius (8px vs 10px) */
-  transition: color 0.15s ease, border-color 0.15s ease; /* Übergang für Farbe und Randfarbe */
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease; /* Übergang für Farbe und Randfarbe */
 
   /* NEU: Wichtig, um die interne Struktur zu kontrollieren */
-  height: 100%; 
+  height: 100%;
   /* display: flex; und flex-direction: column; sind doppelt */
   /* display: flex; */
   /* flex-direction: column; */
@@ -523,7 +528,7 @@ a {
 
 .card-content {
   /* padding: 1.5rem; war doppelt in .card */
-  padding: 1.5rem; 
+  padding: 1.5rem;
   /* flex: 1; und flex-grow: 1; sind doppelt */
   /* flex: 1; */
   flex-grow: 1; /* Lässt den Hauptinhalt den Platz ausfüllen */
@@ -576,7 +581,7 @@ a {
 /* Erzeugt den farbigen Punkt im Kästchen bei Auswahl (anstelle des Häkchens) */
 /* Dieser Block war doppelt vorhanden. Eine Kopie wurde entfernt. */
 .sd-checkbox--checked .sd-checkbox__box::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 2px;
   left: 2px;
@@ -658,15 +663,17 @@ a {
 }
 
 .monthly-calendar--de .react-calendar__month-view__weekNumbers .react-calendar__tile::before {
-  content: 'KW';
+  content: "KW";
 }
 
 .monthly-calendar--en .react-calendar__month-view__weekNumbers .react-calendar__tile::before {
-  content: 'Week';
+  content: "Week";
 }
 
 .heatmap-level-0,
-.react-calendar__tile.heatmap-level-0 { background-color: #f3f4f6; }
+.react-calendar__tile.heatmap-level-0 {
+  background-color: #f3f4f6;
+}
 .heatmap-level-1,
 .heatmap-level-2,
 .heatmap-level-3,
@@ -680,15 +687,25 @@ a {
   color: #ffffff;
 }
 .heatmap-level-1,
-.react-calendar__tile.heatmap-level-1 { background-color: #ef4444; }
+.react-calendar__tile.heatmap-level-1 {
+  background-color: #ef4444;
+}
 .heatmap-level-2,
-.react-calendar__tile.heatmap-level-2 { background-color: #f59e0b; }
+.react-calendar__tile.heatmap-level-2 {
+  background-color: #f59e0b;
+}
 .heatmap-level-3,
-.react-calendar__tile.heatmap-level-3 { background-color: #eab308; }
+.react-calendar__tile.heatmap-level-3 {
+  background-color: #eab308;
+}
 .heatmap-level-4,
-.react-calendar__tile.heatmap-level-4 { background-color: #22c55e; }
+.react-calendar__tile.heatmap-level-4 {
+  background-color: #22c55e;
+}
 .heatmap-level-5,
-.react-calendar__tile.heatmap-level-5 { background-color: #14b8a6; }
+.react-calendar__tile.heatmap-level-5 {
+  background-color: #14b8a6;
+}
 
 /* ========== react-calendar Dark Mode ========== */
 body.dark .monthly-calendar.react-calendar {

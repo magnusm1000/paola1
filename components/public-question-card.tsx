@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
-import { Button } from './ui/button';
-import { useTranslation } from '../hooks/useTranslation';
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
+import { Button } from "./ui/button";
+import { useTranslation } from "../hooks/useTranslation";
 
 interface PublicQuestion {
   id: number;
@@ -19,7 +19,7 @@ export function PublicQuestionCard() {
   useEffect(() => {
     async function loadLatestPublic() {
       try {
-        const res = await fetch('/paola/api/tasks/latestPublic', { credentials: 'include' });
+        const res = await fetch("/paola/api/tasks/latestPublic", { credentials: "include" });
         if (!res.ok) {
           setQuestion(null);
           return;
@@ -27,7 +27,7 @@ export function PublicQuestionCard() {
         const data = await res.json();
         setQuestion(data ?? null);
       } catch (error) {
-        console.error('Fehler beim Laden der öffentlichen Frage:', error);
+        console.error("Fehler beim Laden der öffentlichen Frage:", error);
         setQuestion(null);
       }
     }
@@ -52,7 +52,9 @@ export function PublicQuestionCard() {
           </p>
         </div>
         <Link href="/tasks" className="flex-shrink-0">
-          <Button variant="default" size="sm">{t.answerNowButton}</Button>
+          <Button variant="default" size="sm">
+            {t.answerNowButton}
+          </Button>
         </Link>
       </CardContent>
     </Card>

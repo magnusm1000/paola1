@@ -1,12 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { SESSION_COOKIE, verifySessionToken } from './utils/session';
+import { NextRequest, NextResponse } from "next/server";
+import { SESSION_COOKIE, verifySessionToken } from "./utils/session";
 
 // pfade, die ohne Login erreichbar sein müssen
-const PUBLIC_PATHS = ['/login'];
+const PUBLIC_PATHS = ["/login"];
 
-// öffentliche apis 
+// öffentliche apis
 // TODO notification api workaround in notificationbar.tsx ist cursed
-const PUBLIC_API_PATHS = ['/api/auth', '/api/notification'];
+const PUBLIC_API_PATHS = ["/api/auth", "/api/notification"];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -20,7 +20,7 @@ export async function middleware(req: NextRequest) {
   }
 
   // 1) Vorgelagerter SSO-Proxy hat den Request bereits authentifiziert
-  if (req.headers.get('eppn')) {
+  if (req.headers.get("eppn")) {
     return NextResponse.next();
   }
 
@@ -31,16 +31,16 @@ export async function middleware(req: NextRequest) {
   }
 
   // Nicht authentifiziert: API : 401, paegs : redirect auf /login.
-  if (pathname.startsWith('/api')) {
-    return new NextResponse(JSON.stringify({ error: 'Unauthorized' }), {
+  if (pathname.startsWith("/api")) {
+    return new NextResponse(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
-      headers: { 'content-type': 'application/json' },
+      headers: { "content-type": "application/json" },
     });
   }
 
   const url = req.nextUrl.clone();
-  url.pathname = '/login';
-  url.searchParams.set('redirect', pathname);
+  url.pathname = "/login";
+  url.searchParams.set("redirect", pathname);
   return NextResponse.redirect(url);
 }
 
@@ -48,7 +48,7 @@ export const config = {
   // Auf allem ausführen außer Next-Internals und statischen Dateien
   // / muss explizit gelistet werden, da der Matcher die Wurzel sonst nicht erfasst
   matcher: [
-    '/',
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|svg|ico|css|js|woff2?|ttf|map)$).*)',
+    "/",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|svg|ico|css|js|woff2?|ttf|map)$).*)",
   ],
 };

@@ -1,5 +1,5 @@
-import * as React from 'react';
-import { ChevronDown } from 'lucide-react';
+import * as React from "react";
+import { ChevronDown } from "lucide-react";
 
 export interface SelectOption {
   value: string;
@@ -14,7 +14,7 @@ interface SelectProps {
   className?: string;
 }
 
-export function Select({ value, onChange, options, placeholder, className = '' }: SelectProps) {
+export function Select({ value, onChange, options, placeholder, className = "" }: SelectProps) {
   return (
     <div className={`relative inline-block ${className}`}>
       <select

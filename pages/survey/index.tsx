@@ -1,74 +1,77 @@
-'use client';
+"use client";
 
-import { Model } from 'survey-core';
-import { Survey } from 'survey-react-ui';
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/router';
-import Layout from '../../components/Layout';
-import dynamic from 'next/dynamic';
-import { useTranslation } from '../../hooks/useTranslation';
+import { Model } from "survey-core";
+import { Survey } from "survey-react-ui";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import Layout from "../../components/Layout";
+import dynamic from "next/dynamic";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const SurveyComponent = dynamic(() => import("../../Docker_alt/Survey"), { ssr: false });
 
 function SurveyPage() {
-    const [surveyModel, setSurveyModel] = useState<Model | null>(null);
-    const router = useRouter();
-    const { t } = useTranslation();
+  const [surveyModel, setSurveyModel] = useState<Model | null>(null);
+  const router = useRouter();
+  const { t } = useTranslation();
 
-    useEffect(() => {
-        const fetchSurvey = async () => {
-            try {
-                const response = await fetch(`/paola/api/survey/questions`, {
- method: 'GET',
-  credentials: 'include',
-});
-                const surveyJson = await response.json();
-                setSurveyModel(new Model(surveyJson));
-                console.log("Umfrage geladen:", surveyJson);
-            } catch (error) {
-                console.error("Fehler beim Laden der Umfrage:", error);
-            }
-        };
+  useEffect(() => {
+    const fetchSurvey = async () => {
+      try {
+        const response = await fetch(`/paola/api/survey/questions`, {
+          method: "GET",
+          credentials: "include",
+        });
+        const surveyJson = await response.json();
+        setSurveyModel(new Model(surveyJson));
+        console.log("Umfrage geladen:", surveyJson);
+      } catch (error) {
+        console.error("Fehler beim Laden der Umfrage:", error);
+      }
+    };
 
-        fetchSurvey();
-    }, []);
+    fetchSurvey();
+  }, []);
 
-    const handleSurveyComplete = useCallback(async (sender: any) => {
-        try {
-            const response = await fetch(`/paola/api/survey/submit/`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(sender.data),
-                credentials: 'include',
-            });
-            await response.json();
-            alert(t.surveyThankYou);
-            router.push('/');
-        } catch (error) {
-            console.error("Fehler beim Senden der Umfragedaten:", error);
-            alert(t.surveyError);
-        }
-    }, [router, t]);
+  const handleSurveyComplete = useCallback(
+    async (sender: any) => {
+      try {
+        const response = await fetch(`/paola/api/survey/submit/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(sender.data),
+          credentials: "include",
+        });
+        await response.json();
+        alert(t.surveyThankYou);
+        router.push("/");
+      } catch (error) {
+        console.error("Fehler beim Senden der Umfragedaten:", error);
+        alert(t.surveyError);
+      }
+    },
+    [router, t]
+  );
 
-    useEffect(() => {
-        if (surveyModel) surveyModel.onComplete.add(handleSurveyComplete);
-    }, [surveyModel, handleSurveyComplete]);
+  useEffect(() => {
+    if (surveyModel) surveyModel.onComplete.add(handleSurveyComplete);
+  }, [surveyModel, handleSurveyComplete]);
 
-    if (!surveyModel) {
-        return (
-            <Layout>
-                <div className="container w-50%">{t.surveyLoading}</div>
-            </Layout>
-        );
-    }
-
+  if (!surveyModel) {
     return (
-        <Layout>
-            <div className="container">
-                <Survey model={surveyModel} />
-            </div>
-        </Layout>
+      <Layout>
+        <div className="container w-50%">{t.surveyLoading}</div>
+      </Layout>
     );
+  }
+
+  return (
+    <Layout>
+      <div className="container">
+        <Survey model={surveyModel} />
+      </div>
+    </Layout>
+  );
 }
 
 export default SurveyPage;

@@ -1,11 +1,10 @@
+"use client";
 
-'use client';
-
-import { Button } from '../../components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/card';
-import { ArrowLeft } from 'lucide-react';
-import { useRouter } from 'next/router';
-import { useTranslation } from '../../hooks/useTranslation';
+import { Button } from "../../components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../components/ui/card";
+import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/router";
+import { useTranslation } from "../../hooks/useTranslation";
 
 export default function FeaturePage() {
   const router = useRouter();
@@ -21,9 +20,7 @@ export default function FeaturePage() {
           <Card>
             <CardHeader>
               <CardTitle>{t.comingSoonDesc}</CardTitle>
-              <CardDescription>
-                {t.comingSoonHint}
-              </CardDescription>
+              <CardDescription>{t.comingSoonHint}</CardDescription>
             </CardHeader>
             <CardContent>
               <Button onClick={() => router.back()} variant="outline" className="w-full">

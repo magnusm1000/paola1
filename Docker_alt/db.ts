@@ -1,6 +1,6 @@
 // INFO: Depricated Database? Bitte prüfen
 
-import mariadb from 'mariadb'
+import mariadb from "mariadb";
 /*
 const credentials = {
     host: "vahitahi.pms.ifi.lmu.de",
@@ -19,30 +19,29 @@ const credentials = {
     password: "root"
 }
 */
-const credentials = ({
-    host: process.env.DB_HOST || "qelelevu.pms.ifi.lmu.de",
-    user: process.env.DB_USER || "paola",
-    port: 3306,
-    database: process.env.DB_USER || "paola",
-    password: process.env.DB_PASS || "XCtXfqglFfLMFCh.5o#Fa'",
-    connectionLimit: 73
-   
-})
+const credentials = {
+  host: process.env.DB_HOST || "qelelevu.pms.ifi.lmu.de",
+  user: process.env.DB_USER || "paola",
+  port: 3306,
+  database: process.env.DB_USER || "paola",
+  password: process.env.DB_PASS || "XCtXfqglFfLMFCh.5o#Fa'",
+  connectionLimit: 73,
+};
 
 //TODO: check if global or globalThis should be used.
 const pool = mariadb.createPool({
-    host: credentials.host,
-    port: Number(credentials.port),
-    user: credentials.user,
-    database: credentials.database,
-    password: credentials.password,
-    connectionLimit: 73
-})
+  host: credentials.host,
+  port: Number(credentials.port),
+  user: credentials.user,
+  database: credentials.database,
+  password: credentials.password,
+  connectionLimit: 73,
+});
 
-export const  getPool = () => {
-   // console.log("Getting Pool for host "+ credentials.host)
-    return pool
-}
+export const getPool = () => {
+  // console.log("Getting Pool for host "+ credentials.host)
+  return pool;
+};
 /*
 const testConnection = async () => {
     let conn;

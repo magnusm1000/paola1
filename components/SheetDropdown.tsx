@@ -1,11 +1,10 @@
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
-import { ChevronDown } from 'react-feather';
-import Link from 'next/link';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
+import { ChevronDown } from "react-feather";
+import Link from "next/link";
 
 //Testweisee studentId
 const studentId = 0; // ToDo: Später aus Authentifizierung ziehen
-
 
 // Definieren Sie den Typ für ein Sheet-Objekt
 interface Sheet {
@@ -15,29 +14,29 @@ interface Sheet {
 
 interface SheetDropdownProps {
   currentSheetId: number;
-  // studentId: number; 
+  // studentId: number;
   sheets: { id: number; title: string }[];
 }
 
 const SheetDropdown: React.FC<SheetDropdownProps> = ({ currentSheetId, sheets }) => {
   const router = useRouter();
   const [dropdownOpen, setDropdownOpen] = useState(false);
-const [sheet, setSheets] = useState<Sheet[]>([]);
-const [isLoading, setIsLoading] = useState(true);
+  const [sheet, setSheets] = useState<Sheet[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchSheets = async () => {
       // Stellen Sie sicher, dass eine studentId vorhanden ist
       console.log("StudentId in SheetDropdown: ", studentId);
       if (!studentId) {
-          setIsLoading(false);
-          return;
+        setIsLoading(false);
+        return;
       }
       try {
         const response = await fetch(`paola/api/user/${studentId}`); // ToDo: Korrigieren der API-Route
         console.log("Response from /api/user/[id]: ", response);
         if (!response.ok) {
-          throw new Error('Fehler beim Laden der Sheets.');
+          throw new Error("Fehler beim Laden der Sheets.");
         }
         const data = await response.json();
         setSheets(data.sheets);
@@ -53,13 +52,13 @@ const [isLoading, setIsLoading] = useState(true);
   // Blendet den Button aus, wenn keine Sheets vorhanden sind oder nur eines
   //if (!sheets || sheets.length <= 1) {
   //  return null;
- //}
-   if (isLoading || sheets.length <= 1) {
-      return null;
+  //}
+  if (isLoading || sheets.length <= 1) {
+    return null;
   }
 
   // Filtert das aktuell aktive Sheet aus der Liste
-  const otherSheets = sheets.filter(sheet => sheet.id !== currentSheetId);
+  const otherSheets = sheets.filter((sheet) => sheet.id !== currentSheetId);
   if (otherSheets.length === 0) {
     return null;
   }
@@ -80,7 +79,7 @@ const [isLoading, setIsLoading] = useState(true);
       {dropdownOpen && (
         <div className="mt-2 w-fumt-2 w-full rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5">
           <div className="py-1">
-            {otherSheets.map(sheet => (
+            {otherSheets.map((sheet) => (
               <a
                 key={sheet.id}
                 href={`/self_assessment/sheet/${sheet.id}`}
