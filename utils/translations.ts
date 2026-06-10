@@ -120,6 +120,12 @@ export const translations = {
     sheetAddMoreTime: "Weitere Zeiten ergänzen",
     sheetEnterTimeManually: "Zeit manuell eintragen",
     sheetNoActivityYet: "Bisher keine Lernaktivität vorhanden.",
+    tooltipBookmarkAdd: "Lesezeichen setzen",
+    tooltipBookmarkRemove: "Lesezeichen entfernen",
+    tooltipTrackedTime: "Erfasste Zeit",
+    tooltipExpandDetails: "Details anzeigen",
+    tooltipCollapseDetails: "Details ausblenden",
+    tooltipCurrentAssessment: "Aktuelle Einschätzung",
 
     // Timer - utils/timer.tsx
     timerRunningFor: "Timer läuft für:",
@@ -132,6 +138,11 @@ export const translations = {
     timerDecreaseTime: "Zeit verringern",
     timerIncreaseTime: "Zeit erhöhen",
     timerHintTitle: "Hinweis",
+    timerTooltipStart: "Zeit starten",
+    timerTooltipResume: "Fortsetzen",
+    timerTooltipPause: "Pausieren",
+    timerTooltipStop: "Zeit beenden",
+    timerTooltipHints: "Hinweise anzeigen",
 
     // Mood Barometer - utils/moodBarometer.tsx
     moodQuestion: "Wie würdest du deine Leistung bei dieser Aktivität einschätzen?",
@@ -584,6 +595,12 @@ export const translations = {
     sheetAddMoreTime: "Add more time",
     sheetEnterTimeManually: "Enter time manually",
     sheetNoActivityYet: "No learning activity yet.",
+    tooltipBookmarkAdd: "Add bookmark",
+    tooltipBookmarkRemove: "Remove bookmark",
+    tooltipTrackedTime: "Tracked time",
+    tooltipExpandDetails: "Show details",
+    tooltipCollapseDetails: "Hide details",
+    tooltipCurrentAssessment: "Current assessment",
 
     // Timer
     timerRunningFor: "Timer running for:",
@@ -596,6 +613,11 @@ export const translations = {
     timerDecreaseTime: "Decrease time",
     timerIncreaseTime: "Increase time",
     timerHintTitle: "Hint",
+    timerTooltipStart: "Start time",
+    timerTooltipResume: "Resume",
+    timerTooltipPause: "Pause",
+    timerTooltipStop: "End time",
+    timerTooltipHints: "Show hints",
 
     // Mood Barometer
     moodQuestion: "How would you rate your performance on this activity?",

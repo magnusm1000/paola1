@@ -78,7 +78,9 @@ export function InlineMoodControl({ currentMood, onSave }: InlineMoodControlProp
       </button>
 
       {/* grün wenn gespeichert */}
-      <Icon size={28} color={hasMood && !dirty ? '#16a34a' : '#9ca3af'} />
+      <span className="inline-flex" title={t.tooltipCurrentAssessment} aria-label={t.tooltipCurrentAssessment}>
+        <Icon size={28} color={hasMood && !dirty ? '#16a34a' : '#9ca3af'} />
+      </span>
 
       {/* Plus = besser (kleines index) */}
       <button

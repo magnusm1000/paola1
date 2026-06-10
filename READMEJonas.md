@@ -22,7 +22,6 @@
 - [ ] hinweise wenn zeit läuft wenn seite verlassen, daten speichern
 - [ ] pomodoro timer toggle -> zeit tracken vs pomodoro optionen mit hinweisen
     -> neue spalte in study_log
-- [ ] letzte woche unten dran lernzeit, hinweis z.B. ausgrauen
 - [x] dropdown bei aktivität wie bei wöchentliche übersicht
 - [ ] logs/zeiten bearbeiten können, für diese und letzte woche
 - [ ] überlegen was bei übersichten hilfreich
@@ -118,7 +117,6 @@
 - [x] pomodoro aufgabe wechseln beachten -> alert
 - [x] alterts als bestätigung für seite verlassen etc.
 - [x] lernzeit seite kompakter, aktuell nach oben, bei offene fragen auch
-- [ ] icons -> tooltips
 - [x] in header profile editor/anmeldung, hilfe button und so da
 - [x] tages/monats übersicht bei analysen statt wöchentlich
 - [x] logs raus, exercises -> tasks, sheets -> lernaktivität?
@@ -137,7 +135,7 @@
 - [x] user überlassen ob boomarks automatisch gemacht werden
   - momentan als option unter profile/edit
   - bei manuellem entfernen von bookmarks bleibt es als deleted und kommt nicht automatisch wieder
-- [ ] tages und monatliche übersicht verbinden
+- [x] tages und monatliche übersicht verbinden
     -> uhrzeit beim klicken bei monatlich : tooltip
 - [x] paola feeback darkmode und nach oben
 - [x] login seite wie bei https://studie.tel.ifi.lmu.de/
@@ -195,8 +193,8 @@ tests:
 * [ ] rechte überlegen z.B. als tutor und student, mehrere Vorlesungen
 * [X] preferences table machen user_preferences inklusive nickname
 * [ ] bei is_tutor kurs angeben -> aber was wenn mehrere Kurse
-* [ ] neue zeilen bei bookmarks bei situation beide flags vorhanden (auto und user created)
-  * [ ] oder doch einfach timestamps anstatt von den booleans?
+* [x] neue zeilen bei bookmarks bei situation beide flags vorhanden (auto und user created)
+  * [x] oder doch einfach timestamps anstatt von den booleans?
 * [x] surveys auch kompakter als seite
 * [X] dark mode anschauen
 * [X] meilensteine speicherbutton und bei lernzeit auch sichtbar (drunter)
@@ -230,3 +228,7 @@ tests:
     * [ ] plus minus für priorität setzen -> nicht wirklich nötig wegen drag and drop
   * [x] hinweise ui verbessern floating window
   * [x] 20 teilnehmer activation codes dsb001, dsb002, ...
+  * [x] icons -> tooltips
+    -> tooltips für bookmark, clock und chevron icons bei der lernzeit
+  * [x] letzte woche unten dran lernzeit, hinweis z.B. ausgrauen
+    -> vorwochen-karte ausgegraut

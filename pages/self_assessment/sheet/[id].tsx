@@ -480,37 +480,49 @@ const errorMessage = axios.isAxiosError(err)
                                                 >
                                                     <td className="p-2 text-lg">
                                                         <div className="flex items-center gap-2">
-                                                            <Bookmark
-                                                                size={18}
-                                                                className="cursor-pointer flex-shrink-0 text-green-700"
-                                                                fill={
-                                                                    bookmarkedIds.has(log.exercise.id)
-                                                                        ? "currentColor"
-                                                                        : "none"
-                                                                }
-                                                                onClick={(e) => toggleBookmark(log.exercise.id, e)}
-                                                            />
+                                                            <span
+                                                                className="inline-flex flex-shrink-0"
+                                                                title={bookmarkedIds.has(log.exercise.id) ? t.tooltipBookmarkRemove : t.tooltipBookmarkAdd}
+                                                                aria-label={bookmarkedIds.has(log.exercise.id) ? t.tooltipBookmarkRemove : t.tooltipBookmarkAdd}
+                                                            >
+                                                                <Bookmark
+                                                                    size={18}
+                                                                    className="cursor-pointer text-green-700"
+                                                                    fill={
+                                                                        bookmarkedIds.has(log.exercise.id)
+                                                                            ? "currentColor"
+                                                                            : "none"
+                                                                    }
+                                                                    onClick={(e) => toggleBookmark(log.exercise.id, e)}
+                                                                />
+                                                            </span>
                                                             {log.exercise.title}
                                                         </div>
                                                     </td>
                                                     <td className="p-2">
                                                         {log.exercise.id === selectedExercise ? (
-                                                            <ChevronUp
-                                                                color="green"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    setSelectedExercise(0);
-                                                                }}
-                                                            />
+                                                            <span className="inline-flex" title={t.tooltipCollapseDetails} aria-label={t.tooltipCollapseDetails}>
+                                                                <ChevronUp
+                                                                    color="green"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setSelectedExercise(0);
+                                                                    }}
+                                                                />
+                                                            </span>
                                                         ) : (
-                                                            <ChevronDown color="green" />
+                                                            <span className="inline-flex" title={t.tooltipExpandDetails} aria-label={t.tooltipExpandDetails}>
+                                                                <ChevronDown color="green" />
+                                                            </span>
                                                         )}
                                                     </td>
                                                     <td className="p-2 flex flex-row items-center mr-4">
-                                                        <Clock
-                                                            className="ml-4 mr-4"
-                                                            color={hasTime ? "green" : "gray"}
-                                                        />
+                                                        <span className="inline-flex" title={t.tooltipTrackedTime} aria-label={t.tooltipTrackedTime}>
+                                                            <Clock
+                                                                className="ml-4 mr-4"
+                                                                color={hasTime ? "green" : "gray"}
+                                                            />
+                                                        </span>
                                                         {/*   <User className="ml-4 mr-4" color={hasUser ? "green" : "gray"} />*/}
                                                         {/*  <ThumbsUp className="ml-4 mr-4" color="green" />*/}
                                                         {/* Inline-Mood (Smiley + +/-) ganz rechts in der Zeile */}
@@ -601,7 +613,7 @@ const errorMessage = axios.isAxiosError(err)
 
                 {/* Vorherige Woche */}
                 {prevSheet ? (
-                    <Card className="border-0 p-10 mt-8 opacity-80">
+                    <Card className="border-0 p-10 mt-8 opacity-70 grayscale">
                         <CardHeader>
                             <CardTitle className="w-full text-2xl text-center gap-y-4">
                                 {t.sheetPrevWeekTimeTracking} {prevSheet.title}
@@ -642,37 +654,49 @@ const errorMessage = axios.isAxiosError(err)
                                                     >
                                                         <td className="p-2 text-lg">
                                                             <div className="flex items-center gap-2">
-                                                                <Bookmark
-                                                                    size={18}
-                                                                    className="cursor-pointer flex-shrink-0 text-green-700"
-                                                                    fill={
-                                                                        bookmarkedIds.has(log.exercise.id)
-                                                                            ? "currentColor"
-                                                                            : "none"
-                                                                    }
-                                                                    onClick={(e) => toggleBookmark(log.exercise.id, e)}
-                                                                />
+                                                                <span
+                                                                    className="inline-flex flex-shrink-0"
+                                                                    title={bookmarkedIds.has(log.exercise.id) ? t.tooltipBookmarkRemove : t.tooltipBookmarkAdd}
+                                                                    aria-label={bookmarkedIds.has(log.exercise.id) ? t.tooltipBookmarkRemove : t.tooltipBookmarkAdd}
+                                                                >
+                                                                    <Bookmark
+                                                                        size={18}
+                                                                        className="cursor-pointer text-green-700"
+                                                                        fill={
+                                                                            bookmarkedIds.has(log.exercise.id)
+                                                                                ? "currentColor"
+                                                                                : "none"
+                                                                        }
+                                                                        onClick={(e) => toggleBookmark(log.exercise.id, e)}
+                                                                    />
+                                                                </span>
                                                                 {log.exercise.title}
                                                             </div>
                                                         </td>
                                                         <td className="p-2">
                                                             {log.exercise.id === prevSelectedExercise ? (
-                                                                <ChevronUp
-                                                                    color="green"
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        setPrevSelectedExercise(0);
-                                                                    }}
-                                                                />
+                                                                <span className="inline-flex" title={t.tooltipCollapseDetails} aria-label={t.tooltipCollapseDetails}>
+                                                                    <ChevronUp
+                                                                        color="green"
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            setPrevSelectedExercise(0);
+                                                                        }}
+                                                                    />
+                                                                </span>
                                                             ) : (
-                                                                <ChevronDown color="green" />
+                                                                <span className="inline-flex" title={t.tooltipExpandDetails} aria-label={t.tooltipExpandDetails}>
+                                                                    <ChevronDown color="green" />
+                                                                </span>
                                                             )}
                                                         </td>
                                                         <td className="p-2 flex flex-row items-center mr-4">
-                                                            <Clock
-                                                                className="ml-4 mr-4"
-                                                                color={hasTime ? "green" : "gray"}
-                                                            />
+                                                            <span className="inline-flex" title={t.tooltipTrackedTime} aria-label={t.tooltipTrackedTime}>
+                                                                <Clock
+                                                                    className="ml-4 mr-4"
+                                                                    color={hasTime ? "green" : "gray"}
+                                                                />
+                                                            </span>
                                                             {/* Inline-Mood (Smiley + +/-) auch in der Vorwochen-Übersicht */}
                                                             <InlineMoodControl
                                                                 currentMood={log.log?.answers?.mood}

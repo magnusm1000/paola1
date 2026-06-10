@@ -375,45 +375,53 @@ useEffect(() => {
                 {!takingTime ? (
                     // Timer ist inaktiv
                     selectedLog ?
-                        <Play
-                            color="green"
-                            size={48}
-                            onClick={() => handleStartClick(selectedLog)}
-                            className="cursor-pointer"
-                        />
-                        : <Play className="cursor-not-allowed" color="gray" size={48} />
+                        <span className="inline-flex" title={t.timerTooltipStart} aria-label={t.timerTooltipStart}>
+                            <Play
+                                color="green"
+                                size={48}
+                                onClick={() => handleStartClick(selectedLog)}
+                                className="cursor-pointer"
+                            />
+                        </span>
+                        : <span className="inline-flex" title={t.timerTooltipStart} aria-label={t.timerTooltipStart}><Play className="cursor-not-allowed" color="gray" size={48} /></span>
                 ) : (
                     // Timer läuft ODER ist pausiert
                     isRunning ? (
                         // Läuft -> Zeige Pause-Button
-                        <Pause
-                            color="orange"
-                            size={48}
-                            onClick={handlePauseClick}
-                            className="cursor-pointer"
-                        />
+                        <span className="inline-flex" title={t.timerTooltipPause} aria-label={t.timerTooltipPause}>
+                            <Pause
+                                color="orange"
+                                size={48}
+                                onClick={handlePauseClick}
+                                className="cursor-pointer"
+                            />
+                        </span>
                     ) : (
                         // Pausiert -> Zeige Weiter-Button
-                        <Play
-                            color="green"
-                            size={48}
-                            onClick={() => {
-                                setIsRunning(true);
-                                setCurrentRunStart(Date.now());
-                            }}
-                            className="cursor-pointer"
-                        />
+                        <span className="inline-flex" title={t.timerTooltipResume} aria-label={t.timerTooltipResume}>
+                            <Play
+                                color="green"
+                                size={48}
+                                onClick={() => {
+                                    setIsRunning(true);
+                                    setCurrentRunStart(Date.now());
+                                }}
+                                className="cursor-pointer"
+                            />
+                        </span>
                     )
                 )}
 
                 {/* 2. Finaler Abschluss-Button (Speichern und Stoppen) */}
                 {takingTime && (
-                    <CheckCircle
-                        color="green"
-                        size={48}
-                        className="cursor-pointer"
-                        onClick={handleStopAndSave}
-                    />
+                    <span className="inline-flex" title={t.timerTooltipStop} aria-label={t.timerTooltipStop}>
+                        <CheckCircle
+                            color="green"
+                            size={48}
+                            className="cursor-pointer"
+                            onClick={handleStopAndSave}
+                        />
+                    </span>
                 )}
 
                 {/* 3. Aufgabe als erledigt markieren (Check / CheckSquare) ToDo- Überarbeiten*/}
@@ -444,30 +452,34 @@ useEffect(() => {
                 {/* 4. HelpCircle (Hinweis) */}
                 {exerciseLog && totalDurationSeconds >= minTimeForHintSeconds ? (
                     // Aktiv: Zeit erreicht
-                    <HelpCircle
-                        onClick={() =>{
-                            
-                    logHintClick(exerciseLog.exercise.id, sheet_id); 
-                            
-                            // Prüfen, ob ein Hinweis hinterlegt ist
-                            if (exerciseLog.exercise.solution) {
-                                setHint(true);
-                            } else {
-                                setDenied(true);
-                            }
-                        }      }
-                        color={'green'}
-                        size={48}
-                        className="cursor-pointer ml-2"
-                    />
+                    <span className="inline-flex ml-2" title={t.timerTooltipHints} aria-label={t.timerTooltipHints}>
+                        <HelpCircle
+                            onClick={() =>{
+
+                        logHintClick(exerciseLog.exercise.id, sheet_id);
+
+                                // Prüfen, ob ein Hinweis hinterlegt ist
+                                if (exerciseLog.exercise.solution) {
+                                    setHint(true);
+                                } else {
+                                    setDenied(true);
+                                }
+                            }      }
+                            color={'green'}
+                            size={48}
+                            className="cursor-pointer"
+                        />
+                    </span>
                 ) : (
                     // Deaktiviert: Zeit nicht erreicht oder keine Aufgabe ausgewählt
-                    <HelpCircle
-                        color='gray'
-                        onClick={() => setDenied(true)}
-                        size={48}
-                        className="cursor-not-allowed ml-2"
-                    />
+                    <span className="inline-flex ml-2" title={t.timerTooltipHints} aria-label={t.timerTooltipHints}>
+                        <HelpCircle
+                            color='gray'
+                            onClick={() => setDenied(true)}
+                            size={48}
+                            className="cursor-not-allowed"
+                        />
+                    </span>
                 )}
 
                 {/* Pomodoro +/- Kontrollen (nur sichtbar wenn Pomodoro aktiv) */}
