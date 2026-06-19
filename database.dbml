@@ -39,6 +39,34 @@ Table course {
   Note: 'Kurse mit owner_id (Lehrender), Titel und Beschreibung'
 }
 
+Table course_membership {
+  id int [pk, increment]
+  user_id int [not null, ref: > user.id]
+  course_id int [not null, ref: > course.id]
+  role varchar [not null, default: 'student', note: "enum('student','tutor','prof','forsch')"]
+  created_at timestamp [not null, default: `current_timestamp()`]
+
+  indexes {
+    (user_id, course_id) [unique, name: 'uq_user_course']
+  }
+
+  Note: 'n:m Nutzer<->Kurs. Ein Nutzer kann in mehreren Kursen Mitglied sein (kein zweiter Account nötig).'
+}
+
+Table course_activation_code {
+  id int [pk, increment]
+  course_id int [not null, ref: > course.id]
+  code varchar(32) [not null, unique]
+  role varchar [not null, default: 'student', note: "enum('student','tutor','prof','forsch') - Rolle, die der Code vergibt"]
+  is_active tinyint [not null, default: 1]
+  max_uses int [null, note: 'NULL = unbegrenzt']
+  uses_count int [not null, default: 0]
+  expires_at timestamp [null]
+  created_at timestamp [not null, default: `current_timestamp()`]
+
+  Note: 'Wiederverwendbare Aktivierungscodes pro Kurs (im Gegensatz zu user.activation_code, der einmalig pro Nutzer ist).'
+}
+
 Table exercise_sheet {
   id int [pk, increment]
   title varchar(128) [not null]

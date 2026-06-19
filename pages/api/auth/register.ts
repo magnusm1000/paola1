@@ -2,6 +2,8 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
 import { hashPassword } from "../../../utils/passwords";
 import { createSessionToken, buildSessionCookie } from "../../../utils/session";
+import { roleToIsTutor } from "../../../utils/courseRoles";
+import { CourseRole } from "../../../types/db";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
@@ -25,16 +27,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     conn = await pool.getConnection();
     await conn.beginTransaction();
 
-    const rows: any = await conn.query("SELECT id, code_used FROM `user` WHERE activation_code = ? FOR UPDATE", [code]);
-    if (!rows || rows.length === 0) {
-      await conn.rollback();
-      return res.status(404).json({ error: "Code nicht gefunden" });
-    }
-    if (rows[0].code_used) {
-      await conn.rollback();
-      return res.status(409).json({ error: "Code wurde bereits verwendet" });
-    }
-
+    // username kollision zuerst prüfen für beide Code-Typen
     const taken: any = await conn.query("SELECT id FROM `user` WHERE username = ?", [username]);
     if (taken && taken.length > 0) {
       await conn.rollback();
@@ -42,19 +35,73 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     const password_hash = await hashPassword(password);
-    await conn.query("UPDATE `user` SET username = ?, password_hash = ?, code_used = 1 WHERE id = ?", [
-      username,
-      password_hash,
-      rows[0].id,
+
+    // persönlicher Aktivierungscode: vorab angelegte user-Zeile beanspruchen
+    const userRows: any = await conn.query("SELECT id, code_used FROM `user` WHERE activation_code = ? FOR UPDATE", [
+      code,
     ]);
+    if (userRows && userRows.length > 0) {
+      if (userRows[0].code_used) {
+        await conn.rollback();
+        return res.status(409).json({ error: "Code wurde bereits verwendet" });
+      }
+      const userId = Number(userRows[0].id);
+      await conn.query("UPDATE `user` SET username = ?, password_hash = ?, code_used = 1 WHERE id = ?", [
+        username,
+        password_hash,
+        userId,
+      ]);
+      // sicherstellen, dass eine preferences-Zeile existiert
+      await conn.query("INSERT IGNORE INTO `preferences` (user_id) VALUES (?)", [userId]);
 
-    await conn.commit();
+      await conn.commit();
+      const token = await createSessionToken(userId);
+      res.setHeader("Set-Cookie", buildSessionCookie(token));
+      return res.status(200).json({ success: true, userId });
+    }
 
-    // Direkt einloggen: Session-Cookie setzen.
-    const userId = Number(rows[0].id);
-    const token = await createSessionToken(userId);
-    res.setHeader("Set-Cookie", buildSessionCookie(token));
-    return res.status(200).json({ success: true, userId });
+    // Kurs-Aktivierungscode, neuen Nutzer anlegen und in den Kurs eintragen
+    const courseRows: any = await conn.query(
+      "SELECT id, course_id, role, is_active, max_uses, uses_count, expires_at FROM `course_activation_code` WHERE code = ? FOR UPDATE",
+      [code]
+    );
+    if (courseRows && courseRows.length > 0) {
+      const c = courseRows[0];
+      if (!c.is_active) {
+        await conn.rollback();
+        return res.status(409).json({ error: "Kurscode ist nicht mehr aktiv" });
+      }
+      if (c.expires_at && new Date(c.expires_at).getTime() < Date.now()) {
+        await conn.rollback();
+        return res.status(409).json({ error: "Kurscode ist abgelaufen" });
+      }
+      if (c.max_uses != null && c.uses_count >= c.max_uses) {
+        await conn.rollback();
+        return res.status(409).json({ error: "Kurscode hat das Nutzungslimit erreicht" });
+      }
+
+      const role: CourseRole = c.role;
+      const ins: any = await conn.query(
+        "INSERT INTO `user` (nickname, username, password_hash, is_tutor, code_used) VALUES (?, ?, ?, ?, 1)",
+        [username, username, password_hash, roleToIsTutor(role)]
+      );
+      const userId = Number(ins.insertId);
+      await conn.query("INSERT INTO `preferences` (user_id) VALUES (?)", [userId]);
+      await conn.query("INSERT INTO `course_membership` (user_id, course_id, role) VALUES (?, ?, ?)", [
+        userId,
+        Number(c.course_id),
+        role,
+      ]);
+      await conn.query("UPDATE `course_activation_code` SET uses_count = uses_count + 1 WHERE id = ?", [c.id]);
+
+      await conn.commit();
+      const token = await createSessionToken(userId);
+      res.setHeader("Set-Cookie", buildSessionCookie(token));
+      return res.status(200).json({ success: true, userId, courseId: Number(c.course_id), role });
+    }
+
+    await conn.rollback();
+    return res.status(404).json({ error: "Code nicht gefunden" });
   } catch (err) {
     if (conn) {
       try {

@@ -22,6 +22,28 @@ interface Course {
   description: string;
 }
 
+type CourseRole = "student" | "tutor" | "prof" | "forsch";
+
+interface CourseMembership {
+  id: number;
+  user_id: number;
+  course_id: number;
+  role: CourseRole;
+  created_at: string;
+}
+
+interface CourseActivationCode {
+  id: number;
+  course_id: number;
+  code: string;
+  role: CourseRole;
+  is_active: number;
+  max_uses: number | null;
+  uses_count: number;
+  expires_at: string | null;
+  created_at: string;
+}
+
 interface Exercise_Sheet {
   id: number;
   title: string;
@@ -121,6 +143,9 @@ export type {
   User,
   Preferences,
   Course,
+  CourseRole,
+  CourseMembership,
+  CourseActivationCode,
   Exercise_Sheet,
   Exercise,
   ExerciseHint,

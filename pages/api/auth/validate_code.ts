@@ -15,16 +15,37 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   let conn;
   try {
     conn = await pool.getConnection();
-    const rows: any = await conn.query("SELECT id, code_used FROM `user` WHERE activation_code = ?", [code]);
 
-    if (!rows || rows.length === 0) {
-      return res.status(404).json({ valid: false, message: "Code nicht gefunden" });
-    }
-    if (rows[0].code_used) {
-      return res.status(409).json({ valid: false, message: "Code wurde bereits verwendet" });
+    // persönlicher Aktivierungscode pro Nutzer
+    const userRows: any = await conn.query("SELECT id, code_used FROM `user` WHERE activation_code = ?", [code]);
+    if (userRows && userRows.length > 0) {
+      if (userRows[0].code_used) {
+        return res.status(409).json({ valid: false, message: "Code wurde bereits verwendet" });
+      }
+      return res.status(200).json({ valid: true, type: "user", userId: Number(userRows[0].id) });
     }
 
-    return res.status(200).json({ valid: true, userId: Number(rows[0].id) });
+    // Kurs Aktivierungscode,
+    // wiederverwendbar, legt bei Registrierung neuen Nutzer an
+    const courseRows: any = await conn.query(
+      "SELECT id, course_id, is_active, max_uses, uses_count, expires_at FROM `course_activation_code` WHERE code = ?",
+      [code]
+    );
+    if (courseRows && courseRows.length > 0) {
+      const c = courseRows[0];
+      if (!c.is_active) {
+        return res.status(409).json({ valid: false, message: "Kurscode ist nicht mehr aktiv" });
+      }
+      if (c.expires_at && new Date(c.expires_at).getTime() < Date.now()) {
+        return res.status(409).json({ valid: false, message: "Kurscode ist abgelaufen" });
+      }
+      if (c.max_uses != null && c.uses_count >= c.max_uses) {
+        return res.status(409).json({ valid: false, message: "Kurscode hat das Nutzungslimit erreicht" });
+      }
+      return res.status(200).json({ valid: true, type: "course", courseId: Number(c.course_id) });
+    }
+
+    return res.status(404).json({ valid: false, message: "Code nicht gefunden" });
   } catch (err) {
     console.error("validate_code error:", err);
     return res.status(500).json({ valid: false, error: "Serverfehler" });

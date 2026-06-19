@@ -225,10 +225,26 @@ tests:
 - [x] drag and drop milestones homepage
   - [x] drüberhovern zum beschreibung sehen
   - [x] erstmal nach zeit sortiert, rumziehen soll möglich sein, links nach rechts angelegt
-  - [ ] plus minus für priorität setzen -> nicht wirklich nötig wegen drag and drop
+  - [x] plus minus für priorität setzen -> nicht wirklich nötig wegen drag and drop
 - [x] hinweise ui verbessern floating window
 - [x] 20 teilnehmer activation codes dsb001, dsb002, ...
 - [x] icons -> tooltips
       -> tooltips für bookmark, clock und chevron icons bei der lernzeit
 - [x] letzte woche unten dran lernzeit, hinweis z.B. ausgrauen
       -> vorwochen-karte ausgegraut
+
+* [ ] Settings -> General -> Expand Visibility, project features, permissions -> CI/CD toggle ; Settings -> CI/CD -> Runners
+
+* [x] bei lernzeit letzter Woche auch die einschätzung ändern können
+      -> einschätzung erläutern stattdessen -> informationen nachtragen, betonen dass details angegeben werden können
+* [x] gedankensymbol in der bar bei lernzeit überlegen, hovern für gedanken
+* [ ] bug wenn von tagesübersicht zurück zu monatsübersicht -> aktueller monat links -> muss rechts sein
+* [ ] oben die kurse -> als filterung benutzen
+* [ ] große meilensteine fixen
+* [ ] abhaken von meilensteinen -> seperate übersicht
+* [ ] user hinzufügen in dashboard
+* [x] pro kurs aktivierungscodes -> kurs als präfix dann nächste zahl vorschlagen als suffix
+ * [ ] ein user -> eine Rolle per Kurs (student, tutor, prof) -> kann viele Kurse haben
+ * [ ] course activation code -> neu nutzbar -> enrollment in einem Kurs ODER tutor werden (verschiedene Codes für die verschiedenen Rollen können vergeben werden)
+ * [ ] momentan user activation code auch noch parallel aktiv
+* [ ] lernzeit mehrere kurse integrieren anschauen -> auch darstellung der homepage, analyse usw.

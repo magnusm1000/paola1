@@ -107,65 +107,87 @@ const MoodBarometer = ({ exerciseID, endAction, initialMood, initialNotes }: Moo
   const decreaseMood = () => setSelectedMood((m) => Math.min(moods.length - 1, m + 1));
 
   return (
-    <div className="container mx-auto p-4 flex flex-col items-center justify-center h-full">
-      <X size={64} onClick={() => endAction(0)} color="white" className="absolute left-5 cursor-pointer}" />
-      <form className="max-w-lg grid-cols-1 gap-6" onSubmit={handleSubmit}>
-        <p className="text-center text-3xl text-white">{t.moodQuestion}</p>
-        <div className="h-4"></div>
-        <div className="flex items-center justify-center gap-8">
-          {/* Minus (links) = Stimmung verschlechtern */}
-          <button
-            type="button"
-            onClick={decreaseMood}
-            disabled={selectedMood >= moods.length - 1}
-            className={`transition-colors ${selectedMood >= moods.length - 1 ? "text-white/30 cursor-not-allowed" : "text-white hover:text-yellow-200 cursor-pointer"}`}
-            title={t.moodDecrease}
-          >
-            <Minus size={40} />
-          </button>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      onClick={() => endAction(0)}
+    >
+      <div
+        className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between bg-green-700 px-5 py-4 text-white">
+          <div className="flex items-center gap-2">
+            <Smile size={24} />
+            <span className="text-lg font-semibold">{t.moodQuestion}</span>
+          </div>
+          <X
+            size={24}
+            className="cursor-pointer transition-opacity hover:opacity-70"
+            onClick={() => endAction(0)}
+          />
+        </div>
 
-          {/* Aktueller Smiley */}
-          <div className="flex flex-col items-center gap-2">
-            <div className="bg-white rounded-full p-4 shadow-lg">
-              <CurrentMoodIcon size={72} className={moodColors[selectedMood]} />
+        {/* Inhalt */}
+        <form className="flex flex-col gap-6 overflow-y-auto px-6 py-6" onSubmit={handleSubmit}>
+          <div className="flex items-center justify-center gap-8">
+            {/* Minus (links) = Stimmung verschlechtern */}
+            <button
+              type="button"
+              onClick={decreaseMood}
+              disabled={selectedMood >= moods.length - 1}
+              className={`transition-colors ${selectedMood >= moods.length - 1 ? "cursor-not-allowed text-gray-300" : "cursor-pointer text-gray-500 hover:text-green-700"}`}
+              title={t.moodDecrease}
+            >
+              <Minus size={36} />
+            </button>
+
+            {/* Aktueller Smiley */}
+            <div className="flex flex-col items-center gap-2">
+              <div className="rounded-full bg-gray-100 p-4">
+                <CurrentMoodIcon size={64} className={moodColors[selectedMood]} />
+              </div>
+              <span className="text-lg font-medium text-gray-700">{moodLabels[selectedMood]}</span>
             </div>
-            <span className="text-white text-lg">{moodLabels[selectedMood]}</span>
+
+            {/* Plus (rechts) = Stimmung verbessern */}
+            <button
+              type="button"
+              onClick={increaseMood}
+              disabled={selectedMood <= 0}
+              className={`transition-colors ${selectedMood <= 0 ? "cursor-not-allowed text-gray-300" : "cursor-pointer text-gray-500 hover:text-green-700"}`}
+              title={t.moodIncrease}
+            >
+              <Plus size={36} />
+            </button>
           </div>
 
-          {/* Plus (rechts) = Stimmung verbessern */}
-          <button
-            type="button"
-            onClick={increaseMood}
-            disabled={selectedMood <= 0}
-            className={`transition-colors ${selectedMood <= 0 ? "text-white/30 cursor-not-allowed" : "text-white hover:text-yellow-200 cursor-pointer"}`}
-            title={t.moodIncrease}
-          >
-            <Plus size={40} />
-          </button>
-        </div>
-        <div className="h-4"></div>
-        <textarea
-          className="w-full max-w-5xl mx-auto bg-green-200 text-green-700 text-lg rounded-lg p-4"
-          rows={3}
-          name="comment"
-          placeholder={t.moodThoughtsPlaceholder}
-          value={thoughts}
-          onChange={(e) => {
-            setThoughts(e.target.value);
-          }}
-        />
-        <div className="h-4"></div>
-        <button
-          className="flex justify-evenly items-center m-auto cursor-pointer bg-white rounded-full p-5 shadow-lg"
-          type="submit"
-        >
-          <Check color="green" size={64} />
-        </button>
-      </form>
+          <textarea
+            className="w-full resize-none rounded-lg border border-gray-300 p-3 text-base text-gray-800 transition-colors focus:border-green-600 focus:outline-none focus:ring-1 focus:ring-green-600"
+            rows={4}
+            name="comment"
+            placeholder={t.moodThoughtsPlaceholder}
+            value={thoughts}
+            onChange={(e) => {
+              setThoughts(e.target.value);
+            }}
+          />
 
-      {message && (
-        <p className="msg col-span-2 border-white border rounded-md border-solid p-3 text-white mt-4">{message}</p>
-      )}
+          {message && (
+            <p className="rounded-md border border-green-600 bg-green-50 p-3 text-center text-sm text-green-700">
+              {message}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="flex items-center justify-center gap-2 rounded-full bg-green-700 px-5 py-3 font-semibold text-white transition-colors hover:bg-green-800"
+          >
+            <Check size={20} />
+            {t.save}
+          </button>
+        </form>
+      </div>
     </div>
   );
 };

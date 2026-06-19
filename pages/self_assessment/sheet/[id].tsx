@@ -24,7 +24,7 @@ import axios from "axios";
 import { X } from "react-feather";
 import SheetDropdown from "../../../components/SheetDropdown";
 import RatingBarometer from "../../../utils/ratingBarometer";
-import { Bookmark, PersonStanding, Rat } from "lucide-react";
+import { Bookmark, MessageCircle, PersonStanding, Rat } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../../components/ui/card";
 import { useTranslation } from "../../../hooks/useTranslation";
 import { MilestonesCard } from "../../../components/milestones-card";
@@ -537,6 +537,21 @@ const errorMessage = axios.isAxiosError(err)
                               currentMood={log.log?.answers?.mood}
                               onSave={(mood) => saveMood(log.exercise.id, mood, log.log?.notes ?? "")}
                             />
+                            {/* Gedankenblase: öffnet das Popup mit dem Textfeld für eigene Gedanken */}
+                            <span
+                              className="inline-flex ml-4"
+                              title={t.tooltipAddThoughts}
+                              aria-label={t.tooltipAddThoughts}
+                            >
+                              <MessageCircle
+                                className="cursor-pointer text-green-700"
+                                fill={log.log?.notes ? "currentColor" : "none"}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setQuestioning(log.exercise.id);
+                                }}
+                              />
+                            </span>
                           </td>
                         </tr>
                         {log.exercise.id === selectedExercise && (
@@ -700,6 +715,21 @@ const errorMessage = axios.isAxiosError(err)
                                 currentMood={log.log?.answers?.mood}
                                 onSave={(mood) => saveMood(log.exercise.id, mood, log.log?.notes ?? "")}
                               />
+                              {/* Gedankenblase: öffnet das Popup mit dem Textfeld für eigene Gedanken */}
+                              <span
+                                className="inline-flex ml-4"
+                                title={t.tooltipAddThoughts}
+                                aria-label={t.tooltipAddThoughts}
+                              >
+                                <MessageCircle
+                                  className="cursor-pointer text-green-700"
+                                  fill={log.log?.notes ? "currentColor" : "none"}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setQuestioning(log.exercise.id);
+                                  }}
+                                />
+                              </span>
                             </td>
                           </tr>
                           {log.exercise.id === prevSelectedExercise && (
@@ -711,6 +741,11 @@ const errorMessage = axios.isAxiosError(err)
                                       ? `Selbsteinschätzung: ${log.log.answers.mood.name}`
                                       : "Bisher keine Selbsteinschätzung angegeben."}
                                   </span>
+                                </div>
+                                <div className="flex justify-end items-center text-sm mt-2">
+                                  <button onClick={() => setQuestioning(log.exercise.id)} className="btn secondary">
+                                    {t.sheetChangeAssessment}
+                                  </button>
                                 </div>
                                 {prevEditingLog?.exercise.id === log.exercise.id ? (
                                   <form
@@ -773,14 +808,18 @@ const errorMessage = axios.isAxiosError(err)
         )}
       </div>
       {questioning ? (
-        <div className="fixed top-0 left-0 w-full h-full bg-green-700 text-white">
-          <MoodBarometer
-            exerciseID={questioning}
-            endAction={setQuestioning}
-            initialMood={fullExerciseLogs.find((l) => l.exercise.id === questioning)?.log?.answers?.mood}
-            initialNotes={fullExerciseLogs.find((l) => l.exercise.id === questioning)?.log?.notes ?? ""}
+        <MoodBarometer
+          exerciseID={questioning}
+          endAction={setQuestioning}
+          initialMood={
+            [...fullExerciseLogs, ...prevFullExerciseLogs].find((l) => l.exercise.id === questioning)?.log?.answers
+              ?.mood
+          }
+          initialNotes={
+              [...fullExerciseLogs, ...prevFullExerciseLogs].find((l) => l.exercise.id === questioning)?.log?.notes ??
+              ""
+            }
           ></MoodBarometer>
-        </div>
       ) : null}
       <MilestonesCard />
     </div>

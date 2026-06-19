@@ -16,6 +16,7 @@ import {
   Save,
   Languages,
   Bookmark,
+  GraduationCap,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 //import { useToast } from '../../../hooks/use-toast';
@@ -40,8 +41,39 @@ export default function EditProfilePage() {
   // 0 = Deutsch, 1 = Englisch (Spalte "language" in der User-Tabelle)
   const [language, setLanguage] = useState<0 | 1>(0);
 
+  // Kurs-Beitritt über Kurscode
+  const [joinCode, setJoinCode] = useState("");
+  const [joinBusy, setJoinBusy] = useState(false);
+  const [joinMsg, setJoinMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
   // Markiert Felder als geändert, sobald der User irgendetwas anpasst
   const markDirty = () => setHasUnsavedChanges(true);
+
+  const handleJoinCourse = async () => {
+    setJoinMsg(null);
+    if (!joinCode) return;
+    setJoinBusy(true);
+    try {
+      const res = await fetch(`/paola/api/course/join`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: joinCode }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        const text =
+          data.alreadyMember && !data.roleUpdated ? t.profileEditJoinCourseAlready : t.profileEditJoinCourseSuccess;
+        setJoinMsg({ kind: "ok", text });
+        setJoinCode("");
+      } else {
+        setJoinMsg({ kind: "err", text: data.error || t.profileEditJoinCourseError });
+      }
+    } catch {
+      setJoinMsg({ kind: "err", text: t.profileEditJoinCourseError });
+    } finally {
+      setJoinBusy(false);
+    }
+  };
 
   // Browser-Refresh / Tab schließen abfangen, solange ungespeicherte Änderungen existieren
   useEffect(() => {
@@ -240,6 +272,40 @@ export default function EditProfilePage() {
                     }}
                   />
                 </div>
+              </CardContent>
+            </Card>
+
+            {/* Kurs beitreten */}
+            <Card className="flex h-full flex-col">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <GraduationCap className="h-5 w-5" style={{ color: accent }} />
+                  <CardTitle className="text-xl">{t.profileEditJoinCourseTitle}</CardTitle>
+                </div>
+                <CardDescription>{t.profileEditJoinCourseDesc}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex-1 space-y-3">
+                <div className="space-y-2">
+                  <Label htmlFor="join-code">{t.profileEditJoinCourseLabel}</Label>
+                  <Input
+                    id="join-code"
+                    value={joinCode}
+                    onChange={(e) => setJoinCode(e.target.value.trim())}
+                    disabled={joinBusy}
+                  />
+                </div>
+                <Button
+                  onClick={handleJoinCourse}
+                  disabled={joinBusy || !joinCode}
+                  style={{ backgroundColor: accent, color: "#ffffff", border: `1px solid ${accent}` }}
+                >
+                  {joinBusy ? t.profileEditJoinCourseJoining : t.profileEditJoinCourseButton}
+                </Button>
+                {joinMsg && (
+                  <p className="text-sm" style={{ color: joinMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
+                    {joinMsg.text}
+                  </p>
+                )}
               </CardContent>
             </Card>
 

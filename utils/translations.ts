@@ -130,6 +130,7 @@ export const translations = {
     tooltipExpandDetails: "Details anzeigen",
     tooltipCollapseDetails: "Details ausblenden",
     tooltipCurrentAssessment: "Aktuelle Einschätzung",
+    tooltipAddThoughts: "Gedanken notieren",
 
     // Timer - utils/timer.tsx
     timerRunningFor: "Timer läuft für:",
@@ -428,6 +429,14 @@ export const translations = {
     profileEditAutoBookmarkLabel: "Automatische Lesezeichen",
     profileEditAutoBookmarkDesc:
       "Setzt zusätzlich zu den manuell gesetzten Lesezeichen automatisch Lesezeichen auf Aufgaben anhand der aufgenommenen Lernzeiten.",
+    profileEditJoinCourseTitle: "Kurs beitreten",
+    profileEditJoinCourseDesc: "Treten Sie mit einem Kurscode einem weiteren Kurs bei.",
+    profileEditJoinCourseLabel: "Kurscode",
+    profileEditJoinCourseButton: "Beitreten",
+    profileEditJoinCourseJoining: "Trete bei …",
+    profileEditJoinCourseSuccess: "Kurs erfolgreich beigetreten.",
+    profileEditJoinCourseAlready: "Sie sind bereits Mitglied dieses Kurses.",
+    profileEditJoinCourseError: "Beitritt fehlgeschlagen.",
     // Milestones Card - components/milestones-card.tsx
     milestonesTitle: "Meilensteine",
     milestonesDesc:
@@ -611,6 +620,7 @@ export const translations = {
     tooltipExpandDetails: "Show details",
     tooltipCollapseDetails: "Hide details",
     tooltipCurrentAssessment: "Current assessment",
+    tooltipAddThoughts: "Add thoughts",
 
     // Timer
     timerRunningFor: "Timer running for:",
@@ -906,6 +916,14 @@ export const translations = {
     profileEditAutoBookmarkLabel: "Automatic bookmarks",
     profileEditAutoBookmarkDesc:
       "In addition to manual bookmarks, automatically bookmark tasks based on your time spent on the task.",
+    profileEditJoinCourseTitle: "Join a course",
+    profileEditJoinCourseDesc: "Join an additional course with a course code.",
+    profileEditJoinCourseLabel: "Course code",
+    profileEditJoinCourseButton: "Join",
+    profileEditJoinCourseJoining: "Joining …",
+    profileEditJoinCourseSuccess: "Successfully joined the course.",
+    profileEditJoinCourseAlready: "You are already a member of this course.",
+    profileEditJoinCourseError: "Joining failed.",
 
     // Milestones Card - components/milestones-card.tsx
     milestonesTitle: "Milestones",

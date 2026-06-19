@@ -226,19 +226,40 @@ CREATE TABLE IF NOT EXISTS `user` (
   UNIQUE KEY `unique_username` (`username`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Nutzerstammdaten';
 
--- CREATE TABLE IF NOT EXISTS `course_membership` (
---     `id`        int(11)  NOT NULL AUTO_INCREMENT,
---     `user_id`   int(11)  NOT NULL,
---     `course_id` int(11)  NOT NULL,
---     `role`      enum('student','tutor','prof','forsch') NOT NULL,
---     `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
---     PRIMARY KEY (`id`),
---     UNIQUE KEY `uq_user_course_role` (`user_id`,`course_id`,`role`),
---     KEY `course_id` (`course_id`),
---     KEY `user_id`   (`user_id`),
---     CONSTRAINT `cm_ibfk_user`   FOREIGN KEY (`user_id`)   REFERENCES `user`   (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
---     CONSTRAINT `cm_ibfk_course` FOREIGN KEY (`course_id`) REFERENCES `course` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
--- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+-- Verknüpft Nutzer mit Kursen (n:m). Ein Nutzer (eine user.id) kann über
+-- mehrere Zeilen Mitglied in beliebig vielen Kursen sein (auch mit unterschiedlichen Rollen)
+CREATE TABLE IF NOT EXISTS `course_membership` (
+    `id`        int(11)  NOT NULL AUTO_INCREMENT,
+    `user_id`   int(11)  NOT NULL,
+    `course_id` int(11)  NOT NULL,
+    `role`      enum('student','tutor','prof','forsch') NOT NULL DEFAULT 'student',
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_user_course` (`user_id`,`course_id`),
+    KEY `course_id` (`course_id`),
+    KEY `user_id`   (`user_id`),
+    CONSTRAINT `cm_ibfk_user`   FOREIGN KEY (`user_id`)   REFERENCES `user`   (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT `cm_ibfk_course` FOREIGN KEY (`course_id`) REFERENCES `course` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Aktivierungscodes pro Kurs -> wiederverwendbar:
+--  viele Studierende treten demselben Kurs mit demselben Code bei. max_uses/expires_at/
+-- is_active erlauben optionale Begrenzung
+CREATE TABLE IF NOT EXISTS `course_activation_code` (
+    `id`         int(11)     NOT NULL AUTO_INCREMENT,
+    `course_id`  int(11)     NOT NULL,
+    `code`       varchar(32) NOT NULL,
+    `role`       enum('student','tutor','prof','forsch') NOT NULL DEFAULT 'student' COMMENT 'Rolle, die der Code beim Einloesen vergibt',
+    `is_active`  tinyint(1)  NOT NULL DEFAULT 1,
+    `max_uses`   int(11)     DEFAULT NULL COMMENT 'NULL = unbegrenzt nutzbar',
+    `uses_count` int(11)     NOT NULL DEFAULT 0 COMMENT 'wie oft der Code bereits eingelöst wurde',
+    `expires_at` timestamp   NULL DEFAULT NULL,
+    `created_at` timestamp   NOT NULL DEFAULT current_timestamp(),
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_course_code` (`code`),
+    KEY `course_id` (`course_id`),
+    CONSTRAINT `cac_ibfk_course` FOREIGN KEY (`course_id`) REFERENCES `course` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 --
 -- Exportiere Struktur von Tabelle testdb.preferences
 CREATE TABLE IF NOT EXISTS `preferences` (
@@ -370,6 +391,22 @@ ON DUPLICATE KEY UPDATE `user_id` = `user_id`;
 INSERT INTO `course` (`id`, `owner_id`, `title`, `description`) VALUES
 (1, 1, 'Test Kurs', 'Ein Testkurs für Entwicklung')
 ON DUPLICATE KEY UPDATE `title` = 'Test Kurs';
+
+-- Wiederverwendbare Kurs-Aktivierungscodes zum Testen des Beitritts-Flows.
+-- Jeder Code vergibt eine Rolle: 'kurs001' macht zum Studierenden, 'tutor001'
+-- zum Tutor desselben Kurses. Mit einem Code kann:
+-- ein neuer Account erstellt
+-- ODER
+-- ein bereits eingeloggter Nutzer dem Kurs zusätzlich beitreten
+INSERT INTO `course_activation_code` (`id`, `course_id`, `code`, `role`) VALUES
+(1, 1, 'kurs001', 'student'),
+(2, 1, 'tutor001', 'tutor')
+ON DUPLICATE KEY UPDATE `code` = VALUES(`code`), `role` = VALUES(`role`);
+
+-- Dev-User (id 1) als Besitzer/Lehrender in seinen Kurs eintragen
+INSERT INTO `course_membership` (`user_id`, `course_id`, `role`) VALUES
+(1, 1, 'prof')
+ON DUPLICATE KEY UPDATE `role` = VALUES(`role`);
 
 -- Add a test exercise sheet
 INSERT INTO `exercise_sheet` (`id`, `title`, `course_id`) VALUES

@@ -22,6 +22,16 @@ export async function createSessionToken(userId: number): Promise<string> {
     .sign(secret);
 }
 
+// Liest die userId aus dem Session-Cookie eines API-Requests (Next stellt
+// req.cookies bereits geparst bereit). Gibt null zurück, wenn kein gültiges
+// Session-Cookie vorhanden ist.
+export async function getSessionUserId(req: { cookies?: Partial<Record<string, string>> }): Promise<number | null> {
+  const token = req.cookies?.[SESSION_COOKIE];
+  if (!token) return null;
+  const payload = await verifySessionToken(token);
+  return payload ? payload.userId : null;
+}
+
 export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
   try {
     const { payload } = await jwtVerify(token, secret);
