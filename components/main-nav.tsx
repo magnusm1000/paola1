@@ -14,11 +14,13 @@ import {
   Settings,
   Bookmark,
 } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "../utils/utils";
 import { useEffect, useState } from "react";
 import { useTranslation } from "../hooks/useTranslation";
 import { useTour } from "../contexts/TourContext";
+import { useCourse } from "../contexts/CourseContext";
+import CourseSwitcher from "./CourseSwitcher";
 
 export function LanguageSwitcher() {
   const [lang, setLang] = useState("DE");
@@ -105,32 +107,23 @@ export function MainNav() {
     }
   };
 
-  // 1. State für den Tutor-Status
-  const [isTutor, setIsTutor] = useState<boolean | null>(null);
+  const { courses, selectedRole } = useCourse();
+  const isTutor = selectedRole === "tutor" || selectedRole === "prof";
+  const router = useRouter();
 
-  // 2. API beim Laden aufrufen
-  useEffect(() => {
-    const checkTutorStatus = async () => {
-      try {
-        const res = await fetch("/paola/api/user/isTutor");
-        const data = await res.json();
-        // setIsTutor(!!data.isTutor);
-        // TODO: das ist nut zum testen da
-        setIsTutor(false); // TESTING OVERRIDE: !!data.isTutor
-      } catch (error) {
-        console.error("Fehler beim Tutor-Check:", error);
-        setIsTutor(false); // Fallback auf Student bei Fehler
-      }
-    };
-
-    checkTutorStatus();
-  }, []);
+  const handleCourseSwitch = (courseId: number) => {
+    const next = courses.find((c) => c.id === courseId);
+    const nextIsTutor = next?.role === "tutor" || next?.role === "prof";
+    if (nextIsTutor !== isTutor) {
+      router.push("/");
+    }
+  };
 
   // 3. Definition der Listen (wie in deinem Entwurf)
   const studentItems = [
     { href: "/", icon: Home, label: t.labelhome },
     { href: "/tasks", icon: ClipboardList, label: t.labelquestions },
-    { href: "/self_assessment/sheet/1", icon: ClockPlusIcon, label: t.labellearningTime },
+    { href: "/self_assessment/sheet", icon: ClockPlusIcon, label: t.labellearningTime },
     { href: "/self_assessment", icon: LayoutDashboard, label: t.labelanalysis },
     { href: "/profile/edit", icon: Settings, label: t.labelprofilesettings },
     { href: "/self_assessment/bookmarks", icon: Bookmark, label: t.labelbookmarks },
@@ -143,9 +136,8 @@ export function MainNav() {
     { href: "/profile/edit", icon: Settings, label: t.labelprofilesettings },
   ];
 
-  // 4. Auswahl der Items basierend auf dem State
-  // Solange isTutor null ist, lädt die App noch
-  const navItems = isTutor === true ? tutorItems : studentItems;
+  // Auswahl der Items basierend auf der Rolle im gewählten Kurs
+  const navItems = isTutor ? tutorItems : studentItems;
 
   return (
     <nav className="fixed top-0 left-0 z-50 w-full border-t bg-white shadow-t-lg">
@@ -190,6 +182,8 @@ export function MainNav() {
           <HelpCircle className="h-6 w-6" />
           <span className="text-xs font-medium">{t.labelhelp || "Hilfe"}</span>
         </button>
+
+        <CourseSwitcher className="px-3 py-1.5" onSelect={handleCourseSwitch} />
       </div>
     </nav>
   );

@@ -109,6 +109,8 @@ export const translations = {
     confirmTimerRunning:
       'Achtung: Der Timer läuft gerade für "{current}". Wenn Sie zu "{new}" wechseln, läuft der Timer weiter für "{current}". Trotzdem wechseln?',
     sheetMissingActivity: "Fehlende Lernaktivität",
+    sheetNoSheetsForCourse: "Für diesen Kurs gibt es noch keine Übungsblätter.",
+    sheetSwitchSheet: "Blatt wechseln",
     sheetCurrentTimeTracking: "Aktuelle Zeiterfassung für",
     sheetPrevWeekTimeTracking: "Letzte Woche: Zeiterfassung für",
     sheetPrevWeekDesc: "Hier kannst du noch nachträglich Zeiten für letzte Woche eintragen.",
@@ -437,6 +439,13 @@ export const translations = {
     profileEditJoinCourseSuccess: "Kurs erfolgreich beigetreten.",
     profileEditJoinCourseAlready: "Sie sind bereits Mitglied dieses Kurses.",
     profileEditJoinCourseError: "Beitritt fehlgeschlagen.",
+    // Kurs-Auswahl - components/CourseSwitcher.tsx
+    roleStudent: "Studierende:r",
+    roleTutor: "Tutor:in",
+    roleProf: "Lehrende:r",
+    roleForsch: "Forschende:r",
+    courseSwitcherPlaceholder: "Kurs wählen",
+    courseSwitcherNoCourses: "Keine Kurse",
     // Milestones Card - components/milestones-card.tsx
     milestonesTitle: "Meilensteine",
     milestonesDesc:
@@ -599,6 +608,8 @@ export const translations = {
     confirmTimerRunning:
       'Warning: the timer is currently running for "{current}". If you switch to "{new}", the timer will keep running for "{current}". Switch anyway?',
     sheetMissingActivity: "Missing learning activity",
+    sheetNoSheetsForCourse: "There are no exercise sheets for this course yet.",
+    sheetSwitchSheet: "Switch sheet",
     sheetCurrentTimeTracking: "Current time tracking for",
     sheetPrevWeekTimeTracking: "Last week: time tracking for",
     sheetPrevWeekDesc: "You can still add times for last week here.",
@@ -924,6 +935,14 @@ export const translations = {
     profileEditJoinCourseSuccess: "Successfully joined the course.",
     profileEditJoinCourseAlready: "You are already a member of this course.",
     profileEditJoinCourseError: "Joining failed.",
+
+    // Course switcher - components/CourseSwitcher.tsx
+    roleStudent: "Student",
+    roleTutor: "Tutor",
+    roleProf: "Lecturer",
+    roleForsch: "Researcher",
+    courseSwitcherPlaceholder: "Select course",
+    courseSwitcherNoCourses: "No courses",
 
     // Milestones Card - components/milestones-card.tsx
     milestonesTitle: "Milestones",

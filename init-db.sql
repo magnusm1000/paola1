@@ -408,10 +408,35 @@ INSERT INTO `course_membership` (`user_id`, `course_id`, `role`) VALUES
 (1, 1, 'prof')
 ON DUPLICATE KEY UPDATE `role` = VALUES(`role`);
 
--- Add a test exercise sheet
+INSERT INTO `course` (`id`, `owner_id`, `title`, `description`) VALUES
+(2, 1, 'EiP', 'Einführung in die Programmierung'),
+(3, 1, 'Analysis', 'Analysis I')
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`), `description` = VALUES(`description`);
+
+INSERT INTO `course_membership` (`user_id`, `course_id`, `role`) VALUES
+(1, 2, 'student'),
+(1, 3, 'tutor')
+ON DUPLICATE KEY UPDATE `role` = VALUES(`role`);
+
+INSERT INTO `course_activation_code` (`id`, `course_id`, `code`, `role`) VALUES
+(3, 2, 'eip001', 'student'),
+(4, 3, 'ana001', 'tutor')
+ON DUPLICATE KEY UPDATE `code` = VALUES(`code`), `role` = VALUES(`role`);
+
 INSERT INTO `exercise_sheet` (`id`, `title`, `course_id`) VALUES
-(1, 'Übungsblatt 1', 1)
-ON DUPLICATE KEY UPDATE `title` = 'Übungsblatt 1';
+(5, 'Analysis Test-Blatt', 3)
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`), `course_id` = VALUES(`course_id`);
+
+INSERT INTO `exercise` (`id`, `sheet_id`, `title`, `description`, `solution`) VALUES
+(30, 5, 'Aufgabe 1', 'Berechnen Sie den Grenzwert der Folge a_n = 1/n für n gegen unendlich.', 'Der Grenzwert ist 0.'),
+(31, 5, 'Aufgabe 2', 'Zeigen Sie, dass die Reihe sum 1/n^2 konvergiert.', 'Konvergiert (Basler Problem, Grenzwert pi^2/6).'),
+(32, 5, 'Aufgabe 3', 'Bestimmen Sie die Ableitung von f(x) = x^2.', 'f''(x) = 2x.')
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
+
+-- Add a test exercise sheet (gehört zu EiP, Kurs 2)
+INSERT INTO `exercise_sheet` (`id`, `title`, `course_id`) VALUES
+(1, 'Übungsblatt 1', 2)
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`), `course_id` = VALUES(`course_id`);
 
 -- Add test exercises
 INSERT INTO `exercise` (`id`, `sheet_id`, `title`, `description`, `solution`) VALUES
@@ -457,11 +482,11 @@ INSERT INTO `study_log` (`student_id`, `exercise_id`, `sheet_id`, `start`, `end`
 (1, 2, 1, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 26 DAY) + INTERVAL 9 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 26 DAY) + INTERVAL 9 HOUR + INTERVAL 30 MINUTE, 1800),
 (1, 3, 1, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 25 DAY) + INTERVAL 15 HOUR, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) + 25 DAY) + INTERVAL 15 HOUR + INTERVAL 40 MINUTE, 2400);
 
--- Blatt 2 and Blatt 3 test data
+-- Blatt 2 and Blatt 3 test data (gehören zu EiP, Kurs 2)
 INSERT INTO `exercise_sheet` (`id`, `title`, `course_id`) VALUES
-(2, 'Übungsblatt 2', 1),
-(3, 'Übungsblatt 3', 1)
-ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
+(2, 'Übungsblatt 2', 2),
+(3, 'Übungsblatt 3', 2)
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`), `course_id` = VALUES(`course_id`);
 
 INSERT INTO `exercise` (`id`, `sheet_id`, `title`, `description`, `solution`) VALUES
 (10, 2, 'Aufgabe 1', 'Beschreibung Aufgabe 1 (Blatt 2)', 'Lösung 1'),

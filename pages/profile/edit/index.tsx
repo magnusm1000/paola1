@@ -22,10 +22,12 @@ import { useRouter } from "next/navigation";
 //import { useToast } from '../../../hooks/use-toast';
 import { User } from "../../../types/db";
 import { useTranslation } from "../../../hooks/useTranslation";
+import { useCourse } from "../../../contexts/CourseContext";
 
 export default function EditProfilePage() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { refresh: refreshCourses } = useCourse();
   const [isSaving, setIsSaving] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   // const { toast } = useToast();
@@ -65,6 +67,8 @@ export default function EditProfilePage() {
           data.alreadyMember && !data.roleUpdated ? t.profileEditJoinCourseAlready : t.profileEditJoinCourseSuccess;
         setJoinMsg({ kind: "ok", text });
         setJoinCode("");
+        // CourseContext neu laden damit der neue Kurs sofort erscheint
+        await refreshCourses();
       } else {
         setJoinMsg({ kind: "err", text: data.error || t.profileEditJoinCourseError });
       }

@@ -15,7 +15,15 @@ export default async function getLogsByOwner(req: NextApiRequest, res: NextApiRe
     try {
       conn = await pool.getConnection();
       const latestSheet = await getSheet(user.id);
-      const logs = await conn.query("SELECT * FROM study_log WHERE student_id = ?", [user.id]);
+      // Optional nach Kurs filtern: study_log hat keine course_id, daher über das
+      // zugehörige Übungsblatt (exercise_sheet.course_id) joinen.
+      const { course_id } = req.query;
+      const logs = course_id
+        ? await conn.query(
+            "SELECT sl.* FROM study_log sl JOIN exercise_sheet es ON sl.sheet_id = es.id WHERE sl.student_id = ? AND es.course_id = ?",
+            [user.id, course_id]
+          )
+        : await conn.query("SELECT * FROM study_log WHERE student_id = ?", [user.id]);
       res.status(200).json({ logs: logs, latestSheet: latestSheet });
     } catch (err) {
       console.log("Error: " + err);

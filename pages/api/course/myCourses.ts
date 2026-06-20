@@ -35,7 +35,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     };
     return res.status(200).json({ courses, byRole });
   } catch (err) {
-    console.error("course/mine error:", err);
+    console.error("course/myCourses error:", err);
     return res.status(500).json({ courses: false, error: "Serverfehler" });
   } finally {
     if (conn) conn.release();

@@ -11,6 +11,8 @@ import { X } from "react-feather";
 import { Check, ThumbsUp, ThumbsDown, Minus, Bookmark } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
 import { MilestonesCard } from "../../components/milestones-card";
+import { useCourse } from "../../contexts/CourseContext";
+import CourseSwitcher from "../../components/CourseSwitcher";
 
 type OverviewMode = "sheet" | "daily" | "weekly" | "monthly";
 
@@ -20,6 +22,7 @@ type OverviewMode = "sheet" | "daily" | "weekly" | "monthly";
 export default function Home() {
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL; //process.env.NEXT_PUBLIC_ROOT_URL
   const { t } = useTranslation();
+  const { selectedCourseId, loading: coursesLoading } = useCourse();
   const [logs, setLogs] = useState<Study_Log[]>([]);
   const [allTimeSeconds, setAllTimeSeconds] = useState(0);
   const [nextGoal, setNextGoal] = useState(420);
@@ -44,27 +47,27 @@ export default function Home() {
   // const goals = [9, 18, 360, 720, 1440, 2880]
 
   useEffect(() => {
+    if (coursesLoading) return;
     const fetchLogs = async () => {
       try {
-        const response = await fetch(`/paola/api/study_log/byOwner`);
+        // Nach dem aktiv gewählten Kurs filtern (study_log -> exercise_sheet.course_id).
+        const url =
+          selectedCourseId != null
+            ? `/paola/api/study_log/byOwner?course_id=${selectedCourseId}`
+            : `/paola/api/study_log/byOwner`;
+        const response = await fetch(url);
         if (!response.ok) {
           throw new Error(`HTTP errors! status: ${response.status}`);
         }
         const data = await response.json();
         setLogs(data.logs);
-        // Hier die verfügbaren sheet_ids loggen
-        const uniqueSheetIds = [...new Set(data.logs.map((log: { sheet_id: any }) => log.sheet_id))];
-        console.log("Eindeutige verfügbare Sheet IDs:", uniqueSheetIds);
-
-        console.log(logs);
-        console.log(logs.length);
       } catch (err) {
         console.error("Error loading exercises: ", err);
       }
     };
 
     fetchLogs();
-  }, []);
+  }, [coursesLoading, selectedCourseId]);
 
   useEffect(() => {
     if (logs.length > 0) {
@@ -119,9 +122,10 @@ export default function Home() {
       <div className="w-full max-w-5xl mx-auto">
         <div className="flex flex-col gap-6 pt-20">
           {/* ======================================================= */}
-          {/* 0. LESEZEICHEN-LINK */}
+          {/* 0. KURSWAHL + LESEZEICHEN-LINK */}
           {/* ======================================================= */}
-          <div className="flex justify-end w-full">
+          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+            <CourseSwitcher />
             <a
               href={rootURL + "/paola/self_assessment/bookmarks"}
               className="flex items-center gap-1 text-green-700 hover:font-semibold cursor-pointer"
@@ -199,9 +203,9 @@ export default function Home() {
           </div>
         </div>
         {/*    <div className="col-span-2 text-4xl text-center">
-          Hallo, {personName}! 
+          Hallo, {personName}!
         </div>
-        NEU: Einbindung des SheetDropdown 
+        NEU: Einbindung des SheetDropdown
     {currentSheetId && (
         <div className="col-span-2 flex justify-center">
             <SheetDropdown currentSheetId={currentSheetId} />
@@ -218,20 +222,20 @@ export default function Home() {
         <h2 className="text-xl font-bold text-center col-span-2">Gamifikation</h2>
         {/*TODO Dynamsiche Zielsetzung der Zeit
         <ProgressBar goal={nextGoal} achieved={allTimeSeconds} unit={{ label: `Minutes (level ${goals.indexOf(nextGoal) + 1})`, divisor: 60 }}></ProgressBar>
-        {/*TODO Dynamsiche Zielsetzung 
+        {/*TODO Dynamsiche Zielsetzung
         <ProgressBar goal={3} achieved={[...new Set(logs.map((log) => log.exercise_id))].length} unit={{ label: "Exercises", divisor: 1 }}></ProgressBar>
 
 
          <div className="col-span-2">
-            {logs.map((l) => 
+            {logs.map((l) =>
               <p>{l.id} - {l.sheet_id} - {l.exercise_id} - {l.duration}</p>
             )}
           </div>
 
         {nextGoal > 3600 ?
           <a className="btn" href={rootURL + "/self_assessment/ranking"}>Ranking</a> :
-          <button 
-            className="btn disabled cursor-not-allowed" 
+          <button
+            className="btn disabled cursor-not-allowed"
             title="Learn at some time to qualify"
             onClick={()=>setDenied("Eager to compare your own learning to your fellow students'? Learn at least one hour to qualify for ranking.")}
           >
@@ -241,9 +245,9 @@ export default function Home() {
         */}
         {/*logs[logs.length - 1] ? // Aktuell wird nur die letzte SheetId unterstützt
           <a className="btn " href={`${rootURL}/self_assessment/sheet/${logs[logs.length - 1].sheet_id}`}>Daten eintragen!</a> :
-          <button 
-            className="btn secondary disabled cursor-not-allowed" 
-            title="Scan the code on your exercise sheet to start learning" 
+          <button
+            className="btn secondary disabled cursor-not-allowed"
+            title="Scan the code on your exercise sheet to start learning"
             onClick={()=>setDenied("Scan the code on your exercise sheet to start learning")}
           >
             Daten eintragen!

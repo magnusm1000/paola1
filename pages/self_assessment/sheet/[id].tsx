@@ -22,31 +22,18 @@ import MoodBarometer from "../../../utils/moodBarometer";
 import { FullExerciseLog } from "../../../types/logs";
 import axios from "axios";
 import { X } from "react-feather";
-import SheetDropdown from "../../../components/SheetDropdown";
 import RatingBarometer from "../../../utils/ratingBarometer";
 import { Bookmark, MessageCircle, PersonStanding, Rat } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../../components/ui/card";
 import { useTranslation } from "../../../hooks/useTranslation";
 import { MilestonesCard } from "../../../components/milestones-card";
 import { InlineMoodControl } from "../../../components/inline-mood-control";
+import CourseSwitcher from "../../../components/CourseSwitcher";
+import { useCourse } from "../../../contexts/CourseContext";
 
 interface idProps {
   id: string;
 }
-
-const fetchSheets = async (studentId: any) => {
-  try {
-    const response = await fetch(`/paola/api/user/${studentId}`);
-    if (!response.ok) {
-      throw new Error("Failed to fetch sheets");
-    }
-    const data = await response.json();
-    return data.sheets;
-  } catch (error) {
-    console.error("Error fetching sheets:", error);
-    return [];
-  }
-};
 
 let currentId = 1;
 
@@ -71,12 +58,12 @@ const Sheet: NextPage<idProps> = () => {
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;
   const router = useRouter();
   const { t } = useTranslation();
+  const { selectedCourseId, setSelectedCourseId } = useCourse();
   const [sheet, setSheet] = useState<Exercise_Sheet>();
   const [fullExerciseLogs, setFullExerciseLogs] = useState<FullExerciseLog[]>([]);
   const [selectedExercise, setSelectedExercise] = useState<number>(0);
   const [message, setMessage] = useState<string>(t.sheetMissingActivity);
   const [lastUpdated, setLastUpdated] = useState(new Date());
-  const [sheets, setSheets] = useState<{ id: number; title: string }[]>([]);
   const [takingTime, setTakingTime] = useState<FullExerciseLog>();
   const [questioning, setQuestioning] = useState<number>(0);
   const [hint, setHint] = useState<number>(0);
@@ -214,7 +201,7 @@ const Sheet: NextPage<idProps> = () => {
     } else {
       setMessage(`${t.alertErrorPrefix}: sheet ID ` + sheetID);
     }
-  }, [router.isReady, questioning, lastUpdated]);
+  }, [router.isReady, router.query.id, questioning, lastUpdated]);
 
   // vorheriges Sheet vom gleichen Kurs holen
   useEffect(() => {
@@ -246,6 +233,28 @@ const Sheet: NextPage<idProps> = () => {
     };
     fetchPrevSheet();
   }, [sheet, lastUpdated]);
+
+  // Den gewählten Kurs (CourseContext) mit dem angezeigten Blatt synchronisieren
+  useEffect(() => {
+    if (sheet && sheet.course_id !== selectedCourseId) {
+      setSelectedCourseId(sheet.course_id);
+    }
+  }, [sheet]); // nur blatt als dep für blatt -> course context
+
+  const handleCourseSelect = async (courseId: number) => {
+    try {
+      const res = await fetch(`/paola/api/sheet/byCourse?course_id=${courseId}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      const list: { id: number }[] = Array.isArray(data.sheets) ? data.sheets : [];
+      const sorted = list.sort((a, b) => a.id - b.id);
+      if (sorted.length > 0) {
+        router.push(`/self_assessment/sheet/${sorted[0].id}`);
+      }
+    } catch (err) {
+      console.error("Error switching course:", err);
+    }
+  };
 
   useEffect(() => {
     // ehemals in fetchExercises
@@ -417,6 +426,10 @@ const errorMessage = axios.isAxiosError(err)
         <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/paola/favicon.ico"} />
       </Head>
       <div className="w-full max-w-5xl min-w-0 mx-auto">
+        {/* Kursauswahl */}
+        <div className="mb-4 flex flex-wrap items-center gap-3 text-base font-normal">
+          <CourseSwitcher onSelect={handleCourseSelect} />
+        </div>
         {/* aktuelle woche */}
         <Card className="border-0 p-10 flex flex-col justify-top" style={{ minHeight: "55vh" }}>
           <CardHeader>
@@ -617,7 +630,6 @@ const errorMessage = axios.isAxiosError(err)
             ) : (
               <p className="col-span-2">{t.sheetNoActivityYet}</p>
             )}
-            {/*} <SheetDropdown currentSheetId={Number(router.query.id)} sheets={sheets} />*/}
           </CardContent>
         </Card>
 
@@ -816,10 +828,9 @@ const errorMessage = axios.isAxiosError(err)
               ?.mood
           }
           initialNotes={
-              [...fullExerciseLogs, ...prevFullExerciseLogs].find((l) => l.exercise.id === questioning)?.log?.notes ??
-              ""
-            }
-          ></MoodBarometer>
+            [...fullExerciseLogs, ...prevFullExerciseLogs].find((l) => l.exercise.id === questioning)?.log?.notes ?? ""
+          }
+        ></MoodBarometer>
       ) : null}
       <MilestonesCard />
     </div>
