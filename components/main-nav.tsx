@@ -13,6 +13,7 @@ import {
   HelpCircle,
   Settings,
   Bookmark,
+  Target,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "../utils/utils";
@@ -127,6 +128,7 @@ export function MainNav() {
     { href: "/self_assessment", icon: LayoutDashboard, label: t.labelanalysis },
     { href: "/profile/edit", icon: Settings, label: t.labelprofilesettings },
     { href: "/self_assessment/bookmarks", icon: Bookmark, label: t.labelbookmarks },
+    { href: "/self_assessment/milestones", icon: Target, label: t.labelmilestones },
   ];
 
   const tutorItems = [

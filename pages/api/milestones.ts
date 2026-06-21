@@ -21,7 +21,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       case "GET": {
         // eine vom Nutzer gesetzte position hat Vorrang
         const rows: any = await conn.execute(
-          "SELECT id, title, description, position, created_at FROM milestone WHERE user_id = ? ORDER BY position ASC, created_at ASC, id ASC",
+          "SELECT id, title, description, position, completed_at, created_at FROM milestone WHERE user_id = ? ORDER BY position ASC, created_at ASC, id ASC",
           [userId]
         );
         return res.status(200).json(rows);
@@ -54,9 +54,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
 
       case "PATCH": {
-        const { id, title, description } = req.body;
+        const { id, title, description, done } = req.body;
         if (typeof id === "undefined") {
           return res.status(400).json({ message: "ID fehlt" });
+        }
+        // Wenn `done` mitgeschickt wird, nur den Abhak-Status umschalten und
+        // Titel/Beschreibung unangetastet lassen.
+        if (typeof done !== "undefined") {
+          await conn.execute(
+            "UPDATE milestone SET completed_at = ? WHERE id = ? AND user_id = ?",
+            [done ? new Date() : null, id, userId]
+          );
+          return res.status(200).json({ message: "Milestone toggled" });
         }
         await conn.execute("UPDATE milestone SET title = ?, description = ? WHERE id = ? AND user_id = ?", [
           title ?? "",

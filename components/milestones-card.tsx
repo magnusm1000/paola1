@@ -13,6 +13,7 @@ type Milestone = {
   title: string;
   description: string;
   position?: number;
+  completed_at?: string | null;
   created_at?: string;
 };
 

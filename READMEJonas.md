@@ -233,18 +233,20 @@ tests:
 - [x] letzte woche unten dran lernzeit, hinweis z.B. ausgrauen
       -> vorwochen-karte ausgegraut
 
-* [ ] Settings -> General -> Expand Visibility, project features, permissions -> CI/CD toggle ; Settings -> CI/CD -> Runners
+<!--* [ ] Settings -> General -> Expand Visibility, project features, permissions -> CI/CD toggle ; Settings -> CI/CD -> Runners-->
 
 * [x] bei lernzeit letzter Woche auch die einschätzung ändern können
       -> einschätzung erläutern stattdessen -> informationen nachtragen, betonen dass details angegeben werden können
 * [x] gedankensymbol in der bar bei lernzeit überlegen, hovern für gedanken
 * [ ] bug wenn von tagesübersicht zurück zu monatsübersicht -> aktueller monat links -> muss rechts sein
-* [ ] oben die kurse -> als filterung benutzen
+* [ ] oben die kurse -> als filterung benutzen (dashboard)
 * [ ] große meilensteine fixen
-* [ ] abhaken von meilensteinen -> seperate übersicht
+* [x] abhaken von meilensteinen -> seperate übersicht
 * [ ] user hinzufügen in dashboard
 * [x] pro kurs aktivierungscodes -> kurs als präfix dann nächste zahl vorschlagen als suffix
- * [ ] ein user -> eine Rolle per Kurs (student, tutor, prof) -> kann viele Kurse haben
- * [ ] course activation code -> neu nutzbar -> enrollment in einem Kurs ODER tutor werden (verschiedene Codes für die verschiedenen Rollen können vergeben werden)
- * [ ] momentan user activation code auch noch parallel aktiv
-* [ ] lernzeit mehrere kurse integrieren anschauen -> auch darstellung der homepage, analyse usw.
+    * [ ] ein user -> eine Rolle per Kurs (student, tutor, prof) -> kann viele Kurse haben
+    * [ ] course activation code -> neu nutzbar -> enrollment in einem Kurs ODER tutor werden (verschiedene Codes für die verschiedenen Rollen können vergeben werden)
+    * [ ] momentan user activation code auch noch parallel aktiv
+* [x] lernzeit mehrere kurse integrieren anschauen -> auch darstellung der homepage, analyse usw.
+    * [ ] nur für lernzeit und analyse momentan -> wahrsch. auch für hompage
+    * [ ] evtl bookmarks generell halten, milestones auch -> offene Fragen auch?
