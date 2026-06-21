@@ -111,6 +111,13 @@ body.dark textarea {
   border-color: #3a3a3a;
 }
 
+/* Optionen im aufgeklappten Dropdown: ohne dunklen Hintergrund wäre der durch
+   `body.dark *` weiß gefärbte Text auf hellem System-Popup unsichtbar */
+body.dark select option {
+  background-color: #333333;
+  color: #ffffff;
+}
+
 /* Checkboxen und Radiobuttons vom Dark-Mode-Input-Styling ausnehmen,
    damit die native accent-color sichtbar bleibt */
 body.dark input[type="checkbox"],

@@ -19,8 +19,15 @@ import {
   BookOpen,
   Flame,
   Smile,
+  Plus,
+  Trash2,
+  Copy,
+  Check,
+  KeyRound,
 } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
+import { roleLabel } from "../../utils/courseRoleLabels";
+import { CourseRole } from "../../types/db";
 
 const rootURL = process.env.NEXT_PUBLIC_ROOT_URL ?? "";
 
@@ -29,7 +36,7 @@ const rootURL = process.env.NEXT_PUBLIC_ROOT_URL ?? "";
 type Participant = {
   id: string;
   pseudonym: string;
-  course: string;
+  courseId: number;
   lastActive: string;
   progress: number; // 0..100
   mood: keyof typeof MOODS;
@@ -38,6 +45,24 @@ type Participant = {
   tasksDone: number;
   openTasks: number;
   streak: number;
+};
+
+type Course = {
+  id: number;
+  title: string;
+  participants: number;
+  progress: number;
+};
+
+// Mock-Aktivierungscode (spiegelt course_activation_code im Backend)
+type ActivationCode = {
+  id: string;
+  courseId: number;
+  code: string;
+  role: CourseRole;
+  active: boolean;
+  uses: number;
+  maxUses: number | null;
 };
 
 const MOODS = {
@@ -52,7 +77,7 @@ const PARTICIPANTS: Participant[] = [
   {
     id: "ra86kog",
     pseudonym: "Teilnehmer 1",
-    course: "EiP",
+    courseId: 1,
     lastActive: "vor 5 Min",
     progress: 82,
     mood: "good",
@@ -64,7 +89,7 @@ const PARTICIPANTS: Participant[] = [
   {
     id: "ra86koh",
     pseudonym: "Teilnehmer 2",
-    course: "EiP",
+    courseId: 1,
     lastActive: "vor 2 Std",
     progress: 64,
     mood: "satisfactory",
@@ -76,7 +101,7 @@ const PARTICIPANTS: Participant[] = [
   {
     id: "ra86koj",
     pseudonym: "Teilnehmer 3",
-    course: "EiP",
+    courseId: 1,
     lastActive: "gestern",
     progress: 91,
     mood: "perfect",
@@ -88,7 +113,7 @@ const PARTICIPANTS: Participant[] = [
   {
     id: "ra86kok",
     pseudonym: "Teilnehmer 4",
-    course: "EiP",
+    courseId: 1,
     lastActive: "vor 3 Tagen",
     progress: 38,
     mood: "sufficient",
@@ -100,7 +125,7 @@ const PARTICIPANTS: Participant[] = [
   {
     id: "ra86kol",
     pseudonym: "Teilnehmer 5",
-    course: "Analysis",
+    courseId: 2,
     lastActive: "vor 20 Min",
     progress: 73,
     mood: "good",
@@ -112,7 +137,7 @@ const PARTICIPANTS: Participant[] = [
   {
     id: "ra86koy",
     pseudonym: "Teilnehmer 6",
-    course: "Analysis",
+    courseId: 2,
     lastActive: "vor 1 Std",
     progress: 55,
     mood: "satisfactory",
@@ -124,7 +149,7 @@ const PARTICIPANTS: Participant[] = [
   {
     id: "ra86kox",
     pseudonym: "Teilnehmer 7",
-    course: "Analysis",
+    courseId: 2,
     lastActive: "vor 4 Tagen",
     progress: 19,
     mood: "failed",
@@ -146,11 +171,33 @@ const ACTIVITY = [
   { day: "So", value: 15 },
 ];
 
-const COURSES = [
-  { id: 1, title: "Analysis I", participants: 124, progress: 71 },
-  { id: 2, title: "Lineare Algebra", participants: 98, progress: 64 },
+const COURSES: Course[] = [
+  { id: 1, title: "EiP", participants: 124, progress: 71 },
+  { id: 2, title: "Analysis I", participants: 98, progress: 64 },
   { id: 3, title: "Statistik (Studie A)", participants: 56, progress: 49 },
 ];
+
+const INITIAL_CODES: ActivationCode[] = [
+  { id: "c1", courseId: 1, code: "EIP-7F3K", role: "student", active: true, uses: 112, maxUses: null },
+  { id: "c2", courseId: 1, code: "EIP-TUT9", role: "tutor", active: true, uses: 4, maxUses: 10 },
+  { id: "c3", courseId: 2, code: "ANA-2QX8", role: "student", active: true, uses: 84, maxUses: null },
+  { id: "c4", courseId: 2, code: "ANA-OLD1", role: "student", active: false, uses: 50, maxUses: 50 },
+];
+
+const CODE_ROLES: CourseRole[] = ["student", "tutor", "prof", "forsch"];
+
+// erzeugt einen zufälligen Code wie "EIP-A4K9" aus dem Kurstitel
+function generateCode(courseTitle: string) {
+  const prefix =
+    courseTitle
+      .replace(/[^a-zA-Z]/g, "")
+      .slice(0, 3)
+      .toUpperCase() || "CRS";
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  for (let i = 0; i < 4; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
+  return `${prefix}-${suffix}`;
+}
 
 // ============================================================================
 // Hilfs-Komponenten
@@ -200,13 +247,75 @@ export default function DashboardPage() {
   const [selectedId, setSelectedId] = useState<string>("");
   const [search, setSearch] = useState("");
 
-  const selected = useMemo(() => PARTICIPANTS.find((p) => p.id === selectedId) ?? null, [selectedId]);
+  // Kurs-Filter (oben) + lokaler (Mock-)Zustand für Mitglieder & Codes
+  const [courseFilter, setCourseFilter] = useState<number | "all">("all");
+  const [members, setMembers] = useState<Participant[]>(PARTICIPANTS);
+  const [codes, setCodes] = useState<ActivationCode[]>(INITIAL_CODES);
+  const [newRole, setNewRole] = useState<CourseRole>("student");
+  const [newMaxUses, setNewMaxUses] = useState<string>("");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const courseTitle = (id: number) => COURSES.find((c) => c.id === id)?.title ?? "—";
+
+  const inCourse = (p: Participant) => courseFilter === "all" || p.courseId === courseFilter;
+
+  const selected = useMemo(() => members.find((p) => p.id === selectedId) ?? null, [members, selectedId]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return PARTICIPANTS;
-    return PARTICIPANTS.filter((p) => p.id.toLowerCase().includes(q) || p.pseudonym.toLowerCase().includes(q));
-  }, [search]);
+    return members.filter(
+      (p) => inCourse(p) && (!q || p.id.toLowerCase().includes(q) || p.pseudonym.toLowerCase().includes(q))
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, members, courseFilter]);
+
+  // Teilnehmende für den Verwaltungsbereich (folgt dem Kurs-Filter)
+  const membersForCourse = useMemo(() => members.filter(inCourse), [members, courseFilter]);
+  // Codes nur, wenn genau ein Kurs gewählt ist
+  const codesForCourse = useMemo(
+    () => (courseFilter === "all" ? [] : codes.filter((c) => c.courseId === courseFilter)),
+    [codes, courseFilter]
+  );
+
+  function removeMember(id: string) {
+    setMembers((prev) => prev.filter((p) => p.id !== id));
+    if (selectedId === id) setSelectedId("");
+  }
+
+  function createCode() {
+    if (courseFilter === "all") return;
+    const parsed = parseInt(newMaxUses, 10);
+    const maxUses = newMaxUses.trim() !== "" && !Number.isNaN(parsed) && parsed > 0 ? parsed : null;
+    const next: ActivationCode = {
+      id: `c${Date.now()}`,
+      courseId: courseFilter,
+      code: generateCode(courseTitle(courseFilter)),
+      role: newRole,
+      active: true,
+      uses: 0,
+      maxUses,
+    };
+    setCodes((prev) => [next, ...prev]);
+    setNewMaxUses("");
+  }
+
+  function toggleCode(id: string) {
+    setCodes((prev) => prev.map((c) => (c.id === id ? { ...c, active: !c.active } : c)));
+  }
+
+  function deleteCode(id: string) {
+    setCodes((prev) => prev.filter((c) => c.id !== id));
+  }
+
+  async function copyCode(c: ActivationCode) {
+    try {
+      await navigator.clipboard.writeText(c.code);
+      setCopiedId(c.id);
+      setTimeout(() => setCopiedId((cur) => (cur === c.id ? null : cur)), 1500);
+    } catch {
+      // Clipboard kann in manchen Umgebungen fehlen – im Mock ignorieren
+    }
+  }
 
   const maxActivity = Math.max(...ACTIVITY.map((a) => a.value));
 
@@ -257,6 +366,41 @@ export default function DashboardPage() {
           <span>{t.dashDemoNotice}</span>
         </div>
 
+        {/* Kurs-Filter */}
+        <div className="flex flex-col gap-2 rounded-lg border bg-white p-3 sm:flex-row sm:items-center">
+          <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+            <BookOpen className="h-4 w-4 text-primary" />
+            {t.dashCourseFilterLabel}
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setCourseFilter("all")}
+              className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+                courseFilter === "all"
+                  ? "border-green-600 bg-green-600 text-white"
+                  : "border-input text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t.dashCourseFilterAll}
+            </button>
+            {COURSES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setCourseFilter(c.id)}
+                className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+                  courseFilter === c.id
+                    ? "border-green-600 bg-green-600 text-white"
+                    : "border-input text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {c.title}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Kennzahlen */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <StatCard icon={Users} label={t.dashStatParticipants} value="278" accent="#2563eb" />
@@ -284,12 +428,12 @@ export default function DashboardPage() {
               <select
                 value={selectedId}
                 onChange={(e) => setSelectedId(e.target.value)}
-                className="w-full cursor-pointer appearance-none rounded-md border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring sm:w-72"
+                className="w-full cursor-pointer rounded-md border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring sm:w-72"
               >
                 <option value="">{t.dashPerspectiveOwn}</option>
-                {PARTICIPANTS.map((p) => (
+                {membersForCourse.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.id} · {p.pseudonym} ({p.course})
+                    {p.id} · {p.pseudonym} ({courseTitle(p.courseId)})
                   </option>
                 ))}
               </select>
@@ -334,6 +478,160 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
+        {/* Teilnehmende verwalten (Mitglieder entfernen + Aktivierungscodes) */}
+        <Card>
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg bg-primary/10 p-3">
+                <Users className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-lg">{t.dashManageTitle}</CardTitle>
+                <CardDescription>
+                  {t.dashManageDesc}
+                  {courseFilter !== "all" && (
+                    <span className="font-medium text-foreground"> · {courseTitle(courseFilter)}</span>
+                  )}
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="grid gap-6 lg:grid-cols-2">
+            {/* Mitglieder */}
+            <div>
+              <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                {t.dashMembersTitle} ({membersForCourse.length})
+              </h3>
+              <div className="divide-y rounded-lg border">
+                {membersForCourse.length === 0 ? (
+                  <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t.dashNoMembers}</p>
+                ) : (
+                  membersForCourse.map((m) => (
+                    <div key={m.id} className="flex items-center justify-between gap-2 px-3 py-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-foreground">{m.pseudonym}</p>
+                        <p className="truncate font-mono text-[11px] text-muted-foreground">
+                          {m.id} · {courseTitle(m.courseId)}
+                        </p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="shrink-0 text-red-600 hover:bg-red-50 hover:text-red-700"
+                        onClick={() => removeMember(m.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        {t.dashRemoveMember}
+                      </Button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            {/* Aktivierungscodes */}
+            <div>
+              <h3 className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <KeyRound className="h-3.5 w-3.5" />
+                {t.dashCodesTitle}
+              </h3>
+              {courseFilter === "all" ? (
+                <div className="rounded-lg border-2 border-dashed bg-gray-50/50 px-3 py-8 text-center text-sm text-muted-foreground">
+                  {t.dashCodePickCourse}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-xs text-muted-foreground">{t.dashCodesDesc}</p>
+
+                  {/* Code-Erstellung */}
+                  <div className="flex flex-wrap items-end gap-2 rounded-md border bg-gray-50/50 p-3">
+                    <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+                      {t.dashCodeRoleLabel}
+                      <div className="flex flex-wrap gap-1">
+                        {CODE_ROLES.map((r) => (
+                          <button
+                            key={r}
+                            type="button"
+                            onClick={() => setNewRole(r)}
+                            className={`rounded-md border px-2 py-1.5 text-sm font-medium transition-colors ${
+                              newRole === r
+                                ? "border-green-600 bg-green-600 text-white"
+                                : "border-input text-foreground hover:bg-gray-50"
+                            }`}
+                          >
+                            {roleLabel(r, t)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+                      {t.dashCodeMaxUses}
+                      <input
+                        type="number"
+                        min={1}
+                        value={newMaxUses}
+                        onChange={(e) => setNewMaxUses(e.target.value)}
+                        placeholder={t.dashCodeMaxUsesPlaceholder}
+                        className="w-28 rounded-md border border-input bg-white px-2 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      />
+                    </label>
+                    <Button size="sm" onClick={createCode}>
+                      <Plus className="h-4 w-4" />
+                      {t.dashCreateCode}
+                    </Button>
+                  </div>
+
+                  {/* Code-Liste */}
+                  <div className="divide-y rounded-lg border">
+                    {codesForCourse.length === 0 ? (
+                      <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t.dashNoCodes}</p>
+                    ) : (
+                      codesForCourse.map((c) => (
+                        <div key={c.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                          <span className="font-mono text-sm font-semibold text-foreground">{c.code}</span>
+                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
+                            {roleLabel(c.role, t)}
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] ${
+                              c.active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
+                            }`}
+                          >
+                            {c.active ? t.dashCodeActive : t.dashCodeInactive}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground">
+                            {t.dashCodeUses}: {c.uses} / {c.maxUses ?? t.dashCodeUnlimited}
+                          </span>
+                          <div className="ml-auto flex items-center gap-1">
+                            <Button variant="ghost" size="sm" title={t.dashCodeCopy} onClick={() => copyCode(c)}>
+                              {copiedId === c.id ? (
+                                <Check className="h-4 w-4 text-green-600" />
+                              ) : (
+                                <Copy className="h-4 w-4" />
+                              )}
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => toggleCode(c.id)}>
+                              {c.active ? t.dashCodeDeactivate : t.dashCodeActivate}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                              onClick={() => deleteCode(c.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Teilnehmenden-Tabelle */}
           <Card className="lg:col-span-2">
@@ -374,7 +672,9 @@ export default function DashboardPage() {
                         >
                           <td className="px-4 py-2 font-mono text-xs">{p.id}</td>
                           <td className="px-4 py-2">{p.pseudonym}</td>
-                          <td className="hidden px-4 py-2 text-muted-foreground md:table-cell">{p.course}</td>
+                          <td className="hidden px-4 py-2 text-muted-foreground md:table-cell">
+                            {courseTitle(p.courseId)}
+                          </td>
                           <td className="hidden px-4 py-2 text-muted-foreground sm:table-cell">{p.lastActive}</td>
                           <td className="px-4 py-2">
                             <div className="flex items-center gap-2">
