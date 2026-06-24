@@ -49,8 +49,7 @@ const DailyOverview = ({ logs, initialDate }: DailyOverviewProps) => {
   const totalMinutes = Math.round(totalSeconds / 60);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  const timeLabel =
-    hours > 0 ? `${hours} ${t.hoursShort} ${minutes} ${t.minutesShort}` : `${minutes} ${t.minutesShort}`;
+  const timeLabel = hours > 0 ? `${hours} ${t.hoursShort} ${minutes} ${t.minutesShort}` : `${minutes} ${t.minutesShort}`;
 
   const uniqueTasks = new Set(dayLogs.map((log) => log.exercise_id)).size;
   const uniqueSheets = new Set(dayLogs.map((log) => log.sheet_id)).size;

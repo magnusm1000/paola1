@@ -171,6 +171,7 @@ export default function Home() {
                 type="button"
                 onClick={() => {
                   setCameFromMonthly(false);
+                  setMonthlyActiveStart(new Date(today.getFullYear(), today.getMonth(), 1));
                   setOverviewMode("monthly");
                 }}
                 className="mb-3 text-sm text-green-700 hover:font-semibold cursor-pointer"

@@ -238,11 +238,11 @@ tests:
 * [x] bei lernzeit letzter Woche auch die einschätzung ändern können
       -> einschätzung erläutern stattdessen -> informationen nachtragen, betonen dass details angegeben werden können
 * [x] gedankensymbol in der bar bei lernzeit überlegen, hovern für gedanken
-* [ ] bug wenn von tagesübersicht zurück zu monatsübersicht -> aktueller monat links -> muss rechts sein
-* [ ] oben die kurse -> als filterung benutzen (dashboard)
+* [x] bug wenn von tagesübersicht zurück zu monatsübersicht -> aktueller monat links -> muss rechts sein
+* [x] oben die kurse -> als filterung benutzen (dashboard)
 * [ ] große meilensteine fixen
 * [x] abhaken von meilensteinen -> seperate übersicht
-* [ ] user hinzufügen in dashboard
+* [x] user hinzufügen in dashboard
 * [x] pro kurs aktivierungscodes -> kurs als präfix dann nächste zahl vorschlagen als suffix
     * [ ] ein user -> eine Rolle per Kurs (student, tutor, prof) -> kann viele Kurse haben
     * [ ] course activation code -> neu nutzbar -> enrollment in einem Kurs ODER tutor werden (verschiedene Codes für die verschiedenen Rollen können vergeben werden)
