@@ -17,17 +17,20 @@ import {
   Languages,
   Bookmark,
   GraduationCap,
+  FlaskConical,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 //import { useToast } from '../../../hooks/use-toast';
 import { User } from "../../../types/db";
 import { useTranslation } from "../../../hooks/useTranslation";
 import { useCourse } from "../../../contexts/CourseContext";
+import { useStudy } from "../../../contexts/StudyContext";
 
 export default function EditProfilePage() {
   const router = useRouter();
   const { t } = useTranslation();
   const { refresh: refreshCourses } = useCourse();
+  const { studies, refresh: refreshStudies } = useStudy();
   const [isSaving, setIsSaving] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   // const { toast } = useToast();
@@ -47,6 +50,11 @@ export default function EditProfilePage() {
   const [joinCode, setJoinCode] = useState("");
   const [joinBusy, setJoinBusy] = useState(false);
   const [joinMsg, setJoinMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  // Studien-Beitritt über Studiencode
+  const [studyJoinCode, setStudyJoinCode] = useState("");
+  const [studyJoinBusy, setStudyJoinBusy] = useState(false);
+  const [studyJoinMsg, setStudyJoinMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   // Markiert Felder als geändert, sobald der User irgendetwas anpasst
   const markDirty = () => setHasUnsavedChanges(true);
@@ -76,6 +84,34 @@ export default function EditProfilePage() {
       setJoinMsg({ kind: "err", text: t.profileEditJoinCourseError });
     } finally {
       setJoinBusy(false);
+    }
+  };
+
+  const handleJoinStudy = async () => {
+    setStudyJoinMsg(null);
+    if (!studyJoinCode) return;
+    setStudyJoinBusy(true);
+    try {
+      const res = await fetch(`/paola/api/study/join`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: studyJoinCode }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        const text =
+          data.alreadyMember && !data.roleUpdated ? t.profileEditJoinStudyAlready : t.profileEditJoinStudySuccess;
+        setStudyJoinMsg({ kind: "ok", text });
+        setStudyJoinCode("");
+        // StudyContext und CourseContext neu laden (Demo-Kurs kann entfallen sein)
+        await Promise.all([refreshStudies(), refreshCourses()]);
+      } else {
+        setStudyJoinMsg({ kind: "err", text: data.error || t.profileEditJoinStudyError });
+      }
+    } catch {
+      setStudyJoinMsg({ kind: "err", text: t.profileEditJoinStudyError });
+    } finally {
+      setStudyJoinBusy(false);
     }
   };
 
@@ -309,6 +345,55 @@ export default function EditProfilePage() {
                   <p className="text-sm" style={{ color: joinMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
                     {joinMsg.text}
                   </p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Studie beitreten */}
+            <Card className="flex h-full flex-col">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <FlaskConical className="h-5 w-5" style={{ color: accent }} />
+                  <CardTitle className="text-xl">{t.profileEditJoinStudyTitle}</CardTitle>
+                </div>
+                <CardDescription>{t.profileEditJoinStudyDesc}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex-1 space-y-3">
+                <div className="space-y-2">
+                  <Label htmlFor="study-join-code">{t.profileEditJoinStudyLabel}</Label>
+                  <Input
+                    id="study-join-code"
+                    value={studyJoinCode}
+                    onChange={(e) => setStudyJoinCode(e.target.value.trim())}
+                    disabled={studyJoinBusy}
+                  />
+                </div>
+                <Button
+                  onClick={handleJoinStudy}
+                  disabled={studyJoinBusy || !studyJoinCode}
+                  style={{ backgroundColor: accent, color: "#ffffff", border: `1px solid ${accent}` }}
+                >
+                  {studyJoinBusy ? t.profileEditJoinStudyJoining : t.profileEditJoinStudyButton}
+                </Button>
+                {studyJoinMsg && (
+                  <p className="text-sm" style={{ color: studyJoinMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
+                    {studyJoinMsg.text}
+                  </p>
+                )}
+                {studies.length > 0 && (
+                  <div className="pt-2">
+                    <p className="text-sm font-medium">{t.profileEditMyStudies}</p>
+                    <ul className="mt-1 space-y-1">
+                      {studies.map((s) => (
+                        <li key={s.id} className="flex items-center justify-between text-sm text-gray-600">
+                          <span className="truncate">{s.title}</span>
+                          <span className="ml-2 shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
+                            {s.role}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </CardContent>
             </Card>

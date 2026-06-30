@@ -5,6 +5,7 @@ import { Button } from "./ui/button";
 import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 import { Input } from "./ui/input";
 import { useTranslation } from "../hooks/useTranslation";
+import { useCourse } from "../contexts/CourseContext";
 // --- Interfaces ---
 
 interface Task {
@@ -14,6 +15,9 @@ interface Task {
   created_at: string;
   // NEU: Feld für den Status
   is_public: boolean;
+  // Kurszuordnung
+  course_id: number | null;
+  course_title: string | null;
 }
 
 interface NewTaskResponse extends Task {}
@@ -25,6 +29,7 @@ type Visibility = "private" | "public";
 
 const TaskManager: React.FC = () => {
   const { t } = useTranslation();
+  const { selectedCourseId, selectedCourse } = useCourse();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [newTaskText, setNewTaskText] = useState("");
   const [loading, setLoading] = useState(true);
@@ -89,8 +94,7 @@ const TaskManager: React.FC = () => {
       const res = await fetch("/paola/api/tasks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // NEU: is_public in den Body einfügen
-        body: JSON.stringify({ text: trimmedText, is_public: isPublic }),
+        body: JSON.stringify({ text: trimmedText, is_public: isPublic, course_id: selectedCourseId }),
       });
 
       if (!res.ok) {
@@ -106,6 +110,8 @@ const TaskManager: React.FC = () => {
         created_at: newTask.created_at || new Date().toISOString(),
         completed: newTask.completed || false,
         is_public: newTask.is_public ?? isPublic, // is_public aus Antwort oder lokalem State
+        course_id: newTask.course_id ?? selectedCourseId ?? null,
+        course_title: newTask.course_title ?? selectedCourse?.title ?? null,
       };
 
       setTasks((prevTasks) => [createdTask, ...prevTasks]);
@@ -116,7 +122,7 @@ const TaskManager: React.FC = () => {
     } finally {
       setIsAdding(false);
     }
-  }, [newTaskText, visibility]); // Abhängigkeit von 'visibility' hinzufügen
+  }, [newTaskText, visibility, selectedCourseId, selectedCourse]);
 
   // --- API Kommunikation: Status ändern ---
   // ... (toggleTaskCompletion bleibt unverändert, da es den is_public Status nicht ändert)
@@ -280,6 +286,12 @@ const TaskManager: React.FC = () => {
                     >
                       {task.is_public ? t.taskPublic : t.taskPrivate}
                     </span>
+                    {/* Kurs-Tag zur Unterscheidung der offenen Fragen nach Kurs */}
+                    {task.course_title && (
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                        {task.course_title}
+                      </span>
+                    )}
                     <span
                       className={`truncate text-base flex-1 ${task.completed ? "line-through text-gray-500 dark:text-gray-400" : "text-gray-900 dark:text-gray-100"}`}
                       title={task.text}
@@ -353,6 +365,12 @@ const TaskManager: React.FC = () => {
                         >
                           {task.is_public ? t.taskPublic : t.taskPrivate}
                         </span>
+                        {/* Kurs-Tag zur Unterscheidung der offenen Fragen nach Kurs */}
+                        {task.course_title && (
+                          <span className="text-xs font-medium px-1.5 py-0 rounded-full whitespace-nowrap bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                            {task.course_title}
+                          </span>
+                        )}
                         <span
                           className={`truncate text-sm flex-1 ${task.completed ? "line-through text-gray-500 dark:text-gray-400" : "text-gray-700 dark:text-gray-300"}`}
                           title={task.text}

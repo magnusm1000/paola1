@@ -24,25 +24,30 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       case "GET":
         // DIESE ABFRAGE RUFT ALLE TASKS DES AKTUELLEM BENUTZERS AB
         const tasks = await conn.execute(
-          "SELECT id, text, completed, created_at, is_public FROM tasks WHERE user_id = ? AND is_deleted = 0 ORDER BY created_at DESC",
+          `SELECT t.id, t.text, t.completed, t.created_at, t.is_public, t.course_id, c.title AS course_title
+             FROM tasks t
+             LEFT JOIN course c ON c.id = t.course_id
+            WHERE t.user_id = ? AND t.is_deleted = 0
+            ORDER BY t.created_at DESC`,
           [userId]
         );
         return res.status(200).json(tasks);
 
       case "POST": {
         // Task hinzufügen
-        const { text, is_public } = req.body;
+        const { text, is_public, course_id } = req.body;
 
         if (!text) return res.status(400).json({ message: "Text fehlt" });
 
         const publicStatus = is_public ? 1 : 0;
+        // Kurszuordnung der offenen Frage
+        const courseId = course_id != null && course_id !== "" ? course_id : null;
 
         // 1. Führe den INSERT aus
-        const insertResult: any = await conn.execute("INSERT INTO tasks (user_id, text, is_public) VALUES (?, ?, ?)", [
-          userId,
-          text,
-          publicStatus,
-        ]);
+        const insertResult: any = await conn.execute(
+          "INSERT INTO tasks (user_id, text, is_public, course_id) VALUES (?, ?, ?, ?)",
+          [userId, text, publicStatus, courseId]
+        );
 
         const newId = (insertResult as any).insertId;
         // Sicherstellen, dass newId eine Zahl ist!!! Nötig?
@@ -56,7 +61,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         console.log("Neuer Task erstellt mit ID:", newId);
         // 2. Ruft den erstellten Task mit allen Feldern (inkl. is_public) zurück
         const newTaskRows: any = await conn.execute(
-          "SELECT id, text, completed, created_at, is_public FROM tasks WHERE id = ?",
+          `SELECT t.id, t.text, t.completed, t.created_at, t.is_public, t.course_id, c.title AS course_title
+             FROM tasks t
+             LEFT JOIN course c ON c.id = t.course_id
+            WHERE t.id = ?`,
           [newId]
         );
 

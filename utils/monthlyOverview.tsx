@@ -1,10 +1,18 @@
 import React, { useMemo, useState } from "react";
 import Calendar from "react-calendar";
+import { Flag } from "lucide-react";
 import { Study_Log } from "../types/db";
 import { useTranslation } from "../hooks/useTranslation";
 
+// Eine Frist eines Hauptthemas, die im Kalender als Fähnchen angezeigt wird.
+export interface Deadline {
+  date: string; // YYYY-MM-DD
+  title: string;
+}
+
 interface MonthlyOverviewProps {
   logs: Study_Log[];
+  deadlines?: Deadline[];
   onDayClick?: (dateKey: string) => void;
   activeStartDate?: Date;
   onActiveStartDateChange?: (date: Date) => void;
@@ -16,7 +24,7 @@ const formatDateKey = (d: Date): string =>
 // Schwellwerte (Minuten) -> Heatmap-Level 0..5
 const LEVEL_THRESHOLDS_MIN = [0, 1, 15, 30, 60, 120];
 
-const MonthlyOverview = ({ logs, onDayClick, activeStartDate, onActiveStartDateChange }: MonthlyOverviewProps) => {
+const MonthlyOverview = ({ logs, deadlines, onDayClick, activeStartDate, onActiveStartDateChange }: MonthlyOverviewProps) => {
   const { t, lang } = useTranslation();
   const now = new Date();
   const [internalActiveStart, setInternalActiveStart] = useState<Date>(new Date(now.getFullYear(), now.getMonth(), 1));
@@ -36,6 +44,18 @@ const MonthlyOverview = ({ logs, onDayClick, activeStartDate, onActiveStartDateC
     }
     return map;
   }, [logs]);
+
+  // Fristen pro Tag sammeln (ein Tag kann mehrere Hauptthemen-Fristen haben)
+  const deadlinesByDay = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const d of deadlines ?? []) {
+      if (!d.date) continue;
+      const list = map.get(d.date) ?? [];
+      list.push(d.title);
+      map.set(d.date, list);
+    }
+    return map;
+  }, [deadlines]);
 
   const intensityFor = (minutes: number): number => {
     let level = 0;
@@ -93,8 +113,23 @@ const MonthlyOverview = ({ logs, onDayClick, activeStartDate, onActiveStartDateC
           }}
           tileContent={({ date, view }) => {
             if (view !== "month") return null;
-            const mins = Math.round(minutesByDay.get(formatDateKey(date)) ?? 0);
-            return <span className="sr-only">{`${mins} ${t.minutesShort}`}</span>;
+            const dateKey = formatDateKey(date);
+            const mins = Math.round(minutesByDay.get(dateKey) ?? 0);
+            const dueTitles = deadlinesByDay.get(dateKey);
+            return (
+              <>
+                <span className="sr-only">{`${mins} ${t.minutesShort}`}</span>
+                {dueTitles && dueTitles.length > 0 && (
+                  <span
+                    className="deadline-flag"
+                    title={`${t.milestoneDueDate}: ${dueTitles.join(", ")}`}
+                  >
+                    <Flag className="h-3 w-3" fill="#dc2626" stroke="#ffffff" strokeWidth={2} />
+                    <span className="sr-only">{`${t.milestoneDueDate}: ${dueTitles.join(", ")}`}</span>
+                  </span>
+                )}
+              </>
+            );
           }}
           onClickDay={(date) => onDayClick?.(formatDateKey(date))}
         />

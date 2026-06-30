@@ -126,7 +126,6 @@ export function MainNav() {
     { href: "/tasks", icon: ClipboardList, label: t.labelquestions },
     { href: "/self_assessment/sheet", icon: ClockPlusIcon, label: t.labellearningTime },
     { href: "/self_assessment", icon: LayoutDashboard, label: t.labelanalysis },
-    { href: "/profile/edit", icon: Settings, label: t.labelprofilesettings },
     { href: "/self_assessment/bookmarks", icon: Bookmark, label: t.labelbookmarks },
     { href: "/self_assessment/milestones", icon: Target, label: t.labelmilestones },
   ];
@@ -135,7 +134,6 @@ export function MainNav() {
     { href: "/", icon: Home, label: t.labelhomeTutor },
     { href: "/tasks", icon: ClipboardList, label: t.labeltasksTutor },
     { href: "/tutor", icon: Settings, label: t.labelresultsTutor },
-    { href: "/profile/edit", icon: Settings, label: t.labelprofilesettings },
   ];
 
   // Auswahl der Items basierend auf der Rolle im gewählten Kurs
@@ -144,20 +142,16 @@ export function MainNav() {
   return (
     <nav className="fixed top-0 left-0 z-50 w-full border-t bg-white shadow-t-lg">
       <>
-        {/* Language Switcher oben rechts fixiert -- fixed top-4 right-4 z-50 */}
         <div className="hidden">
           <LanguageSwitcher />
         </div>
-        <nav className="fixed bottom-0 left-0 z-50 w-full border-t bg-white shadow-lg">
-          {/* ... dein bisheriger Navigations-Code ... */}
-        </nav>
+        <nav className="fixed bottom-0 left-0 z-50 w-full border-t bg-white shadow-lg"></nav>
       </>
       <div className="flex h-16 items-center justify-around">
         {navItems.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            // onClick={item.onClick}
             className={cn(
               "relative flex flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-primary",
               pathname === item.href && "text-primary"
@@ -186,6 +180,25 @@ export function MainNav() {
         </button>
 
         <CourseSwitcher className="px-3 py-1.5" onSelect={handleCourseSwitch} />
+
+        {/*profile settings */}
+        <Link
+          key="/profile/edit"
+          href="/profile/edit"
+          className={cn(
+            "relative flex flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-primary",
+            pathname === "/profile/edit" && "text-primary"
+          )}
+        >
+          <Settings className="h-6 w-6" />
+          <span className="text-xs font-medium">{t.labelprofilesettings}</span>
+          {
+            <span className="absolute top-1 right-1 flex h-3 w-3">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-primary/80"></span>
+            </span>
+          }
+        </Link>
       </div>
     </nav>
   );

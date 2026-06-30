@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import Layout from "../components/Layout"; // 1. Layout importieren
 import { TourProvider } from "../contexts/TourContext";
 import { CourseProvider } from "../contexts/CourseContext";
+import { StudyProvider } from "../contexts/StudyContext";
 import "survey-core/survey-core.min.css";
 import "react-calendar/dist/Calendar.css";
 import "../styles/output.css";
@@ -19,13 +20,15 @@ function MyApp({ Component, pageProps }: AppProps) {
   return (
     <TourProvider>
       <CourseProvider>
-        {hideLayout ? (
-          <Component {...pageProps} />
-        ) : (
-          <Layout>
+        <StudyProvider>
+          {hideLayout ? (
             <Component {...pageProps} />
-          </Layout>
-        )}
+          ) : (
+            <Layout>
+              <Component {...pageProps} />
+            </Layout>
+          )}
+        </StudyProvider>
       </CourseProvider>
     </TourProvider>
   );

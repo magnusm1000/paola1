@@ -44,6 +44,36 @@ interface CourseActivationCode {
   created_at: string;
 }
 
+// Studien laufen analog zu Kursen
+type StudyRole = "participant" | "researcher";
+
+interface Study {
+  id: number;
+  owner_id: number;
+  title: string;
+  description: string;
+}
+
+interface StudyMembership {
+  id: number;
+  user_id: number;
+  study_id: number;
+  role: StudyRole;
+  joined_at: string;
+}
+
+interface StudyActivationCode {
+  id: number;
+  study_id: number;
+  code: string;
+  role: StudyRole;
+  is_active: number;
+  max_uses: number | null;
+  uses_count: number;
+  expires_at: string | null;
+  created_at: string;
+}
+
 interface Exercise_Sheet {
   id: number;
   title: string;
@@ -92,7 +122,7 @@ type Mood = {
 /*     { name: "perfect", color: "teal", meaning: "Sehr gut / Alles klar" } |
     { name: "good", color: "green", meaning: "Gut" } |
     { name: "satisfactory", color: "yellow", meaning: "Befriedigend / Einige Herausforderungen"}  |
-    { name: "sufficient", color: "amber", meaning: "Ausreichend / Großteil geschafft" } | 
+    { name: "sufficient", color: "amber", meaning: "Ausreichend / Großteil geschafft" } |
     { name: "failed", color: "red", meaning: "Durchgefallen / Das meißte nicht geschafft" } */
 
 interface Exercise_Log {
@@ -146,6 +176,10 @@ export type {
   CourseRole,
   CourseMembership,
   CourseActivationCode,
+  StudyRole,
+  Study,
+  StudyMembership,
+  StudyActivationCode,
   Exercise_Sheet,
   Exercise,
   ExerciseHint,

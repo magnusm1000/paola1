@@ -4,7 +4,7 @@ import { Study_Log, User } from "../../types/db"; //User wurde ergäntz AE
 import ProgressBar from "../../utils/progressBar";
 import Timeline from "../../utils/timeline";
 import DailyOverview from "../../utils/dailyOverview";
-import MonthlyOverview from "../../utils/monthlyOverview";
+import MonthlyOverview, { Deadline } from "../../utils/monthlyOverview";
 import SheetOverview from "../../utils/sheetOverview";
 import { X } from "react-feather";
 // Daumenbewertung eintragen/anzeigen
@@ -24,6 +24,7 @@ export default function Home() {
   const { t } = useTranslation();
   const { selectedCourseId, loading: coursesLoading } = useCourse();
   const [logs, setLogs] = useState<Study_Log[]>([]);
+  const [deadlines, setDeadlines] = useState<Deadline[]>([]);
   const [allTimeSeconds, setAllTimeSeconds] = useState(0);
   const [nextGoal, setNextGoal] = useState(420);
   const [overviewMode, setOverviewMode] = useState<OverviewMode>("sheet");
@@ -68,6 +69,25 @@ export default function Home() {
 
     fetchLogs();
   }, [coursesLoading, selectedCourseId]);
+
+  // Fristen der Hauptthemen laden, als Fähnchen im Kalender dann angezeigt
+  useEffect(() => {
+    const fetchDeadlines = async () => {
+      try {
+        const response = await fetch("/paola/api/milestones");
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+        const due: Deadline[] = (Array.isArray(data) ? data : [])
+          .filter((m: any) => m.due_date)
+          .map((m: any) => ({ date: m.due_date, title: m.title || "" }));
+        setDeadlines(due);
+      } catch (err) {
+        console.error("Error loading milestone deadlines: ", err);
+      }
+    };
+
+    fetchDeadlines();
+  }, []);
 
   useEffect(() => {
     if (logs.length > 0) {
@@ -192,6 +212,7 @@ export default function Home() {
             {overviewMode === "monthly" && (
               <MonthlyOverview
                 logs={logs}
+                deadlines={deadlines}
                 activeStartDate={monthlyActiveStart}
                 onActiveStartDateChange={setMonthlyActiveStart}
                 onDayClick={(dateKey) => {

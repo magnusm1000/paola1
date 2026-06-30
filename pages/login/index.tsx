@@ -53,14 +53,15 @@ export default function LoginPage() {
     setActivationMsg(null);
     setActivationBusy(true);
     try {
+      // ohne Code landet der Nutzer im Demo-Kurs.
       const res = await fetch("/paola/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, username: regUsername, password: regPassword }),
+        body: JSON.stringify({ code: code || undefined, username: regUsername, password: regPassword }),
       });
       const data = await res.json();
       if (data.success) {
-        setActivationMsg({ kind: "ok", text: t.loginAccountCreated });
+        setActivationMsg({ kind: "ok", text: data.demo ? t.loginDemoCreated : t.loginAccountCreated });
         setCode("");
         setRegUsername("");
         setRegPassword("");
@@ -125,39 +126,37 @@ export default function LoginPage() {
           <p className="text-gray-500" style={{ fontSize: "0.85rem", margin: 0 }}>
             {t.loginActivateDesc}
           </p>
-          <Input
-            placeholder={t.loginActivationCode}
-            value={code}
-            onChange={(e) => {
-              setCode(e.target.value.trim());
-              if (codeValid) setCodeValid(false);
-            }}
-            disabled={activationBusy}
-          />
-          {!codeValid ? (
-            <Button onClick={submitCode} disabled={activationBusy || !code}>
+          <div style={{ display: "flex", gap: "0.5rem" }}>
+            <Input
+              placeholder={t.loginActivationCodeOptional}
+              value={code}
+              onChange={(e) => {
+                setCode(e.target.value.trim());
+                if (codeValid) setCodeValid(false);
+              }}
+              disabled={activationBusy}
+              style={{ flex: 1 }}
+            />
+            <Button variant="outline" onClick={submitCode} disabled={activationBusy || !code}>
               {activationBusy ? t.loginChecking : t.loginCheckCode}
             </Button>
-          ) : (
-            <>
-              <Input
-                placeholder={t.loginUsername}
-                value={regUsername}
-                onChange={(e) => setRegUsername(e.target.value)}
-                disabled={activationBusy}
-              />
-              <Input
-                type="password"
-                placeholder={t.loginPasswordMin}
-                value={regPassword}
-                onChange={(e) => setRegPassword(e.target.value)}
-                disabled={activationBusy}
-              />
-              <Button onClick={submitRegister} disabled={activationBusy || !regUsername || !regPassword}>
-                {activationBusy ? t.loginSaving : t.loginCreateAccount}
-              </Button>
-            </>
-          )}
+          </div>
+          <Input
+            placeholder={t.loginUsername}
+            value={regUsername}
+            onChange={(e) => setRegUsername(e.target.value)}
+            disabled={activationBusy}
+          />
+          <Input
+            type="password"
+            placeholder={t.loginPasswordMin}
+            value={regPassword}
+            onChange={(e) => setRegPassword(e.target.value)}
+            disabled={activationBusy}
+          />
+          <Button onClick={submitRegister} disabled={activationBusy || !regUsername || !regPassword}>
+            {activationBusy ? t.loginSaving : code ? t.loginCreateAccount : t.loginCreateAccountDemo}
+          </Button>
           {activationMsg && (
             <p style={{ fontSize: "0.85rem", margin: 0, color: activationMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
               {activationMsg.text}
