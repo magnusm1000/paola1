@@ -64,6 +64,7 @@ Compile Styles with `npx tailwindcss -i ./styles/input.css -o ./styles/output.cs
 - Avoid hardcoded Text on pages, rather use the translations.tsx file to provide translations of the text in german and english, then use the translations hook as used on other pages in order to integrate the text on the given page
 - The linting and formatting script must be run with `npm run format`, which will check and write formatting changes. This is checked in gitlab, so run this before pushing.
   - if you wish to check if the formatting is correct without the script writing anything, run `npm run format:check`
+- The file `.env.example` contains an example config for the dev db. Follow the instructions in the file and copy the file to `.env` (not git tracked) so the variables can be used by your environment
 
 ## Usage
 

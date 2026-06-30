@@ -34,7 +34,7 @@ services:
       MARIADB_ROOT_PASSWORD: root
       MARIADB_DATABASE: testdb
       MARIADB_USER: jonas
-      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-devpassword}
     volumes:
       - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql:z
     ports:

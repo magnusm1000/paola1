@@ -197,6 +197,7 @@ CREATE TABLE IF NOT EXISTS `tasks` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
   `sheet_id` int(11) NULL,
+  `course_id` int(11) NULL,
   `title` varchar(128) NOT NULL DEFAULT '',
   `text` varchar(255) NOT NULL,
   `completed` tinyint(1) NOT NULL DEFAULT 0,
@@ -206,7 +207,9 @@ CREATE TABLE IF NOT EXISTS `tasks` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `sheet_id` (`sheet_id`),
-  CONSTRAINT `tasks_ibfk_1` FOREIGN KEY (`sheet_id`) REFERENCES `exercise_sheet` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+  KEY `course_id` (`course_id`),
+  CONSTRAINT `tasks_ibfk_1` FOREIGN KEY (`sheet_id`) REFERENCES `exercise_sheet` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `tasks_ibfk_course` FOREIGN KEY (`course_id`) REFERENCES `course` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Daten-Export vom Benutzer nicht ausgewählt
@@ -259,6 +262,50 @@ CREATE TABLE IF NOT EXISTS `course_activation_code` (
     UNIQUE KEY `uq_course_code` (`code`),
     KEY `course_id` (`course_id`),
     CONSTRAINT `cac_ibfk_course` FOREIGN KEY (`course_id`) REFERENCES `course` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Studien laufen analog zu Kursen: eigene Entitaet mit Besitzer, Beschreibung und
+-- Aktivierungscodes. Ein Nutzer tritt einer Studie ueber einen Code bei (study_membership).
+CREATE TABLE IF NOT EXISTS `study` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `owner_id` int(11) NOT NULL,
+  `title` varchar(128) NOT NULL,
+  `description` text NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `owner_id` (`owner_id`),
+  CONSTRAINT `study_ibfk_1` FOREIGN KEY (`owner_id`) REFERENCES `user` (`id`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Studien, analog zu Kursen, mit owner_id (Forschende), Titel und Beschreibung';
+
+-- Verknüpft Nutzer mit Studien (n:m), analog zu course_membership.
+CREATE TABLE IF NOT EXISTS `study_membership` (
+    `id`        int(11)  NOT NULL AUTO_INCREMENT,
+    `user_id`   int(11)  NOT NULL,
+    `study_id`  int(11)  NOT NULL,
+    `role`      enum('participant','researcher') NOT NULL DEFAULT 'participant',
+    `joined_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_user_study` (`user_id`,`study_id`),
+    KEY `study_id` (`study_id`),
+    KEY `user_id`  (`user_id`),
+    CONSTRAINT `sm_ibfk_user`  FOREIGN KEY (`user_id`)  REFERENCES `user`  (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT `sm_ibfk_study` FOREIGN KEY (`study_id`) REFERENCES `study` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Aktivierungscodes pro Studie, analog zu course_activation_code.
+CREATE TABLE IF NOT EXISTS `study_activation_code` (
+    `id`         int(11)     NOT NULL AUTO_INCREMENT,
+    `study_id`   int(11)     NOT NULL,
+    `code`       varchar(32) NOT NULL,
+    `role`       enum('participant','researcher') NOT NULL DEFAULT 'participant' COMMENT 'Rolle, die der Code beim Einloesen vergibt',
+    `is_active`  tinyint(1)  NOT NULL DEFAULT 1,
+    `max_uses`   int(11)     DEFAULT NULL COMMENT 'NULL = unbegrenzt nutzbar',
+    `uses_count` int(11)     NOT NULL DEFAULT 0 COMMENT 'wie oft der Code bereits eingelöst wurde',
+    `expires_at` timestamp   NULL DEFAULT NULL,
+    `created_at` timestamp   NOT NULL DEFAULT current_timestamp(),
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_study_code` (`code`),
+    KEY `study_id` (`study_id`),
+    CONSTRAINT `sac_ibfk_study` FOREIGN KEY (`study_id`) REFERENCES `study` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 --
 -- Exportiere Struktur von Tabelle testdb.preferences
@@ -335,11 +382,29 @@ CREATE TABLE IF NOT EXISTS `milestone` (
   `description` text NOT NULL,
   `position` int(11) NOT NULL DEFAULT 0 COMMENT 'Vom Nutzer definierte reihenfolge der milestone karten',
   `completed_at` timestamp NULL DEFAULT NULL COMMENT 'gesetzt, wenn der Meilenstein abgehakt wurde (NULL = offen)',
+  `due_date` date DEFAULT NULL COMMENT 'optionales Fälligkeitsdatum des Hauptthemas (NULL = kein Datum)',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `user_id` (`user_id`),
   CONSTRAINT `milestone_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Exportiere Struktur von Tabelle testdb.milestone_subtopic
+-- Ein Meilenstein ist ein Hauptthema (z.B. "Kurs bestehen") und kann mehrere
+-- abhakbare Unterpunkte haben. Der Abschluss des Hauptthemas wird aus den
+-- Unterpunkten abgeleitet, daher wird milestone.completed_at nicht mehr genutzt.
+CREATE TABLE IF NOT EXISTS `milestone_subtopic` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `milestone_id` int(11) NOT NULL,
+  `title` varchar(255) NOT NULL DEFAULT '',
+  `position` int(11) NOT NULL DEFAULT 0 COMMENT 'Reihenfolge der Unterpunkte innerhalb eines Meilensteins',
+  `completed_at` timestamp NULL DEFAULT NULL COMMENT 'gesetzt, wenn der Unterpunkt abgehakt wurde (NULL = offen)',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `milestone_id` (`milestone_id`),
+  CONSTRAINT `milestone_subtopic_ibfk_1` FOREIGN KEY (`milestone_id`) REFERENCES `milestone` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Exportiere Struktur von Tabelle testdb.notification
@@ -411,7 +476,8 @@ ON DUPLICATE KEY UPDATE `role` = VALUES(`role`);
 
 INSERT INTO `course` (`id`, `owner_id`, `title`, `description`) VALUES
 (2, 1, 'EiP', 'Einführung in die Programmierung'),
-(3, 1, 'Analysis', 'Analysis I')
+(3, 1, 'Algo I', 'Algorithmen und Datenstrukturen'),
+(4, 1, 'Analysis', 'Analysis I')
 ON DUPLICATE KEY UPDATE `title` = VALUES(`title`), `description` = VALUES(`description`);
 
 INSERT INTO `course_membership` (`user_id`, `course_id`, `role`) VALUES
@@ -421,7 +487,8 @@ ON DUPLICATE KEY UPDATE `role` = VALUES(`role`);
 
 INSERT INTO `course_activation_code` (`id`, `course_id`, `code`, `role`) VALUES
 (3, 2, 'eip001', 'student'),
-(4, 3, 'ana001', 'tutor')
+(4, 3, 'algo001', 'student'),
+(5, 4, 'ana001', 'tutor')
 ON DUPLICATE KEY UPDATE `code` = VALUES(`code`), `role` = VALUES(`role`);
 
 INSERT INTO `exercise_sheet` (`id`, `title`, `course_id`) VALUES
@@ -523,6 +590,38 @@ INSERT INTO `exercise_log` (`student_id`, `exercise_id`, `correct`, `answers`, `
 (1, 21, 0, '{"mood": {"name": "schlecht", "color": "amber", "meaning": "Ausreichend / Großteil geschafft"}}', ''),
 (1, 22, 1, '{"mood": {"name": "gut", "color": "green", "meaning": "Gut"}}', '')
 ON DUPLICATE KEY UPDATE `answers` = VALUES(`answers`);
+
+-- ============================================================================
+-- Demo-Kurs (read-only Vorschau) fuer Nutzer, die sich OHNE Aktivierungscode
+-- registrieren. Neue code-lose Nutzer werden diesem Kurs als 'student'
+-- zugeordnet, damit sie sehen, wie die App aussieht. Feste id (900) wird im
+-- Code als DEMO_COURSE_ID referenziert (utils/constants.ts).
+-- ============================================================================
+INSERT INTO `course` (`id`, `owner_id`, `title`, `description`) VALUES
+(900, 1, 'Demo-Kurs', 'Beispielkurs zur Vorschau. Geben Sie in Ihrem Profil einen Aktivierungscode ein, um einem echten Kurs oder einer Studie beizutreten.')
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`), `description` = VALUES(`description`);
+
+INSERT INTO `exercise_sheet` (`id`, `title`, `course_id`) VALUES
+(900, 'Demo-Übungsblatt', 900)
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`), `course_id` = VALUES(`course_id`);
+
+INSERT INTO `exercise` (`id`, `sheet_id`, `title`, `description`, `solution`) VALUES
+(900, 900, 'Demo-Aufgabe 1', 'Dies ist eine Beispielaufgabe im Demo-Kurs.', 'Beispiellösung 1.'),
+(901, 900, 'Demo-Aufgabe 2', 'Noch eine Beispielaufgabe zur Vorschau.', 'Beispiellösung 2.')
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
+
+-- ============================================================================
+-- Demo-Studie + Aktivierungscode zum Testen des Studien-Beitritts-Flows.
+-- Mit 'study001' kann ein neuer Account erstellt ODER ein eingeloggter Nutzer
+-- der Studie beitreten (analog zu den Kurs-Codes).
+-- ============================================================================
+INSERT INTO `study` (`id`, `owner_id`, `title`, `description`) VALUES
+(1, 1, 'Demo-Studie', 'Eine Beispielstudie zum Testen des Studien-Beitritts.')
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`), `description` = VALUES(`description`);
+
+INSERT INTO `study_activation_code` (`id`, `study_id`, `code`, `role`) VALUES
+(1, 1, 'study001', 'participant')
+ON DUPLICATE KEY UPDATE `code` = VALUES(`code`), `role` = VALUES(`role`);
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;

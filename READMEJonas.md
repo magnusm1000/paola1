@@ -250,3 +250,35 @@ tests:
 * [x] lernzeit mehrere kurse integrieren anschauen -> auch darstellung der homepage, analyse usw.
     * [ ] nur für lernzeit und analyse momentan -> wahrsch. auch für hompage
     * [ ] evtl bookmarks generell halten, milestones auch -> offene Fragen auch?
+
+
+* [x] tags offene fragen
+    *[ ] filterung etc. dazumachen
+* [ ] tutor lernzeit weg
+* [x] profile rechts
+* [x] meilensteine ergänzen können auf meilensteine seite
+* [x] meilensteine als subpunkte zu zielen -> kurszeile, lernziele etc. -> evtl. als überpunkte mit dropdown für konkrete sachen
+    * [ ] dropdown funktion noch implementieren
+* [ ] bookmarks evtl. mit timestamp -> analytics calendar/hompage erscheinen -> meilensteine auch
+    *[ ] aktuell nur meilensteine mit datum -> erscheint im kalendar
+* [ ] mock beispiel wenn noch noch in einem kurs -> showcase / gast zugang -> verständlich damit funktion klar ist
+* [ ] studie login wie bei kurs login -> ein aktivierungscode -> optional direkt in einem kurs einschreiben
+* [ ] react joyride probieren bei mock daten
+* [ ] lernakt generell halten hompage, offene fragen tagen, meilensteine
+
+Studies as a course-parallel entity
+- New tables study, study_membership, study_activation_code in init-db.sql, mirroring the course trio, plus types in types/db.ts.
+- pages/api/study/join.ts and pages/api/study/myStudies.ts (copies of their course siblings), and a study branch in auth/validate_code.ts + auth/register.ts.
+- contexts/StudyContext.tsx (useStudy()), wired into _app.tsx.
+- A "Join a study" card + "My Studies" list in profile/edit, alongside the existing course-join card.
+
+Optional code at registration + demo course
+- register.ts no longer requires a code; login/index.tsx now shows username/password directly with the code field optional (button label switches to "Create account (demo)" when no code).
+- No code → the user is enrolled in a seeded demo course (DEMO_COURSE_ID = 900, with a demo sheet/exercises) as a read-only preview. CourseSwitcher shows a "Demo" badge.
+- dropDemoMembership (in utils/constants.ts) is called from course/join.ts and study/join.ts, so the demo disappears once the user joins something real via a code in profile/edit.
+- DE/EN translations added for all new strings.
+
+Login activation box accepts personal, course, and study codes (existing auto-detection extended) — and can be left empty.
+
+- A study gives membership but does not auto-enroll into any course; the richer in-study experience and seeding demo analytics data are deliberate follow-ups.
+The demo course shows the real (empty) milestones/tasks UI plus the seeded sheet/exercises so the structure is visible.
