@@ -10,6 +10,7 @@ Nötige Features:
 
 Sekundär
 * Tutor View (ohne "offene Fragen") - für Auswertung zu Umfragen (KEIN direkter Login benötigt)
+* ReadMe - Was kann in den einzelnen Seiten gemacht werden (Student view)
 
 Optional:
 * Teacher View (zur Eingabe der Tasks/Exercises über UI? Alternativ Eingabe über Datenbank direkt) -(KEIN direkter Login benötigt)
@@ -19,5 +20,4 @@ Nicht benötigt/streichen:
 * Tutorial / JoyRide
 * Hinweise auf Gamification
 * Bookmarks
-* 
 
