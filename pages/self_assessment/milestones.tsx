@@ -1,6 +1,6 @@
 import Head from "next/head";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Target, CheckCircle2, GripVertical, Plus, Trash2, CalendarClock, X } from "lucide-react";
+import { Target, CheckCircle2, GripVertical, Plus, Trash2, CalendarClock, X, ChevronDown } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
 import { Input } from "../../components/ui/input";
 import { Button } from "../../components/ui/button";
@@ -44,6 +44,30 @@ export default function MilestonesOverview() {
   const [hasMounted, setHasMounted] = useState(false);
   // Text der Eingabefelder zum Hinzufügen neuer Unterpunkte (pro Hauptthema)
   const [newSubtopic, setNewSubtopic] = useState<Record<number, string>>({});
+  // Ein-/ausgeklappte Hauptthemen (id -> eingeklappt). In localStorage persistiert,
+  // damit die kompakte Ansicht über Neuladen erhalten bleibt.
+  const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("milestonesCollapsed");
+      if (raw) setCollapsed(JSON.parse(raw));
+    } catch {
+      // ungültiger/leerer Speicher wird ignoriert
+    }
+  }, []);
+
+  const toggleCollapsed = (id: number) => {
+    setCollapsed((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      try {
+        localStorage.setItem("milestonesCollapsed", JSON.stringify(next));
+      } catch {
+        // localStorage kann fehlen
+      }
+      return next;
+    });
+  };
 
   // Drag-and-drop der Hauptthemen
   const dragIndex = useRef<number | null>(null);
@@ -325,6 +349,7 @@ export default function MilestonesOverview() {
                     const milestoneDone = isMilestoneDone(m);
                     const isDragging = draggingId === m.id;
                     const overdue = isOverdue(m);
+                    const isCollapsed = !!collapsed[m.id];
 
                     return (
                       <div
@@ -348,6 +373,20 @@ export default function MilestonesOverview() {
                             size={18}
                             className="mt-2.5 shrink-0 cursor-grab text-gray-300 hover:text-gray-400 active:cursor-grabbing"
                           />
+                          {/* Ein-/Ausklappen der Unterpunkte */}
+                          <button
+                            type="button"
+                            onClick={() => toggleCollapsed(m.id)}
+                            aria-expanded={!isCollapsed}
+                            aria-label={isCollapsed ? t.milestoneExpand : t.milestoneCollapse}
+                            title={isCollapsed ? t.milestoneExpand : t.milestoneCollapse}
+                            className="mt-2 shrink-0 rounded p-0.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                          >
+                            <ChevronDown
+                              className={cn("h-4 w-4 transition-transform", isCollapsed && "-rotate-90")}
+                              aria-hidden
+                            />
+                          </button>
                           <div className="flex flex-1 flex-col">
                             <div className="flex items-center gap-2">
                               <Input
@@ -427,74 +466,78 @@ export default function MilestonesOverview() {
                           />
                         </div>
 
-                        {/* Unterpunkte */}
-                        <ul className="mt-3 ml-6 flex flex-col gap-1">
-                          {m.subtopics.map((s) => {
-                            const isDone = !!s.completed_at;
-                            return (
-                              <li
-                                key={s.id}
-                                className="group/sub flex items-center gap-3 rounded-md px-1.5 py-0.5 hover:bg-gray-50"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={isDone}
-                                  onChange={(e) => toggleSubtopic(m.id, s.id, e.target.checked)}
-                                  className="h-4 w-4 shrink-0 cursor-pointer accent-green-600"
-                                  title={isDone ? t.milestoneUncheck : t.milestoneCheck}
-                                />
-                                <input
-                                  value={s.title}
-                                  onChange={(e) => updateSubtopicTitle(m.id, s.id, e.target.value)}
-                                  onBlur={(e) => saveSubtopicTitle(s.id, e.target.value)}
-                                  className={cn(
-                                    "flex-1 border-none bg-transparent px-0 py-1 text-sm focus:outline-none focus:ring-0",
-                                    isDone ? "text-gray-400 line-through" : "text-gray-800"
-                                  )}
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => removeSubtopic(m.id, s.id)}
-                                  aria-label={t.milestoneSubtopicDelete}
-                                  title={t.milestoneSubtopicDelete}
-                                  className="shrink-0 rounded p-1 text-gray-300 opacity-0 transition-opacity hover:text-red-600 group-hover/sub:opacity-100"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              </li>
-                            );
-                          })}
-                          {m.subtopics.length === 0 && (
-                            <li className="px-1.5 py-1 text-sm italic text-gray-400">{t.milestoneNoSubtopics}</li>
-                          )}
-                        </ul>
+                        {/* Unterpunkte (ein-/ausklappbar) */}
+                        {!isCollapsed && (
+                          <>
+                            <ul className="mt-3 ml-6 flex flex-col gap-1">
+                              {m.subtopics.map((s) => {
+                                const isDone = !!s.completed_at;
+                                return (
+                                  <li
+                                    key={s.id}
+                                    className="group/sub flex items-center gap-3 rounded-md px-1.5 py-0.5 hover:bg-gray-50"
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={isDone}
+                                      onChange={(e) => toggleSubtopic(m.id, s.id, e.target.checked)}
+                                      className="h-4 w-4 shrink-0 cursor-pointer accent-green-600"
+                                      title={isDone ? t.milestoneUncheck : t.milestoneCheck}
+                                    />
+                                    <input
+                                      value={s.title}
+                                      onChange={(e) => updateSubtopicTitle(m.id, s.id, e.target.value)}
+                                      onBlur={(e) => saveSubtopicTitle(s.id, e.target.value)}
+                                      className={cn(
+                                        "flex-1 border-none bg-transparent px-0 py-1 text-sm focus:outline-none focus:ring-0",
+                                        isDone ? "text-gray-400 line-through" : "text-gray-800"
+                                      )}
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => removeSubtopic(m.id, s.id)}
+                                      aria-label={t.milestoneSubtopicDelete}
+                                      title={t.milestoneSubtopicDelete}
+                                      className="shrink-0 rounded p-1 text-gray-300 opacity-0 transition-opacity hover:text-red-600 group-hover/sub:opacity-100"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </li>
+                                );
+                              })}
+                              {m.subtopics.length === 0 && (
+                                <li className="px-1.5 py-1 text-sm italic text-gray-400">{t.milestoneNoSubtopics}</li>
+                              )}
+                            </ul>
 
-                        {/* Unterpunkt hinzufügen */}
-                        <div className="mt-2 ml-6 flex items-center gap-2">
-                          <Input
-                            value={newSubtopic[m.id] ?? ""}
-                            onChange={(e) => setNewSubtopic((prev) => ({ ...prev, [m.id]: e.target.value }))}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                addSubtopic(m.id);
-                              }
-                            }}
-                            placeholder={t.milestoneSubtopicPlaceholder}
-                            className="h-8 flex-1 text-sm"
-                          />
-                          <Button
-                            type="button"
-                            size="icon"
-                            variant="outline"
-                            className="h-8 w-8 shrink-0"
-                            onClick={() => addSubtopic(m.id)}
-                            aria-label={t.milestoneSubtopicAdd}
-                            title={t.milestoneSubtopicAdd}
-                          >
-                            <Plus className="h-4 w-4" />
-                          </Button>
-                        </div>
+                            {/* Unterpunkt hinzufügen */}
+                            <div className="mt-2 ml-6 flex items-center gap-2">
+                              <Input
+                                value={newSubtopic[m.id] ?? ""}
+                                onChange={(e) => setNewSubtopic((prev) => ({ ...prev, [m.id]: e.target.value }))}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    addSubtopic(m.id);
+                                  }
+                                }}
+                                placeholder={t.milestoneSubtopicPlaceholder}
+                                className="h-8 flex-1 text-sm"
+                              />
+                              <Button
+                                type="button"
+                                size="icon"
+                                variant="outline"
+                                className="h-8 w-8 shrink-0"
+                                onClick={() => addSubtopic(m.id)}
+                                aria-label={t.milestoneSubtopicAdd}
+                                title={t.milestoneSubtopicAdd}
+                              >
+                                <Plus className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </>
+                        )}
                       </div>
                     );
                   })}

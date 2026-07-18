@@ -231,14 +231,14 @@ const TaskManager: React.FC = () => {
         )}
 
         {/* Eingabebereich mit neuem Button */}
-        <div className="add-task-section flex gap-3 p-4 border rounded-lg mb-6 bg-white dark:bg-gray-800 shadow-md">
+        <div className="add-task-section flex gap-3 p-4 border rounded-lg mb-6 bg-white shadow-md">
           {/* NEU: Toggle Button für private/public */}
           <div className="flex-shrink-0">
             <Button
               onClick={() => setVisibility((prev) => (prev === "private" ? "public" : "private"))}
               variant={visibility === "private" ? "default" : "outline"}
               size="sm"
-              className={`min-w-[80px] ${visibility === "public" ? "bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200" : "bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200"}`}
+              className={`min-w-[80px] ${visibility === "public" ? "bg-gray-200 hover:bg-gray-300 text-gray-800" : "bg-gray-200 hover:bg-gray-300 text-gray-800"}`}
             >
               {visibility === "private" ? t.taskPrivate : t.taskPublic}
             </Button>
@@ -271,29 +271,29 @@ const TaskManager: React.FC = () => {
               currentTasks.map((task) => (
                 <li
                   key={task.id}
-                  className={`flex items-center justify-between border p-4 rounded-lg shadow-sm transition duration-150 ease-in-out hover:shadow-md ${task.completed ? "bg-gray-50 dark:bg-gray-800 opacity-70" : "bg-white dark:bg-gray-900"}`}
+                  className={`flex items-center justify-between border p-4 rounded-lg shadow-sm transition duration-150 ease-in-out hover:shadow-md ${task.completed ? "bg-gray-50 opacity-70" : "bg-white"}`}
                 >
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     <input
                       type="checkbox"
                       checked={task.completed}
                       onChange={() => toggleTaskCompletion(task.id, task.completed)}
-                      className="h-5 w-5 text-blue-600 border-gray-500 rounded focus:ring-blue-500 cursor-pointer"
+                      className="h-5 w-5 accent-green-600 border-gray-500 rounded focus:ring-green-500 cursor-pointer"
                     />
                     {/* NEU: Tag-Anzeige vor dem Text */}
                     <span
-                      className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${task.is_public ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200" : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"}`}
+                      className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${task.is_public ? "bg-green-600 text-white" : "bg-yellow-100 text-yellow-800"}`}
                     >
                       {task.is_public ? t.taskPublic : t.taskPrivate}
                     </span>
                     {/* Kurs-Tag zur Unterscheidung der offenen Fragen nach Kurs */}
                     {task.course_title && (
-                      <span className="text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-green-100 text-green-800">
                         {task.course_title}
                       </span>
                     )}
                     <span
-                      className={`truncate text-base flex-1 ${task.completed ? "line-through text-gray-500 dark:text-gray-400" : "text-gray-900 dark:text-gray-100"}`}
+                      className={`truncate text-base flex-1 ${task.completed ? "line-through text-gray-500" : "text-gray-900"}`}
                       title={task.text}
                     >
                       {task.text}
@@ -339,7 +339,7 @@ const TaskManager: React.FC = () => {
               <Button
                 onClick={() => setShowOldTasks(!showOldTasks)}
                 variant="link"
-                className="w-full justify-start text-sm text-blue-600 dark:text-blue-400 p-0"
+                className="w-full justify-start text-sm text-green-700 p-0"
               >
                 {showOldTasks ? <ChevronUp className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
                 {t.taskArchiveTitle} ({oldTasks.length})
@@ -350,29 +350,29 @@ const TaskManager: React.FC = () => {
                   {oldTasks.map((task) => (
                     <li
                       key={task.id}
-                      className={`flex items-center justify-between border p-4 rounded-lg shadow-inner opacity-80 ${task.completed ? "bg-gray-200 dark:bg-gray-600 opacity-60" : "bg-gray-100 dark:bg-gray-700"}`}
+                      className={`flex items-center justify-between border p-4 rounded-lg shadow-inner opacity-80 ${task.completed ? "bg-gray-200 opacity-60" : "bg-gray-100"}`}
                     >
                       <div className="flex items-center gap-3 flex-1 min-w-0">
                         <input
                           type="checkbox"
                           checked={task.completed}
                           onChange={() => toggleTaskCompletion(task.id, task.completed)}
-                          className="h-4 w-4 text-blue-600 border-gray-300 rounded cursor-pointer"
+                          className="h-4 w-4 accent-green-600 border-gray-300 rounded cursor-pointer"
                         />
                         {/* NEU: Tag-Anzeige vor dem Text (kleiner) */}
                         <span
-                          className={`text-xs font-medium px-1.5 py-0 rounded-full whitespace-nowrap ${task.is_public ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200" : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"}`}
+                          className={`text-xs font-medium px-1.5 py-0 rounded-full whitespace-nowrap ${task.is_public ? "bg-green-600 text-white" : "bg-yellow-100 text-yellow-800"}`}
                         >
                           {task.is_public ? t.taskPublic : t.taskPrivate}
                         </span>
                         {/* Kurs-Tag zur Unterscheidung der offenen Fragen nach Kurs */}
                         {task.course_title && (
-                          <span className="text-xs font-medium px-1.5 py-0 rounded-full whitespace-nowrap bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                          <span className="text-xs font-medium px-1.5 py-0 rounded-full whitespace-nowrap bg-green-100 text-green-800">
                             {task.course_title}
                           </span>
                         )}
                         <span
-                          className={`truncate text-sm flex-1 ${task.completed ? "line-through text-gray-500 dark:text-gray-400" : "text-gray-700 dark:text-gray-300"}`}
+                          className={`truncate text-sm flex-1 ${task.completed ? "line-through text-gray-500" : "text-gray-700"}`}
                           title={task.text}
                         >
                           {task.text}

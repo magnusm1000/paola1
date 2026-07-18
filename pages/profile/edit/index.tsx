@@ -5,56 +5,35 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../..
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import { Button } from "../../../components/ui/button";
-import {
-  ArrowLeft,
-  UserRound,
-  Link2,
-  ShieldCheck,
-  Palette,
-  Trophy,
-  Moon,
-  Save,
-  Languages,
-  Bookmark,
-  GraduationCap,
-  FlaskConical,
-} from "lucide-react";
+import { ArrowLeft, UserRound, ShieldCheck, Palette, Moon, Save, GraduationCap, LogOut, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-//import { useToast } from '../../../hooks/use-toast';
 import { User } from "../../../types/db";
 import { useTranslation } from "../../../hooks/useTranslation";
 import { useCourse } from "../../../contexts/CourseContext";
-import { useStudy } from "../../../contexts/StudyContext";
 
 export default function EditProfilePage() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { refresh: refreshCourses } = useCourse();
-  const { studies, refresh: refreshStudies } = useStudy();
+  const { selectedCourse, selectedCourseId, refresh: refreshCourses } = useCourse();
   const [isSaving, setIsSaving] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-  // const { toast } = useToast();
 
   // Aus Datenbank auslesen
   const [name, setName] = useState("");
-  const [gateConnected, setGateConnected] = useState(true);
   const [dataShared, setDataShared] = useState(true);
-  const [showGamification, setShowGamification] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
-  const [autoBookmark, setAutoBookmark] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  // 0 = Deutsch, 1 = Englisch (Spalte "language" in der User-Tabelle)
-  const [language, setLanguage] = useState<0 | 1>(0);
 
   // Kurs-Beitritt über Kurscode
   const [joinCode, setJoinCode] = useState("");
   const [joinBusy, setJoinBusy] = useState(false);
   const [joinMsg, setJoinMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
-  // Studien-Beitritt über Studiencode
-  const [studyJoinCode, setStudyJoinCode] = useState("");
-  const [studyJoinBusy, setStudyJoinBusy] = useState(false);
-  const [studyJoinMsg, setStudyJoinMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  // Kurs verlassen / Datenlöschung anfragen
+  const [leaveBusy, setLeaveBusy] = useState(false);
+  const [leaveMsg, setLeaveMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [deletionBusy, setDeletionBusy] = useState(false);
+  const [deletionMsg, setDeletionMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   // Markiert Felder als geändert, sobald der User irgendetwas anpasst
   const markDirty = () => setHasUnsavedChanges(true);
@@ -87,31 +66,50 @@ export default function EditProfilePage() {
     }
   };
 
-  const handleJoinStudy = async () => {
-    setStudyJoinMsg(null);
-    if (!studyJoinCode) return;
-    setStudyJoinBusy(true);
+  const handleLeaveCourse = async () => {
+    setLeaveMsg(null);
+    if (selectedCourseId == null) {
+      setLeaveMsg({ kind: "err", text: t.profileEditLeaveCourseNone });
+      return;
+    }
+    if (!window.confirm(t.profileEditLeaveCourseConfirm)) return;
+    setLeaveBusy(true);
     try {
-      const res = await fetch(`/paola/api/study/join`, {
+      const res = await fetch(`/paola/api/course/leave`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: studyJoinCode }),
+        body: JSON.stringify({ courseId: selectedCourseId }),
       });
       const data = await res.json();
       if (data.success) {
-        const text =
-          data.alreadyMember && !data.roleUpdated ? t.profileEditJoinStudyAlready : t.profileEditJoinStudySuccess;
-        setStudyJoinMsg({ kind: "ok", text });
-        setStudyJoinCode("");
-        // StudyContext und CourseContext neu laden (Demo-Kurs kann entfallen sein)
-        await Promise.all([refreshStudies(), refreshCourses()]);
+        setLeaveMsg({ kind: "ok", text: t.profileEditLeaveCourseSuccess });
+        await refreshCourses();
       } else {
-        setStudyJoinMsg({ kind: "err", text: data.error || t.profileEditJoinStudyError });
+        setLeaveMsg({ kind: "err", text: data.error || t.profileEditLeaveCourseError });
       }
     } catch {
-      setStudyJoinMsg({ kind: "err", text: t.profileEditJoinStudyError });
+      setLeaveMsg({ kind: "err", text: t.profileEditLeaveCourseError });
     } finally {
-      setStudyJoinBusy(false);
+      setLeaveBusy(false);
+    }
+  };
+
+  const handleRequestDeletion = async () => {
+    setDeletionMsg(null);
+    if (!window.confirm(t.profileEditDeletionConfirm)) return;
+    setDeletionBusy(true);
+    try {
+      const res = await fetch(`/paola/api/user/request_deletion`, { method: "POST" });
+      const data = await res.json();
+      if (data.success) {
+        setDeletionMsg({ kind: "ok", text: t.profileEditDeletionRequested });
+      } else {
+        setDeletionMsg({ kind: "err", text: data.error || t.profileEditDeletionError });
+      }
+    } catch {
+      setDeletionMsg({ kind: "err", text: t.profileEditDeletionError });
+    } finally {
+      setDeletionBusy(false);
     }
   };
 
@@ -168,13 +166,7 @@ export default function EditProfilePage() {
           document.body.classList.remove("dark");
         }
 
-        const langFlag = prefs.language === 1 || prefs.language === true ? 1 : 0;
-        setLanguage(langFlag as 0 | 1);
-
-        setAutoBookmark(prefs.auto_bookmark === 1 || prefs.auto_bookmark === true);
-        setGateConnected(prefs.gate_connected === 1 || prefs.gate_connected === true);
         setDataShared(prefs.data_sharing === 1 || prefs.data_sharing === true);
-        setShowGamification(prefs.gamification === 1 || prefs.gamification === true);
       } catch (err) {
         console.error("Fehler beim Abrufen der Benutzerdaten", err);
       }
@@ -200,24 +192,14 @@ export default function EditProfilePage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            gate_connected: gateConnected ? 1 : 0,
             data_sharing: dataShared ? 1 : 0,
-            gamification: showGamification ? 1 : 0,
             dark_mode: darkMode ? 1 : 0,
-            language: language ? 1 : 0,
-            auto_bookmark: autoBookmark ? 1 : 0,
           }),
         });
         if (!prefsRes.ok) console.error("Failed to save preferences");
       }
-      const newLang = language === 1 ? "EN" : "DE";
-      const prevLang = localStorage.getItem("appLang");
-      localStorage.setItem("appLang", newLang);
       setHasUnsavedChanges(false);
       alert(t.profileEditSaveSuccess);
-      if (prevLang !== newLang) {
-        window.location.reload();
-      }
     } catch (e) {
       console.error("Fehler beim Speichern", e);
     } finally {
@@ -349,85 +331,57 @@ export default function EditProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Studie beitreten */}
+            {/* Kurs verlassen */}
             <Card className="flex h-full flex-col">
               <CardHeader>
                 <div className="flex items-center gap-2">
-                  <FlaskConical className="h-5 w-5" style={{ color: accent }} />
-                  <CardTitle className="text-xl">{t.profileEditJoinStudyTitle}</CardTitle>
+                  <LogOut className="h-5 w-5" style={{ color: accent }} />
+                  <CardTitle className="text-xl">{t.profileEditLeaveCourseTitle}</CardTitle>
                 </div>
-                <CardDescription>{t.profileEditJoinStudyDesc}</CardDescription>
+                <CardDescription>{t.profileEditLeaveCourseDesc}</CardDescription>
               </CardHeader>
               <CardContent className="flex-1 space-y-3">
-                <div className="space-y-2">
-                  <Label htmlFor="study-join-code">{t.profileEditJoinStudyLabel}</Label>
-                  <Input
-                    id="study-join-code"
-                    value={studyJoinCode}
-                    onChange={(e) => setStudyJoinCode(e.target.value.trim())}
-                    disabled={studyJoinBusy}
-                  />
-                </div>
+                {selectedCourse && <p className="text-sm font-medium text-gray-700">{selectedCourse.title}</p>}
                 <Button
-                  onClick={handleJoinStudy}
-                  disabled={studyJoinBusy || !studyJoinCode}
-                  style={{ backgroundColor: accent, color: "#ffffff", border: `1px solid ${accent}` }}
+                  onClick={handleLeaveCourse}
+                  disabled={leaveBusy || selectedCourseId == null}
+                  variant="outline"
+                  className="text-red-700 border-red-200 hover:bg-red-50"
                 >
-                  {studyJoinBusy ? t.profileEditJoinStudyJoining : t.profileEditJoinStudyButton}
+                  {leaveBusy ? t.profileEditLeaveCourseBusy : t.profileEditLeaveCourseButton}
                 </Button>
-                {studyJoinMsg && (
-                  <p className="text-sm" style={{ color: studyJoinMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
-                    {studyJoinMsg.text}
+                {leaveMsg && (
+                  <p className="text-sm" style={{ color: leaveMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
+                    {leaveMsg.text}
                   </p>
-                )}
-                {studies.length > 0 && (
-                  <div className="pt-2">
-                    <p className="text-sm font-medium">{t.profileEditMyStudies}</p>
-                    <ul className="mt-1 space-y-1">
-                      {studies.map((s) => (
-                        <li key={s.id} className="flex items-center justify-between text-sm text-gray-600">
-                          <span className="truncate">{s.title}</span>
-                          <span className="ml-2 shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
-                            {s.role}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
                 )}
               </CardContent>
             </Card>
 
-            {/* Integration (noch nicht implementiert -> ausgegraut) */}
-            <Card className="relative flex h-full flex-col">
-              <span className="absolute right-4 top-4 z-10 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">
-                {t.profileEditComingSoon}
-              </span>
-              <div className="pointer-events-none flex flex-1 flex-col opacity-50">
-                <CardHeader>
-                  <div className="flex items-center gap-2">
-                    <Link2 className="h-5 w-5 text-gray-400" />
-                    <CardTitle className="text-xl text-gray-400">{t.profileEditIntegrationTitle}</CardTitle>
-                  </div>
-                  <CardDescription>{t.profileEditIntegrationDesc}</CardDescription>
-                </CardHeader>
-                <CardContent className="flex-1">
-                  <div className="flex items-start justify-between gap-4">
-                    <label htmlFor="gate-connection" className="flex flex-col space-y-1 pr-4">
-                      <span className="text-sm font-medium">{t.profileEditGateLabel}</span>
-                      <span className="text-sm text-gray-500">{t.profileEditGateDesc}</span>
-                    </label>
-                    <input
-                      type="checkbox"
-                      id="gate-connection"
-                      checked={gateConnected}
-                      disabled
-                      className="mt-1 shrink-0 cursor-not-allowed rounded border-gray-300"
-                      style={{ width: "1.25rem", height: "1.25rem", accentColor: accent }}
-                    />
-                  </div>
-                </CardContent>
-              </div>
+            {/* Datenlöschung anfragen */}
+            <Card className="flex h-full flex-col">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <Trash2 className="h-5 w-5" style={{ color: accent }} />
+                  <CardTitle className="text-xl">{t.profileEditDeletionTitle}</CardTitle>
+                </div>
+                <CardDescription>{t.profileEditDeletionDesc}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex-1 space-y-3">
+                <Button
+                  onClick={handleRequestDeletion}
+                  disabled={deletionBusy}
+                  variant="outline"
+                  className="text-red-700 border-red-200 hover:bg-red-50"
+                >
+                  {deletionBusy ? t.profileEditDeletionBusy : t.profileEditDeletionButton}
+                </Button>
+                {deletionMsg && (
+                  <p className="text-sm" style={{ color: deletionMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
+                    {deletionMsg.text}
+                  </p>
+                )}
+              </CardContent>
             </Card>
 
             {/* Datenschutz */}
@@ -456,77 +410,6 @@ export default function EditProfilePage() {
                     className="mt-1 shrink-0 rounded border-gray-300"
                     style={{ width: "1.25rem", height: "1.25rem", accentColor: accent }}
                   />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Lesezeichen */}
-            <Card className="flex h-full flex-col">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Bookmark className="h-5 w-5" style={{ color: accent }} />
-                  <CardTitle className="text-xl">{t.profileEditBookmarksTitle}</CardTitle>
-                </div>
-                <CardDescription>{t.profileEditBookmarksDesc}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-1">
-                <div className="flex items-start justify-between gap-4">
-                  <label htmlFor="auto-bookmark" className="flex flex-col space-y-1 pr-4">
-                    <span className="text-sm font-medium">{t.profileEditAutoBookmarkLabel}</span>
-                    <span className="text-sm text-gray-500">{t.profileEditAutoBookmarkDesc}</span>
-                  </label>
-                  <input
-                    type="checkbox"
-                    id="auto-bookmark"
-                    checked={autoBookmark}
-                    onChange={(e) => {
-                      setAutoBookmark(e.target.checked);
-                      markDirty();
-                    }}
-                    className="mt-1 shrink-0 rounded border-gray-300"
-                    style={{ width: "1.25rem", height: "1.25rem", accentColor: accent }}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Sprache */}
-            <Card className="flex h-full flex-col">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Languages className="h-5 w-5" style={{ color: accent }} />
-                  <CardTitle className="text-xl">{t.profileEditLanguageTitle}</CardTitle>
-                </div>
-                <CardDescription>{t.profileEditLanguageDesc}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-1">
-                <div className="flex gap-2">
-                  {(
-                    [
-                      { value: 0, label: t.profileEditLanguageGerman },
-                      { value: 1, label: t.profileEditLanguageEnglish },
-                    ] as const
-                  ).map((opt) => {
-                    const active = language === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => {
-                          setLanguage(opt.value);
-                          markDirty();
-                        }}
-                        className="flex-1 rounded-md border px-3 py-2 text-sm font-medium"
-                        style={{
-                          backgroundColor: active ? accent : "transparent",
-                          color: active ? "#ffffff" : undefined,
-                          borderColor: active ? accent : "#d1d5db",
-                        }}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
                 </div>
               </CardContent>
             </Card>
@@ -564,28 +447,6 @@ export default function EditProfilePage() {
                       markDirty();
                     }}
                     className="mt-1 shrink-0 rounded border-gray-300"
-                    style={{ width: "1.25rem", height: "1.25rem", accentColor: accent }}
-                  />
-                </div>
-
-                {/* Gamifikation noch nicht implementiert -> ausgegraut */}
-                <div className="flex items-start justify-between gap-4 opacity-50">
-                  <label htmlFor="gamification" className="flex flex-col space-y-1 pr-4">
-                    <span className="flex items-center gap-2 text-sm font-medium">
-                      <Trophy className="h-4 w-4 text-gray-500" />
-                      {t.profileEditGamificationLabel}
-                      <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">
-                        {t.profileEditComingSoon}
-                      </span>
-                    </span>
-                    <span className="text-sm text-gray-500">{t.profileEditGamificationDesc}</span>
-                  </label>
-                  <input
-                    type="checkbox"
-                    id="gamification"
-                    checked={showGamification}
-                    disabled
-                    className="mt-1 shrink-0 cursor-not-allowed rounded border-gray-300"
                     style={{ width: "1.25rem", height: "1.25rem", accentColor: accent }}
                   />
                 </div>

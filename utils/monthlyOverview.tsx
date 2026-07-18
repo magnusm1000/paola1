@@ -135,12 +135,20 @@ const MonthlyOverview = ({ logs, deadlines, onDayClick, activeStartDate, onActiv
         />
       </div>
 
-      <div className="flex items-center justify-end gap-2 mt-4 text-sm text-gray-600">
-        <span>{t.monthlyLess}</span>
-        {[0, 1, 2, 3, 4, 5].map((level) => (
-          <div key={level} className={`w-6 h-6 rounded-md heatmap-level-${level}`} />
-        ))}
-        <span>{t.monthlyMore}</span>
+      <div className="flex items-center justify-between gap-4 mt-4 text-sm text-gray-600 flex-wrap">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center" style={{ filter: "drop-shadow(0 0 1px rgba(0, 0, 0, 0.4))" }}>
+            <Flag className="h-3 w-3" fill="#dc2626" stroke="#ffffff" strokeWidth={2} />
+          </span>
+          <span>{t.monthlyDeadlineLegend}</span>
+        </div>
+        <div className="flex items-center gap-2 ml-auto">
+          <span>{t.monthlyLess}</span>
+          {[0, 1, 2, 3, 4, 5].map((level) => (
+            <div key={level} className={`w-6 h-6 rounded-md heatmap-level-${level}`} />
+          ))}
+          <span>{t.monthlyMore}</span>
+        </div>
       </div>
     </div>
   );

@@ -21,3 +21,9 @@ Nicht benötigt/streichen:
 * Hinweise auf Gamification
 * Bookmarks
 
+
+Notizen zur Implementierung
+- Beantragen löschung der Daten
+    - momentan einfach eine column mit deletion_requested_at
+    - das könnte anders gemacht werden, z.B durch Email etc., momentan müsste es manuell durchgegangen werden nach der studie
+

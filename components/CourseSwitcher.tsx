@@ -6,11 +6,6 @@ import { useCourse } from "../contexts/CourseContext";
 import { useTranslation } from "../hooks/useTranslation";
 import { roleLabel } from "../utils/courseRoleLabels";
 import { cn } from "../utils/utils";
-import { DEMO_COURSE_ID } from "../utils/constants";
-
-function DemoBadge({ label }: { label: string }) {
-  return <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">{label}</span>;
-}
 
 interface CourseSwitcherProps {
   className?: string;
@@ -43,11 +38,7 @@ export default function CourseSwitcher({ className = "", onSelect }: CourseSwitc
         )}
       >
         <span className="font-medium text-gray-800">{c.title}</span>
-        {c.id === DEMO_COURSE_ID ? (
-          <DemoBadge label={t.courseSwitcherDemoBadge} />
-        ) : (
-          <span className="text-gray-400">{roleLabel(c.role, t)}</span>
-        )}
+        <span className="text-gray-400">{roleLabel(c.role, t)}</span>
       </div>
     );
   }
@@ -64,12 +55,7 @@ export default function CourseSwitcher({ className = "", onSelect }: CourseSwitc
         >
           <span className="flex items-center gap-2">
             <span>{selectedCourse ? selectedCourse.title : t.courseSwitcherPlaceholder}</span>
-            {selectedCourse &&
-              (selectedCourse.id === DEMO_COURSE_ID ? (
-                <DemoBadge label={t.courseSwitcherDemoBadge} />
-              ) : (
-                <span className="text-gray-400">{roleLabel(selectedCourse.role, t)}</span>
-              ))}
+            {selectedCourse && <span className="text-gray-400">{roleLabel(selectedCourse.role, t)}</span>}
           </span>
           <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
         </button>

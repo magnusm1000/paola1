@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { useCourse } from "../../../contexts/CourseContext";
 import { useTranslation } from "../../../hooks/useTranslation";
-import CourseSwitcher from "../../../components/CourseSwitcher";
+import { Exercise_Sheet } from "../../../types/db";
+import { pickCurrentSheet } from "../../../utils/sheetSchedule";
 
 // Einstiegspunkt für Lernzeit aus der Navigation, leitet auf das erste
 // Übungsblatt des aktuell gewählten Kurses weiter
@@ -26,10 +27,12 @@ export default function SheetIndex() {
       try {
         const res = await fetch(`/paola/api/sheet/byCourse?course_id=${selectedCourseId}`);
         const data = await res.json();
-        const sheets: { id: number }[] = Array.isArray(data.sheets) ? data.sheets : [];
+        const sheets: Exercise_Sheet[] = Array.isArray(data.sheets) ? data.sheets : [];
         if (cancelled) return;
-        if (sheets.length > 0) {
-          router.replace(`/self_assessment/sheet/${sheets[0].id}`);
+        // Zeitgesteuert das für heute aktuelle Blatt öffnen (statt einfach das erste).
+        const current = pickCurrentSheet(sheets);
+        if (current) {
+          router.replace(`/self_assessment/sheet/${current.id}`);
         } else {
           setEmpty(true);
         }
@@ -46,7 +49,6 @@ export default function SheetIndex() {
   return (
     <div className="flex flex-col items-center gap-4 p-4">
       <div className="w-full max-w-5xl">
-        <CourseSwitcher />
         <p className="mt-4 text-gray-500">{empty ? t.sheetNoSheetsForCourse : t.loading}</p>
       </div>
     </div>

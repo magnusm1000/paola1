@@ -16,17 +16,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     conn = await pool.getConnection();
 
-    // persönlicher Aktivierungscode pro Nutzer
-    const userRows: any = await conn.query("SELECT id, code_used FROM `user` WHERE activation_code = ?", [code]);
-    if (userRows && userRows.length > 0) {
-      if (userRows[0].code_used) {
-        return res.status(409).json({ valid: false, message: "Code wurde bereits verwendet" });
-      }
-      return res.status(200).json({ valid: true, type: "user", userId: Number(userRows[0].id) });
-    }
-
-    // Kurs Aktivierungscode,
-    // wiederverwendbar, legt bei Registrierung neuen Nutzer an
+    // Kurs-Aktivierungscode, wiederverwendbar, legt bei Registrierung neuen Nutzer an
     const courseRows: any = await conn.query(
       "SELECT id, course_id, is_active, max_uses, uses_count, expires_at FROM `course_activation_code` WHERE code = ?",
       [code]
@@ -45,26 +35,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(200).json({ valid: true, type: "course", courseId: Number(c.course_id) });
     }
 
-    // Studien-Aktivierungscode (analog zum Kurscode)
-    const studyRows: any = await conn.query(
-      "SELECT id, study_id, is_active, max_uses, uses_count, expires_at FROM `study_activation_code` WHERE code = ?",
-      [code]
-    );
-    if (studyRows && studyRows.length > 0) {
-      const s = studyRows[0];
-      if (!s.is_active) {
-        return res.status(409).json({ valid: false, message: "Studiencode ist nicht mehr aktiv" });
-      }
-      if (s.expires_at && new Date(s.expires_at).getTime() < Date.now()) {
-        return res.status(409).json({ valid: false, message: "Studiencode ist abgelaufen" });
-      }
-      if (s.max_uses != null && s.uses_count >= s.max_uses) {
-        return res.status(409).json({ valid: false, message: "Studiencode hat das Nutzungslimit erreicht" });
-      }
-      return res.status(200).json({ valid: true, type: "study", studyId: Number(s.study_id) });
-    }
-
-    return res.status(404).json({ valid: false, message: "Code nicht gefunden" });
+    return res.status(404).json({ valid: false, message: "Kurscode nicht gefunden" });
   } catch (err) {
     console.error("validate_code error:", err);
     return res.status(500).json({ valid: false, error: "Serverfehler" });

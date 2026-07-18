@@ -5,11 +5,16 @@ import { useRouter } from "next/router";
 import { Input } from "../../components/ui/input";
 import { Button } from "../../components/ui/button";
 import { useTranslation } from "../../hooks/useTranslation";
+import { useCourse } from "../../contexts/CourseContext";
 
 export default function LoginPage() {
   const { t } = useTranslation();
   const router = useRouter();
-  const redirectAfterAuth = () => {
+  const { refresh: refreshCourses } = useCourse();
+  const redirectAfterAuth = async () => {
+    // Kurs-Mitgliedschaften neu laden, damit der über den Code beigetretene Kurs
+    // sofort im CourseContext erscheint (Provider remountet bei client-side push nicht).
+    await refreshCourses();
     const target = router.query.redirect;
     router.push(typeof target === "string" && target.startsWith("/") ? target : "/");
   };
@@ -51,22 +56,22 @@ export default function LoginPage() {
 
   const submitRegister = async () => {
     setActivationMsg(null);
+    if (!code) return;
     setActivationBusy(true);
     try {
-      // ohne Code landet der Nutzer im Demo-Kurs.
       const res = await fetch("/paola/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: code || undefined, username: regUsername, password: regPassword }),
+        body: JSON.stringify({ code, username: regUsername, password: regPassword }),
       });
       const data = await res.json();
       if (data.success) {
-        setActivationMsg({ kind: "ok", text: data.demo ? t.loginDemoCreated : t.loginAccountCreated });
+        setActivationMsg({ kind: "ok", text: t.loginAccountCreated });
         setCode("");
         setRegUsername("");
         setRegPassword("");
         setCodeValid(false);
-        redirectAfterAuth();
+        await redirectAfterAuth();
       } else {
         setActivationMsg({ kind: "err", text: data.error || t.loginRegisterFailed });
       }
@@ -75,11 +80,6 @@ export default function LoginPage() {
     } finally {
       setActivationBusy(false);
     }
-  };
-
-  const submitSSOLogin = async () => {
-    // TODO: SSO-Flow anbinden (sso_id aus IdP-Header lesen und gegen user.sso_id matchen).
-    setLoginMsg({ kind: "err", text: t.loginSSOError });
   };
 
   const submitLogin = async () => {
@@ -95,7 +95,7 @@ export default function LoginPage() {
       const data = await res.json();
       if (data.success) {
         setLoginMsg({ kind: "ok", text: t.loginSuccess });
-        redirectAfterAuth();
+        await redirectAfterAuth();
       } else {
         setLoginMsg({ kind: "err", text: data.error || t.loginFailed });
       }
@@ -128,7 +128,7 @@ export default function LoginPage() {
           </p>
           <div style={{ display: "flex", gap: "0.5rem" }}>
             <Input
-              placeholder={t.loginActivationCodeOptional}
+              placeholder={t.loginActivationCode}
               value={code}
               onChange={(e) => {
                 setCode(e.target.value.trim());
@@ -154,8 +154,8 @@ export default function LoginPage() {
             onChange={(e) => setRegPassword(e.target.value)}
             disabled={activationBusy}
           />
-          <Button onClick={submitRegister} disabled={activationBusy || !regUsername || !regPassword}>
-            {activationBusy ? t.loginSaving : code ? t.loginCreateAccount : t.loginCreateAccountDemo}
+          <Button onClick={submitRegister} disabled={activationBusy || !code || !regUsername || !regPassword}>
+            {activationBusy ? t.loginSaving : t.loginCreateAccount}
           </Button>
           {activationMsg && (
             <p style={{ fontSize: "0.85rem", margin: 0, color: activationMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
@@ -186,9 +186,6 @@ export default function LoginPage() {
           />
           <Button onClick={submitLogin} disabled={loginBusy || !loginUsername || !loginPassword}>
             {loginBusy ? t.loginChecking : t.loginTitle}
-          </Button>
-          <Button variant="outline" onClick={submitSSOLogin} disabled={loginBusy}>
-            {t.loginWithSSO}
           </Button>
           {loginMsg && (
             <p style={{ fontSize: "0.85rem", margin: 0, color: loginMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>

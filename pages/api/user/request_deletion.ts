@@ -3,8 +3,15 @@ import { getPool } from "../../../utils/db";
 import { getSessionUserId } from "../../../utils/session";
 import { getAuthenticatedUser } from "../../../utils/auth";
 
-// Liefert alle Studien, in denen der aktuelle Nutzer Mitglied ist, inklusive Rolle.
+// Markiert das Konto des angemeldeten Nutzers mit einem Zeitstempel als
+// "Löschung angefragt". Forschende können anhand von user.deletion_requested_at
+// die betroffenen Konten ermitteln und die Daten löschen.
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  // Nutzer ermitteln, zuerst aus der App-Session, sonst über SSO/Dev-Fallback.
   let userId = await getSessionUserId(req);
   if (userId == null) {
     const ssoUser = await getAuthenticatedUser(req);
@@ -18,18 +25,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   let conn;
   try {
     conn = await pool.getConnection();
-    const studies = await conn.query(
-      `SELECT s.id, s.owner_id, s.title, s.description, sm.role, sm.joined_at
-       FROM study_membership sm
-       JOIN study s ON s.id = sm.study_id
-       WHERE sm.user_id = ?
-       ORDER BY sm.joined_at ASC`,
-      [userId]
-    );
-    return res.status(200).json({ studies });
+    await conn.query("UPDATE `user` SET deletion_requested_at = NOW() WHERE id = ?", [userId]);
+    return res.status(200).json({ success: true });
   } catch (err) {
-    console.error("study/myStudies error:", err);
-    return res.status(500).json({ studies: false, error: "Serverfehler" });
+    console.error("user/request_deletion error:", err);
+    return res.status(500).json({ error: "Serverfehler" });
   } finally {
     if (conn) conn.release();
   }

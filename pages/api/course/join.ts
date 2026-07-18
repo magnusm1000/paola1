@@ -2,7 +2,6 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
 import { getSessionUserId } from "../../../utils/session";
 import { getAuthenticatedUser } from "../../../utils/auth";
-import { DEMO_COURSE_ID, dropDemoMembership } from "../../../utils/constants";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
@@ -78,10 +77,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       role,
     ]);
     await conn.query("UPDATE `course_activation_code` SET uses_count = uses_count + 1 WHERE id = ?", [c.id]);
-    // Demo-Vorschau entfernen sobald der Nutzer einem echten Kurs beitritt
-    if (courseId !== DEMO_COURSE_ID) {
-      await dropDemoMembership(conn, userId);
-    }
 
     await conn.commit();
     return res.status(200).json({ success: true, alreadyMember: false, courseId, role });

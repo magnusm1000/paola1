@@ -239,10 +239,9 @@ export default function CreateSheet() {
             <label className="w-32 text-right font-medium shrink-0">{t.validFrom}</label>
             <input
               className="flex-1 border border-gray-300 rounded px-3 py-2"
-              type="text"
+              type="date"
               value={validFrom}
               onChange={(e) => setValidFrom(e.target.value)}
-              placeholder="-"
               disabled={selectedCourse === 0}
             />
           </div>
@@ -250,10 +249,9 @@ export default function CreateSheet() {
             <label className="w-32 text-right font-medium shrink-0">{t.validUntil}</label>
             <input
               className="flex-1 border border-gray-300 rounded px-3 py-2"
-              type="text"
+              type="date"
               value={validUntil}
               onChange={(e) => setValidUntil(e.target.value)}
-              placeholder="-"
               disabled={selectedCourse === 0}
             />
           </div>
@@ -307,7 +305,14 @@ export default function CreateSheet() {
                     {sheets.map((sheet) => (
                       <tr key={sheet.id} className="border-b border-gray-200 hover:bg-gray-50">
                         <td className="px-4 py-3 text-sm">{sheet.id}</td>
-                        <td className="px-4 py-3 font-medium">{sheet.title}</td>
+                        <td className="px-4 py-3 font-medium">
+                          {sheet.title}
+                          {(sheet.valid_from || sheet.valid_until) && (
+                            <span className="block text-xs font-normal text-gray-500">
+                              {sheet.valid_from || "…"} – {sheet.valid_until || "…"}
+                            </span>
+                          )}
+                        </td>
                         <td className="px-4 py-3 flex gap-2 justify-end">
                           <button className="btn" onClick={() => router.push(`/teach/exercises/${sheet.id}`)}>
                             {t.teachExercisesHeading}

@@ -19,7 +19,7 @@ const Sheet: NextPage<idProps> = () => {
   const router = useRouter();
   const { t } = useTranslation();
   const sheet_id = Number(router.query.id);
-  const exercise_create_slug = `/teach/create_exercise/${sheet_id}`;
+  const exercise_create_slug = `/paola/teach/exercises/${sheet_id}`;
   const [sheet, setSheet] = useState<Exercise_Sheet>();
   const [exercises, setExercises] = useState<Exercise[]>([]);
 
@@ -44,8 +44,9 @@ const Sheet: NextPage<idProps> = () => {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
+        // /api/exercise/bySheet liefert das Array direkt (nicht { exercises }).
         const data = await response.json();
-        setExercises(data.exercises);
+        setExercises(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error("Error loading exercises: ", err);
       }

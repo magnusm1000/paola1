@@ -1,63 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ClipboardList,
-  Home,
-  LayoutDashboard,
-  ClockPlusIcon,
-  ListTodoIcon,
-  PlusCircle,
-  ScanQrCodeIcon,
-  Languages,
-  HelpCircle,
-  Settings,
-  Bookmark,
-  Target,
-} from "lucide-react";
+import { ClipboardList, Home, LayoutDashboard, ClockPlusIcon, Settings, Target } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "../utils/utils";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "../hooks/useTranslation";
-import { useTour } from "../contexts/TourContext";
 import { useCourse } from "../contexts/CourseContext";
 import CourseSwitcher from "./CourseSwitcher";
-
-export function LanguageSwitcher() {
-  const [lang, setLang] = useState("DE");
-
-  // Sprache beim ersten Laden aus dem Speicher holen
-  useEffect(() => {
-    const savedLang = localStorage.getItem("appLang") || "DE";
-    setLang(savedLang);
-  }, []);
-
-  const toggleLanguage = () => {
-    const newLang = lang === "DE" ? "EN" : "DE";
-    setLang(newLang);
-    localStorage.setItem("appLang", newLang);
-    // Optional: Hier könntest du eine Funktion aufrufen, die die gesamte App übersetzt
-    window.location.reload(); // Einfachster Weg, um Texte überall zu aktualisieren
-  };
-
-  return (
-    <button
-      onClick={toggleLanguage}
-      className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors border text-sm font-bold text-gray-700"
-    >
-      <Languages className="h-4 w-4 text-blue-600" />
-      <span>{lang}</span>
-    </button>
-  );
-}
 
 export function MainNav() {
   const { t } = useTranslation();
   const pathname = usePathname();
-  const [hasNewTask, setHasNewTask] = useState(false);
-  const { startTour } = useTour();
 
-  // dark mode und sprache aus db lesen und anwenden
+  // dark mode aus db lesen und anwenden
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -72,17 +28,6 @@ export function MainNav() {
         } else {
           document.body.classList.remove("dark");
         }
-
-        // Sprache aus DB mit localStorage abgleichen; bei Abweichung neu laden,
-        // damit useTranslation() den aktuellen Wert liest
-        const serverLang = prefs?.language === 1 ? "EN" : "DE";
-        const currentLang = localStorage.getItem("appLang");
-        if (currentLang !== serverLang) {
-          localStorage.setItem("appLang", serverLang);
-          if (currentLang !== null) {
-            window.location.reload();
-          }
-        }
       } catch (err) {
         console.error("Benutzereinstellungen konnten nicht geladen werden:", err);
       }
@@ -92,22 +37,6 @@ export function MainNav() {
     };
   }, []);
 
-  useEffect(() => {
-    // This effect should only run once on mount.
-    // So we check a flag in localStorage.
-    const tasksVisited = localStorage.getItem("tasksVisited");
-    if (tasksVisited !== "true") {
-      setHasNewTask(true);
-    }
-  }, []);
-
-  const handleAufgabenClick = () => {
-    if (hasNewTask) {
-      localStorage.setItem("tasksVisited", "true");
-      setHasNewTask(false);
-    }
-  };
-
   const { courses, selectedRole } = useCourse();
   const isTutor = selectedRole === "tutor" || selectedRole === "prof";
   const router = useRouter();
@@ -115,8 +44,18 @@ export function MainNav() {
   const handleCourseSwitch = (courseId: number) => {
     const next = courses.find((c) => c.id === courseId);
     const nextIsTutor = next?.role === "tutor" || next?.role === "prof";
+    // Rollenwechsel (Student <-> Tutor): zurück zur Startseite, da sich die
+    // verfügbaren Seiten je nach Rolle unterscheiden (z.B. gibt es die Lernzeit-
+    // Seite nur für Studierende).
     if (nextIsTutor !== isTutor) {
       router.push("/");
+      return;
+    }
+    // Gleiche Rolle, aber die kursgebundene Lernzeit-Seite ist an ein konkretes
+    // Blatt gebunden: auf das erste Blatt des neuen Kurses umleiten, damit
+    // angezeigter Inhalt und aktiver Kurs zusammenpassen.
+    if (pathname?.startsWith("/self_assessment/sheet")) {
+      router.push("/self_assessment/sheet");
     }
   };
 
@@ -126,13 +65,11 @@ export function MainNav() {
     { href: "/tasks", icon: ClipboardList, label: t.labelquestions },
     { href: "/self_assessment/sheet", icon: ClockPlusIcon, label: t.labellearningTime },
     { href: "/self_assessment", icon: LayoutDashboard, label: t.labelanalysis },
-    { href: "/self_assessment/bookmarks", icon: Bookmark, label: t.labelbookmarks },
     { href: "/self_assessment/milestones", icon: Target, label: t.labelmilestones },
   ];
 
   const tutorItems = [
     { href: "/", icon: Home, label: t.labelhomeTutor },
-    { href: "/tasks", icon: ClipboardList, label: t.labeltasksTutor },
     { href: "/tutor", icon: Settings, label: t.labelresultsTutor },
   ];
 
@@ -141,13 +78,7 @@ export function MainNav() {
 
   return (
     <nav className="fixed top-0 left-0 z-50 w-full border-t bg-white shadow-t-lg">
-      <>
-        <div className="hidden">
-          <LanguageSwitcher />
-        </div>
-        <nav className="fixed bottom-0 left-0 z-50 w-full border-t bg-white shadow-lg"></nav>
-      </>
-      <div className="flex h-16 items-center justify-around">
+      <div className="main-nav-pages flex h-16 items-center justify-around">
         {navItems.map((item) => (
           <Link
             key={item.href}
@@ -169,16 +100,6 @@ export function MainNav() {
           </Link>
         ))}
 
-        {/* tour starten mit hilfe button im menu */}
-        <button
-          onClick={startTour}
-          className="flex flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-primary"
-          aria-label={t.labelhelp || "Hilfe"}
-        >
-          <HelpCircle className="h-6 w-6" />
-          <span className="text-xs font-medium">{t.labelhelp || "Hilfe"}</span>
-        </button>
-
         <CourseSwitcher className="px-3 py-1.5" onSelect={handleCourseSwitch} />
 
         {/*profile settings */}
@@ -186,7 +107,7 @@ export function MainNav() {
           key="/profile/edit"
           href="/profile/edit"
           className={cn(
-            "relative flex flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-primary",
+            "profile-nav-link relative flex flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-primary",
             pathname === "/profile/edit" && "text-primary"
           )}
         >

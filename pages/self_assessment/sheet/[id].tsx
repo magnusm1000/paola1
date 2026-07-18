@@ -23,13 +23,13 @@ import { FullExerciseLog } from "../../../types/logs";
 import axios from "axios";
 import { X } from "react-feather";
 import RatingBarometer from "../../../utils/ratingBarometer";
-import { Bookmark, MessageCircle, PersonStanding, Rat } from "lucide-react";
+import { MessageCircle, PersonStanding, Rat } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../../components/ui/card";
 import { useTranslation } from "../../../hooks/useTranslation";
 import { MilestonesCard } from "../../../components/milestones-card";
 import { InlineMoodControl } from "../../../components/inline-mood-control";
-import CourseSwitcher from "../../../components/CourseSwitcher";
 import { useCourse } from "../../../contexts/CourseContext";
+import { pickPreviousSheet, sheetPhase, normalizeSheetDate } from "../../../utils/sheetSchedule";
 
 interface idProps {
   id: string;
@@ -52,6 +52,25 @@ const formatDuration = (totalSeconds: number): string => {
   if (m > 0) parts.push(`${m}m`);
   if (s > 0 && h === 0 && m === 0) parts.push(`${s}s`);
   return parts.join(" ");
+};
+
+// Menschenlesbares Datum (z.B. "13 Jul 2026") aus einem gespeicherten ISO-Wert.
+const formatSheetDate = (value: string | null | undefined): string | null => {
+  const iso = normalizeSheetDate(value);
+  if (!iso) return null;
+  const d = new Date(`${iso}T00:00:00`);
+  if (isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+};
+
+// Beschriftung des Gültigkeitszeitraums eines Blattes, oder null wenn ohne Datum.
+const rangeLabel = (sheet: Exercise_Sheet, t: any): string | null => {
+  const from = formatSheetDate(sheet.valid_from);
+  const until = formatSheetDate(sheet.valid_until);
+  if (from && until) return t.sheetValidRange.replace("{from}", from).replace("{until}", until);
+  if (from) return t.sheetValidFromOnly.replace("{from}", from);
+  if (until) return t.sheetValidUntilOnly.replace("{until}", until);
+  return null;
 };
 
 const Sheet: NextPage<idProps> = () => {
@@ -78,46 +97,10 @@ const Sheet: NextPage<idProps> = () => {
   const [prevEditingLog, setPrevEditingLog] = useState<FullExerciseLog | undefined>(undefined);
   const [prevManualDuration, setPrevManualDuration] = useState<string>("");
   const [prevTotalSheetDuration, setPrevTotalSheetDuration] = useState<number>(0);
-  const [bookmarkedIds, setBookmarkedIds] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     setHasMounted(true);
   }, []);
-
-  useEffect(() => {
-    const fetchBookmarks = async () => {
-      try {
-        const response = await fetch(`/paola/api/bookmark/byUser`);
-        if (!response.ok) return;
-        const data = await response.json();
-        setBookmarkedIds(new Set(data.bookmarks.map((b: any) => b.exercise_id)));
-      } catch (err) {
-        console.error("Error loading bookmarks:", err);
-      }
-    };
-    fetchBookmarks();
-  }, []);
-
-  const toggleBookmark = async (exerciseId: number, e: React.MouseEvent) => {
-    e.stopPropagation();
-    try {
-      const response = await fetch(`/paola/api/bookmark/toggle`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ exercise_id: exerciseId }),
-      });
-      if (!response.ok) return;
-      const data = await response.json();
-      setBookmarkedIds((prev) => {
-        const next = new Set(prev);
-        if (data.bookmarked) next.add(exerciseId);
-        else next.delete(exerciseId);
-        return next;
-      });
-    } catch (err) {
-      console.error("Error toggling bookmark:", err);
-    }
-  };
 
   // Inline-Mood speichern (Check-Icon in der Aufgaben-Zeile). Vorhandene Notizen
   // werden mitgeschickt, damit das Upsert sie nicht überschreibt.
@@ -212,11 +195,9 @@ const Sheet: NextPage<idProps> = () => {
         if (!response.ok) return;
         const data = await response.json();
         const courseSheets: Exercise_Sheet[] = data.sheets;
-        // Sort by id to find the sheet before the current one
-        const sorted = courseSheets.sort((a, b) => a.id - b.id);
-        const currentIndex = sorted.findIndex((s) => s.id === sheet.id);
-        if (currentIndex > 0) {
-          const prev = sorted[currentIndex - 1];
+        // Das zeitlich vorherige Blatt bestimmen (nach valid_from, id als Fallback).
+        const prev = pickPreviousSheet(courseSheets, sheet.id);
+        if (prev) {
           setPrevSheet(prev);
           // Fetch exercises with logs for previous sheet
           const exResponse = await fetch(`/paola/api/exercise/withLogs/${prev.id}`);
@@ -240,21 +221,6 @@ const Sheet: NextPage<idProps> = () => {
       setSelectedCourseId(sheet.course_id);
     }
   }, [sheet]); // nur blatt als dep für blatt -> course context
-
-  const handleCourseSelect = async (courseId: number) => {
-    try {
-      const res = await fetch(`/paola/api/sheet/byCourse?course_id=${courseId}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      const list: { id: number }[] = Array.isArray(data.sheets) ? data.sheets : [];
-      const sorted = list.sort((a, b) => a.id - b.id);
-      if (sorted.length > 0) {
-        router.push(`/self_assessment/sheet/${sorted[0].id}`);
-      }
-    } catch (err) {
-      console.error("Error switching course:", err);
-    }
-  };
 
   useEffect(() => {
     // ehemals in fetchExercises
@@ -426,18 +392,17 @@ const errorMessage = axios.isAxiosError(err)
         <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/paola/favicon.ico"} />
       </Head>
       <div className="w-full max-w-5xl min-w-0 mx-auto">
-        {/* Kursauswahl */}
-        <div className="mb-4 flex flex-wrap items-center gap-3 text-base font-normal">
-          <CourseSwitcher onSelect={handleCourseSelect} />
-        </div>
         {/* aktuelle woche */}
         <Card className="border-0 p-10 flex flex-col justify-top" style={{ minHeight: "55vh" }}>
           <CardHeader>
             <CardTitle className="w-full text-2xl text-center gap-y-4">
               {t.sheetCurrentTimeTracking} {sheet ? sheet.title : message}
             </CardTitle>
+            {sheet && rangeLabel(sheet, t) && (
+              <p className="w-full text-center text-sm font-normal text-gray-500">{rangeLabel(sheet, t)}</p>
+            )}
             <CardDescription className="text-left gap-y-4">
-              {sheet && (
+              {sheet && sheetPhase(sheet) !== "future" && (
                 <Timer
                   takingTime={takingTime}
                   setTakingTime={setTakingTime}
@@ -452,7 +417,15 @@ const errorMessage = axios.isAxiosError(err)
           </CardHeader>
           <CardContent className="w-full auto">
             <div className="h-4"></div>
-            {fullExerciseLogs.length > 0 ? (
+            {sheet && sheetPhase(sheet) === "future" ? (
+              // Zukünftiges Blatt: gesperrt bis zum Startdatum.
+              <div className="flex flex-col items-center gap-2 py-10 text-center">
+                <span className="text-xl font-semibold text-gray-500">{t.sheetLockedTitle}</span>
+                <span className="text-base font-normal text-gray-400">
+                  {t.sheetLockedDesc.replace("{date}", formatSheetDate(sheet.valid_from) ?? "")}
+                </span>
+              </div>
+            ) : fullExerciseLogs.length > 0 ? (
               <table className="w-full text-left text-base">
                 <thead>
                   <tr>
@@ -490,25 +463,7 @@ const errorMessage = axios.isAxiosError(err)
                           }}
                         >
                           <td className="p-2 text-lg">
-                            <div className="flex items-center gap-2">
-                              <span
-                                className="inline-flex flex-shrink-0"
-                                title={
-                                  bookmarkedIds.has(log.exercise.id) ? t.tooltipBookmarkRemove : t.tooltipBookmarkAdd
-                                }
-                                aria-label={
-                                  bookmarkedIds.has(log.exercise.id) ? t.tooltipBookmarkRemove : t.tooltipBookmarkAdd
-                                }
-                              >
-                                <Bookmark
-                                  size={18}
-                                  className="cursor-pointer text-green-700"
-                                  fill={bookmarkedIds.has(log.exercise.id) ? "currentColor" : "none"}
-                                  onClick={(e) => toggleBookmark(log.exercise.id, e)}
-                                />
-                              </span>
-                              {log.exercise.title}
-                            </div>
+                            <div className="flex items-center gap-2">{log.exercise.title}</div>
                           </td>
                           <td className="p-2">
                             {log.exercise.id === selectedExercise ? (
@@ -669,25 +624,7 @@ const errorMessage = axios.isAxiosError(err)
                             }}
                           >
                             <td className="p-2 text-lg">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className="inline-flex flex-shrink-0"
-                                  title={
-                                    bookmarkedIds.has(log.exercise.id) ? t.tooltipBookmarkRemove : t.tooltipBookmarkAdd
-                                  }
-                                  aria-label={
-                                    bookmarkedIds.has(log.exercise.id) ? t.tooltipBookmarkRemove : t.tooltipBookmarkAdd
-                                  }
-                                >
-                                  <Bookmark
-                                    size={18}
-                                    className="cursor-pointer text-green-700"
-                                    fill={bookmarkedIds.has(log.exercise.id) ? "currentColor" : "none"}
-                                    onClick={(e) => toggleBookmark(log.exercise.id, e)}
-                                  />
-                                </span>
-                                {log.exercise.title}
-                              </div>
+                              <div className="flex items-center gap-2">{log.exercise.title}</div>
                             </td>
                             <td className="p-2">
                               {log.exercise.id === prevSelectedExercise ? (

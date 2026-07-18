@@ -99,7 +99,7 @@ export default function Home() {
               <ul className="max-h-48 overflow-y-auto">
                 {sheets.map((s) => (
                   <li key={s.id} className="text-md p-2 border-b border-gray-200 hover:bg-gray-100">
-                    <Link href={`${rootURL}/paola/teach/sheet/${s.id}`} className="text-blue-600 hover:underline">
+                    <Link href={`${rootURL}/paola/teach/exercises/${s.id}`} className="text-blue-600 hover:underline">
                       {s.title}
                     </Link>
                   </li>

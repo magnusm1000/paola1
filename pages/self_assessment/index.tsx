@@ -5,16 +5,13 @@ import ProgressBar from "../../utils/progressBar";
 import Timeline from "../../utils/timeline";
 import DailyOverview from "../../utils/dailyOverview";
 import MonthlyOverview, { Deadline } from "../../utils/monthlyOverview";
-import SheetOverview from "../../utils/sheetOverview";
 import { X } from "react-feather";
 // Daumenbewertung eintragen/anzeigen
-import { Check, ThumbsUp, ThumbsDown, Minus, Bookmark } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
 import { MilestonesCard } from "../../components/milestones-card";
 import { useCourse } from "../../contexts/CourseContext";
-import CourseSwitcher from "../../components/CourseSwitcher";
 
-type OverviewMode = "sheet" | "daily" | "weekly" | "monthly";
+type OverviewMode = "daily" | "weekly" | "monthly";
 
 //import Navbar from "../components/navbar";
 // import SheetDropdown from '../components/SheetDropdown';
@@ -27,7 +24,7 @@ export default function Home() {
   const [deadlines, setDeadlines] = useState<Deadline[]>([]);
   const [allTimeSeconds, setAllTimeSeconds] = useState(0);
   const [nextGoal, setNextGoal] = useState(420);
-  const [overviewMode, setOverviewMode] = useState<OverviewMode>("sheet");
+  const [overviewMode, setOverviewMode] = useState<OverviewMode>("daily");
   const [dailyInitialDate, setDailyInitialDate] = useState<string | undefined>(undefined);
   const [denied, setDenied] = useState<string>("");
   const today = new Date();
@@ -142,26 +139,11 @@ export default function Home() {
       <div className="w-full max-w-5xl mx-auto">
         <div className="flex flex-col gap-6 pt-20">
           {/* ======================================================= */}
-          {/* 0. KURSWAHL + LESEZEICHEN-LINK */}
-          {/* ======================================================= */}
-          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
-            <CourseSwitcher />
-            <a
-              href={rootURL + "/paola/self_assessment/bookmarks"}
-              className="flex items-center gap-1 text-green-700 hover:font-semibold cursor-pointer"
-            >
-              <Bookmark size={18} />
-              {t.labelbookmarks}
-            </a>
-          </div>
-
-          {/* ======================================================= */}
           {/* 1. MODE SWITCHER */}
           {/* ======================================================= */}
           <div className="flex flex-wrap justify-center gap-4 w-full">
             {(
               [
-                { key: "sheet", label: t.showSheetOverview },
                 { key: "daily", label: t.showDailyOverview },
                 { key: "weekly", label: t.showWeeklyOverview },
                 { key: "monthly", label: t.showMonthlyOverview },
@@ -200,13 +182,11 @@ export default function Home() {
               </button>
             )}
             <h2 className="text-2xl font-bold text-gray-800 mb-4 text-center">
-              {overviewMode === "sheet" && t.overviewSheet}
               {overviewMode === "daily" && t.overviewDaily}
               {overviewMode === "weekly" && t.overviewWeekly}
               {overviewMode === "monthly" && t.overviewMonthly}
             </h2>
 
-            {overviewMode === "sheet" && <SheetOverview logs={logs} />}
             {overviewMode === "daily" && <DailyOverview logs={logs} initialDate={dailyInitialDate} />}
             {overviewMode === "weekly" && <Timeline logs={logs} />}
             {overviewMode === "monthly" && (

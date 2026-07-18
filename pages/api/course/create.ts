@@ -19,6 +19,13 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
         description,
       ]);
 
+      // Ersteller direkt als Mitglied mit Rolle 'prof' eintragen, damit der Kurs
+      // in seiner eigenen Kursauswahl (myCourses/CourseSwitcher) sofort erscheint.
+      await conn.query(
+        "INSERT IGNORE INTO course_membership (user_id, course_id, role) VALUES (?, ?, 'prof')",
+        [user.id, db_response.insertId]
+      );
+
       if (db_response.affectedRows === 1) {
         res.status(200).json({
           message: `New Course "${title}" created successfully.`,
