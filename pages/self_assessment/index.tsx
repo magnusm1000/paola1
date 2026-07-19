@@ -12,7 +12,6 @@ import { Check, ThumbsUp, ThumbsDown, Minus, Bookmark } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
 import { MilestonesCard } from "../../components/milestones-card";
 import { useCourse } from "../../contexts/CourseContext";
-import CourseSwitcher from "../../components/CourseSwitcher";
 
 type OverviewMode = "sheet" | "daily" | "weekly" | "monthly";
 
@@ -142,10 +141,9 @@ export default function Home() {
       <div className="w-full max-w-5xl mx-auto">
         <div className="flex flex-col gap-6 pt-20">
           {/* ======================================================= */}
-          {/* 0. KURSWAHL + LESEZEICHEN-LINK */}
+          {/* 0. LESEZEICHEN-LINK */}
           {/* ======================================================= */}
-          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
-            <CourseSwitcher />
+          <div className="flex flex-wrap items-center justify-end gap-2 w-full">
             <a
               href={rootURL + "/paola/self_assessment/bookmarks"}
               className="flex items-center gap-1 text-green-700 hover:font-semibold cursor-pointer"

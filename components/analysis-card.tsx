@@ -37,26 +37,10 @@ const getWeekEnd = (monday: Date): Date => {
 export default function AnalysisCard() {
   const { t } = useTranslation();
 
-  // TEST DATEN fuer entwicklung, TODO entfernen wenn api geht
-  const TEST_MODE = true;
-  const TEST_DATA: LearningAnalysis = {
-    thisWeek: 5,
-    lastWeek: 4,
-    twoWeeksAgo: 3,
-    threeWeeksAgo: 3,
-  };
-
   const [analysis, setAnalysis] = useState<LearningAnalysis | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    // api skippen wenn in test mode TODO spaeter rausnehmen
-    if (TEST_MODE) {
-      setAnalysis(TEST_DATA);
-      setIsLoading(false);
-      return;
-    }
-
     const fetchAnalysis = async () => {
       try {
         const res = await fetch("/paola/api/study_log/byOwner");

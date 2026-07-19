@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { useCourse } from "../../../contexts/CourseContext";
 import { useTranslation } from "../../../hooks/useTranslation";
-import CourseSwitcher from "../../../components/CourseSwitcher";
 
 // Einstiegspunkt für Lernzeit aus der Navigation, leitet auf das erste
 // Übungsblatt des aktuell gewählten Kurses weiter
@@ -46,7 +45,6 @@ export default function SheetIndex() {
   return (
     <div className="flex flex-col items-center gap-4 p-4">
       <div className="w-full max-w-5xl">
-        <CourseSwitcher />
         <p className="mt-4 text-gray-500">{empty ? t.sheetNoSheetsForCourse : t.loading}</p>
       </div>
     </div>

@@ -28,7 +28,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../..
 import { useTranslation } from "../../../hooks/useTranslation";
 import { MilestonesCard } from "../../../components/milestones-card";
 import { InlineMoodControl } from "../../../components/inline-mood-control";
-import CourseSwitcher from "../../../components/CourseSwitcher";
 import { useCourse } from "../../../contexts/CourseContext";
 
 interface idProps {
@@ -241,21 +240,6 @@ const Sheet: NextPage<idProps> = () => {
     }
   }, [sheet]); // nur blatt als dep für blatt -> course context
 
-  const handleCourseSelect = async (courseId: number) => {
-    try {
-      const res = await fetch(`/paola/api/sheet/byCourse?course_id=${courseId}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      const list: { id: number }[] = Array.isArray(data.sheets) ? data.sheets : [];
-      const sorted = list.sort((a, b) => a.id - b.id);
-      if (sorted.length > 0) {
-        router.push(`/self_assessment/sheet/${sorted[0].id}`);
-      }
-    } catch (err) {
-      console.error("Error switching course:", err);
-    }
-  };
-
   useEffect(() => {
     // ehemals in fetchExercises
     const fetchLatestLogs = async () => {
@@ -426,10 +410,6 @@ const errorMessage = axios.isAxiosError(err)
         <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/paola/favicon.ico"} />
       </Head>
       <div className="w-full max-w-5xl min-w-0 mx-auto">
-        {/* Kursauswahl */}
-        <div className="mb-4 flex flex-wrap items-center gap-3 text-base font-normal">
-          <CourseSwitcher onSelect={handleCourseSelect} />
-        </div>
         {/* aktuelle woche */}
         <Card className="border-0 p-10 flex flex-col justify-top" style={{ minHeight: "55vh" }}>
           <CardHeader>
