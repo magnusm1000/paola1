@@ -9,9 +9,9 @@ import { useTranslation } from "../../hooks/useTranslation";
 export default function LoginPage() {
   const { t } = useTranslation();
   const router = useRouter();
+  // Nach Login immer auf Startseite landen
   const redirectAfterAuth = () => {
-    const target = router.query.redirect;
-    router.push(typeof target === "string" && target.startsWith("/") ? target : "/");
+    router.push("/");
   };
   const [code, setCode] = useState("");
   const [codeValid, setCodeValid] = useState(false);

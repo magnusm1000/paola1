@@ -38,9 +38,10 @@ export async function middleware(req: NextRequest) {
     });
   }
 
+  // nach dem Login auf Startseite
   const url = req.nextUrl.clone();
   url.pathname = "/login";
-  url.searchParams.set("redirect", pathname);
+  url.search = "";
   return NextResponse.redirect(url);
 }
 
