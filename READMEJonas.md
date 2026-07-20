@@ -274,19 +274,22 @@ tests:
     * [ ] offen wie man es am besten mit einbindet
 * [x] fertige meilensteine nach rechts schieben auf der homepage
 * [x] evtl. "ziele" oder "meine zeile" -> als überpunkte und meilensteine als unterpunkte -> auch in db "milestone" zu "goals"
-* [ ] button meilensteine -> meilensteine generieren, hilfe bei der erstellung -> popup für daten eingabe, fragen in popup daraus erstellen
-* [ ] direkt zu index.tsx schicken wenn erster login
+* [x] button meilensteine 
+    * [x] -> meilensteine generieren, hilfe bei der erstellung -> popup für daten eingabe, fragen in popup daraus erstellen
+* [x] direkt zu index.tsx schicken wenn erster login
 * [ ] url zugriff einschränken bei tutor sicht -> auch generell whitelist für verschiedene rollen
-* [ ] meilensteine tags für kurse (optional) mit farben
-* [ ] verschiedene balken für die verschiedenen kurse bei den meilensteinen
+    * [ ] sollte passen auf echter datenbank
+* [x] meilensteine tags für kurse (optional) mit farben
+    * [ ] verschiedene balken für die verschiedenen kurse bei den meilensteinen
 
 
 
-
-
-
-
-
+* [ ] fix doppelte woche im kalendar react calendar
+* [ ] fix nickanme wird beim ersten aufrufen nicht im profile/edit richtig angezeigt
+* [ ] symbol ändern (star-plus) und nach rechts, im text darauf hinweisen
+* [ ] evtl. goal_milestone -> goal_task
+* [ ] unterpunkte sortieren als idee
+* [ ] studie_uct Self-assessment deutsche begriffe
 
 
 
