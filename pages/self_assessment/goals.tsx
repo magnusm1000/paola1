@@ -1,10 +1,11 @@
 import Head from "next/head";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Target, CheckCircle2, GripVertical, Plus, Trash2, CalendarClock, X } from "lucide-react";
+import { Target, CheckCircle2, GripVertical, Plus, Trash2, CalendarClock, X, Tag } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
 import { Input } from "../../components/ui/input";
 import { Button } from "../../components/ui/button";
 import { cn } from "../../utils/utils";
+import { normalizeTag, pickTagColor, tagChipStyle } from "../../utils/tags";
 
 interface MilestoneEntry {
   id: number;
@@ -19,6 +20,8 @@ interface GoalEntry {
   id: number;
   title: string;
   description: string;
+  tag: string | null;
+  tag_color: string | null;
   position: number;
   due_date: string | null;
   created_at: string;
@@ -92,7 +95,7 @@ export default function GoalsOverview() {
     }
   };
 
-  const updateGoalField = (id: number, field: "title" | "description" | "due_date", value: string) => {
+  const updateGoalField = (id: number, field: "title" | "description" | "due_date" | "tag", value: string) => {
     setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, [field]: value } : g)));
   };
 
@@ -106,11 +109,24 @@ export default function GoalsOverview() {
           title: g.title,
           description: g.description,
           due_date: g.due_date || null,
+          tag: g.tag || null,
+          tag_color: g.tag_color || null,
         }),
       });
     } catch (e) {
       console.error("Fehler beim Speichern des Ziels:", e);
     }
+  };
+
+  // Tag (Kurs oder Thema) beim Verlassen des Feldes speichern, immer klein
+  // geschrieben und mit der Farbe des gleichen Tags aus anderen Zielen.
+  const saveTag = (id: number, value: string) => {
+    const tag = normalizeTag(value);
+    const color = tag ? pickTagColor(tag, goals) : null;
+    const updated = goals.map((g) => (g.id === id ? { ...g, tag: tag || null, tag_color: color } : g));
+    setGoals(updated);
+    const g = updated.find((x) => x.id === id);
+    if (g) saveGoal(g);
   };
 
   // Datum direkt beim Ändern speichern
@@ -354,6 +370,28 @@ export default function GoalsOverview() {
                                 className="flex-1 border-transparent bg-transparent px-1 text-lg font-semibold shadow-none hover:border-input focus-visible:border-input"
                               />
                               {goalDone && <CheckCircle2 size={18} className="shrink-0 text-green-600" aria-hidden />}
+                            </div>
+                            {/* Tag: Kurs oder Thema, farbig zum Unterscheiden */}
+                            <div className="mt-1 flex items-center gap-2">
+                              <Tag className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                              <input
+                                value={g.tag ?? ""}
+                                onChange={(e) => updateGoalField(g.id, "tag", e.target.value)}
+                                onBlur={(e) => saveTag(g.id, e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") e.currentTarget.blur();
+                                }}
+                                placeholder={t.goalTagPlaceholder}
+                                aria-label={t.goalTag}
+                                title={t.goalTag}
+                                style={g.tag && g.tag_color ? tagChipStyle(g.tag_color) : undefined}
+                                className={cn(
+                                  "h-6 w-40 rounded-full px-2 text-xs lowercase focus-visible:outline-none",
+                                  g.tag && g.tag_color
+                                    ? "font-medium"
+                                    : "border border-transparent bg-transparent text-gray-500 hover:border-input focus-visible:border-input"
+                                )}
+                              />
                             </div>
                             <textarea
                               value={g.description}

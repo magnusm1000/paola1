@@ -380,6 +380,8 @@ CREATE TABLE IF NOT EXISTS `goal` (
   `user_id` int(11) NOT NULL,
   `title` varchar(255) NOT NULL DEFAULT '',
   `description` text NOT NULL,
+  `tag` varchar(64) DEFAULT NULL COMMENT 'Kurs oder Thema zum Einordnen, immer klein geschrieben (z.B. eip)',
+  `tag_color` varchar(7) DEFAULT NULL COMMENT 'Farbe des Tags als Hex, wird beim ersten Verwenden vergeben',
   `position` int(11) NOT NULL DEFAULT 0 COMMENT 'Vom Nutzer definierte reihenfolge der Ziel-Karten',
   `completed_at` timestamp NULL DEFAULT NULL COMMENT 'gesetzt, wenn das Ziel abgehakt wurde (NULL = offen)',
   `due_date` date DEFAULT NULL COMMENT 'optionales Fälligkeitsdatum des Ziels (NULL = kein Datum)',

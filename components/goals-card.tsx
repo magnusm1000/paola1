@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Plus, Trash2, GripVertical, CalendarClock, X, HelpCircle } from "lucide-react";
+import { Plus, Trash2, GripVertical, CalendarClock, X, HelpCircle, Tag } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { cn } from "../utils/utils";
 import { useTranslation } from "../hooks/useTranslation";
 import { GoalWizard } from "./goal-wizard";
+import { normalizeTag, pickTagColor, tagChipStyle } from "../utils/tags";
 
 type Milestone = {
   id: number;
@@ -22,6 +23,8 @@ type Goal = {
   id: number;
   title: string;
   description: string;
+  tag?: string | null;
+  tag_color?: string | null;
   position?: number;
   due_date?: string | null;
   created_at?: string;
@@ -97,7 +100,7 @@ export function GoalsCard() {
     }
   };
 
-  const updateGoalField = (id: number, field: "title" | "description" | "due_date", value: string) => {
+  const updateGoalField = (id: number, field: "title" | "description" | "due_date" | "tag", value: string) => {
     setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, [field]: value } : g)));
   };
 
@@ -111,11 +114,25 @@ export function GoalsCard() {
           title: g.title,
           description: g.description,
           due_date: g.due_date || null,
+          tag: g.tag || null,
+          tag_color: g.tag_color || null,
         }),
       });
     } catch (e) {
       console.error("Fehler beim Speichern des Ziels:", e);
     }
+  };
+
+  // Tag (Kurs oder Thema) direkt beim Verlassen des Feldes speichern. Der Tag
+  // wird klein geschrieben, die Farbe kommt vom gleichen Tag anderer Ziele
+  // oder ist die nächste freie Palettenfarbe.
+  const saveTag = (id: number, value: string) => {
+    const tag = normalizeTag(value);
+    const color = tag ? pickTagColor(tag, goals) : null;
+    const updated = goals.map((g) => (g.id === id ? { ...g, tag: tag || null, tag_color: color } : g));
+    setGoals(updated);
+    const g = updated.find((x) => x.id === id);
+    if (g) saveGoal(g);
   };
 
   // Datum direkt beim ändern speichern
@@ -300,7 +317,11 @@ export function GoalsCard() {
         </Button>
       </CardHeader>
       {wizardOpen && (
-        <GoalWizard onClose={() => setWizardOpen(false)} onCreated={(goal) => setGoals((prev) => [...prev, goal])} />
+        <GoalWizard
+          onClose={() => setWizardOpen(false)}
+          onCreated={(goal) => setGoals((prev) => [...prev, goal])}
+          existingGoals={goals}
+        />
       )}
       <CardContent>
         {loading ? (
@@ -357,6 +378,29 @@ export function GoalsCard() {
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
+                    </div>
+
+                    {/* Tag: Kurs oder Thema, farbig zum Unterscheiden */}
+                    <div className="mt-1 ml-6 flex items-center gap-2">
+                      <Tag className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                      <input
+                        value={g.tag ?? ""}
+                        onChange={(e) => updateGoalField(g.id, "tag", e.target.value)}
+                        onBlur={(e) => saveTag(g.id, e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") e.currentTarget.blur();
+                        }}
+                        placeholder={t.goalTagPlaceholder}
+                        aria-label={t.goalTag}
+                        title={t.goalTag}
+                        style={g.tag && g.tag_color ? tagChipStyle(g.tag_color) : undefined}
+                        className={cn(
+                          "h-6 w-32 rounded-full px-2 text-xs lowercase focus-visible:outline-none",
+                          g.tag && g.tag_color
+                            ? "font-medium"
+                            : "border border-transparent bg-transparent text-gray-500 hover:border-input focus-visible:border-input"
+                        )}
+                      />
                     </div>
 
                     {/* Beschreibung des Ziels */}

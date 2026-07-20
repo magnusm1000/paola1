@@ -7,6 +7,7 @@ import { HelpCircle, X, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { useTranslation } from "../hooks/useTranslation";
+import { normalizeTag, pickTagColor } from "../utils/tags";
 
 type CreatedMilestone = {
   id: number;
@@ -21,13 +22,24 @@ type CreatedGoal = {
   id: number;
   title: string;
   description: string;
+  tag?: string | null;
+  tag_color?: string | null;
   position?: number;
   due_date?: string | null;
   created_at?: string;
   milestones: CreatedMilestone[];
 };
 
-export function GoalWizard({ onClose, onCreated }: { onClose: () => void; onCreated: (goal: CreatedGoal) => void }) {
+export function GoalWizard({
+  onClose,
+  onCreated,
+  existingGoals,
+}: {
+  onClose: () => void;
+  onCreated: (goal: CreatedGoal) => void;
+  // Für die Tag-Farbe: gleicher Tag wie ein vorhandenes Ziel = gleiche Farbe
+  existingGoals: { tag?: string | null; tag_color?: string | null }[];
+}) {
   const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -35,6 +47,7 @@ export function GoalWizard({ onClose, onCreated }: { onClose: () => void; onCrea
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const [tag, setTag] = useState("");
   // Ein Meilenstein pro Zeile
   const [steps, setSteps] = useState("");
 
@@ -43,6 +56,7 @@ export function GoalWizard({ onClose, onCreated }: { onClose: () => void; onCrea
     { label: t.goalWizardQ2, hint: t.goalWizardQ2Hint },
     { label: t.goalWizardQ3, hint: t.goalWizardQ3Hint },
     { label: t.goalWizardQ4, hint: t.goalWizardQ4Hint },
+    { label: t.goalWizardQ5, hint: t.goalWizardQ5Hint },
   ];
   const isLast = step === questions.length - 1;
   // Nur der Titel ist Pflicht
@@ -55,10 +69,17 @@ export function GoalWizard({ onClose, onCreated }: { onClose: () => void; onCrea
       .filter(Boolean);
     setBusy(true);
     try {
+      const normalizedTag = normalizeTag(tag);
+      const tagColor = normalizedTag ? pickTagColor(normalizedTag, existingGoals) : null;
       const res = await fetch("/paola/api/goals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: title.trim(), description: description.trim() }),
+        body: JSON.stringify({
+          title: title.trim(),
+          description: description.trim(),
+          tag: normalizedTag || null,
+          tag_color: tagColor,
+        }),
       });
       if (!res.ok) return;
       const goal: CreatedGoal = await res.json();
@@ -72,6 +93,8 @@ export function GoalWizard({ onClose, onCreated }: { onClose: () => void; onCrea
             title: title.trim(),
             description: description.trim(),
             due_date: dueDate,
+            tag: normalizedTag || null,
+            tag_color: tagColor,
           }),
         });
         goal.due_date = dueDate;
@@ -151,6 +174,17 @@ export function GoalWizard({ onClose, onCreated }: { onClose: () => void; onCrea
             />
           )}
           {step === 3 && (
+            <Input
+              autoFocus
+              value={tag}
+              onChange={(e) => setTag(e.target.value.toLowerCase())}
+              placeholder={t.goalTagPlaceholder}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") setStep(4);
+              }}
+            />
+          )}
+          {step === 4 && (
             <textarea
               autoFocus
               value={steps}
