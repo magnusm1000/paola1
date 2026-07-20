@@ -1,4 +1,6 @@
-// pages/api/milestones.ts
+// pages/api/goals.ts
+// CRUD + Reihenfolge für die Ziele eines Nutzers.
+// Ein Ziel ist der Überpunkt und hat abhakbare Meilensteine als Unterpunkte.
 import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../utils/db";
 import { getAuthenticatedUser } from "../../utils/auth";
@@ -21,54 +23,54 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       case "GET": {
         // eine vom Nutzer gesetzte position hat Vorrang
         const rows: any = await conn.execute(
-          "SELECT id, title, description, position, DATE_FORMAT(due_date, '%Y-%m-%d') AS due_date, created_at FROM milestone WHERE user_id = ? ORDER BY position ASC, created_at ASC, id ASC",
+          "SELECT id, title, description, position, DATE_FORMAT(due_date, '%Y-%m-%d') AS due_date, created_at FROM goal WHERE user_id = ? ORDER BY position ASC, created_at ASC, id ASC",
           [userId]
         );
-        const milestones: any[] = Array.isArray(rows) ? rows : [];
-        // Unterpunkte zu allen Meilensteinen des Nutzers laden und einhängen.
-        // Abschluss eines Hauptthemas wird aus den Unterpunkten abgeleitet.
-        const subtopics: any = await conn.execute(
-          `SELECT s.id, s.milestone_id, s.title, s.position, s.completed_at, s.created_at
-             FROM milestone_subtopic s
-             JOIN milestone m ON m.id = s.milestone_id
-            WHERE m.user_id = ?
-            ORDER BY s.position ASC, s.created_at ASC, s.id ASC`,
+        const goals: any[] = Array.isArray(rows) ? rows : [];
+        // Meilensteine zu allen Zielen des Nutzers laden und einhängen.
+        // Abschluss eines Ziels wird aus den Meilensteinen abgeleitet.
+        const milestones: any = await conn.execute(
+          `SELECT ms.id, ms.goal_id, ms.title, ms.position, ms.completed_at, ms.created_at
+             FROM goal_milestone ms
+             JOIN goal g ON g.id = ms.goal_id
+            WHERE g.user_id = ?
+            ORDER BY ms.position ASC, ms.created_at ASC, ms.id ASC`,
           [userId]
         );
-        const byMilestone = new Map<number, any[]>();
-        for (const s of Array.isArray(subtopics) ? subtopics : []) {
-          const list = byMilestone.get(s.milestone_id) ?? [];
-          list.push(s);
-          byMilestone.set(s.milestone_id, list);
+        const byGoal = new Map<number, any[]>();
+        for (const ms of Array.isArray(milestones) ? milestones : []) {
+          const list = byGoal.get(ms.goal_id) ?? [];
+          list.push(ms);
+          byGoal.set(ms.goal_id, list);
         }
-        const result = milestones.map((m) => ({ ...m, subtopics: byMilestone.get(m.id) ?? [] }));
+        const result = goals.map((g) => ({ ...g, milestones: byGoal.get(g.id) ?? [] }));
         return res.status(200).json(result);
       }
 
       case "POST": {
         const { title, description } = req.body;
-        // Neue Meilensteine ans Ende der aktuellen Reihenfolge hängen
+        // Neue Ziele ans Ende der aktuellen Reihenfolge hängen
         const maxRows: any = await conn.execute(
-          "SELECT COALESCE(MAX(position), -1) AS maxPos FROM milestone WHERE user_id = ?",
+          "SELECT COALESCE(MAX(position), -1) AS maxPos FROM goal WHERE user_id = ?",
           [userId]
         );
         const nextPos = Number(maxRows?.[0]?.maxPos ?? -1) + 1;
         const insertResult: any = await conn.execute(
-          "INSERT INTO milestone (user_id, title, description, position) VALUES (?, ?, ?, ?)",
+          "INSERT INTO goal (user_id, title, description, position) VALUES (?, ?, ?, ?)",
           [userId, title ?? "", description ?? "", nextPos]
         );
         const newId = (insertResult as any).insertId;
         if (!newId) {
-          return res.status(500).json({ message: "Milestone konnte nicht erstellt werden." });
+          return res.status(500).json({ message: "Ziel konnte nicht erstellt werden." });
         }
         const newRows: any = await conn.execute(
-          "SELECT id, title, description, position, DATE_FORMAT(due_date, '%Y-%m-%d') AS due_date, created_at FROM milestone WHERE id = ?",
+          "SELECT id, title, description, position, DATE_FORMAT(due_date, '%Y-%m-%d') AS due_date, created_at FROM goal WHERE id = ?",
           [newId]
         );
         if (newRows && Array.isArray(newRows) && newRows.length > 0) {
-          return res.status(201).json({ ...newRows[0], subtopics: [] });
+          return res.status(201).json({ ...newRows[0], milestones: [] });
         }
-        return res.status(500).json({ message: "Milestone erstellt, aber konnte nicht abgerufen werden." });
+        return res.status(500).json({ message: "Ziel erstellt, aber konnte nicht abgerufen werden." });
       }
 
       case "PATCH": {
@@ -76,12 +78,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (typeof id === "undefined") {
           return res.status(400).json({ message: "ID fehlt" });
         }
-        // Abschluss des Hauptthemas wird aus den Unterpunkten abgeleitet
+        // Abschluss des Ziels wird aus den Meilensteinen abgeleitet
         await conn.execute(
-          "UPDATE milestone SET title = ?, description = ?, due_date = ? WHERE id = ? AND user_id = ?",
+          "UPDATE goal SET title = ?, description = ?, due_date = ? WHERE id = ? AND user_id = ?",
           [title ?? "", description ?? "", due_date ? due_date : null, id, userId]
         );
-        return res.status(200).json({ message: "Milestone updated" });
+        return res.status(200).json({ message: "Goal updated" });
       }
 
       case "PUT": {
@@ -91,9 +93,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           return res.status(400).json({ message: "order muss ein Array von IDs sein" });
         }
         for (let i = 0; i < order.length; i++) {
-          await conn.execute("UPDATE milestone SET position = ? WHERE id = ? AND user_id = ?", [i, order[i], userId]);
+          await conn.execute("UPDATE goal SET position = ? WHERE id = ? AND user_id = ?", [i, order[i], userId]);
         }
-        return res.status(200).json({ message: "Milestone order updated" });
+        return res.status(200).json({ message: "Goal order updated" });
       }
 
       case "DELETE": {
@@ -101,8 +103,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (typeof id === "undefined") {
           return res.status(400).json({ message: "ID fehlt" });
         }
-        await conn.execute("DELETE FROM milestone WHERE id = ? AND user_id = ?", [id, userId]);
-        return res.status(200).json({ message: "Milestone deleted" });
+        await conn.execute("DELETE FROM goal WHERE id = ? AND user_id = ?", [id, userId]);
+        return res.status(200).json({ message: "Goal deleted" });
       }
 
       default:
@@ -110,7 +112,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(405).end(`Method ${req.method} Not Allowed`);
     }
   } catch (error) {
-    console.error("Milestones API Error:", error);
+    console.error("Goals API Error:", error);
     return res.status(500).json({ message: "Internal Server Error" });
   } finally {
     if (conn) conn.release();

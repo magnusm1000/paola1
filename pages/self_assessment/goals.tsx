@@ -6,46 +6,46 @@ import { Input } from "../../components/ui/input";
 import { Button } from "../../components/ui/button";
 import { cn } from "../../utils/utils";
 
-interface SubtopicEntry {
+interface MilestoneEntry {
   id: number;
-  milestone_id: number;
+  goal_id: number;
   title: string;
   position: number;
   completed_at: string | null;
   created_at: string;
 }
 
-interface MilestoneEntry {
+interface GoalEntry {
   id: number;
   title: string;
   description: string;
   position: number;
   due_date: string | null;
   created_at: string;
-  subtopics: SubtopicEntry[];
+  milestones: MilestoneEntry[];
 }
 
-// Ein Hauptthema ist überfällig, wenn ein Datum gesetzt ist, das in der
-// Vergangenheit liegt und noch nicht alle Unterpunkte erledigt sind.
-function isOverdue(m: MilestoneEntry): boolean {
-  if (!m.due_date) return false;
-  const allDone = m.subtopics.length > 0 && m.subtopics.every((s) => s.completed_at);
+// Ein Ziel ist überfällig, wenn ein Datum gesetzt ist, das in der
+// Vergangenheit liegt und noch nicht alle Meilensteine erledigt sind.
+function isOverdue(g: GoalEntry): boolean {
+  if (!g.due_date) return false;
+  const allDone = g.milestones.length > 0 && g.milestones.every((ms) => ms.completed_at);
   if (allDone) return false;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  return new Date(m.due_date) < today;
+  return new Date(g.due_date) < today;
 }
 
-export default function MilestonesOverview() {
+export default function GoalsOverview() {
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;
   const { t } = useTranslation();
-  const [milestones, setMilestones] = useState<MilestoneEntry[]>([]);
+  const [goals, setGoals] = useState<GoalEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasMounted, setHasMounted] = useState(false);
-  // Text der Eingabefelder zum Hinzufügen neuer Unterpunkte (pro Hauptthema)
-  const [newSubtopic, setNewSubtopic] = useState<Record<number, string>>({});
+  // Text der Eingabefelder zum Hinzufügen neuer Meilensteine (pro Ziel)
+  const [newMilestone, setNewMilestone] = useState<Record<number, string>>({});
 
-  // Drag-and-drop der Hauptthemen
+  // Drag-and-drop der Ziele
   const dragIndex = useRef<number | null>(null);
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const [dragHandleId, setDragHandleId] = useState<number | null>(null);
@@ -54,140 +54,138 @@ export default function MilestonesOverview() {
     setHasMounted(true);
   }, []);
 
-  const fetchMilestones = async () => {
+  const fetchGoals = async () => {
     try {
-      const response = await fetch(`${rootURL}/paola/api/milestones`);
-      if (!response.ok) throw new Error("Failed to fetch milestones");
+      const response = await fetch(`${rootURL}/paola/api/goals`);
+      if (!response.ok) throw new Error("Failed to fetch goals");
       const data = await response.json();
-      const normalized: MilestoneEntry[] = (Array.isArray(data) ? data : []).map((m: any) => ({
-        ...m,
-        subtopics: Array.isArray(m.subtopics) ? m.subtopics : [],
+      const normalized: GoalEntry[] = (Array.isArray(data) ? data : []).map((g: any) => ({
+        ...g,
+        milestones: Array.isArray(g.milestones) ? g.milestones : [],
       }));
-      setMilestones(normalized);
+      setGoals(normalized);
     } catch (err) {
-      console.error("Error loading milestones:", err);
+      console.error("Error loading goals:", err);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (hasMounted) fetchMilestones();
+    if (hasMounted) fetchGoals();
   }, [hasMounted]);
 
-  // Hauptthemen
+  // Ziele
 
-  const addMilestone = async () => {
+  const addGoal = async () => {
     try {
-      const res = await fetch(`${rootURL}/paola/api/milestones`, {
+      const res = await fetch(`${rootURL}/paola/api/goals`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: "", description: "" }),
       });
       if (!res.ok) return;
       const created: any = await res.json();
-      setMilestones((prev) => [...prev, { ...created, subtopics: created.subtopics ?? [] }]);
+      setGoals((prev) => [...prev, { ...created, milestones: created.milestones ?? [] }]);
     } catch (e) {
-      console.error("Fehler beim Erstellen des Milestones:", e);
+      console.error("Fehler beim Erstellen des Ziels:", e);
     }
   };
 
-  const updateMilestoneField = (id: number, field: "title" | "description" | "due_date", value: string) => {
-    setMilestones((prev) => prev.map((m) => (m.id === id ? { ...m, [field]: value } : m)));
+  const updateGoalField = (id: number, field: "title" | "description" | "due_date", value: string) => {
+    setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, [field]: value } : g)));
   };
 
-  const saveMilestone = async (m: MilestoneEntry) => {
+  const saveGoal = async (g: GoalEntry) => {
     try {
-      await fetch(`${rootURL}/paola/api/milestones`, {
+      await fetch(`${rootURL}/paola/api/goals`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          id: m.id,
-          title: m.title,
-          description: m.description,
-          due_date: m.due_date || null,
+          id: g.id,
+          title: g.title,
+          description: g.description,
+          due_date: g.due_date || null,
         }),
       });
     } catch (e) {
-      console.error("Fehler beim Speichern des Milestones:", e);
+      console.error("Fehler beim Speichern des Ziels:", e);
     }
   };
 
   // Datum direkt beim Ändern speichern
   const saveDueDate = (id: number, value: string) => {
-    const updated = milestones.map((m) => (m.id === id ? { ...m, due_date: value || null } : m));
-    setMilestones(updated);
-    const m = updated.find((x) => x.id === id);
-    if (m) saveMilestone(m);
+    const updated = goals.map((g) => (g.id === id ? { ...g, due_date: value || null } : g));
+    setGoals(updated);
+    const g = updated.find((x) => x.id === id);
+    if (g) saveGoal(g);
   };
 
-  const removeMilestone = async (id: number) => {
-    setMilestones((prev) => prev.filter((m) => m.id !== id));
+  const removeGoal = async (id: number) => {
+    setGoals((prev) => prev.filter((g) => g.id !== id));
     try {
-      await fetch(`${rootURL}/paola/api/milestones`, {
+      await fetch(`${rootURL}/paola/api/goals`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
     } catch (e) {
-      console.error("Fehler beim Löschen des Milestones:", e);
+      console.error("Fehler beim Löschen des Ziels:", e);
     }
   };
 
-  // Unterpunkte
+  // Meilensteine
 
-  const addSubtopic = async (milestoneId: number) => {
-    const title = (newSubtopic[milestoneId] ?? "").trim();
+  const addMilestone = async (goalId: number) => {
+    const title = (newMilestone[goalId] ?? "").trim();
     if (!title) return;
-    setNewSubtopic((prev) => ({ ...prev, [milestoneId]: "" }));
+    setNewMilestone((prev) => ({ ...prev, [goalId]: "" }));
     try {
-      const res = await fetch(`${rootURL}/paola/api/milestone-subtopics`, {
+      const res = await fetch(`${rootURL}/paola/api/goal-milestones`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ milestone_id: milestoneId, title }),
+        body: JSON.stringify({ goal_id: goalId, title }),
       });
       if (!res.ok) return;
-      const created: SubtopicEntry = await res.json();
-      setMilestones((prev) =>
-        prev.map((m) => (m.id === milestoneId ? { ...m, subtopics: [...m.subtopics, created] } : m))
-      );
+      const created: MilestoneEntry = await res.json();
+      setGoals((prev) => prev.map((g) => (g.id === goalId ? { ...g, milestones: [...g.milestones, created] } : g)));
     } catch (e) {
-      console.error("Fehler beim Erstellen des Unterpunkts:", e);
+      console.error("Fehler beim Erstellen des Meilensteins:", e);
     }
   };
 
-  const toggleSubtopic = async (milestoneId: number, subId: number, done: boolean) => {
+  const toggleMilestone = async (goalId: number, msId: number, done: boolean) => {
     // optimistisch umschalten
-    setMilestones((prev) =>
-      prev.map((m) =>
-        m.id !== milestoneId
-          ? m
+    setGoals((prev) =>
+      prev.map((g) =>
+        g.id !== goalId
+          ? g
           : {
-              ...m,
-              subtopics: m.subtopics.map((s) =>
-                s.id === subId ? { ...s, completed_at: done ? new Date().toISOString() : null } : s
+              ...g,
+              milestones: g.milestones.map((ms) =>
+                ms.id === msId ? { ...ms, completed_at: done ? new Date().toISOString() : null } : ms
               ),
             }
       )
     );
     try {
-      const response = await fetch(`${rootURL}/paola/api/milestone-subtopics`, {
+      const response = await fetch(`${rootURL}/paola/api/goal-milestones`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: subId, done }),
+        body: JSON.stringify({ id: msId, done }),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
     } catch (err) {
-      console.error("Error toggling subtopic:", err);
+      console.error("Error toggling milestone:", err);
       // bei Fehler zurückrollen
-      setMilestones((prev) =>
-        prev.map((m) =>
-          m.id !== milestoneId
-            ? m
+      setGoals((prev) =>
+        prev.map((g) =>
+          g.id !== goalId
+            ? g
             : {
-                ...m,
-                subtopics: m.subtopics.map((s) =>
-                  s.id === subId ? { ...s, completed_at: done ? null : s.completed_at } : s
+                ...g,
+                milestones: g.milestones.map((ms) =>
+                  ms.id === msId ? { ...ms, completed_at: done ? null : ms.completed_at } : ms
                 ),
               }
         )
@@ -195,51 +193,51 @@ export default function MilestonesOverview() {
     }
   };
 
-  const updateSubtopicTitle = (milestoneId: number, subId: number, value: string) => {
-    setMilestones((prev) =>
-      prev.map((m) =>
-        m.id !== milestoneId
-          ? m
-          : { ...m, subtopics: m.subtopics.map((s) => (s.id === subId ? { ...s, title: value } : s)) }
+  const updateMilestoneTitle = (goalId: number, msId: number, value: string) => {
+    setGoals((prev) =>
+      prev.map((g) =>
+        g.id !== goalId
+          ? g
+          : { ...g, milestones: g.milestones.map((ms) => (ms.id === msId ? { ...ms, title: value } : ms)) }
       )
     );
   };
 
-  const saveSubtopicTitle = async (subId: number, title: string) => {
+  const saveMilestoneTitle = async (msId: number, title: string) => {
     try {
-      await fetch(`${rootURL}/paola/api/milestone-subtopics`, {
+      await fetch(`${rootURL}/paola/api/goal-milestones`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: subId, title }),
+        body: JSON.stringify({ id: msId, title }),
       });
     } catch (e) {
-      console.error("Fehler beim Speichern des Unterpunkts:", e);
+      console.error("Fehler beim Speichern des Meilensteins:", e);
     }
   };
 
-  const removeSubtopic = async (milestoneId: number, subId: number) => {
-    setMilestones((prev) =>
-      prev.map((m) => (m.id === milestoneId ? { ...m, subtopics: m.subtopics.filter((s) => s.id !== subId) } : m))
+  const removeMilestone = async (goalId: number, msId: number) => {
+    setGoals((prev) =>
+      prev.map((g) => (g.id === goalId ? { ...g, milestones: g.milestones.filter((ms) => ms.id !== msId) } : g))
     );
     try {
-      await fetch(`${rootURL}/paola/api/milestone-subtopics`, {
+      await fetch(`${rootURL}/paola/api/goal-milestones`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: subId }),
+        body: JSON.stringify({ id: msId }),
       });
     } catch (e) {
-      console.error("Fehler beim Löschen des Unterpunkts:", e);
+      console.error("Fehler beim Löschen des Meilensteins:", e);
     }
   };
 
-  const isMilestoneDone = (m: MilestoneEntry) => m.subtopics.length > 0 && m.subtopics.every((s) => s.completed_at);
+  const isGoalDone = (g: GoalEntry) => g.milestones.length > 0 && g.milestones.every((ms) => ms.completed_at);
 
-  const persistOrder = async (ordered: MilestoneEntry[]) => {
+  const persistOrder = async (ordered: GoalEntry[]) => {
     try {
-      await fetch(`${rootURL}/paola/api/milestones`, {
+      await fetch(`${rootURL}/paola/api/goals`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ order: ordered.map((m) => m.id) }),
+        body: JSON.stringify({ order: ordered.map((g) => g.id) }),
       });
     } catch (e) {
       console.error("Fehler beim Speichern der Reihenfolge:", e);
@@ -254,7 +252,7 @@ export default function MilestonesOverview() {
   const handleDragEnter = (index: number) => {
     const from = dragIndex.current;
     if (from === null || from === index) return;
-    setMilestones((prev) => {
+    setGoals((prev) => {
       const next = [...prev];
       const [moved] = next.splice(from, 1);
       next.splice(index, 0, moved);
@@ -267,18 +265,16 @@ export default function MilestonesOverview() {
     dragIndex.current = null;
     setDraggingId(null);
     setDragHandleId(null);
-    setMilestones((prev) => {
+    setGoals((prev) => {
       persistOrder(prev);
       return prev;
     });
   };
 
-  const doneCount = useMemo(() => milestones.filter((m) => isMilestoneDone(m)).length, [milestones]);
-  const total = milestones.length;
+  const doneCount = useMemo(() => goals.filter((g) => isGoalDone(g)).length, [goals]);
+  const total = goals.length;
   const progressPct = total > 0 ? (doneCount / total) * 100 : 0;
-  const progressLabel = t.milestonesProgress
-    .replace(/\{done\}/g, String(doneCount))
-    .replace(/\{total\}/g, String(total));
+  const progressLabel = t.goalsProgress.replace(/\{done\}/g, String(doneCount)).replace(/\{total\}/g, String(total));
 
   if (!hasMounted) {
     return <div className="min-h-screen flex flex-col items-center justify-center p-4">{t.loading}</div>;
@@ -287,7 +283,7 @@ export default function MilestonesOverview() {
   return (
     <div className="min-h-screen flex flex-col items-center p-4">
       <Head>
-        <title>{t.milestonesOverviewPageTitle}</title>
+        <title>{t.goalsOverviewPageTitle}</title>
         <link rel="icon" href={rootURL + "/paola/favicon.ico"} />
       </Head>
       <div className="w-full max-w-5xl mx-auto">
@@ -295,15 +291,15 @@ export default function MilestonesOverview() {
           <div className="card-content bg-white p-6 shadow-xl rounded-lg border border-gray-200">
             <h2 className="text-2xl font-bold text-gray-800 mb-4 text-center flex items-center justify-center gap-2">
               <Target size={24} />
-              {t.milestonesOverviewTitle}
+              {t.goalsOverviewTitle}
             </h2>
 
             {loading ? (
               <p className="text-center text-gray-500">{t.loading}</p>
             ) : (
               <>
-                {/* Gesamtfortschritt über die Hauptthemen */}
-                {milestones.length > 0 && (
+                {/* Gesamtfortschritt über die Ziele */}
+                {goals.length > 0 && (
                   <div className="mb-6">
                     <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
                       <div
@@ -315,35 +311,35 @@ export default function MilestonesOverview() {
                   </div>
                 )}
 
-                {milestones.length === 0 && <p className="mb-4 text-center text-gray-500">{t.milestonesEmpty}</p>}
+                {goals.length === 0 && <p className="mb-4 text-center text-gray-500">{t.goalsEmpty}</p>}
 
                 <div className="flex flex-col gap-4">
-                  {milestones.map((m, index) => {
-                    const subTotal = m.subtopics.length;
-                    const subDone = m.subtopics.filter((s) => s.completed_at).length;
-                    const subPct = subTotal > 0 ? (subDone / subTotal) * 100 : 0;
-                    const milestoneDone = isMilestoneDone(m);
-                    const isDragging = draggingId === m.id;
-                    const overdue = isOverdue(m);
+                  {goals.map((g, index) => {
+                    const msTotal = g.milestones.length;
+                    const msDone = g.milestones.filter((ms) => ms.completed_at).length;
+                    const msPct = msTotal > 0 ? (msDone / msTotal) * 100 : 0;
+                    const goalDone = isGoalDone(g);
+                    const isDragging = draggingId === g.id;
+                    const overdue = isOverdue(g);
 
                     return (
                       <div
-                        key={m.id}
-                        draggable={dragHandleId === m.id}
-                        onDragStart={() => handleDragStart(index, m.id)}
+                        key={g.id}
+                        draggable={dragHandleId === g.id}
+                        onDragStart={() => handleDragStart(index, g.id)}
                         onDragEnter={() => handleDragEnter(index)}
                         onDragOver={(e) => e.preventDefault()}
                         onDragEnd={handleDragEnd}
                         className={cn(
                           "group rounded-lg border p-4",
-                          milestoneDone ? "border-green-300 bg-green-50/40" : "border-gray-200",
+                          goalDone ? "border-green-300 bg-green-50/40" : "border-gray-200",
                           isDragging && "opacity-50 ring-2 ring-green-600"
                         )}
                       >
-                        {/* Hauptthema */}
+                        {/* Ziel */}
                         <div className="flex items-start gap-2">
                           <GripVertical
-                            onMouseDown={() => setDragHandleId(m.id)}
+                            onMouseDown={() => setDragHandleId(g.id)}
                             onMouseUp={() => setDragHandleId(null)}
                             size={18}
                             className="mt-2.5 shrink-0 cursor-grab text-gray-300 hover:text-gray-400 active:cursor-grabbing"
@@ -351,21 +347,19 @@ export default function MilestonesOverview() {
                           <div className="flex flex-1 flex-col">
                             <div className="flex items-center gap-2">
                               <Input
-                                value={m.title}
-                                onChange={(e) => updateMilestoneField(m.id, "title", e.target.value)}
-                                onBlur={() => saveMilestone(m)}
-                                placeholder={t.milestoneTitlePlaceholder}
+                                value={g.title}
+                                onChange={(e) => updateGoalField(g.id, "title", e.target.value)}
+                                onBlur={() => saveGoal(g)}
+                                placeholder={t.goalTitlePlaceholder}
                                 className="flex-1 border-transparent bg-transparent px-1 text-lg font-semibold shadow-none hover:border-input focus-visible:border-input"
                               />
-                              {milestoneDone && (
-                                <CheckCircle2 size={18} className="shrink-0 text-green-600" aria-hidden />
-                              )}
+                              {goalDone && <CheckCircle2 size={18} className="shrink-0 text-green-600" aria-hidden />}
                             </div>
                             <textarea
-                              value={m.description}
-                              onChange={(e) => updateMilestoneField(m.id, "description", e.target.value)}
-                              onBlur={() => saveMilestone(m)}
-                              placeholder={t.milestoneDescPlaceholder}
+                              value={g.description}
+                              onChange={(e) => updateGoalField(g.id, "description", e.target.value)}
+                              onBlur={() => saveGoal(g)}
+                              placeholder={t.goalDescPlaceholder}
                               rows={1}
                               className="mt-0.5 w-full resize-none rounded-md border border-transparent bg-transparent px-1 py-1 text-sm text-gray-600 placeholder:text-muted-foreground hover:border-input focus-visible:border-input focus-visible:outline-none"
                             />
@@ -376,10 +370,10 @@ export default function MilestonesOverview() {
                               />
                               <input
                                 type="date"
-                                value={m.due_date ?? ""}
-                                onChange={(e) => saveDueDate(m.id, e.target.value)}
-                                aria-label={t.milestoneDueDate}
-                                title={t.milestoneDueDate}
+                                value={g.due_date ?? ""}
+                                onChange={(e) => saveDueDate(g.id, e.target.value)}
+                                aria-label={t.goalDueDate}
+                                title={t.goalDueDate}
                                 className={cn(
                                   "h-7 rounded-md border border-transparent bg-transparent px-1 text-sm hover:border-input focus-visible:border-input focus-visible:outline-none",
                                   overdue ? "text-red-600" : "text-gray-600"
@@ -387,15 +381,15 @@ export default function MilestonesOverview() {
                               />
                               {overdue && (
                                 <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
-                                  {t.milestoneOverdue}
+                                  {t.goalOverdue}
                                 </span>
                               )}
-                              {m.due_date && (
+                              {g.due_date && (
                                 <button
                                   type="button"
-                                  onClick={() => saveDueDate(m.id, "")}
-                                  aria-label={t.milestoneDueDateClear}
-                                  title={t.milestoneDueDateClear}
+                                  onClick={() => saveDueDate(g.id, "")}
+                                  aria-label={t.goalDueDateClear}
+                                  title={t.goalDueDateClear}
                                   className="shrink-0 rounded p-0.5 text-gray-300 transition-colors hover:text-red-600"
                                 >
                                   <X className="h-3.5 w-3.5" />
@@ -404,49 +398,47 @@ export default function MilestonesOverview() {
                             </div>
                           </div>
                           <span className="mt-2 shrink-0 text-sm text-gray-500">
-                            {t.milestonesProgress
-                              .replace(/\{done\}/g, String(subDone))
-                              .replace(/\{total\}/g, String(subTotal))}
+                            {t.goalsProgress.replace(/\{done\}/g, String(msDone)).replace(/\{total\}/g, String(msTotal))}
                           </span>
                           <button
                             type="button"
-                            onClick={() => removeMilestone(m.id)}
-                            aria-label={t.milestoneDelete}
-                            title={t.milestoneDelete}
+                            onClick={() => removeGoal(g.id)}
+                            aria-label={t.goalDelete}
+                            title={t.goalDelete}
                             className="mt-2 shrink-0 rounded p-1 text-gray-400 opacity-0 transition-opacity hover:bg-gray-100 hover:text-red-600 group-hover:opacity-100"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
 
-                        {/* Fortschritt des Hauptthemas */}
+                        {/* Fortschritt des Ziels */}
                         <div className="mt-2 ml-6 h-1.5 w-[calc(100%-1.5rem)] overflow-hidden rounded-full bg-gray-200">
                           <div
                             className="h-full rounded-full bg-green-600 transition-all duration-300"
-                            style={{ width: `${subPct}%` }}
+                            style={{ width: `${msPct}%` }}
                           />
                         </div>
 
-                        {/* Unterpunkte */}
+                        {/* Meilensteine */}
                         <ul className="mt-3 ml-6 flex flex-col gap-1">
-                          {m.subtopics.map((s) => {
-                            const isDone = !!s.completed_at;
+                          {g.milestones.map((ms) => {
+                            const isDone = !!ms.completed_at;
                             return (
                               <li
-                                key={s.id}
+                                key={ms.id}
                                 className="group/sub flex items-center gap-3 rounded-md px-1.5 py-0.5 hover:bg-gray-50"
                               >
                                 <input
                                   type="checkbox"
                                   checked={isDone}
-                                  onChange={(e) => toggleSubtopic(m.id, s.id, e.target.checked)}
+                                  onChange={(e) => toggleMilestone(g.id, ms.id, e.target.checked)}
                                   className="h-4 w-4 shrink-0 cursor-pointer accent-green-600"
                                   title={isDone ? t.milestoneUncheck : t.milestoneCheck}
                                 />
                                 <input
-                                  value={s.title}
-                                  onChange={(e) => updateSubtopicTitle(m.id, s.id, e.target.value)}
-                                  onBlur={(e) => saveSubtopicTitle(s.id, e.target.value)}
+                                  value={ms.title}
+                                  onChange={(e) => updateMilestoneTitle(g.id, ms.id, e.target.value)}
+                                  onBlur={(e) => saveMilestoneTitle(ms.id, e.target.value)}
                                   className={cn(
                                     "flex-1 border-none bg-transparent px-0 py-1 text-sm focus:outline-none focus:ring-0",
                                     isDone ? "text-gray-400 line-through" : "text-gray-800"
@@ -454,9 +446,9 @@ export default function MilestonesOverview() {
                                 />
                                 <button
                                   type="button"
-                                  onClick={() => removeSubtopic(m.id, s.id)}
-                                  aria-label={t.milestoneSubtopicDelete}
-                                  title={t.milestoneSubtopicDelete}
+                                  onClick={() => removeMilestone(g.id, ms.id)}
+                                  aria-label={t.milestoneDelete}
+                                  title={t.milestoneDelete}
                                   className="shrink-0 rounded p-1 text-gray-300 opacity-0 transition-opacity hover:text-red-600 group-hover/sub:opacity-100"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
@@ -464,23 +456,23 @@ export default function MilestonesOverview() {
                               </li>
                             );
                           })}
-                          {m.subtopics.length === 0 && (
-                            <li className="px-1.5 py-1 text-sm italic text-gray-400">{t.milestoneNoSubtopics}</li>
+                          {g.milestones.length === 0 && (
+                            <li className="px-1.5 py-1 text-sm italic text-gray-400">{t.goalNoMilestones}</li>
                           )}
                         </ul>
 
-                        {/* Unterpunkt hinzufügen */}
+                        {/* Meilenstein hinzufügen */}
                         <div className="mt-2 ml-6 flex items-center gap-2">
                           <Input
-                            value={newSubtopic[m.id] ?? ""}
-                            onChange={(e) => setNewSubtopic((prev) => ({ ...prev, [m.id]: e.target.value }))}
+                            value={newMilestone[g.id] ?? ""}
+                            onChange={(e) => setNewMilestone((prev) => ({ ...prev, [g.id]: e.target.value }))}
                             onKeyDown={(e) => {
                               if (e.key === "Enter") {
                                 e.preventDefault();
-                                addSubtopic(m.id);
+                                addMilestone(g.id);
                               }
                             }}
-                            placeholder={t.milestoneSubtopicPlaceholder}
+                            placeholder={t.milestonePlaceholder}
                             className="h-8 flex-1 text-sm"
                           />
                           <Button
@@ -488,9 +480,9 @@ export default function MilestonesOverview() {
                             size="icon"
                             variant="outline"
                             className="h-8 w-8 shrink-0"
-                            onClick={() => addSubtopic(m.id)}
-                            aria-label={t.milestoneSubtopicAdd}
-                            title={t.milestoneSubtopicAdd}
+                            onClick={() => addMilestone(g.id)}
+                            aria-label={t.milestoneAdd}
+                            title={t.milestoneAdd}
                           >
                             <Plus className="h-4 w-4" />
                           </Button>
@@ -500,14 +492,14 @@ export default function MilestonesOverview() {
                   })}
                 </div>
 
-                {/* Neues Hauptthema hinzufügen */}
+                {/* Neues Ziel hinzufügen */}
                 <button
                   type="button"
-                  onClick={addMilestone}
+                  onClick={addGoal}
                   className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 py-3 text-sm font-medium text-gray-500 transition-colors hover:border-green-500 hover:bg-green-50 hover:text-green-700"
                 >
                   <Plus className="h-5 w-5" />
-                  {t.milestoneAdd}
+                  {t.goalAdd}
                 </button>
               </>
             )}

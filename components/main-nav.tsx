@@ -127,7 +127,7 @@ export function MainNav() {
     { href: "/self_assessment/sheet", icon: ClockPlusIcon, label: t.labellearningTime },
     { href: "/self_assessment", icon: LayoutDashboard, label: t.labelanalysis },
     { href: "/self_assessment/bookmarks", icon: Bookmark, label: t.labelbookmarks },
-    { href: "/self_assessment/milestones", icon: Target, label: t.labelmilestones },
+    { href: "/self_assessment/goals", icon: Target, label: t.labelgoals },
   ];
 
   const tutorItems = [

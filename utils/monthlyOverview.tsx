@@ -122,10 +122,10 @@ const MonthlyOverview = ({ logs, deadlines, onDayClick, activeStartDate, onActiv
                 {dueTitles && dueTitles.length > 0 && (
                   <span
                     className="deadline-flag"
-                    title={`${t.milestoneDueDate}: ${dueTitles.join(", ")}`}
+                    title={`${t.goalDueDate}: ${dueTitles.join(", ")}`}
                   >
                     <Flag className="h-3 w-3" fill="#dc2626" stroke="#ffffff" strokeWidth={2} />
-                    <span className="sr-only">{`${t.milestoneDueDate}: ${dueTitles.join(", ")}`}</span>
+                    <span className="sr-only">{`${t.goalDueDate}: ${dueTitles.join(", ")}`}</span>
                   </span>
                 )}
               </>

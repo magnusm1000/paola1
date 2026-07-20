@@ -10,7 +10,7 @@ import { X } from "react-feather";
 // Daumenbewertung eintragen/anzeigen
 import { Check, ThumbsUp, ThumbsDown, Minus, Bookmark } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
-import { MilestonesCard } from "../../components/milestones-card";
+import { GoalsCard } from "../../components/goals-card";
 import { useCourse } from "../../contexts/CourseContext";
 
 type OverviewMode = "sheet" | "daily" | "weekly" | "monthly";
@@ -69,19 +69,19 @@ export default function Home() {
     fetchLogs();
   }, [coursesLoading, selectedCourseId]);
 
-  // Fristen der Hauptthemen laden, als Fähnchen im Kalender dann angezeigt
+  // Fristen der Ziele laden, als Fähnchen im Kalender dann angezeigt
   useEffect(() => {
     const fetchDeadlines = async () => {
       try {
-        const response = await fetch("/paola/api/milestones");
+        const response = await fetch("/paola/api/goals");
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         const data = await response.json();
         const due: Deadline[] = (Array.isArray(data) ? data : [])
-          .filter((m: any) => m.due_date)
-          .map((m: any) => ({ date: m.due_date, title: m.title || "" }));
+          .filter((g: any) => g.due_date)
+          .map((g: any) => ({ date: g.due_date, title: g.title || "" }));
         setDeadlines(due);
       } catch (err) {
-        console.error("Error loading milestone deadlines: ", err);
+        console.error("Error loading goal deadlines: ", err);
       }
     };
 

@@ -26,7 +26,7 @@ import RatingBarometer from "../../../utils/ratingBarometer";
 import { Bookmark, MessageCircle, PersonStanding, Rat } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../../components/ui/card";
 import { useTranslation } from "../../../hooks/useTranslation";
-import { MilestonesCard } from "../../../components/milestones-card";
+import { GoalsCard } from "../../../components/goals-card";
 import { InlineMoodControl } from "../../../components/inline-mood-control";
 import { useCourse } from "../../../contexts/CourseContext";
 
@@ -812,7 +812,7 @@ const errorMessage = axios.isAxiosError(err)
           }
         ></MoodBarometer>
       ) : null}
-      <MilestonesCard />
+      <GoalsCard />
     </div>
   );
 };
