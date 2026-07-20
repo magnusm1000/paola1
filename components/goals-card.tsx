@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Plus, Trash2, GripVertical, CalendarClock, X } from "lucide-react";
+import { Plus, Trash2, GripVertical, CalendarClock, X, HelpCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { cn } from "../utils/utils";
 import { useTranslation } from "../hooks/useTranslation";
+import { GoalWizard } from "./goal-wizard";
 
 type Milestone = {
   id: number;
@@ -47,6 +48,9 @@ export function GoalsCard() {
   const [loading, setLoading] = useState(true);
   // Text der Eingabefelder zum Hinzufügen neuer Meilensteine (pro Ziel)
   const [newMilestone, setNewMilestone] = useState<Record<number, string>>({});
+
+  // popup der beim Anlegen eines Ziels mit Meilensteinen hilft
+  const [wizardOpen, setWizardOpen] = useState(false);
 
   // Drag-and-drop der Ziel-Karten
   const dragIndex = useRef<number | null>(null);
@@ -277,13 +281,27 @@ export function GoalsCard() {
     <Card className="my-4">
       <CardHeader className="flex flex-row items-center justify-between gap-4">
         <div>
-          <CardTitle className="text-2xl">{t.goalsTitle}</CardTitle>
+          <div className="flex items-center gap-2">
+            <CardTitle className="text-2xl">{t.goalsTitle}</CardTitle>
+            <button
+              type="button"
+              onClick={() => setWizardOpen(true)}
+              aria-label={t.goalWizardOpen}
+              title={t.goalWizardOpen}
+              className="rounded-full p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-green-700"
+            >
+              <HelpCircle className="h-5 w-5" />
+            </button>
+          </div>
           <CardDescription>{t.goalsDesc}</CardDescription>
         </div>
         <Button type="button" size="icon" onClick={addGoal} aria-label={t.goalAdd} title={t.goalAdd}>
           <Plus />
         </Button>
       </CardHeader>
+      {wizardOpen && (
+        <GoalWizard onClose={() => setWizardOpen(false)} onCreated={(goal) => setGoals((prev) => [...prev, goal])} />
+      )}
       <CardContent>
         {loading ? (
           <p className="text-sm text-gray-500 italic">{t.loadingDashboard}</p>
