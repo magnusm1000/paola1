@@ -280,8 +280,38 @@ tests:
 * [ ] meilensteine tags für kurse (optional) mit farben
 * [ ] verschiedene balken für die verschiedenen kurse bei den meilensteinen
 
-
-
+* [ ] studie_uct teach endpoint einschränken
+* [ ] diese auf englisch studie_uct
+    // Mood Barometer - utils/moodBarometer.tsx
+    moodQuestion: "Wie würdest du deine Leistung bei dieser Aktivität einschätzen?",
+    moodThoughtsPlaceholder: "Teile deine Gedanken hierzu ...",
+    moodSavedSuccess: "Eingabe erfolgreich gespeichert.",
+    moodTop: "top",
+    moodNormal: "normal",
+    moodBad: "miserabel",
+    moodLabelPerfect: "Perfekt",
+    moodLabelGood: "Gut",
+    moodLabelNeutral: "Normal",
+    moodLabelBad: "Schlecht",
+    moodLabelTerrible: "Miserabel",
+    moodDecrease: "Schlechter",
+    moodIncrease: "Besser",
+    moodSaveError: "Speichern fehlgeschlagen",
+* [ ] fix db für /teach
+* [ ] auth von /teach nur für prof zugänglich
+* [ ] exercise reihenfolge ändern können (für teach)
+* [ ] datum einfacher ändern können
+* [ ] survey generieren können und einfach einfügen können (mit json strukturieren) siehe db survey_questions
+* [ ] bei daten löschen -> popup wo man gründe angeben kann (mit liste von gründen und freitext zur ergänzung)
+    -> bei homepage nachricht dass löschung der daten beanfragt wurde als info + hilfe button zum rückgängig machen mit email
+* [ ] leave course und delete data nach unten -> inhaltlich aufteilen der einstellungen
+* [ ] privacy anpassen, klar machen mit wem man teilt
+    -> upvotes einbauen (wenn für andere studis sichtbar) für offene fragen und privacy anpassen
+* [ ] über url nicht auf blätter zugreifen können bei dem man nicht im kurs ist
+* [ ] vereinfachen zugriff auf alte blätter -> unterscheidung vl zeit und klausur vorbereitungszeit (wiederholung einplanen)
+* [ ] kleine hilfe readmes für die jeweiligen seiten
+* [ ] auf login seite oben rechts ein fragezeichen was zur student readme führt
+* [ ] student readme weekly view fehlt + reihenfolge anpassen
 
 
 
