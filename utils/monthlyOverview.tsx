@@ -92,6 +92,8 @@ const MonthlyOverview = ({ logs, deadlines, onDayClick, activeStartDate, onActiv
           calendarType="iso8601"
           showWeekNumbers
           showDoubleView={showTwo}
+          showNeighboringMonth={!showTwo} // false wenn 2 monate ansicht, sonst doppelte wochen
+          showFixedNumberOfWeeks={false}
           view="month"
           maxDetail="month"
           minDetail="year"
