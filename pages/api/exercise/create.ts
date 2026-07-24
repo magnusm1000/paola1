@@ -1,5 +1,6 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
+import { requireProfApi, ownsSheet } from "../../../utils/teachAuth";
 
 export default async function POST(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader("Access-Control-Allow-Origin", "https://studie.tel.ifi.lmu.de");
@@ -20,15 +21,26 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
     return res.status(400).json({ error: "One of the given values is of incorrect datatype." });
   }
 
+  const userId = await requireProfApi(req, res);
+  if (userId == null) return;
+  if (!(await ownsSheet(userId, sheet_id))) {
+    return res.status(403).json({ error: "Blatt gehört nicht zu diesem Konto" });
+  }
+
   const pool = getPool();
   let conn;
 
   try {
     conn = await pool.getConnection();
 
+    // Neue Aufgabe ans Ende der Blatt-Reihenfolge hängen
+    const maxRows = await conn.query("SELECT COALESCE(MAX(position), -1) AS maxPos FROM exercise WHERE sheet_id = ?", [
+      sheet_id,
+    ]);
+    const nextPos = Number(maxRows?.[0]?.maxPos ?? -1) + 1;
     const result = await conn.query(
-      "INSERT INTO exercise (sheet_id, title, description, solution) VALUES (?, ?, ?, ?)",
-      [sheet_id, title, description, solution]
+      "INSERT INTO exercise (sheet_id, title, description, solution, position) VALUES (?, ?, ?, ?, ?)",
+      [sheet_id, title, description, solution, nextPos]
     );
 
     if (result.affectedRows === 1) {

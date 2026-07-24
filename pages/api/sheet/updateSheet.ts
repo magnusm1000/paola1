@@ -1,5 +1,7 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
+import { requireProfApi, ownsSheet } from "../../../utils/teachAuth";
+import { normalizeSheetDate } from "../../../utils/sheetSchedule";
 import fs from "fs";
 import path from "path";
 
@@ -18,21 +20,36 @@ export default async function PUT(req: NextApiRequest, res: NextApiResponse) {
 
   const { sheet_id, title, valid_from, valid_until, pdf_base64, pdf_filename } = req.body;
 
-  if (!sheet_id || !title) {
-    return res.status(400).json({ error: "sheet_id and title are required" });
+  if (!sheet_id) {
+    return res.status(400).json({ error: "sheet_id is required" });
   }
 
-  if (typeof sheet_id !== "number" || typeof title !== "string") {
+  if (typeof sheet_id !== "number" || (typeof title !== "undefined" && typeof title !== "string")) {
     return res.status(400).json({ error: "Invalid data types for sheet_id or title" });
   }
 
-  // TODO: authenticate user
+  const userId = await requireProfApi(req, res);
+  if (userId == null) return;
+  if (!(await ownsSheet(userId, sheet_id))) {
+    return res.status(403).json({ error: "Blatt gehört nicht zu diesem Konto" });
+  }
 
   const pool = getPool();
   let conn;
 
   try {
     conn = await pool.getConnection();
+
+    // Nur mitgeschickte Felder ändern, damit z.B. nur ein Datum aktualisiert werden kann
+    const current = await conn.query("SELECT title, valid_from, valid_until FROM exercise_sheet WHERE id = ?", [
+      sheet_id,
+    ]);
+    if (!current[0]) {
+      return res.status(404).json({ error: "Sheet not found" });
+    }
+    const newTitle = typeof title === "string" ? title : current[0].title;
+    const newFrom = typeof valid_from === "undefined" ? current[0].valid_from : normalizeSheetDate(valid_from);
+    const newUntil = typeof valid_until === "undefined" ? current[0].valid_until : normalizeSheetDate(valid_until);
 
     let pdf_path: string | undefined = undefined;
 
@@ -49,18 +66,18 @@ export default async function PUT(req: NextApiRequest, res: NextApiResponse) {
       pdf_path !== undefined
         ? await conn.query(
             "UPDATE exercise_sheet SET title = ?, valid_from = ?, valid_until = ?, pdf_path = ? WHERE id = ?",
-            [title, valid_from || null, valid_until || null, pdf_path, sheet_id]
+            [newTitle, newFrom, newUntil, pdf_path, sheet_id]
           )
         : await conn.query("UPDATE exercise_sheet SET title = ?, valid_from = ?, valid_until = ? WHERE id = ?", [
-            title,
-            valid_from || null,
-            valid_until || null,
+            newTitle,
+            newFrom,
+            newUntil,
             sheet_id,
           ]);
 
     if (db_response.affectedRows === 1) {
       res.status(200).json({
-        message: `Sheet "${title}" updated successfully.`,
+        message: `Sheet "${newTitle}" updated successfully.`,
         sheet_id: sheet_id,
       });
     } else {

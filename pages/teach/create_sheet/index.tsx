@@ -1,3 +1,4 @@
+import { requireProfPage } from "../../../utils/teachAuth";
 import { useState, useEffect, FormEvent } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
@@ -165,6 +166,21 @@ export default function CreateSheet() {
     setMessage("");
   };
 
+  // Datum direkt in der Liste ändern, ohne den Bearbeiten-Umweg über das Formular
+  const handleDateChange = async (sheet: Exercise_Sheet, field: "valid_from" | "valid_until", value: string) => {
+    setSheets((prev) => prev.map((s) => (s.id === sheet.id ? { ...s, [field]: value || null } : s)));
+    try {
+      await axios.put(rootURL + "/paola/api/sheet/updateSheet", {
+        sheet_id: sheet.id,
+        [field]: value || null,
+      });
+      setMessage("");
+    } catch (error) {
+      setMessage(`Error: ${error}`);
+      fetchSheets(selectedCourse);
+    }
+  };
+
   const handleDelete = async (sheet: Exercise_Sheet) => {
     if (!confirm(`${t.confirmDeleteSheet} "${sheet.title}"`)) return;
 
@@ -307,11 +323,24 @@ export default function CreateSheet() {
                         <td className="px-4 py-3 text-sm">{sheet.id}</td>
                         <td className="px-4 py-3 font-medium">
                           {sheet.title}
-                          {(sheet.valid_from || sheet.valid_until) && (
-                            <span className="block text-xs font-normal text-gray-500">
-                              {sheet.valid_from || "…"} – {sheet.valid_until || "…"}
-                            </span>
-                          )}
+                          {/* Datum direkt hier änderbar */}
+                          <span className="mt-1 flex items-center gap-2 text-xs font-normal text-gray-500">
+                            <input
+                              type="date"
+                              className="rounded border border-gray-200 px-1 py-0.5"
+                              value={sheet.valid_from || ""}
+                              title={t.validFrom}
+                              onChange={(e) => handleDateChange(sheet, "valid_from", e.target.value)}
+                            />
+                            –
+                            <input
+                              type="date"
+                              className="rounded border border-gray-200 px-1 py-0.5"
+                              value={sheet.valid_until || ""}
+                              title={t.validUntil}
+                              onChange={(e) => handleDateChange(sheet, "valid_until", e.target.value)}
+                            />
+                          </span>
                         </td>
                         <td className="px-4 py-3 flex gap-2 justify-end">
                           <button className="btn" onClick={() => router.push(`/teach/exercises/${sheet.id}`)}>
@@ -343,3 +372,6 @@ export default function CreateSheet() {
     </div>
   );
 }
+
+// Nur Lehrende (Rolle 'prof') haben Zugriff auf die Teach-Seiten
+export const getServerSideProps = requireProfPage;

@@ -3,8 +3,10 @@ import { getPool } from "../../../utils/db";
 import { User } from "../../../types/db";
 import getUser from "../helpers/getUser";
 import { getAuthenticatedUser } from "../../../utils/auth"; // Adjust the path as necessary
+import { requireProfApi } from "../../../utils/teachAuth";
 
 export default async function DELETE(req: NextApiRequest, res: NextApiResponse) {
+  if ((await requireProfApi(req, res)) == null) return;
   const pool = getPool();
   let conn;
   const { course_id } = req.body;

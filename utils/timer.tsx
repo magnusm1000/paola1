@@ -6,6 +6,7 @@ import { Minus, Plus, Timer as TimerIcon } from "lucide-react";
 import { Exercise_Log } from "../types/db";
 import { FullExerciseLog } from "../types/logs";
 import { useTranslation } from "../hooks/useTranslation";
+import { MOODS } from "./moods";
 
 interface TimerProps {
   takingTime: FullExerciseLog | undefined;
@@ -24,7 +25,7 @@ const dummyLog = (studentID: number, exerciseID: number) => {
     exercise_id: exerciseID,
     correct: false,
     answers: {
-      mood: { name: "sufficient", color: "amber", meaning: "Ausreichend / Großteil geschafft" },
+      mood: MOODS[3],
     },
     notes: "",
   };

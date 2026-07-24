@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS `exercise` (
   `title` tinytext NOT NULL,
   `description` text NOT NULL,
   `solution` text NOT NULL,
+  `position` int(11) NOT NULL DEFAULT 0 COMMENT 'Reihenfolge der Aufgaben auf dem Blatt (in /teach änderbar)',
   PRIMARY KEY (`id`),
   KEY `sheet_id` (`sheet_id`),
   CONSTRAINT `exercise_ibfk_1` FOREIGN KEY (`sheet_id`) REFERENCES `exercise_sheet` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
@@ -348,37 +349,40 @@ CREATE TABLE IF NOT EXISTS `user_badges` (
   CONSTRAINT `user_badges_ibfk_2` FOREIGN KEY (`badge_id`) REFERENCES `badges` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Exportiere Struktur von Tabelle testdb.milestone
-CREATE TABLE IF NOT EXISTS `milestone` (
+-- Exportiere Struktur von Tabelle testdb.goal
+CREATE TABLE IF NOT EXISTS `goal` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
+  `course_id` int(11) DEFAULT NULL COMMENT 'optionale Zuordnung zu einem Kurs (NULL = kursübergreifend)',
   `title` varchar(255) NOT NULL DEFAULT '',
   `description` text NOT NULL,
-  `position` int(11) NOT NULL DEFAULT 0 COMMENT 'Vom Nutzer definierte reihenfolge der milestone karten',
-  `completed_at` timestamp NULL DEFAULT NULL COMMENT 'gesetzt, wenn der Meilenstein abgehakt wurde (NULL = offen)',
-  `due_date` date DEFAULT NULL COMMENT 'optionales Fälligkeitsdatum des Hauptthemas (NULL = kein Datum)',
+  `position` int(11) NOT NULL DEFAULT 0 COMMENT 'Vom Nutzer definierte reihenfolge der ziel karten',
+  `completed_at` timestamp NULL DEFAULT NULL COMMENT 'gesetzt, wenn das Ziel abgehakt wurde (NULL = offen)',
+  `due_date` date DEFAULT NULL COMMENT 'optionales Fälligkeitsdatum des Ziels (NULL = kein Datum)',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `user_id` (`user_id`),
-  CONSTRAINT `milestone_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+  KEY `course_id` (`course_id`),
+  CONSTRAINT `goal_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `goal_ibfk_2` FOREIGN KEY (`course_id`) REFERENCES `course` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Exportiere Struktur von Tabelle testdb.milestone_subtopic
--- Ein Meilenstein ist ein Hauptthema (z.B. "Kurs bestehen") und kann mehrere
--- abhakbare Unterpunkte haben. Der Abschluss des Hauptthemas wird aus den
--- Unterpunkten abgeleitet, daher wird milestone.completed_at nicht mehr genutzt.
-CREATE TABLE IF NOT EXISTS `milestone_subtopic` (
+-- Exportiere Struktur von Tabelle testdb.milestone
+-- Ein Ziel (z.B. "Kurs bestehen") hat mehrere abhakbare Meilensteine. Der
+-- Abschluss des Ziels wird aus den Meilensteinen abgeleitet, daher wird
+-- goal.completed_at nicht mehr genutzt.
+CREATE TABLE IF NOT EXISTS `milestone` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `milestone_id` int(11) NOT NULL,
+  `goal_id` int(11) NOT NULL,
   `title` varchar(255) NOT NULL DEFAULT '',
-  `position` int(11) NOT NULL DEFAULT 0 COMMENT 'Reihenfolge der Unterpunkte innerhalb eines Meilensteins',
-  `completed_at` timestamp NULL DEFAULT NULL COMMENT 'gesetzt, wenn der Unterpunkt abgehakt wurde (NULL = offen)',
+  `position` int(11) NOT NULL DEFAULT 0 COMMENT 'Reihenfolge der Meilensteine innerhalb eines Ziels',
+  `completed_at` timestamp NULL DEFAULT NULL COMMENT 'gesetzt, wenn der Meilenstein abgehakt wurde (NULL = offen)',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
-  KEY `milestone_id` (`milestone_id`),
-  CONSTRAINT `milestone_subtopic_ibfk_1` FOREIGN KEY (`milestone_id`) REFERENCES `milestone` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+  KEY `goal_id` (`goal_id`),
+  CONSTRAINT `milestone_ibfk_1` FOREIGN KEY (`goal_id`) REFERENCES `goal` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Exportiere Struktur von Tabelle testdb.notification

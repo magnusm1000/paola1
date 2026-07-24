@@ -1,10 +1,12 @@
+import { requireProfPage } from "../../../utils/teachAuth";
 import { FormEvent, useEffect, useState } from "react";
 import axios from "axios";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { NextPage } from "next";
-import { Exercise } from "../../../types/db";
+import { Exercise, Exercise_Sheet } from "../../../types/db";
 import { useTranslation } from "../../../hooks/useTranslation";
+import { normalizeSheetDate } from "../../../utils/sheetSchedule";
 
 const ExercisesPage: NextPage = () => {
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;
@@ -12,12 +14,30 @@ const ExercisesPage: NextPage = () => {
   const { t } = useTranslation();
   const sheet_id = router.query.sheet_id as string;
 
+  const [sheet, setSheet] = useState<Exercise_Sheet | null>(null);
+  const [validFrom, setValidFrom] = useState<string>("");
+  const [validUntil, setValidUntil] = useState<string>("");
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
   const [solution, setSolution] = useState<string>("");
   const [message, setMessage] = useState<string>("");
+
+  const fetchSheet = async () => {
+    if (!sheet_id) return;
+    try {
+      const response = await axios.get(rootURL + `/paola/api/sheet/${sheet_id}`);
+      const loaded: Exercise_Sheet | false = response.data.sheet;
+      if (loaded) {
+        setSheet(loaded);
+        setValidFrom(normalizeSheetDate(loaded.valid_from) ?? "");
+        setValidUntil(normalizeSheetDate(loaded.valid_until) ?? "");
+      }
+    } catch (err) {
+      setMessage(t.loadExercisesError);
+    }
+  };
 
   const fetchExercises = async () => {
     if (!sheet_id) return;
@@ -30,8 +50,24 @@ const ExercisesPage: NextPage = () => {
   };
 
   useEffect(() => {
+    fetchSheet();
     fetchExercises();
   }, [sheet_id]);
+
+  // Zeitraum (valid_from / valid_until) des Blattes speichern
+  const handleDateChange = async (field: "valid_from" | "valid_until", value: string) => {
+    if (field === "valid_from") setValidFrom(value);
+    else setValidUntil(value);
+    try {
+      await axios.put(rootURL + "/paola/api/sheet/updateSheet", {
+        sheet_id: Number(sheet_id),
+        [field]: value || null,
+      });
+      setMessage(t.scheduleSaved);
+    } catch (err) {
+      setMessage(t.saveExerciseError);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -76,6 +112,23 @@ const ExercisesPage: NextPage = () => {
     setMessage("");
   };
 
+  // Reihenfolge der Aufgaben auf dem Blatt ändern
+  const moveExercise = async (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= exercises.length) return;
+    const reordered = [...exercises];
+    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+    setExercises(reordered);
+    try {
+      await axios.put(rootURL + `/paola/api/exercise/bySheet?sheet_id=${sheet_id}`, {
+        order: reordered.map((e) => e.id),
+      });
+    } catch (err) {
+      setMessage(t.saveExerciseError);
+      fetchExercises();
+    }
+  };
+
   const handleDelete = async (id: number) => {
     try {
       await axios.delete(rootURL + `/paola/api/exercise/bySheet?sheet_id=${sheet_id}`, { data: { id } });
@@ -94,9 +147,39 @@ const ExercisesPage: NextPage = () => {
 
       <div className="w-full max-w-2xl">
         <h1 className="text-3xl font-bold text-center mb-6">
-          {editingExercise ? `${editingExercise.title} ${t.editExerciseSuffix}` : `${t.exercisesForSheet} ${sheet_id}`}
+          {editingExercise
+            ? `${editingExercise.title} ${t.editExerciseSuffix}`
+            : sheet
+            ? sheet.title
+            : `${t.exercisesForSheet} ${sheet_id}`}
         </h1>
 
+        {/* Zeitraum des Blattes direkt hier bearbeiten */}
+        <div className="mb-8 border border-gray-200 rounded p-4">
+          <h2 className="text-xl font-bold mb-4">{t.sheetScheduleHeading}</h2>
+          <div className="flex items-center gap-4 mb-4">
+            <label className="w-32 text-right font-medium shrink-0">{t.validFrom}</label>
+            <input
+              className="flex-1 border border-gray-300 rounded px-3 py-2"
+              type="date"
+              value={validFrom}
+              onChange={(e) => handleDateChange("valid_from", e.target.value)}
+            />
+          </div>
+          <div className="flex items-center gap-4">
+            <label className="w-32 text-right font-medium shrink-0">{t.validUntil}</label>
+            <input
+              className="flex-1 border border-gray-300 rounded px-3 py-2"
+              type="date"
+              value={validUntil}
+              onChange={(e) => handleDateChange("valid_until", e.target.value)}
+            />
+          </div>
+        </div>
+
+        <hr className="border-gray-300 mb-6" />
+
+        <h2 className="text-xl font-bold mb-4">{t.teachAddExercise}</h2>
         <form className="mb-8" onSubmit={handleSubmit}>
           <div className="flex items-center gap-4 mb-4">
             <label className="w-32 text-right font-medium shrink-0">{t.teachColTitle}</label>
@@ -165,12 +248,28 @@ const ExercisesPage: NextPage = () => {
                 </tr>
               </thead>
               <tbody>
-                {exercises.map((exercise) => (
+                {exercises.map((exercise, index) => (
                   <tr key={exercise.id} className="border-b border-gray-200 hover:bg-gray-50">
                     <td className="px-4 py-3 font-medium">{exercise.title}</td>
                     <td className="px-4 py-3">{exercise.description}</td>
                     <td className="px-4 py-3">{exercise.solution}</td>
                     <td className="px-4 py-3 flex gap-2 justify-end">
+                      <button
+                        className="btn secondary"
+                        disabled={index === 0}
+                        title={t.teachMoveUp}
+                        onClick={() => moveExercise(index, -1)}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        className="btn secondary"
+                        disabled={index === exercises.length - 1}
+                        title={t.teachMoveDown}
+                        onClick={() => moveExercise(index, 1)}
+                      >
+                        ↓
+                      </button>
                       <button className="btn" onClick={() => handleEdit(exercise)}>
                         {t.edit}
                       </button>
@@ -192,3 +291,6 @@ const ExercisesPage: NextPage = () => {
 };
 
 export default ExercisesPage;
+
+// Nur Lehrende (Rolle 'prof') haben Zugriff auf die Teach-Seiten
+export const getServerSideProps = requireProfPage;

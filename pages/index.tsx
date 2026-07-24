@@ -8,7 +8,7 @@ import { NotifBar } from "../components/notificationbar";
 import { SurveyList } from "../components/survey-list";
 import { useTranslation } from "../hooks/useTranslation";
 import AnalysisCard from "../components/analysis-card";
-import { MilestonesCard } from "../components/milestones-card";
+import { GoalsCard } from "../components/goals-card";
 import { PublicQuestionCard } from "../components/public-question-card";
 import { useCourse } from "../contexts/CourseContext";
 
@@ -92,7 +92,7 @@ export default function Home() {
               <AnalysisCard />
             </div>
 
-            <MilestonesCard />
+            <GoalsCard />
 
             <PublicQuestionCard />
 

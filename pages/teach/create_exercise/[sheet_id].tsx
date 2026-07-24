@@ -1,3 +1,4 @@
+import { requireProfPage } from "../../../utils/teachAuth";
 import { FormEvent, useState } from "react";
 import axios from "axios";
 import Head from "next/head";
@@ -9,7 +10,10 @@ interface idProps {
   sheet_id: string;
 }
 
+// Nur Lehrende (Rolle 'prof') haben Zugriff auf die Teach-Seiten
 export const getServerSideProps: GetServerSideProps<idProps> = async (context) => {
+  const guard = await requireProfPage(context);
+  if ("redirect" in guard) return guard;
   const { id } = context.params as { id: string };
   return { props: { sheet_id: id } };
   /*

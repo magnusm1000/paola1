@@ -4,23 +4,9 @@ import React, { useEffect, useState } from "react";
 import { Minus, Plus, Check, CheckCheck, X, Loader2, Laugh, Smile, Meh, Frown, Angry } from "lucide-react";
 import { useTranslation } from "../hooks/useTranslation";
 import { Mood } from "../types/db";
-
-// Index 0 = glücklich/best ... 4 = traurig/worst (gleiche Reihenfolge wie moodBarometer)
-const moods: Mood[] = [
-  { name: "perfekt", color: "teal", meaning: "Sehr gut / Alles klar" },
-  { name: "gut", color: "green", meaning: "Gut" },
-  { name: "normal", color: "yellow", meaning: "Befriedigend / Einige Herausforderungen" },
-  { name: "schlecht", color: "amber", meaning: "Ausreichend / Großteil geschafft" },
-  { name: "miserabel", color: "red", meaning: "Durchgefallen / Das meiste nicht geschafft" },
-];
+import { MOODS as moods, moodIndex } from "../utils/moods";
 
 const moodIcons = [Laugh, Smile, Meh, Frown, Angry];
-
-const indexForMood = (mood?: Mood) => {
-  if (!mood) return 2; // neutral default
-  const i = moods.findIndex((m) => m.name === mood.name);
-  return i >= 0 ? i : 2;
-};
 
 interface InlineMoodControlProps {
   currentMood?: Mood;
@@ -29,7 +15,7 @@ interface InlineMoodControlProps {
 
 export function InlineMoodControl({ currentMood, onSave }: InlineMoodControlProps) {
   const { t } = useTranslation();
-  const savedIndex = indexForMood(currentMood);
+  const savedIndex = moodIndex(currentMood?.name);
   const [index, setIndex] = useState(savedIndex);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<"idle" | "success" | "error">("idle");

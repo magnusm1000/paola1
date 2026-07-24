@@ -50,7 +50,10 @@ export default async function GetExercisesWithLogsBySheet(req: NextApiRequest, r
 
   try {
     if (user) {
-      const exercises: Exercise[] = await conn.query("SELECT * FROM `exercise` WHERE sheet_id = ?", [sheetID]);
+      const exercises: Exercise[] = await conn.query(
+        "SELECT * FROM `exercise` WHERE sheet_id = ? ORDER BY position ASC, id ASC",
+        [sheetID]
+      );
       const fullExerciseLogs: FullExerciseLog[] = await Promise.all(
         exercises.map((e) => exerciseToFullExerciseLog(e, conn, user))
       );

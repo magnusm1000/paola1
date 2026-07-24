@@ -272,16 +272,24 @@ tests:
 
 * [ ] bookmarks datum -> evtl. prüfungstermin? -> eher vor der prüfung
     * [ ] offen wie man es am besten mit einbindet
-* [ ] fertige meilensteine nach rechts schieben auf der homepage
-* [ ] evtl. "ziele" oder "meine zeile" -> als überpunkte und meilensteine als unterpunkte -> auch in db "milestone" zu "goals"
-* [ ] button meilensteine -> meilensteine generieren, hilfe bei der erstellung -> popup für daten eingabe, fragen in popup daraus erstellen
-* [ ] direkt zu index.tsx schicken wenn erster login
-* [ ] url zugriff einschränken bei tutor sicht -> auch generell whitelist für verschiedene rollen
-* [ ] meilensteine tags für kurse (optional) mit farben
-* [ ] verschiedene balken für die verschiedenen kurse bei den meilensteinen
+* [x] fertige meilensteine nach rechts schieben auf der homepage
+      -> fertige ziele rutschen in der goals-card ans rechte ende
+* [x] evtl. "ziele" oder "meine zeile" -> als überpunkte und meilensteine als unterpunkte -> auch in db "milestone" zu "goals"
+      -> db: milestone -> goal, milestone_subtopic -> milestone (nur init-db.sql, keine migration)
+      -> api/goals + api/milestones, components/goals-card.tsx, pages/self_assessment/goals.tsx
+* [x] button meilensteine -> meilensteine generieren, hilfe bei der erstellung -> popup für daten eingabe, fragen in popup daraus erstellen
+      -> components/goal-generator-dialog.tsx (schritte pro zeile oder aufteilung in wochenetappen)
+* [x] direkt zu index.tsx schicken wenn erster login
+* [x] url zugriff einschränken bei tutor sicht -> auch generell whitelist für verschiedene rollen
+      -> utils/routeAccess.ts, greift im Layout
+* [x] meilensteine tags für kurse (optional) mit farben
+      -> goal.course_id + utils/courseColors.ts
+* [x] verschiedene balken für die verschiedenen kurse bei den meilensteinen
 
-* [ ] studie_uct teach endpoint einschränken
-* [ ] diese auf englisch studie_uct
+* [x] studie_uct teach endpoint einschränken
+      -> utils/teachAuth.ts: seiten per getServerSideProps, apis per requireProfApi + besitzprüfung
+* [x] diese auf englisch studie_uct
+      -> mood-namen/-texte zentral in utils/moods.ts (englisch, alte deutsche werte werden weiter gemappt)
     // Mood Barometer - utils/moodBarometer.tsx
     moodQuestion: "Wie würdest du deine Leistung bei dieser Aktivität einschätzen?",
     moodThoughtsPlaceholder: "Teile deine Gedanken hierzu ...",
@@ -297,10 +305,13 @@ tests:
     moodDecrease: "Schlechter",
     moodIncrease: "Besser",
     moodSaveError: "Speichern fehlgeschlagen",
-* [ ] fix db für /teach
-* [ ] auth von /teach nur für prof zugänglich
-* [ ] exercise reihenfolge ändern können (für teach)
-* [ ] datum einfacher ändern können
+* [x] fix db für /teach create endpoint
+      -> create/update prüfen kursbesitz, datum wird normalisiert (ISO), exercise.position wird gesetzt
+* [x] auth von /teach nur für prof zugänglich
+* [x] exercise reihenfolge ändern können (für teach)
+      -> neue spalte exercise.position + hoch/runter buttons in /teach/exercises
+* [x] datum einfacher ändern können
+      -> datum direkt in der blattliste in /teach/create_sheet änderbar (updateSheet nimmt einzelfelder)
 * [ ] survey generieren können und einfach einfügen können (mit json strukturieren) siehe db survey_questions
 * [ ] bei daten löschen -> popup wo man gründe angeben kann (mit liste von gründen und freitext zur ergänzung)
     -> bei homepage nachricht dass löschung der daten beanfragt wurde als info + hilfe button zum rückgängig machen mit email

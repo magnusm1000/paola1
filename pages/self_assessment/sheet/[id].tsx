@@ -26,8 +26,9 @@ import RatingBarometer from "../../../utils/ratingBarometer";
 import { MessageCircle, PersonStanding, Rat } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../../components/ui/card";
 import { useTranslation } from "../../../hooks/useTranslation";
-import { MilestonesCard } from "../../../components/milestones-card";
+import { GoalsCard } from "../../../components/goals-card";
 import { InlineMoodControl } from "../../../components/inline-mood-control";
+import { moodLabel } from "../../../utils/moods";
 import { useCourse } from "../../../contexts/CourseContext";
 import { pickPreviousSheet, sheetPhase, normalizeSheetDate } from "../../../utils/sheetSchedule";
 
@@ -528,7 +529,7 @@ const errorMessage = axios.isAxiosError(err)
                               <div className="flex justify-between items-center text-sm">
                                 <span>
                                   {log.log && log.log.answers && log.log.answers.mood
-                                    ? `${t.sheetSelfAssessmentLabel} ${log.log.answers.mood.name}`
+                                    ? `${t.sheetSelfAssessmentLabel} ${moodLabel(t, log.log.answers.mood.name)}`
                                     : t.sheetNoSelfAssessment}
                                 </span>
                                 {log.log && (
@@ -687,8 +688,8 @@ const errorMessage = axios.isAxiosError(err)
                                 <div className="flex justify-between items-center text-sm">
                                   <span>
                                     {log.log && log.log.answers && log.log.answers.mood
-                                      ? `Selbsteinschätzung: ${log.log.answers.mood.name}`
-                                      : "Bisher keine Selbsteinschätzung angegeben."}
+                                      ? `${t.sheetSelfAssessmentLabel} ${moodLabel(t, log.log.answers.mood.name)}`
+                                      : t.sheetNoSelfAssessment}
                                   </span>
                                 </div>
                                 <div className="flex justify-end items-center text-sm mt-2">
@@ -769,7 +770,7 @@ const errorMessage = axios.isAxiosError(err)
           }
         ></MoodBarometer>
       ) : null}
-      <MilestonesCard />
+      <GoalsCard />
     </div>
   );
 };

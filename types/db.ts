@@ -90,6 +90,7 @@ interface Exercise {
   title: string;
   description: string;
   solution: string;
+  position: number;
 }
 
 interface ExerciseHint {

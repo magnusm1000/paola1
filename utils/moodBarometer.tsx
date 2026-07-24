@@ -9,6 +9,7 @@ import { X } from "react-feather";
 import { Check, Minus, Plus, Laugh, Smile, Meh, Frown, Angry } from "lucide-react";
 import { useTranslation } from "../hooks/useTranslation";
 import { Mood } from "../types/db";
+import { MOODS, moodIndex } from "./moods";
 
 interface MoodBarometerProps {
   exerciseID: number;
@@ -17,13 +18,6 @@ interface MoodBarometerProps {
   initialMood?: Mood;
   initialNotes?: string;
 }
-
-// Reihenfolge wie unten in `moods`: 0 = perfekt ... 4 = miserabel
-const moodNameToIndex = (name?: string) => {
-  const order = ["perfekt", "gut", "normal", "schlecht", "miserabel"];
-  const i = name ? order.indexOf(name) : -1;
-  return i >= 0 ? i : 2; // Default: neutral
-};
 
 /*const RatingControl = ({ rating, onRate }: { rating: Rating, onRate: (newRating: Rating) => void }) => {
   const ratingOptions: { value: Rating; icon: React.ReactNode }[] = [
@@ -54,18 +48,12 @@ const moodNameToIndex = (name?: string) => {
 const MoodBarometer = ({ exerciseID, endAction, initialMood, initialNotes }: MoodBarometerProps) => {
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;
   const { t } = useTranslation();
-  // Vorhandene Selbsteinschätzung übernehmen, sonst neutral (Index 2 = "normal").
-  const [selectedMood, setSelectedMood] = useState(() => moodNameToIndex(initialMood?.name));
+  // Vorhandene Selbsteinschätzung übernehmen, sonst neutral (Index 2 = "okay").
+  const [selectedMood, setSelectedMood] = useState(() => moodIndex(initialMood?.name));
   const [thoughts, setThoughts] = useState(initialNotes ?? "");
   const [message, setMessage] = useState("");
 
-  const moods = [
-    { name: "perfekt", color: "teal", meaning: "Sehr gut / Alles klar" },
-    { name: "gut", color: "green", meaning: "Gut" },
-    { name: "normal", color: "yellow", meaning: "Befriedigend / Einige Herausforderungen" },
-    { name: "schlecht", color: "amber", meaning: "Ausreichend / Großteil geschafft" },
-    { name: "miserabel", color: "red", meaning: "Durchgefallen / Das meiste nicht geschafft" },
-  ];
+  const moods = MOODS;
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -97,7 +85,7 @@ const MoodBarometer = ({ exerciseID, endAction, initialMood, initialNotes }: Moo
     setTimeout(() => endAction(0), 3777);
   };
 
-  // Smileys von glücklich (Index 0 = perfekt) bis traurig (Index 4 = miserabel)
+  // Smileys von glücklich (Index 0 = perfect) bis traurig (Index 4 = terrible)
   const moodIcons = [Laugh, Smile, Meh, Frown, Angry];
   const moodColors = ["text-teal-500", "text-green-500", "text-yellow-500", "text-amber-500", "text-red-500"];
   const moodLabels = [t.moodLabelPerfect, t.moodLabelGood, t.moodLabelNeutral, t.moodLabelBad, t.moodLabelTerrible];
@@ -107,10 +95,7 @@ const MoodBarometer = ({ exerciseID, endAction, initialMood, initialNotes }: Moo
   const decreaseMood = () => setSelectedMood((m) => Math.min(moods.length - 1, m + 1));
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={() => endAction(0)}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => endAction(0)}>
       <div
         className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
@@ -121,11 +106,7 @@ const MoodBarometer = ({ exerciseID, endAction, initialMood, initialNotes }: Moo
             <Smile size={24} />
             <span className="text-lg font-semibold">{t.moodQuestion}</span>
           </div>
-          <X
-            size={24}
-            className="cursor-pointer transition-opacity hover:opacity-70"
-            onClick={() => endAction(0)}
-          />
+          <X size={24} className="cursor-pointer transition-opacity hover:opacity-70" onClick={() => endAction(0)} />
         </div>
 
         {/* Inhalt */}

@@ -11,12 +11,18 @@ export default function LoginPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const { refresh: refreshCourses } = useCourse();
-  const redirectAfterAuth = async () => {
+  // firstLogin: nach der Registrierung immer auf die Startseite, nicht auf ein
+  // vorher aufgerufenes Ziel.
+  const redirectAfterAuth = async (firstLogin = false) => {
     // Kurs-Mitgliedschaften neu laden, damit der über den Code beigetretene Kurs
     // sofort im CourseContext erscheint (Provider remountet bei client-side push nicht).
     await refreshCourses();
     const target = router.query.redirect;
-    router.push(typeof target === "string" && target.startsWith("/") ? target : "/");
+    if (!firstLogin && typeof target === "string" && target.startsWith("/")) {
+      router.push(target);
+      return;
+    }
+    router.push("/");
   };
   const [code, setCode] = useState("");
   const [codeValid, setCodeValid] = useState(false);
@@ -71,7 +77,7 @@ export default function LoginPage() {
         setRegUsername("");
         setRegPassword("");
         setCodeValid(false);
-        await redirectAfterAuth();
+        await redirectAfterAuth(true);
       } else {
         setActivationMsg({ kind: "err", text: data.error || t.loginRegisterFailed });
       }
