@@ -235,114 +235,95 @@ tests:
 
 <!--* [ ] Settings -> General -> Expand Visibility, project features, permissions -> CI/CD toggle ; Settings -> CI/CD -> Runners-->
 
-* [x] bei lernzeit letzter Woche auch die einschätzung ändern können
+- [x] bei lernzeit letzter Woche auch die einschätzung ändern können
       -> einschätzung erläutern stattdessen -> informationen nachtragen, betonen dass details angegeben werden können
-* [x] gedankensymbol in der bar bei lernzeit überlegen, hovern für gedanken
-* [x] bug wenn von tagesübersicht zurück zu monatsübersicht -> aktueller monat links -> muss rechts sein
-* [x] oben die kurse -> als filterung benutzen (dashboard)
-* [ ] große meilensteine fixen
-* [x] abhaken von meilensteinen -> seperate übersicht
-* [x] user hinzufügen in dashboard
-* [x] pro kurs aktivierungscodes -> kurs als präfix dann nächste zahl vorschlagen als suffix
-    * [ ] ein user -> eine Rolle per Kurs (student, tutor, prof) -> kann viele Kurse haben
-    * [ ] course activation code -> neu nutzbar -> enrollment in einem Kurs ODER tutor werden (verschiedene Codes für die verschiedenen Rollen können vergeben werden)
-    * [ ] momentan user activation code auch noch parallel aktiv
-* [x] lernzeit mehrere kurse integrieren anschauen -> auch darstellung der homepage, analyse usw.
-    * [ ] nur für lernzeit und analyse momentan -> wahrsch. auch für hompage
-    * [ ] evtl bookmarks generell halten, milestones auch -> offene Fragen auch?
+- [x] gedankensymbol in der bar bei lernzeit überlegen, hovern für gedanken
+- [x] bug wenn von tagesübersicht zurück zu monatsübersicht -> aktueller monat links -> muss rechts sein
+- [x] oben die kurse -> als filterung benutzen (dashboard)
+- [ ] große meilensteine fixen
+- [x] abhaken von meilensteinen -> seperate übersicht
+- [x] user hinzufügen in dashboard
+- [x] pro kurs aktivierungscodes -> kurs als präfix dann nächste zahl vorschlagen als suffix
+  - [ ] ein user -> eine Rolle per Kurs (student, tutor, prof) -> kann viele Kurse haben
+  - [ ] course activation code -> neu nutzbar -> enrollment in einem Kurs ODER tutor werden (verschiedene Codes für die verschiedenen Rollen können vergeben werden)
+  - [ ] momentan user activation code auch noch parallel aktiv
+- [x] lernzeit mehrere kurse integrieren anschauen -> auch darstellung der homepage, analyse usw.
+  - [ ] nur für lernzeit und analyse momentan -> wahrsch. auch für hompage
+  - [ ] evtl bookmarks generell halten, milestones auch -> offene Fragen auch?
 
+- [x] tags offene fragen
+  - [ ] filterung etc. dazumachen
+- [x] tutor lernzeit weg
+- [x] profile rechts
+- [x] meilensteine ergänzen können auf meilensteine seite
+- [x] meilensteine als subpunkte zu zielen -> kurszeile, lernziele etc. -> evtl. als überpunkte mit dropdown für konkrete sachen
+  - [x] dropdown funktion noch implementieren
+- [ ] bookmarks evtl. mit timestamp -> analytics calendar/hompage erscheinen -> meilensteine auch
+  - [ ] aktuell nur meilensteine mit datum -> erscheint im kalendar als flagge
+- [x] mock beispiel wenn noch noch in einem kurs -> showcase / gast zugang -> verständlich damit funktion klar ist
+- [x] studie login wie bei kurs login -> ein aktivierungscode -> optional direkt in einem kurs einschreiben
+- [x] react joyride probieren bei mock daten
+- [ ] lernaktivität generell halten hompage,
+- [ ] offene fragen tagen, meilensteine?
+- [x] homepage pill echte daten benutzen
 
-* [x] tags offene fragen
-    * [ ] filterung etc. dazumachen
-* [x] tutor lernzeit weg
-* [x] profile rechts
-* [x] meilensteine ergänzen können auf meilensteine seite
-* [x] meilensteine als subpunkte zu zielen -> kurszeile, lernziele etc. -> evtl. als überpunkte mit dropdown für konkrete sachen
-    * [x] dropdown funktion noch implementieren
-* [ ] bookmarks evtl. mit timestamp -> analytics calendar/hompage erscheinen -> meilensteine auch
-    * [ ] aktuell nur meilensteine mit datum -> erscheint im kalendar als flagge
-* [x] mock beispiel wenn noch noch in einem kurs -> showcase / gast zugang -> verständlich damit funktion klar ist
-* [x] studie login wie bei kurs login -> ein aktivierungscode -> optional direkt in einem kurs einschreiben
-* [x] react joyride probieren bei mock daten
-* [ ] lernaktivität generell halten hompage,
-* [ ] offene fragen tagen, meilensteine?
-* [x] homepage pill echte daten benutzen
-
-
-
-* [ ] bookmarks datum -> evtl. prüfungstermin? -> eher vor der prüfung
-    * [ ] offen wie man es am besten mit einbindet
-* [x] fertige meilensteine nach rechts schieben auf der homepage
+- [ ] bookmarks datum -> evtl. prüfungstermin? -> eher vor der prüfung
+  - [ ] offen wie man es am besten mit einbindet
+- [x] fertige meilensteine nach rechts schieben auf der homepage
       -> fertige ziele rutschen in der goals-card ans rechte ende
-* [x] evtl. "ziele" oder "meine zeile" -> als überpunkte und meilensteine als unterpunkte -> auch in db "milestone" zu "goals"
+- [x] evtl. "ziele" oder "meine zeile" -> als überpunkte und meilensteine als unterpunkte -> auch in db "milestone" zu "goals"
       -> db: milestone -> goal, milestone_subtopic -> milestone (nur init-db.sql, keine migration)
       -> api/goals + api/milestones, components/goals-card.tsx, pages/self_assessment/goals.tsx
-* [x] button meilensteine -> meilensteine generieren, hilfe bei der erstellung -> popup für daten eingabe, fragen in popup daraus erstellen
+- [x] button meilensteine -> meilensteine generieren, hilfe bei der erstellung -> popup für daten eingabe, fragen in popup daraus erstellen
       -> components/goal-generator-dialog.tsx (schritte pro zeile oder aufteilung in wochenetappen)
-* [x] direkt zu index.tsx schicken wenn erster login
-* [x] url zugriff einschränken bei tutor sicht -> auch generell whitelist für verschiedene rollen
+- [x] direkt zu index.tsx schicken wenn erster login
+- [x] url zugriff einschränken bei tutor sicht -> auch generell whitelist für verschiedene rollen
       -> utils/routeAccess.ts, greift im Layout
-* [x] meilensteine tags für kurse (optional) mit farben
+- [x] meilensteine tags für kurse (optional) mit farben
       -> goal.course_id + utils/courseColors.ts
-* [x] verschiedene balken für die verschiedenen kurse bei den meilensteinen
+- [x] verschiedene balken für die verschiedenen kurse bei den meilensteinen
 
-* [x] studie_uct teach endpoint einschränken
+- [x] studie_uct teach endpoint einschränken
       -> utils/teachAuth.ts: seiten per getServerSideProps, apis per requireProfApi + besitzprüfung
-* [x] diese auf englisch studie_uct
+- [x] diese auf englisch studie_uct
       -> mood-namen/-texte zentral in utils/moods.ts (englisch, alte deutsche werte werden weiter gemappt)
-    // Mood Barometer - utils/moodBarometer.tsx
-    moodQuestion: "Wie würdest du deine Leistung bei dieser Aktivität einschätzen?",
-    moodThoughtsPlaceholder: "Teile deine Gedanken hierzu ...",
-    moodSavedSuccess: "Eingabe erfolgreich gespeichert.",
-    moodTop: "top",
-    moodNormal: "normal",
-    moodBad: "miserabel",
-    moodLabelPerfect: "Perfekt",
-    moodLabelGood: "Gut",
-    moodLabelNeutral: "Normal",
-    moodLabelBad: "Schlecht",
-    moodLabelTerrible: "Miserabel",
-    moodDecrease: "Schlechter",
-    moodIncrease: "Besser",
-    moodSaveError: "Speichern fehlgeschlagen",
-* [x] fix db für /teach create endpoint
+      // Mood Barometer - utils/moodBarometer.tsx
+      moodQuestion: "Wie würdest du deine Leistung bei dieser Aktivität einschätzen?",
+      moodThoughtsPlaceholder: "Teile deine Gedanken hierzu ...",
+      moodSavedSuccess: "Eingabe erfolgreich gespeichert.",
+      moodTop: "top",
+      moodNormal: "normal",
+      moodBad: "miserabel",
+      moodLabelPerfect: "Perfekt",
+      moodLabelGood: "Gut",
+      moodLabelNeutral: "Normal",
+      moodLabelBad: "Schlecht",
+      moodLabelTerrible: "Miserabel",
+      moodDecrease: "Schlechter",
+      moodIncrease: "Besser",
+      moodSaveError: "Speichern fehlgeschlagen",
+- [x] fix db für /teach create endpoint
       -> create/update prüfen kursbesitz, datum wird normalisiert (ISO), exercise.position wird gesetzt
-* [x] auth von /teach nur für prof zugänglich
-* [x] exercise reihenfolge ändern können (für teach)
+- [x] auth von /teach nur für prof zugänglich
+- [x] exercise reihenfolge ändern können (für teach)
       -> neue spalte exercise.position + hoch/runter buttons in /teach/exercises
-* [x] datum einfacher ändern können
+- [x] datum einfacher ändern können
       -> datum direkt in der blattliste in /teach/create_sheet änderbar (updateSheet nimmt einzelfelder)
-* [ ] survey generieren können und einfach einfügen können (mit json strukturieren) siehe db survey_questions
-* [ ] bei daten löschen -> popup wo man gründe angeben kann (mit liste von gründen und freitext zur ergänzung)
-    -> bei homepage nachricht dass löschung der daten beanfragt wurde als info + hilfe button zum rückgängig machen mit email
-* [ ] leave course und delete data nach unten -> inhaltlich aufteilen der einstellungen
-* [ ] privacy anpassen, klar machen mit wem man teilt
-    -> upvotes einbauen (wenn für andere studis sichtbar) für offene fragen und privacy anpassen
-* [ ] über url nicht auf blätter zugreifen können bei dem man nicht im kurs ist
-* [ ] vereinfachen zugriff auf alte blätter -> unterscheidung vl zeit und klausur vorbereitungszeit (wiederholung einplanen)
-* [ ] kleine hilfe readmes für die jeweiligen seiten
-* [ ] auf login seite oben rechts ein fragezeichen was zur student readme führt
-* [ ] student readme weekly view fehlt + reihenfolge anpassen
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+- [ ] survey generieren können und einfach einfügen können (mit json strukturieren) siehe db survey_questions
+- [ ] bei daten löschen -> popup wo man gründe angeben kann (mit liste von gründen und freitext zur ergänzung)
+  - [x] daten momentan in deletion_reason tabelle gespeichert
+  - [ ] bei homepage nachricht dass löschung der daten beanfragt wurde als info + hilfe button zum rückgängig machen mit email
+- [ ] leave course und delete data nach unten -> inhaltlich aufteilen der einstellungen
+- [ ] privacy anpassen, klar machen mit wem man teilt
+      -> upvotes einbauen (wenn für andere studis sichtbar) für offene fragen und privacy anpassen
+- [ ] über url nicht auf blätter zugreifen können bei dem man nicht im kurs ist
+- [ ] vereinfachen zugriff auf alte blätter -> unterscheidung vl zeit und klausur vorbereitungszeit (wiederholung einplanen)
+- [ ] kleine hilfe readmes für die jeweiligen seiten
+- [ ] auf login seite oben rechts ein fragezeichen was zur student readme führt
+- [ ] student readme weekly view fehlt + reihenfolge anpassen
+- [ ] email bei beantragen von löschung der Daten, oder Kontakt banne
+      -> beim beantragen der löschung der daten halt die gründe als liste und freitext
+- [ ] caendar doppelte wochen in zwei monate ansicht
 
 <!-- Studies as a course-parallel entity -->
 <!-- - New tables study, study_membership, study_activation_code in init-db.sql, mirroring the course trio, plus types in types/db.ts. -->
