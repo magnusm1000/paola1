@@ -15,8 +15,19 @@ Table user {
   code_used tinyint [not null, default: 0, note: '1 wenn Aktivierungscode bereits verwendet']
   username varchar(64) [unique, null]
   password_hash varchar(255) [null]
+  deletion_requested_at timestamp [null, note: 'Zeitpunkt einer Datenloeschungs-Anfrage; NULL = keine Anfrage']
 
   Note: 'Nutzerstammdaten'
+}
+
+Table deletion_reason {
+  id int [pk, increment]
+  user_id int [not null, ref: > user.id]
+  reasons varchar(255) [not null, default: '', note: 'kommaseparierte Keys der angekreuzten Gruende, z.B. privacy,not_useful']
+  comment text [null, note: 'freie Begruendung des Nutzers']
+  created_at timestamp [not null, default: `current_timestamp()`]
+
+  Note: 'Gruende fuer Datenloeschungs-Anfragen; eine Zeile pro Anfrage (siehe user.deletion_requested_at)'
 }
 
 Table preferences {
@@ -65,6 +76,46 @@ Table course_activation_code {
   created_at timestamp [not null, default: `current_timestamp()`]
 
   Note: 'Wiederverwendbare Aktivierungscodes pro Kurs (im Gegensatz zu user.activation_code, der einmalig pro Nutzer ist).'
+}
+
+// Studien-Entitaet analog zu Kursen. Die Tabellen existieren im Schema, werden
+// auf dem Studien-Branch (Studie_UCT) von der Anwendung aber nicht bespielt:
+// die Registrierung laeuft ausschliesslich ueber Kurscodes.
+Table study {
+  id int [pk, increment]
+  owner_id int [not null, ref: > user.id]
+  title varchar(128) [not null]
+  description text [not null]
+
+  Note: 'Studien mit owner_id (Forschende), Titel und Beschreibung'
+}
+
+Table study_membership {
+  id int [pk, increment]
+  user_id int [not null, ref: > user.id]
+  study_id int [not null, ref: > study.id]
+  role varchar [not null, default: 'participant', note: "enum('participant','researcher')"]
+  joined_at timestamp [not null, default: `current_timestamp()`]
+
+  indexes {
+    (user_id, study_id) [unique, name: 'uq_user_study']
+  }
+
+  Note: 'n:m Nutzer<->Studie, analog zu course_membership'
+}
+
+Table study_activation_code {
+  id int [pk, increment]
+  study_id int [not null, ref: > study.id]
+  code varchar(32) [not null, unique]
+  role varchar [not null, default: 'participant', note: "enum('participant','researcher') - Rolle, die der Code vergibt"]
+  is_active tinyint [not null, default: 1]
+  max_uses int [null, note: 'NULL = unbegrenzt']
+  uses_count int [not null, default: 0]
+  expires_at timestamp [null]
+  created_at timestamp [not null, default: `current_timestamp()`]
+
+  Note: 'Aktivierungscodes pro Studie, analog zu course_activation_code'
 }
 
 Table exercise_sheet {
@@ -120,6 +171,7 @@ Table tasks {
   id int [pk, increment]
   user_id int [not null]
   sheet_id int [null, ref: > exercise_sheet.id]
+  course_id int [null, ref: > course.id, note: 'optionale Kurszuordnung, ON DELETE SET NULL']
   title varchar(128) [not null, default: '']
   text varchar(255) [not null]
   completed tinyint [not null, default: 0]

@@ -196,7 +196,7 @@ CREATE TABLE IF NOT EXISTS `tasks` (
 CREATE TABLE IF NOT EXISTS `user` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `sso_id` varchar(255) DEFAULT NULL,
-  `nickname` varchar(255) NOT NULL DEFAULT 'Nutzer',
+  `nickname` varchar(255) NOT NULL DEFAULT 'User',
   `is_tutor` int(1) NOT NULL DEFAULT 1 COMMENT 'Gibt an ob es ein Student ist (1) oder ein Tutor (2) oder Lehrender/Admin (0)',
   `activation_code` varchar(16) DEFAULT NULL,
   `code_used` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 wenn der Aktivierungscode bereits zum Erstellen eines Kontos verwendet wurde',
@@ -385,6 +385,20 @@ CREATE TABLE IF NOT EXISTS `milestone` (
   CONSTRAINT `milestone_ibfk_1` FOREIGN KEY (`goal_id`) REFERENCES `goal` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- Begruendungen zu Datenloeschungs-Anfragen. Pro Anfrage entsteht eine Zeile;
+-- `reasons` enthaelt die angekreuzten Gruende als kommaseparierte Keys
+-- (z.B. 'privacy,not_useful'), `comment` den optionalen Freitext.
+CREATE TABLE IF NOT EXISTS `deletion_reason` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `reasons` varchar(255) NOT NULL DEFAULT '' COMMENT 'kommaseparierte Keys der angekreuzten Gruende',
+  `comment` text DEFAULT NULL COMMENT 'freie Begruendung des Nutzers',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `deletion_reason_ibfk_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Gruende fuer Datenloeschungs-Anfragen';
+
 -- Exportiere Struktur von Tabelle testdb.notification
 CREATE TABLE IF NOT EXISTS `notification` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -404,7 +418,7 @@ CREATE TABLE IF NOT EXISTS `notification` (
 -- Auth-Fallback-Identitaet (sso_id 'armin5e'); fuer den Produktiv-/SSO-Betrieb
 -- entsprechend anpassen. is_tutor = 0 => Lehrende/Admin.
 INSERT INTO `user` (`id`, `sso_id`, `nickname`, `is_tutor`) VALUES
-(1, 'armin5e', 'Instructor', 0)
+(1, 'sso-id', 'User', 0)
 ON DUPLICATE KEY UPDATE `sso_id` = VALUES(`sso_id`), `nickname` = VALUES(`nickname`), `is_tutor` = VALUES(`is_tutor`);
 
 INSERT INTO `preferences` (`user_id`) VALUES (1)

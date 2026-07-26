@@ -150,8 +150,8 @@ const ExercisesPage: NextPage = () => {
           {editingExercise
             ? `${editingExercise.title} ${t.editExerciseSuffix}`
             : sheet
-            ? sheet.title
-            : `${t.exercisesForSheet} ${sheet_id}`}
+              ? sheet.title
+              : `${t.exercisesForSheet} ${sheet_id}`}
         </h1>
 
         {/* Zeitraum des Blattes direkt hier bearbeiten */}

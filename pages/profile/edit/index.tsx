@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { User } from "../../../types/db";
 import { useTranslation } from "../../../hooks/useTranslation";
 import { useCourse } from "../../../contexts/CourseContext";
+import { DeletionReasonDialog } from "../../../components/deletion-reason-dialog";
 
 export default function EditProfilePage() {
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function EditProfilePage() {
   // Kurs verlassen / Datenlöschung anfragen
   const [leaveBusy, setLeaveBusy] = useState(false);
   const [leaveMsg, setLeaveMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
-  const [deletionBusy, setDeletionBusy] = useState(false);
+  const [deletionDialogOpen, setDeletionDialogOpen] = useState(false);
   const [deletionMsg, setDeletionMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   // Markiert Felder als geändert, sobald der User irgendetwas anpasst
@@ -94,23 +95,9 @@ export default function EditProfilePage() {
     }
   };
 
-  const handleRequestDeletion = async () => {
+  const handleRequestDeletion = () => {
     setDeletionMsg(null);
-    if (!window.confirm(t.profileEditDeletionConfirm)) return;
-    setDeletionBusy(true);
-    try {
-      const res = await fetch(`/paola/api/user/request_deletion`, { method: "POST" });
-      const data = await res.json();
-      if (data.success) {
-        setDeletionMsg({ kind: "ok", text: t.profileEditDeletionRequested });
-      } else {
-        setDeletionMsg({ kind: "err", text: data.error || t.profileEditDeletionError });
-      }
-    } catch {
-      setDeletionMsg({ kind: "err", text: t.profileEditDeletionError });
-    } finally {
-      setDeletionBusy(false);
-    }
+    setDeletionDialogOpen(true);
   };
 
   // Browser-Refresh / Tab schließen abfangen, solange ungespeicherte Änderungen existieren
@@ -331,30 +318,42 @@ export default function EditProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Kurs verlassen */}
+            {/* Darstellung */}
             <Card className="flex h-full flex-col">
               <CardHeader>
                 <div className="flex items-center gap-2">
-                  <LogOut className="h-5 w-5" style={{ color: accent }} />
-                  <CardTitle className="text-xl">{t.profileEditLeaveCourseTitle}</CardTitle>
+                  <Palette className="h-5 w-5" style={{ color: accent }} />
+                  <CardTitle className="text-xl">{t.profileEditAppearanceTitle}</CardTitle>
                 </div>
-                <CardDescription>{t.profileEditLeaveCourseDesc}</CardDescription>
+                <CardDescription>{t.profileEditAppearanceDesc}</CardDescription>
               </CardHeader>
-              <CardContent className="flex-1 space-y-3">
-                {selectedCourse && <p className="text-sm font-medium text-gray-700">{selectedCourse.title}</p>}
-                <Button
-                  onClick={handleLeaveCourse}
-                  disabled={leaveBusy || selectedCourseId == null}
-                  variant="outline"
-                  className="text-red-700 border-red-200 hover:bg-red-50"
-                >
-                  {leaveBusy ? t.profileEditLeaveCourseBusy : t.profileEditLeaveCourseButton}
-                </Button>
-                {leaveMsg && (
-                  <p className="text-sm" style={{ color: leaveMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
-                    {leaveMsg.text}
-                  </p>
-                )}
+              <CardContent className="flex-1 space-y-6">
+                <div className="flex items-start justify-between gap-4">
+                  <label htmlFor="dark-mode" className="flex flex-col space-y-1 pr-4">
+                    <span className="flex items-center gap-2 text-sm font-medium">
+                      <Moon className="h-4 w-4 text-gray-500" />
+                      {t.profileEditDarkModeLabel}
+                    </span>
+                    <span className="text-sm text-gray-500">{t.profileEditDarkModeDesc}</span>
+                  </label>
+                  <input
+                    type="checkbox"
+                    id="dark-mode"
+                    checked={darkMode}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setDarkMode(next);
+                      if (next) {
+                        document.body.classList.add("dark");
+                      } else {
+                        document.body.classList.remove("dark");
+                      }
+                      markDirty();
+                    }}
+                    className="mt-1 shrink-0 rounded border-gray-300"
+                    style={{ width: "1.25rem", height: "1.25rem", accentColor: accent }}
+                  />
+                </div>
               </CardContent>
             </Card>
 
@@ -370,11 +369,10 @@ export default function EditProfilePage() {
               <CardContent className="flex-1 space-y-3">
                 <Button
                   onClick={handleRequestDeletion}
-                  disabled={deletionBusy}
                   variant="outline"
                   className="text-red-700 border-red-200 hover:bg-red-50"
                 >
-                  {deletionBusy ? t.profileEditDeletionBusy : t.profileEditDeletionButton}
+                  {t.profileEditDeletionButton}
                 </Button>
                 {deletionMsg && (
                   <p className="text-sm" style={{ color: deletionMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
@@ -414,47 +412,43 @@ export default function EditProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Darstellung */}
+            {/* Kurs verlassen */}
             <Card className="flex h-full flex-col">
               <CardHeader>
                 <div className="flex items-center gap-2">
-                  <Palette className="h-5 w-5" style={{ color: accent }} />
-                  <CardTitle className="text-xl">{t.profileEditAppearanceTitle}</CardTitle>
+                  <LogOut className="h-5 w-5" style={{ color: accent }} />
+                  <CardTitle className="text-xl">{t.profileEditLeaveCourseTitle}</CardTitle>
                 </div>
-                <CardDescription>{t.profileEditAppearanceDesc}</CardDescription>
+                <CardDescription>{t.profileEditLeaveCourseDesc}</CardDescription>
               </CardHeader>
-              <CardContent className="flex-1 space-y-6">
-                <div className="flex items-start justify-between gap-4">
-                  <label htmlFor="dark-mode" className="flex flex-col space-y-1 pr-4">
-                    <span className="flex items-center gap-2 text-sm font-medium">
-                      <Moon className="h-4 w-4 text-gray-500" />
-                      {t.profileEditDarkModeLabel}
-                    </span>
-                    <span className="text-sm text-gray-500">{t.profileEditDarkModeDesc}</span>
-                  </label>
-                  <input
-                    type="checkbox"
-                    id="dark-mode"
-                    checked={darkMode}
-                    onChange={(e) => {
-                      const next = e.target.checked;
-                      setDarkMode(next);
-                      if (next) {
-                        document.body.classList.add("dark");
-                      } else {
-                        document.body.classList.remove("dark");
-                      }
-                      markDirty();
-                    }}
-                    className="mt-1 shrink-0 rounded border-gray-300"
-                    style={{ width: "1.25rem", height: "1.25rem", accentColor: accent }}
-                  />
-                </div>
+              <CardContent className="flex-1 space-y-3">
+                {selectedCourse && <p className="text-sm font-medium text-gray-700">{selectedCourse.title}</p>}
+                <Button
+                  onClick={handleLeaveCourse}
+                  disabled={leaveBusy || selectedCourseId == null}
+                  variant="outline"
+                  className="text-red-700 border-red-200 hover:bg-red-50"
+                >
+                  {leaveBusy ? t.profileEditLeaveCourseBusy : t.profileEditLeaveCourseButton}
+                </Button>
+                {leaveMsg && (
+                  <p className="text-sm" style={{ color: leaveMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
+                    {leaveMsg.text}
+                  </p>
+                )}
               </CardContent>
             </Card>
           </div>
         </div>
       </main>
+
+      {deletionDialogOpen && (
+        <DeletionReasonDialog
+          onClose={() => setDeletionDialogOpen(false)}
+          onSubmitted={() => setDeletionMsg({ kind: "ok", text: t.profileEditDeletionRequested })}
+          onError={(text) => setDeletionMsg({ kind: "err", text })}
+        />
+      )}
     </div>
   );
 }
