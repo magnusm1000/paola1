@@ -357,31 +357,6 @@ export default function EditProfilePage() {
               </CardContent>
             </Card>
 
-            {/* Datenlöschung anfragen */}
-            <Card className="flex h-full flex-col">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Trash2 className="h-5 w-5" style={{ color: accent }} />
-                  <CardTitle className="text-xl">{t.profileEditDeletionTitle}</CardTitle>
-                </div>
-                <CardDescription>{t.profileEditDeletionDesc}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-1 space-y-3">
-                <Button
-                  onClick={handleRequestDeletion}
-                  variant="outline"
-                  className="text-red-700 border-red-200 hover:bg-red-50"
-                >
-                  {t.profileEditDeletionButton}
-                </Button>
-                {deletionMsg && (
-                  <p className="text-sm" style={{ color: deletionMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
-                    {deletionMsg.text}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-
             {/* Datenschutz */}
             <Card className="flex h-full flex-col">
               <CardHeader>
@@ -434,6 +409,31 @@ export default function EditProfilePage() {
                 {leaveMsg && (
                   <p className="text-sm" style={{ color: leaveMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
                     {leaveMsg.text}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Datenlöschung anfragen */}
+            <Card className="flex h-full flex-col">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <Trash2 className="h-5 w-5" style={{ color: accent }} />
+                  <CardTitle className="text-xl">{t.profileEditDeletionTitle}</CardTitle>
+                </div>
+                <CardDescription>{t.profileEditDeletionDesc}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex-1 space-y-3">
+                <Button
+                  onClick={handleRequestDeletion}
+                  variant="outline"
+                  className="text-red-700 border-red-200 hover:bg-red-50"
+                >
+                  {t.profileEditDeletionButton}
+                </Button>
+                {deletionMsg && (
+                  <p className="text-sm" style={{ color: deletionMsg.kind === "ok" ? "#15803d" : "#b91c1c" }}>
+                    {deletionMsg.text}
                   </p>
                 )}
               </CardContent>

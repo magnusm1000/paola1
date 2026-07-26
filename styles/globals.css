@@ -680,6 +680,30 @@ a {
   margin-right: 0.15rem;
 }
 
+.monthly-calendar .react-calendar__month-view__weekNumbers {
+  flex-basis: 3.75rem !important;
+}
+
+.monthly-calendar .react-calendar__month-view__weekNumbers .react-calendar__tile {
+  white-space: nowrap;
+}
+
+.monthly-calendar.react-calendar--doubleView {
+  max-width: 900px;
+}
+
+.monthly-calendar.react-calendar--doubleView .react-calendar__viewContainer {
+  margin: 0;
+  gap: 2.5rem;
+}
+
+.monthly-calendar.react-calendar--doubleView .react-calendar__viewContainer > * {
+  margin: 0;
+  width: auto;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .monthly-calendar--de .react-calendar__month-view__weekNumbers .react-calendar__tile::before {
   content: "KW";
 }

@@ -52,13 +52,11 @@ export function sortSheetsBySchedule(sheets: Exercise_Sheet[]): Exercise_Sheet[]
   });
 }
 
-// Das für heute "aktuelle" Blatt wählen: bevorzugt ein aktives Blatt (bei
-// Überlappung das zuletzt gestartete), sonst das jüngste vergangene, sonst das
-// erste in der geplanten Reihenfolge (kommendes/datumsloses Blatt).
-export function pickCurrentSheet(
-  sheets: Exercise_Sheet[],
-  todayISO: string = todayISODate()
-): Exercise_Sheet | null {
+// Das für heute aktuelle Blatt wählen
+// bevorzugt ein aktives Blatt (bei Überlappung das zuletzt gestartete)
+// sonst das jüngste vergangene,
+// sonst das erste in der geplanten Reihenfolge
+export function pickCurrentSheet(sheets: Exercise_Sheet[], todayISO: string = todayISODate()): Exercise_Sheet | null {
   if (sheets.length === 0) return null;
   const sorted = sortSheetsBySchedule(sheets);
   const active = sorted.filter((s) => sheetPhase(s, todayISO) === "active");
