@@ -510,7 +510,7 @@ export const translations = {
     goalsTitle: "Ziele",
     goalsDesc:
       "Legen Sie für jedes Ziel (z. B. „Kurs X bestehen“) abhakbare Meilensteine an und priorisieren Sie die Ziele per Drag-and-Drop der Karten",
-    goalsEmpty: "Noch keine Ziele. Klicken Sie auf das Plus, um eines hinzuzufügen.",
+    goalsEmpty: "Noch keine Ziele. Klicken Sie auf das Plus, um eines hinzuzufügen oder auf den Glitzer-Icon um Fragen-basiert eins zu erstellen.",
     goalAdd: "Ziel hinzufügen",
     goalDelete: "Ziel löschen",
     goalTitlePlaceholder: "Ziel (z. B. Kurs bestehen)",
@@ -1125,7 +1125,7 @@ export const translations = {
     goalsTitle: "Goals",
     goalsDesc:
       'For each goal (e.g. "Pass course X") add checkable milestones, and set their priority by re-ordering the cards using drag-and-drop',
-    goalsEmpty: "No goals yet. Click the plus to add one.",
+    goalsEmpty: "No goals yet. Click the plus to add one or the sparkle icon for a question-based creation of one.",
     goalAdd: "Add goal",
     goalDelete: "Delete goal",
     goalTitlePlaceholder: "Goal (e.g. Pass the course)",
@@ -1147,8 +1147,8 @@ export const translations = {
     goalCourseTag: "Course",
     goalCourseNone: "No course",
     // Goal generator (dialog) - components/goal-generator-dialog.tsx
-    goalGenerate: "Generate milestones",
-    goalGeneratorTitle: "Let milestones be created",
+    goalGenerate: "Generate goal + milestones",
+    goalGeneratorTitle: "Create a goal with milestones",
     goalGeneratorDesc: "Answer the questions and a goal with milestones is created from them.",
     goalGeneratorGoalLabel: "What do you want to achieve?",
     goalGeneratorGoalPlaceholder: "e.g. Pass the Analysis exam",

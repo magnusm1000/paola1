@@ -16,13 +16,18 @@ and is available in English only. You reach every page from the navigation bar.
 
 Your starting overview. It shows:
 
-- **Learning goal & milestones** – your current goal and its milestones.
-- **Recent activity** – how much you have tracked this week compared to the last
+- **Learning goal & milestones** - your current goal and its milestones.
+- **Recent activity** - how much you have tracked this week compared to the last
   one or two weeks.
-- **Last open question** – the most recent public question, with a button to answer.
-- **Surveys** – open surveys you can fill in.
+- **Last open question** - the most recent public question, with a button to answer.
+- **Surveys** - open surveys you can fill in.
 
-## Learning Time
+## Open Questions
+
+Ask and answer open questions related to the course. Questions can be public or
+private.
+
+## Studying Time
 
 Track the time you spend studying.
 
@@ -33,20 +38,18 @@ Track the time you spend studying.
 
 ## Analysis
 
-Visual overviews of your tracked time:
+Overviews of your tracked time.
 
 - **Daily**, **weekly**, and **monthly** views.
-- Click a day in the monthly calendar to jump into that day's detail.
+- Click a day in the monthly calendar to jump into that day's overview.
 
-## Milestones
+## Goals
 
-Set and manage your learning goals. Add milestones, reorder them by dragging, and
-check them off as you progress.
+Set and manage your learning goals and milestones, as well as track your per-course progress.
 
-## Open Questions
-
-Ask and answer open questions related to the course. Questions can be public or
-private.
+- Add goals and underlying milestones, either manually or with question-based milestone generation
+- Reorder them by dragging
+- Check them off as you progress
 
 ## Surveys
 
@@ -56,13 +59,13 @@ Complete the surveys that are currently active for your course.
 
 Manage your account:
 
-- **Name** – change your display name.
-- **Join course** – enter another course code to enroll in an additional course.
-- **Leave course** – remove yourself from the currently selected course.
-- **Request data deletion** – ask the researchers to delete all data collected
-  about you during the study.
-- **Privacy** – control whether your data may be shared for research.
-- **Appearance** – toggle dark mode.
+- **Name** - change your display name.
+- **Join course** - enter a course code to enroll in a course.
+- **Appearance** - toggle dark mode.
+- **Privacy** - control whether your data may be used for research.
+- **Leave course** - remove yourself from the currently selected course.
+- **Request data deletion** - ask the researchers to delete all data collected
+  about you so far during the study.
 
-If you have multiple courses, use the **course switcher** in the navigation bar to
+If you have multiple courses, use the **course switcher** menu in the navigation bar to
 change which course the pages refer to.
