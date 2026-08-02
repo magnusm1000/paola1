@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../..
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import { Button } from "../../../components/ui/button";
-import { ArrowLeft, UserRound, ShieldCheck, Palette, Moon, Save, GraduationCap, LogOut, Trash2 } from "lucide-react";
+import { ArrowLeft, UserRound, ShieldCheck, Palette, Moon, Save, GraduationCap, LogOut, Trash2, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { User } from "../../../types/db";
 import { useTranslation } from "../../../hooks/useTranslation";
@@ -353,6 +353,22 @@ export default function EditProfilePage() {
                     className="mt-1 shrink-0 rounded border-gray-300"
                     style={{ width: "1.25rem", height: "1.25rem", accentColor: accent }}
                   />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Kontakt */}
+            <Card className="flex h-full flex-col">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <Mail className="h-5 w-5" style={{ color: accent }} />
+                  <CardTitle className="text-xl">{t.profileEditContactTitle}</CardTitle>
+                </div>
+                <CardDescription>{t.profileEditContactDesc}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex-1 space-y-6">
+                <div className="flex items-start justify-between gap-4">
+                  <a href="mailto:armin.egetenmeier@ifi.lmu.de">{t.profileEditContactTitle}</a>
                 </div>
               </CardContent>
             </Card>

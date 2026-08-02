@@ -498,6 +498,8 @@ export const translations = {
     profileEditJoinStudyAlready: "Sie nehmen bereits an dieser Studie teil.",
     profileEditJoinStudyError: "Beitritt fehlgeschlagen.",
     profileEditMyStudies: "Meine Studien",
+    profileEditContactTitle: "Kontakt",
+    profileEditContactDesc: "Kontaktiere uns per E-Mail für Support",
     // Kurs-Auswahl - components/CourseSwitcher.tsx
     roleStudent: "Studierende:r",
     roleTutor: "Tutor:in",
@@ -1111,6 +1113,8 @@ export const translations = {
     profileEditJoinStudyAlready: "You are already participating in this study.",
     profileEditJoinStudyError: "Joining failed.",
     profileEditMyStudies: "My studies",
+    profileEditContactTitle: "Contact",
+    profileEditContactDesc: "Contact us per E-Mail for support",
 
     // Course switcher - components/CourseSwitcher.tsx
     roleStudent: "Student",
