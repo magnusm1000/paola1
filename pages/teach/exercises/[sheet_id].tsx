@@ -1,3 +1,4 @@
+import { requireProfPage } from "../../../utils/teachAuth";
 import { FormEvent, useEffect, useState } from "react";
 import axios from "axios";
 import Head from "next/head";
@@ -192,3 +193,6 @@ const ExercisesPage: NextPage = () => {
 };
 
 export default ExercisesPage;
+
+// Nur Lehrende (Rolle 'prof') haben Zugriff auf die Teach-Seiten
+export const getServerSideProps = requireProfPage;

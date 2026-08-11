@@ -1,3 +1,4 @@
+import { requireProfPage } from "../../../utils/teachAuth";
 import axios from "axios";
 import Head from "next/head";
 import Link from "next/link";
@@ -204,3 +205,6 @@ export default function CreateCourse() {
     </div>
   );
 }
+
+// Nur Lehrende (Rolle 'prof') haben Zugriff auf die Teach-Seiten
+export const getServerSideProps = requireProfPage;

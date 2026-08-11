@@ -3,8 +3,11 @@ import { getPool } from "../../../utils/db";
 import { Course, Exercise_Sheet, User } from "../../../types/db";
 import getUser from "../helpers/getUser";
 import { getAuthenticatedUser } from "../../../utils/auth"; // Adjust the path as necessary
+import { requireProfApi } from "../../../utils/teachAuth";
+import { devRole } from "../../../utils/devRole";
 
 export default async function GET(req: NextApiRequest, res: NextApiResponse) {
+  if ((await requireProfApi(req, res)) == null) return;
   const pool = getPool();
   let conn;
   const user = await getAuthenticatedUser(req);
@@ -12,7 +15,12 @@ export default async function GET(req: NextApiRequest, res: NextApiResponse) {
   if (user) {
     try {
       conn = await pool.getConnection();
-      const courses: Course[] = await conn.query("SELECT * FROM `course` WHERE owner_id = ?", [user.id]);
+      // Mit dem Dev-Rollenschalter zählt der Kursbesitz nicht, sonst wäre die
+      // Teach-Ansicht für den eingeloggten Test-Account leer.
+      const courses: Course[] =
+        devRole() === "prof"
+          ? await conn.query("SELECT * FROM `course`")
+          : await conn.query("SELECT * FROM `course` WHERE owner_id = ?", [user.id]);
       if (courses.length === 0) {
         res.status(404).json({ sheets: false, error: "No courses found." });
         throw new Error("No courses Found!");

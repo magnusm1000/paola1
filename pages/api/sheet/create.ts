@@ -1,5 +1,6 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
+import { requireProfApi, ownsCourse } from "../../../utils/teachAuth";
 import fs from "fs";
 import path from "path";
 
@@ -25,7 +26,11 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
     return res.status(400).json({ error: "Invalid data types for course_id or sheet_title" });
   }
 
-  // TODO: authenticate user
+  const userId = await requireProfApi(req, res);
+  if (userId == null) return;
+  if (!(await ownsCourse(userId, course_id))) {
+    return res.status(403).json({ error: "Kurs gehört nicht zu diesem Konto" });
+  }
 
   const pool = getPool();
   let conn;

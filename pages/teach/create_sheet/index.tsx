@@ -1,3 +1,4 @@
+import { requireProfPage } from "../../../utils/teachAuth";
 import { useState, useEffect, FormEvent } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
@@ -338,3 +339,6 @@ export default function CreateSheet() {
     </div>
   );
 }
+
+// Nur Lehrende (Rolle 'prof') haben Zugriff auf die Teach-Seiten
+export const getServerSideProps = requireProfPage;
