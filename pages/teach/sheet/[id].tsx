@@ -48,8 +48,9 @@ const Sheet: NextPage<idProps> = () => {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
+        // /api/exercise/bySheet liefert das Array direkt (nicht { exercises }).
         const data = await response.json();
-        setExercises(data.exercises);
+        setExercises(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error("Error loading exercises: ", err);
       }
