@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
 import { CourseRole } from "../types/db";
+import { devRole } from "../utils/devRole";
 
 // Ein Kurs, in dem der aktuelle Nutzer Mitglied ist (Antwort von /api/course/myCourses)
 export interface MembershipCourse {
@@ -75,7 +76,8 @@ export function CourseProvider({ children }: { children: ReactNode }) {
   }, [load]);
 
   const selectedCourse = courses.find((c) => c.id === selectedCourseId) ?? null;
-  const selectedRole = selectedCourse ? selectedCourse.role : null;
+  // In der Entwicklung Rolle per NEXT_PUBLIC_DEV_ROLE in env überschrieben werden
+  const selectedRole = devRole() ?? (selectedCourse ? selectedCourse.role : null);
 
   return (
     <CourseContext.Provider

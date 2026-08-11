@@ -3,8 +3,10 @@ import { getPool } from "../../../utils/db";
 import { User } from "../../../types/db";
 import getUser from "../helpers/getUser";
 import { getAuthenticatedUser } from "../../../utils/auth"; // Adjust the path as necessary
+import { requireProfApi } from "../../../utils/teachAuth";
 
 export default async function POST(req: NextApiRequest, res: NextApiResponse) {
+  if ((await requireProfApi(req, res)) == null) return;
   const pool = getPool();
   let conn;
   const { title, description } = req.body;
@@ -17,6 +19,13 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
         user.id,
         title,
         description,
+      ]);
+
+      // Ersteller direkt als Mitglied mit Rolle 'prof' eintragen, damit der Kurs
+      // in seiner eigenen Kursauswahl (myCourses/CourseSwitcher) sofort erscheint.
+      await conn.query("INSERT IGNORE INTO course_membership (user_id, course_id, role) VALUES (?, ?, 'prof')", [
+        user.id,
+        db_response.insertId,
       ]);
 
       if (db_response.affectedRows === 1) {

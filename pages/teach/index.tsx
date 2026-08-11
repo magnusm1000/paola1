@@ -1,3 +1,4 @@
+import { requireProfPage } from "../../utils/teachAuth";
 import Head from "next/head";
 import Link from "next/link";
 import { Course, Exercise_Sheet } from "../../types/db";
@@ -151,3 +152,6 @@ const handleUpdate = async (event: FormEvent<HTMLFormElement>) => {
   }
 };
  Ende Update Funktion AE*/
+
+// Nur Lehrende (Rolle 'prof') haben Zugriff auf die Teach-Seiten
+export const getServerSideProps = requireProfPage;

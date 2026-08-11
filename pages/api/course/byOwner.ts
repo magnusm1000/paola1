@@ -3,6 +3,7 @@ import { getPool } from "../../../utils/db";
 import { Course, User } from "../../../types/db";
 import getUser from "../helpers/getUser";
 import { getAuthenticatedUser } from "../../../utils/auth"; // Adjust the path as necessary
+import { devRole } from "../../../utils/devRole";
 
 export default async function GET(req: NextApiRequest, res: NextApiResponse) {
   let conn;
@@ -13,7 +14,11 @@ export default async function GET(req: NextApiRequest, res: NextApiResponse) {
   if (user) {
     try {
       conn = await pool.getConnection();
-      const courses: Course[] = await conn.query("SELECT * FROM `course` WHERE owner_id = ?", [user.id]);
+      // Mit dem Dev-Rollenschalter zählt der Kursbesitz nicht
+      const courses: Course[] =
+        devRole() === "prof"
+          ? await conn.query("SELECT * FROM `course`")
+          : await conn.query("SELECT * FROM `course` WHERE owner_id = ?", [user.id]);
       res.status(200).json({ courses: courses });
     } catch (err) {
       console.log(`Problem connecting to Database on ${process.env.DB_HOST} - Error:`);

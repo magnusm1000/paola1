@@ -3,9 +3,11 @@ import { getPool } from "../../../utils/db";
 import { User } from "../../../types/db";
 import getUser from "../helpers/getUser";
 import { getAuthenticatedUser } from "../../../utils/auth"; // Adjust the path as necessary
+import { requireProfApi } from "../../../utils/teachAuth";
 
 /* chatGPT Lösung*/
 export default async function PUT(req: NextApiRequest, res: NextApiResponse) {
+  if ((await requireProfApi(req, res)) == null) return;
   const pool = getPool();
   let conn;
   const { courseId, title, description } = req.body;
