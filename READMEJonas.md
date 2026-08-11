@@ -324,6 +324,20 @@ tests:
 - [ ] email bei beantragen von löschung der Daten, oder Kontakt banne
       -> beim beantragen der löschung der daten halt die gründe als liste und freitext
 - [ ] caendar doppelte wochen in zwei monate ansicht
+- [ ] checken ob die public frage auf kurs begrenzt sind
+
+
+- [ ] meldefunktion bei den offenen Fragen
+
+
+
+
+
+
+
+
+
+
 
 <!-- Studies as a course-parallel entity -->
 <!-- - New tables study, study_membership, study_activation_code in init-db.sql, mirroring the course trio, plus types in types/db.ts. -->

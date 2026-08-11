@@ -1,0 +1,613 @@
+{
+  "version": "2.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "currentViewName": null,
+  "defaultView": {
+    "detailLevel": "All",
+    "tablePositions": [
+      {
+        "name": "user",
+        "schemaName": "public",
+        "x": 12,
+        "y": 322
+      },
+      {
+        "name": "deletion_reason",
+        "schemaName": "public",
+        "x": -300.92411831925796,
+        "y": 170.53930490392275
+      },
+      {
+        "name": "preferences",
+        "schemaName": "public",
+        "x": 564.990234375,
+        "y": 601
+      },
+      {
+        "name": "course",
+        "schemaName": "public",
+        "x": 564.990234375,
+        "y": 904
+      },
+      {
+        "name": "course_membership",
+        "schemaName": "public",
+        "x": 1092.556640625,
+        "y": 363
+      },
+      {
+        "name": "course_activation_code",
+        "schemaName": "public",
+        "x": 1092.556640625,
+        "y": 601
+      },
+      {
+        "name": "exercise_sheet",
+        "schemaName": "public",
+        "x": 1092.556640625,
+        "y": 967
+      },
+      {
+        "name": "exercise",
+        "schemaName": "public",
+        "x": 1622.7958984375,
+        "y": 363
+      },
+      {
+        "name": "exercise_hint",
+        "schemaName": "public",
+        "x": 2133.03515625,
+        "y": 592
+      },
+      {
+        "name": "exercise_log",
+        "schemaName": "public",
+        "x": 2133.03515625,
+        "y": 322
+      },
+      {
+        "name": "study_log",
+        "schemaName": "public",
+        "x": 2133.03515625,
+        "y": 798
+      },
+      {
+        "name": "tasks",
+        "schemaName": "public",
+        "x": 1622.7958984375,
+        "y": 634
+      },
+      {
+        "name": "bookmark",
+        "schemaName": "public",
+        "x": 2133.03515625,
+        "y": 1132
+      },
+      {
+        "name": "hint_log",
+        "schemaName": "public",
+        "x": 650.1240234375,
+        "y": 12
+      },
+      {
+        "name": "badges",
+        "schemaName": "public",
+        "x": -314.3753664262693,
+        "y": 772.5926673089944
+      },
+      {
+        "name": "user_badges",
+        "schemaName": "public",
+        "x": 471.1825973318263,
+        "y": 1438.568666844641
+      },
+      {
+        "name": "survey",
+        "schemaName": "public",
+        "x": 1306.56103515625,
+        "y": 12
+      },
+      {
+        "name": "survey_questions",
+        "schemaName": "public",
+        "x": 12,
+        "y": 12
+      },
+      {
+        "name": "survey_results",
+        "schemaName": "public",
+        "x": 564.990234375,
+        "y": 1111
+      },
+      {
+        "name": "survey_tracking",
+        "schemaName": "public",
+        "x": 359.56640625,
+        "y": 12
+      },
+      {
+        "name": "survey_codes",
+        "schemaName": "public",
+        "x": 1814.12744140625,
+        "y": 12
+      },
+      {
+        "name": "notification",
+        "schemaName": "public",
+        "x": 957.12890625,
+        "y": 12
+      },
+      {
+        "name": "goal",
+        "schemaName": "public",
+        "x": 1092.556640625,
+        "y": 1237
+      },
+      {
+        "name": "milestone",
+        "schemaName": "public",
+        "x": 1622.7958984375,
+        "y": 1032
+      },
+      {
+        "name": "study",
+        "schemaName": "public",
+        "x": 12,
+        "y": 1639
+      },
+      {
+        "name": "study_membership",
+        "schemaName": "public",
+        "x": 264.9013671875,
+        "y": 1639
+      },
+      {
+        "name": "study_activation_code",
+        "schemaName": "public",
+        "x": -136.966322067306,
+        "y": 1068
+      }
+    ],
+    "tableGroupCollapseStates": [],
+    "stickyNoteLayouts": [],
+    "referencePaths": [
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "user",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "user_id"
+        ],
+        "secondTableName": "deletion_reason",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "user",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "user_id"
+        ],
+        "secondTableName": "preferences",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "user",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "owner_id"
+        ],
+        "secondTableName": "course",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "user",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "user_id"
+        ],
+        "secondTableName": "course_membership",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "course",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "course_id"
+        ],
+        "secondTableName": "course_membership",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "course",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "course_id"
+        ],
+        "secondTableName": "course_activation_code",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "course",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "course_id"
+        ],
+        "secondTableName": "exercise_sheet",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "exercise_sheet",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "sheet_id"
+        ],
+        "secondTableName": "exercise",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "exercise",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "exercise_id"
+        ],
+        "secondTableName": "exercise_hint",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "user",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "student_id"
+        ],
+        "secondTableName": "exercise_log",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "exercise",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "exercise_id"
+        ],
+        "secondTableName": "exercise_log",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "user",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "student_id"
+        ],
+        "secondTableName": "study_log",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "exercise",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "exercise_id"
+        ],
+        "secondTableName": "study_log",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "exercise_sheet",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "sheet_id"
+        ],
+        "secondTableName": "study_log",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "exercise_sheet",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "sheet_id"
+        ],
+        "secondTableName": "tasks",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "user",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "user_id"
+        ],
+        "secondTableName": "bookmark",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "exercise",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "exercise_id"
+        ],
+        "secondTableName": "bookmark",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "user",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "user_id"
+        ],
+        "secondTableName": "user_badges",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "badges",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "badge_id"
+        ],
+        "secondTableName": "user_badges",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "user",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "user_id"
+        ],
+        "secondTableName": "survey_results",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "survey",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "survey_id"
+        ],
+        "secondTableName": "survey_codes",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "user",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "user_id"
+        ],
+        "secondTableName": "goal",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "course",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "course_id"
+        ],
+        "secondTableName": "goal",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "goal",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "goal_id"
+        ],
+        "secondTableName": "milestone",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "course",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "course_id"
+        ],
+        "secondTableName": "tasks",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "user",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "owner_id"
+        ],
+        "secondTableName": "study",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "user",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "user_id"
+        ],
+        "secondTableName": "study_membership",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "study",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "study_id"
+        ],
+        "secondTableName": "study_membership",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "id"
+        ],
+        "firstTableName": "study",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "study_id"
+        ],
+        "secondTableName": "study_activation_code",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      }
+    ]
+  },
+  "views": {}
+}
