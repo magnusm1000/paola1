@@ -15,8 +15,7 @@ export default async function GET(req: NextApiRequest, res: NextApiResponse) {
   if (user) {
     try {
       conn = await pool.getConnection();
-      // Mit dem Dev-Rollenschalter zählt der Kursbesitz nicht, sonst wäre die
-      // Teach-Ansicht für den eingeloggten Test-Account leer.
+
       const courses: Course[] =
         devRole() === "prof"
           ? await conn.query("SELECT * FROM `course`")

@@ -284,7 +284,7 @@ tests:
 
 
 
-* [ ] fix doppelte woche im kalendar react calendar
+* [x] fix doppelte woche im kalendar react calendar
 * [ ] fix nickanme wird beim ersten aufrufen nicht im profile/edit richtig angezeigt
 * [ ] symbol ändern (star-plus) und nach rechts, im text darauf hinweisen
 * [ ] evtl. goal_milestone -> goal_task
