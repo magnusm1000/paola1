@@ -9,8 +9,8 @@ const COMMON = ["/", "/login", "/next_home_screen", "/profile", "/survey"];
 
 const ALLOWED: Record<CourseRole, string[]> = {
   student: [...COMMON, "/tasks", "/self_assessment", "/input_qr", "/user", "/under_construction"],
-  tutor: [...COMMON, "/tutor"],
-  prof: [...COMMON, "/tutor", "/teach", "/dashboard"],
+  tutor: [...COMMON, "/tasks", "/tutor"],
+  prof: [...COMMON, "/tasks", "/tutor", "/teach", "/dashboard"],
   forsch: [...COMMON, "/dashboard"],
 };
 
