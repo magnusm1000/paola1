@@ -36,12 +36,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(403).json({ message: "User not authenticated" });
     }
 
+    // survey_name ist in survey_results NOT NULL ohne Default -> aus survey holen
+    const surveyRows: any = await conn.execute("SELECT survey_name FROM survey WHERE id = ?", [survey_id]);
+    if (!surveyRows || surveyRows.length === 0) {
+      return res.status(404).json({ message: "Umfrage nicht gefunden" });
+    }
+    const surveyName = surveyRows[0].survey_name;
+
     // 2. Dynamische SQL-Erstellung
 
     // Basisspalten ( results_json muss ein String sein für LONGTEXT)
-    const baseColumns = ["user_id", "survey_id", "results_json"];
-    const basePlaceholders = ["?", "?", "?"];
-    const baseParams: any[] = [user.id, survey_id, JSON.stringify(answers)];
+    const baseColumns = ["user_id", "survey_id", "survey_name", "results_json"];
+    const basePlaceholders = ["?", "?", "?", "?"];
+    const baseParams: any[] = [user.id, survey_id, surveyName, JSON.stringify(answers)];
 
     // 3. Den 'survey_code' hinzufügen (WICHTIG für die Tutor-Zuordnung)
     if (code) {
