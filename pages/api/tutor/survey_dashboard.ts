@@ -52,7 +52,6 @@ export default async function handler(
     return res.status(403).json({ message: "Nur Tutoren können diese Ergebnisse einsehen." });
   }
 
-  const tutorId = user.id; // Die ID des Tutors aus dem Auth-Objekt
   const sId = parseInt(surveyId as string);
 
   if (isNaN(sId)) {
@@ -103,38 +102,35 @@ export default async function handler(
       return res.status(404).json({ message: "Keine gültigen Fragen für diese Umfrage gefunden." });
     }
 
-    // C. Ergebnisse abrufen - JETZT GEFILTERT NACH TUTOR-CODE
-    // Wir verknüpfen survey_results mit survey_codes,
-    // um sicherzustellen, dass nur Ergebnisse kommen, die über den Code dieses Tutors generiert wurden.
+    // C. Ergebnisse abrufen: neueste Antwort pro Studierendem.
+    // Eine Zuordnung Tutor -> Umfrage existiert im Datenmodell nicht
+    // (survey_codes hat kein user_id), daher global über alle Antworten
+    // dieser Umfrage. Zugriff bleibt über die is_tutor-Prüfung begrenzt.
     const rawResults = await conn.execute(
       `
-    SELECT 
-        r.results_json 
-    FROM 
+    SELECT
+        r.results_json
+    FROM
         survey_results r
-    INNER JOIN survey_codes c ON r.survey_code = c.code
     INNER JOIN (
-        -- Finde die neueste Antwort pro Student UND pro Tutor-Code
-        SELECT 
-            user_id, 
-            survey_code,
+        -- Finde die neueste Antwort pro Student
+        SELECT
+            user_id,
             MAX(submitted_at) AS max_submitted_at
-        FROM 
+        FROM
             survey_results
-        WHERE 
-            survey_id = ? 
-        GROUP BY 
-            user_id, survey_code
-    ) AS latest_r 
-    ON 
-        r.user_id = latest_r.user_id AND 
-        r.survey_code = latest_r.survey_code AND -- Wichtig für Eindeutigkeit
+        WHERE
+            survey_id = ?
+        GROUP BY
+            user_id
+    ) AS latest_r
+    ON
+        r.user_id = latest_r.user_id AND
         r.submitted_at = latest_r.max_submitted_at
     WHERE
-        r.survey_id = ? 
-        AND c.user_id = ? -- Filter auf den eingeloggten Tutor
+        r.survey_id = ?
     `,
-      [sId, sId, tutorId]
+      [sId, sId]
     );
 
     const results: RawSurveyResult[] = rawResults as RawSurveyResult[];
