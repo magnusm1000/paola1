@@ -2,6 +2,7 @@ import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
 import { Exercise } from "../../../types/db";
 import { requireProfApi, ownsSheet } from "../../../utils/teachAuth";
+import { requireUserApi, canAccessSheet } from "../../../utils/courseAccess";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { sheet_id } = req.query;
@@ -9,7 +10,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(400).json({ error: "sheet_id fehlt" });
   }
 
-  // Lesen ist für Studierende nötig, alles Ändernde nur für Lehrende des Blattes
+  // Lesen ist für Studierende nötig, aber nur für Blätter aus ihren eigenen Kursen
+  if (req.method === "GET") {
+    const userId = await requireUserApi(req, res);
+    if (userId == null) return;
+    if (!(await canAccessSheet(userId, Number(sheet_id)))) {
+      return res.status(403).json({ error: "Kein Zugriff auf dieses Blatt" });
+    }
+  }
+
+  // alles Ändernde nur für Lehrende des Blattes
   if (req.method !== "GET") {
     const userId = await requireProfApi(req, res);
     if (userId == null) return;

@@ -5,6 +5,7 @@ import { FullExerciseLog } from "../../../../types/logs";
 import getUser from "../../helpers/getUser";
 import { PoolConnection } from "mariadb";
 import { getAuthenticatedUser } from "../../../../utils/auth"; // Adjust the path as necessary
+import { getCurrentUserId, canAccessSheet } from "../../../../utils/courseAccess";
 
 const exerciseToFullExerciseLog = async (exercise: Exercise, conn: PoolConnection, user: User) => {
   const sqlResponse: Exercise_Log[] = await conn.query(
@@ -44,6 +45,16 @@ export default async function GetExercisesWithLogsBySheet(req: NextApiRequest, r
   const { sheetID } = req.query;
 
   const user = await getAuthenticatedUser(req);
+
+  // Aufgaben eines Blattes nur für Mitglieder des zugehörigen Kurses ausliefern
+  // (sonst käme man per URL an die Aufgaben fremder Kurse).
+  const currentUserId = await getCurrentUserId(req);
+  if (currentUserId == null) {
+    return res.status(401).json({ fullExerciseLogs: false, error: "Nicht angemeldet" });
+  }
+  if (!(await canAccessSheet(currentUserId, Number(sheetID)))) {
+    return res.status(403).json({ fullExerciseLogs: false, error: "Kein Zugriff auf dieses Blatt" });
+  }
 
   const pool = getPool();
   let conn: PoolConnection = await pool.getConnection();
