@@ -80,10 +80,11 @@ body.dark .bg-green-200 {
   background-color: #166534 !important;
 }
 
-/* gelbes "privat"-etikett bei den offenen fragen */
-body.dark [class*="bg-yellow-100"] {
-  background-color: #78350f !important;
-  color: #fde68a !important;
+/* aktive auswahl in hellgrün (blatt-seitenmenü, sichtbarkeits-umschalter,
+   gesetzter upvote) - sonst hellgrüner text auf hellgrünem grund */
+body.dark [class*="bg-green-100"],
+body.dark [class*="bg-green-50"] {
+  background-color: #166534 !important;
 }
 
 /* trend pill auf homepage */

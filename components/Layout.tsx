@@ -3,6 +3,7 @@ import { ReactNode, useEffect } from "react";
 import { useRouter } from "next/router";
 import { useCourse } from "../contexts/CourseContext";
 import { isRouteAllowed } from "../utils/routeAccess";
+import PageHelp from "./page-help";
 
 interface LayoutProps {
   children: ReactNode;
@@ -28,6 +29,8 @@ const Layout = ({ children }: LayoutProps) => {
       <main className="pt-16" style={{ paddingTop: "80px" }}>
         {children}
       </main>
+      {/* Kurze Seiten-Hilfe (Fragezeichen unten rechts) */}
+      <PageHelp />
     </>
   );
 };

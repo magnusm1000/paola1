@@ -31,6 +31,8 @@ import { InlineMoodControl } from "../../../components/inline-mood-control";
 import { moodLabel } from "../../../utils/moods";
 import { useCourse } from "../../../contexts/CourseContext";
 import { pickPreviousSheet, sheetPhase, normalizeSheetDate } from "../../../utils/sheetSchedule";
+import { getCurrentUserId, canAccessSheet } from "../../../utils/courseAccess";
+import SheetSidebar from "../../../components/sheet-sidebar";
 
 interface idProps {
   id: string;
@@ -38,8 +40,18 @@ interface idProps {
 
 let currentId = 1;
 
+// Serverseitiger Zugriffsschutz: wer nicht im Kurs des Blattes ist, wird auf die
+// Startseite geleitet, statt das Blatt per URL zu öffnen. Die zugehörigen APIs
+// (sheet/[id], exercise/withLogs) prüfen dasselbe noch einmal.
 export const getServerSideProps: GetServerSideProps<idProps> = async (context) => {
   const { id } = context.params as { id: string };
+  const userId = await getCurrentUserId(context.req);
+  if (userId == null) {
+    return { redirect: { destination: "/login", permanent: false } };
+  }
+  if (!(await canAccessSheet(userId, Number(id)))) {
+    return { redirect: { destination: "/self_assessment/sheet", permanent: false } };
+  }
   return { props: { id } };
 };
 
@@ -93,6 +105,8 @@ const Sheet: NextPage<idProps> = () => {
   const [hasMounted, setHasMounted] = useState(false);
   const [totalSheetDuration, setTotalSheetDuration] = useState<number>(0);
   const [prevSheet, setPrevSheet] = useState<Exercise_Sheet>();
+  // Alle Blätter des Kurses für das Seitenmenü (Zugriff auf ältere Blätter)
+  const [courseSheets, setCourseSheets] = useState<Exercise_Sheet[]>([]);
   const [prevFullExerciseLogs, setPrevFullExerciseLogs] = useState<FullExerciseLog[]>([]);
   const [prevSelectedExercise, setPrevSelectedExercise] = useState<number>(0);
   const [prevEditingLog, setPrevEditingLog] = useState<FullExerciseLog | undefined>(undefined);
@@ -195,7 +209,8 @@ const Sheet: NextPage<idProps> = () => {
         const response = await fetch(`/paola/api/sheet/byCourse?course_id=${sheet.course_id}`);
         if (!response.ok) return;
         const data = await response.json();
-        const courseSheets: Exercise_Sheet[] = data.sheets;
+        const courseSheets: Exercise_Sheet[] = Array.isArray(data.sheets) ? data.sheets : [];
+        setCourseSheets(courseSheets);
         // Das zeitlich vorherige Blatt bestimmen (nach valid_from, id als Fallback).
         const prev = pickPreviousSheet(courseSheets, sheet.id);
         if (prev) {
@@ -392,243 +407,85 @@ const errorMessage = axios.isAxiosError(err)
         <title>{sheet ? sheet.title : message}</title>
         <link rel="icon" href={process.env.NEXT_PUBLIC_ROOT_URL + "/paola/favicon.ico"} />
       </Head>
-      <div className="w-full max-w-5xl min-w-0 mx-auto">
-        {/* aktuelle woche */}
-        <Card className="border-0 p-10 flex flex-col justify-top" style={{ minHeight: "55vh" }}>
-          <CardHeader>
-            <CardTitle className="w-full text-2xl text-center gap-y-4">
-              {t.sheetCurrentTimeTracking} {sheet ? sheet.title : message}
-            </CardTitle>
-            {sheet && rangeLabel(sheet, t) && (
-              <p className="w-full text-center text-sm font-normal text-gray-500">{rangeLabel(sheet, t)}</p>
-            )}
-            <CardDescription className="text-left gap-y-4">
-              {sheet && sheetPhase(sheet) !== "future" && (
-                <Timer
-                  takingTime={takingTime}
-                  setTakingTime={setTakingTime}
-                  setQuestioning={setQuestioning}
-                  sheet_id={sheet.id}
-                  selectedLog={selectedLog}
-                  setLastUpdated={setLastUpdated}
-                  totalDuration={totalSheetDuration}
-                />
-              )}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="w-full auto">
-            <div className="h-4"></div>
-            {sheet && sheetPhase(sheet) === "future" ? (
-              // Zukünftiges Blatt: gesperrt bis zum Startdatum.
-              <div className="flex flex-col items-center gap-2 py-10 text-center">
-                <span className="text-xl font-semibold text-gray-500">{t.sheetLockedTitle}</span>
-                <span className="text-base font-normal text-gray-400">
-                  {t.sheetLockedDesc.replace("{date}", formatSheetDate(sheet.valid_from) ?? "")}
-                </span>
-              </div>
-            ) : fullExerciseLogs.length > 0 ? (
-              <table className="w-full text-left text-base">
-                <thead>
-                  <tr>
-                    <th>{t.sheetColActivity}</th>
-                    <th> </th>
-                    <th>{t.sheetColStatus}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {fullExerciseLogs.map((log) => {
-                    //const totalDurationInSeconds = (log.logs || []).reduce((acc, currentLog) => acc + currentLog.duration, 0);
-                    const totalDurationInSeconds = (log.logs || []).reduce(
-                      (acc, currentLog) => acc + currentLog.duration,
-                      0
-                    );
-                    const hasTime = totalDurationInSeconds > 60;
-                    //  const hasUser = !!log.log?.student_id;
-                    return (
-                      <Fragment key={log.exercise.id}>
-                        <tr
-                          className={`border-t-2 border-gray-200 ${
-                            selectedLog?.exercise.id === log.exercise.id ? "bg-green-200" : "hover:bg-gray-200"
-                          }`}
-                          onClick={() => {
-                            if (takingTime && takingTime.exercise.id !== log.exercise.id) {
-                              const proceed = window.confirm(
-                                t.confirmTimerRunning
-                                  .replace(/\{current\}/g, takingTime.exercise.title)
-                                  .replace(/\{new\}/g, log.exercise.title)
-                              );
-                              if (!proceed) return;
-                            }
-                            setSelectedLog(log);
-                            setSelectedExercise(log.exercise.id);
-                          }}
-                        >
-                          <td className="p-2 text-lg">
-                            <div className="flex items-center gap-2">{log.exercise.title}</div>
-                          </td>
-                          <td className="p-2">
-                            {log.exercise.id === selectedExercise ? (
-                              <span
-                                className="inline-flex"
-                                title={t.tooltipCollapseDetails}
-                                aria-label={t.tooltipCollapseDetails}
-                              >
-                                <ChevronUp
-                                  color="green"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedExercise(0);
-                                  }}
-                                />
-                              </span>
-                            ) : (
-                              <span
-                                className="inline-flex"
-                                title={t.tooltipExpandDetails}
-                                aria-label={t.tooltipExpandDetails}
-                              >
-                                <ChevronDown color="green" />
-                              </span>
-                            )}
-                          </td>
-                          <td className="p-2 flex flex-row items-center mr-4">
-                            <span
-                              className="inline-flex"
-                              title={t.tooltipTrackedTime}
-                              aria-label={t.tooltipTrackedTime}
-                            >
-                              <Clock className="ml-4 mr-4" color={hasTime ? "green" : "gray"} />
-                            </span>
-                            {/*   <User className="ml-4 mr-4" color={hasUser ? "green" : "gray"} />*/}
-                            {/*  <ThumbsUp className="ml-4 mr-4" color="green" />*/}
-                            {/* Inline-Mood (Smiley + +/-) ganz rechts in der Zeile */}
-                            <InlineMoodControl
-                              currentMood={log.log?.answers?.mood}
-                              onSave={(mood) => saveMood(log.exercise.id, mood, log.log?.notes ?? "")}
-                            />
-                            {/* Gedankenblase: öffnet das Popup mit dem Textfeld für eigene Gedanken */}
-                            <span
-                              className="inline-flex ml-4"
-                              title={t.tooltipAddThoughts}
-                              aria-label={t.tooltipAddThoughts}
-                            >
-                              <MessageCircle
-                                className="cursor-pointer text-green-700"
-                                fill={log.log?.notes ? "currentColor" : "none"}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setQuestioning(log.exercise.id);
-                                }}
-                              />
-                            </span>
-                          </td>
-                        </tr>
-                        {log.exercise.id === selectedExercise && (
-                          <tr>
-                            <td colSpan={3} className="p-4 bg-gray-50">
-                              <div className="flex justify-between items-center text-sm">
-                                <span>
-                                  {log.log && log.log.answers && log.log.answers.mood
-                                    ? `${t.sheetSelfAssessmentLabel} ${moodLabel(t, log.log.answers.mood.name)}`
-                                    : t.sheetNoSelfAssessment}
-                                </span>
-                                {log.log && (
-                                  <button onClick={() => setQuestioning(log.exercise.id)} className="btn secondary">
-                                    {t.sheetChangeAssessment}
-                                  </button>
-                                )}
-                              </div>
-                              {editingLog?.exercise.id === log.exercise.id ? (
-                                <form className="flex items-center text-sm" onSubmit={(e) => handleSaveTime(e, log)}>
-                                  <input
-                                    type="number"
-                                    // value={manualDuration}  // Kein Wert angeben
-                                    onChange={(e) => setManualDuration(e.target.value)}
-                                    placeholder={t.sheetDurationPlaceholder}
-                                    className="p-1 border rounded"
-                                    autoFocus
-                                  />
-                                  <button type="submit" className="btn ml-2">
-                                    {t.save}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="btn secondary ml-2"
-                                    onClick={() => setEditingLog(undefined)}
-                                  >
-                                    {t.abbruch}
-                                  </button>
-                                </form>
-                              ) : (
-                                <div className="flex justify-between items-center text-sm">
-                                  <span>
-                                    {`${t.sheetTotalTimeNeeded} ${Math.round(totalDurationInSeconds / 60)} ${t.sheetMinutes}`}
-                                  </span>
-                                  <button
-                                    onClick={() => {
-                                      setEditingLog(log);
-                                      setManualDuration(log.toString());
-                                    }}
-                                    className="btn"
-                                  >
-                                    {log.logs && log.logs.length > 0 ? t.sheetAddMoreTime : t.sheetEnterTimeManually}
-                                  </button>
-                                </div>
-                              )}
-                            </td>
-                          </tr>
-                        )}
-                      </Fragment>
-                    );
-                  })}
-                </tbody>
-              </table>
-            ) : (
-              <p className="col-span-2">{t.sheetNoActivityYet}</p>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Vorherige Woche */}
-        {prevSheet ? (
-          <Card className="border-0 p-10 mt-8 opacity-70 grayscale">
+      {/* Links das Blatt-Menü (Zugriff auf ältere Blätter), rechts der Inhalt */}
+      <div className="flex w-full max-w-7xl flex-col justify-center gap-6 md:flex-row">
+        <SheetSidebar sheets={courseSheets} currentSheetId={Number(router.query.id)} />
+        <div className="w-full max-w-5xl min-w-0">
+          {/* aktuelle woche */}
+          <Card className="border-0 p-10 flex flex-col justify-top" style={{ minHeight: "55vh" }}>
             <CardHeader>
               <CardTitle className="w-full text-2xl text-center gap-y-4">
-                {t.sheetPrevWeekTimeTracking} {prevSheet.title}
+                {t.sheetCurrentTimeTracking} {sheet ? sheet.title : message}
               </CardTitle>
-              <CardDescription className="text-center text-sm text-gray-500">{t.sheetPrevWeekDesc}</CardDescription>
+              {sheet && rangeLabel(sheet, t) && (
+                <p className="w-full text-center text-sm font-normal text-gray-500">{rangeLabel(sheet, t)}</p>
+              )}
+              <CardDescription className="text-left gap-y-4">
+                {sheet && sheetPhase(sheet) !== "future" && (
+                  <Timer
+                    takingTime={takingTime}
+                    setTakingTime={setTakingTime}
+                    setQuestioning={setQuestioning}
+                    sheet_id={sheet.id}
+                    selectedLog={selectedLog}
+                    setLastUpdated={setLastUpdated}
+                    totalDuration={totalSheetDuration}
+                  />
+                )}
+              </CardDescription>
             </CardHeader>
             <CardContent className="w-full auto">
               <div className="h-4"></div>
-              {prevFullExerciseLogs.length > 0 ? (
+              {sheet && sheetPhase(sheet) === "future" ? (
+                // Zukünftiges Blatt: gesperrt bis zum Startdatum.
+                <div className="flex flex-col items-center gap-2 py-10 text-center">
+                  <span className="text-xl font-semibold text-gray-500">{t.sheetLockedTitle}</span>
+                  <span className="text-base font-normal text-gray-400">
+                    {t.sheetLockedDesc.replace("{date}", formatSheetDate(sheet.valid_from) ?? "")}
+                  </span>
+                </div>
+              ) : fullExerciseLogs.length > 0 ? (
                 <table className="w-full text-left text-base">
                   <thead>
                     <tr>
-                      <th>Aktivität</th>
+                      <th>{t.sheetColActivity}</th>
                       <th> </th>
-                      <th>Status</th>
+                      <th>{t.sheetColStatus}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {prevFullExerciseLogs.map((log) => {
+                    {fullExerciseLogs.map((log) => {
+                      //const totalDurationInSeconds = (log.logs || []).reduce((acc, currentLog) => acc + currentLog.duration, 0);
                       const totalDurationInSeconds = (log.logs || []).reduce(
                         (acc, currentLog) => acc + currentLog.duration,
                         0
                       );
                       const hasTime = totalDurationInSeconds > 60;
+                      //  const hasUser = !!log.log?.student_id;
                       return (
                         <Fragment key={log.exercise.id}>
                           <tr
-                            className={`border-t-2 border-gray-200 hover:bg-gray-200`}
+                            className={`border-t-2 border-gray-200 ${
+                              selectedLog?.exercise.id === log.exercise.id ? "bg-green-200" : "hover:bg-gray-200"
+                            }`}
                             onClick={() => {
-                              setPrevSelectedExercise(prevSelectedExercise === log.exercise.id ? 0 : log.exercise.id);
+                              if (takingTime && takingTime.exercise.id !== log.exercise.id) {
+                                const proceed = window.confirm(
+                                  t.confirmTimerRunning
+                                    .replace(/\{current\}/g, takingTime.exercise.title)
+                                    .replace(/\{new\}/g, log.exercise.title)
+                                );
+                                if (!proceed) return;
+                              }
+                              setSelectedLog(log);
+                              setSelectedExercise(log.exercise.id);
                             }}
                           >
                             <td className="p-2 text-lg">
                               <div className="flex items-center gap-2">{log.exercise.title}</div>
                             </td>
                             <td className="p-2">
-                              {log.exercise.id === prevSelectedExercise ? (
+                              {log.exercise.id === selectedExercise ? (
                                 <span
                                   className="inline-flex"
                                   title={t.tooltipCollapseDetails}
@@ -638,7 +495,7 @@ const errorMessage = axios.isAxiosError(err)
                                     color="green"
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      setPrevSelectedExercise(0);
+                                      setSelectedExercise(0);
                                     }}
                                   />
                                 </span>
@@ -660,7 +517,9 @@ const errorMessage = axios.isAxiosError(err)
                               >
                                 <Clock className="ml-4 mr-4" color={hasTime ? "green" : "gray"} />
                               </span>
-                              {/* Inline-Mood (Smiley + +/-) auch in der Vorwochen-Übersicht */}
+                              {/*   <User className="ml-4 mr-4" color={hasUser ? "green" : "gray"} />*/}
+                              {/*  <ThumbsUp className="ml-4 mr-4" color="green" />*/}
+                              {/* Inline-Mood (Smiley + +/-) ganz rechts in der Zeile */}
                               <InlineMoodControl
                                 currentMood={log.log?.answers?.mood}
                                 onSave={(mood) => saveMood(log.exercise.id, mood, log.log?.notes ?? "")}
@@ -682,7 +541,7 @@ const errorMessage = axios.isAxiosError(err)
                               </span>
                             </td>
                           </tr>
-                          {log.exercise.id === prevSelectedExercise && (
+                          {log.exercise.id === selectedExercise && (
                             <tr>
                               <td colSpan={3} className="p-4 bg-gray-50">
                                 <div className="flex justify-between items-center text-sm">
@@ -691,20 +550,18 @@ const errorMessage = axios.isAxiosError(err)
                                       ? `${t.sheetSelfAssessmentLabel} ${moodLabel(t, log.log.answers.mood.name)}`
                                       : t.sheetNoSelfAssessment}
                                   </span>
+                                  {log.log && (
+                                    <button onClick={() => setQuestioning(log.exercise.id)} className="btn secondary">
+                                      {t.sheetChangeAssessment}
+                                    </button>
+                                  )}
                                 </div>
-                                <div className="flex justify-end items-center text-sm mt-2">
-                                  <button onClick={() => setQuestioning(log.exercise.id)} className="btn secondary">
-                                    {t.sheetChangeAssessment}
-                                  </button>
-                                </div>
-                                {prevEditingLog?.exercise.id === log.exercise.id ? (
-                                  <form
-                                    className="flex items-center text-sm"
-                                    onSubmit={(e) => handleSaveTimePrev(e, log)}
-                                  >
+                                {editingLog?.exercise.id === log.exercise.id ? (
+                                  <form className="flex items-center text-sm" onSubmit={(e) => handleSaveTime(e, log)}>
                                     <input
                                       type="number"
-                                      onChange={(e) => setPrevManualDuration(e.target.value)}
+                                      // value={manualDuration}  // Kein Wert angeben
+                                      onChange={(e) => setManualDuration(e.target.value)}
                                       placeholder={t.sheetDurationPlaceholder}
                                       className="p-1 border rounded"
                                       autoFocus
@@ -715,7 +572,7 @@ const errorMessage = axios.isAxiosError(err)
                                     <button
                                       type="button"
                                       className="btn secondary ml-2"
-                                      onClick={() => setPrevEditingLog(undefined)}
+                                      onClick={() => setEditingLog(undefined)}
                                     >
                                       {t.abbruch}
                                     </button>
@@ -727,8 +584,8 @@ const errorMessage = axios.isAxiosError(err)
                                     </span>
                                     <button
                                       onClick={() => {
-                                        setPrevEditingLog(log);
-                                        setPrevManualDuration("");
+                                        setEditingLog(log);
+                                        setManualDuration(log.toString());
                                       }}
                                       className="btn"
                                     >
@@ -749,13 +606,177 @@ const errorMessage = axios.isAxiosError(err)
               )}
             </CardContent>
           </Card>
-        ) : (
-          <Card className="border-0 mt-8 opacity-60">
-            <CardHeader>
-              <CardTitle className="w-full text-xl text-center text-gray-400">{t.sheetNoPrevSheet}</CardTitle>
-            </CardHeader>
-          </Card>
-        )}
+
+          {/* Vorherige Woche */}
+          {prevSheet ? (
+            <Card className="border-0 p-10 mt-8 opacity-70 grayscale">
+              <CardHeader>
+                <CardTitle className="w-full text-2xl text-center gap-y-4">
+                  {t.sheetPrevWeekTimeTracking} {prevSheet.title}
+                </CardTitle>
+                <CardDescription className="text-center text-sm text-gray-500">{t.sheetPrevWeekDesc}</CardDescription>
+              </CardHeader>
+              <CardContent className="w-full auto">
+                <div className="h-4"></div>
+                {prevFullExerciseLogs.length > 0 ? (
+                  <table className="w-full text-left text-base">
+                    <thead>
+                      <tr>
+                        <th>Aktivität</th>
+                        <th> </th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {prevFullExerciseLogs.map((log) => {
+                        const totalDurationInSeconds = (log.logs || []).reduce(
+                          (acc, currentLog) => acc + currentLog.duration,
+                          0
+                        );
+                        const hasTime = totalDurationInSeconds > 60;
+                        return (
+                          <Fragment key={log.exercise.id}>
+                            <tr
+                              className={`border-t-2 border-gray-200 hover:bg-gray-200`}
+                              onClick={() => {
+                                setPrevSelectedExercise(prevSelectedExercise === log.exercise.id ? 0 : log.exercise.id);
+                              }}
+                            >
+                              <td className="p-2 text-lg">
+                                <div className="flex items-center gap-2">{log.exercise.title}</div>
+                              </td>
+                              <td className="p-2">
+                                {log.exercise.id === prevSelectedExercise ? (
+                                  <span
+                                    className="inline-flex"
+                                    title={t.tooltipCollapseDetails}
+                                    aria-label={t.tooltipCollapseDetails}
+                                  >
+                                    <ChevronUp
+                                      color="green"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setPrevSelectedExercise(0);
+                                      }}
+                                    />
+                                  </span>
+                                ) : (
+                                  <span
+                                    className="inline-flex"
+                                    title={t.tooltipExpandDetails}
+                                    aria-label={t.tooltipExpandDetails}
+                                  >
+                                    <ChevronDown color="green" />
+                                  </span>
+                                )}
+                              </td>
+                              <td className="p-2 flex flex-row items-center mr-4">
+                                <span
+                                  className="inline-flex"
+                                  title={t.tooltipTrackedTime}
+                                  aria-label={t.tooltipTrackedTime}
+                                >
+                                  <Clock className="ml-4 mr-4" color={hasTime ? "green" : "gray"} />
+                                </span>
+                                {/* Inline-Mood (Smiley + +/-) auch in der Vorwochen-Übersicht */}
+                                <InlineMoodControl
+                                  currentMood={log.log?.answers?.mood}
+                                  onSave={(mood) => saveMood(log.exercise.id, mood, log.log?.notes ?? "")}
+                                />
+                                {/* Gedankenblase: öffnet das Popup mit dem Textfeld für eigene Gedanken */}
+                                <span
+                                  className="inline-flex ml-4"
+                                  title={t.tooltipAddThoughts}
+                                  aria-label={t.tooltipAddThoughts}
+                                >
+                                  <MessageCircle
+                                    className="cursor-pointer text-green-700"
+                                    fill={log.log?.notes ? "currentColor" : "none"}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setQuestioning(log.exercise.id);
+                                    }}
+                                  />
+                                </span>
+                              </td>
+                            </tr>
+                            {log.exercise.id === prevSelectedExercise && (
+                              <tr>
+                                <td colSpan={3} className="p-4 bg-gray-50">
+                                  <div className="flex justify-between items-center text-sm">
+                                    <span>
+                                      {log.log && log.log.answers && log.log.answers.mood
+                                        ? `${t.sheetSelfAssessmentLabel} ${moodLabel(t, log.log.answers.mood.name)}`
+                                        : t.sheetNoSelfAssessment}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-end items-center text-sm mt-2">
+                                    <button onClick={() => setQuestioning(log.exercise.id)} className="btn secondary">
+                                      {t.sheetChangeAssessment}
+                                    </button>
+                                  </div>
+                                  {prevEditingLog?.exercise.id === log.exercise.id ? (
+                                    <form
+                                      className="flex items-center text-sm"
+                                      onSubmit={(e) => handleSaveTimePrev(e, log)}
+                                    >
+                                      <input
+                                        type="number"
+                                        onChange={(e) => setPrevManualDuration(e.target.value)}
+                                        placeholder={t.sheetDurationPlaceholder}
+                                        className="p-1 border rounded"
+                                        autoFocus
+                                      />
+                                      <button type="submit" className="btn ml-2">
+                                        {t.save}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="btn secondary ml-2"
+                                        onClick={() => setPrevEditingLog(undefined)}
+                                      >
+                                        {t.abbruch}
+                                      </button>
+                                    </form>
+                                  ) : (
+                                    <div className="flex justify-between items-center text-sm">
+                                      <span>
+                                        {`${t.sheetTotalTimeNeeded} ${Math.round(totalDurationInSeconds / 60)} ${t.sheetMinutes}`}
+                                      </span>
+                                      <button
+                                        onClick={() => {
+                                          setPrevEditingLog(log);
+                                          setPrevManualDuration("");
+                                        }}
+                                        className="btn"
+                                      >
+                                        {log.logs && log.logs.length > 0
+                                          ? t.sheetAddMoreTime
+                                          : t.sheetEnterTimeManually}
+                                      </button>
+                                    </div>
+                                  )}
+                                </td>
+                              </tr>
+                            )}
+                          </Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="col-span-2">{t.sheetNoActivityYet}</p>
+                )}
+              </CardContent>
+            </Card>
+          ) : (
+            <Card className="border-0 mt-8 opacity-60">
+              <CardHeader>
+                <CardTitle className="w-full text-xl text-center text-gray-400">{t.sheetNoPrevSheet}</CardTitle>
+              </CardHeader>
+            </Card>
+          )}
+        </div>
       </div>
       {questioning ? (
         <MoodBarometer

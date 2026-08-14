@@ -3,6 +3,9 @@
 A short overview of what you can do on each page. The app is used within a study
 and is available in English only. You reach every page from the navigation bar.
 
+Every page also has its own short help: the **?** button in the bottom right
+corner opens a summary of what you can do on the page you are currently on.
+
 ## Signing in
 
 - Open the app and you land on the **login page**.
@@ -24,8 +27,20 @@ Your starting overview. It shows:
 
 ## Open Questions
 
-Ask and answer open questions related to the course. Questions can be public or
-private.
+Note down the questions that come up while studying - either just for yourself or
+for your course.
+
+- **Private**: only you can see the question.
+- **Public**: everyone in the selected course (fellow students, tutors and
+  teaching staff) can see the question. Your name is never shown.
+- Public questions always belong to one course, so pick the right course in the
+  course switcher (in the navigation bar) before you ask.
+- You can change your mind later: click the *private* / *public* label on one of
+  your questions to switch it over. Switching back to private also removes the
+  upvotes.
+- **Questions from your course** are listed at the top. Use the arrow to upvote a
+  question you find important. 
+- Tick off answered questions: after seven days they move into the archive.
 
 ## Studying Time
 
@@ -35,6 +50,13 @@ Track the time you spend studying.
 - Record a quick **self-assessment** (mood/how it went) for each entry.
 - Read **hints** attached to exercises.
 - You can adjust entries for the current and the previous week afterwards.
+- The **sheet menu on the left** lists all sheets of the course, so you can open
+  an older one directly instead of editing the URL. It has two modes:
+  - **Lecture** - the current sheet is on top, earlier sheets below it.
+  - **Exam** - all released sheets as one revision list, oldest first, for
+    planning your exam preparation. Time you track there still counts.
+- Sheets that have not started yet are shown greyed out with a lock and open on
+  the date given.
 
 ## Analysis
 
@@ -62,7 +84,9 @@ Manage your account:
 - **Name** - change your display name.
 - **Join course** - enter a course code to enroll in a course.
 - **Appearance** - toggle dark mode.
-- **Privacy** - control whether your data may be used for research.
+- **Privacy** - who sees what, and whether your data may be used for research.
+  Your study times, self-assessments, bookmarks and goals stay with you; only the
+  questions you explicitly mark as public are shared with your course.
 - **Leave course** - remove yourself from the currently selected course.
 - **Request data deletion** - ask the researchers to delete all data collected
   about you so far during the study.
