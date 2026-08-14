@@ -183,6 +183,7 @@ CREATE TABLE IF NOT EXISTS `tasks` (
   `completed` tinyint(1) NOT NULL DEFAULT 0,
   `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
   `is_public` tinyint(1) NOT NULL DEFAULT 0,
+  `share_scope` enum('course','staff') NOT NULL DEFAULT 'course' COMMENT 'nur relevant wenn is_public=1: sichtbar fuer den ganzen Kurs oder nur fuer Lehrende/Tutoren',
   `created_at` timestamp NULL DEFAULT current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),

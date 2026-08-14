@@ -3,7 +3,7 @@
 // Abstimmen darf nur, wer die Frage auch sehen darf (Mitglied im Kurs der Frage).
 import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
-import { requireUserApi, canAccessCourse } from "../../../utils/courseAccess";
+import { requireUserApi, canAccessCourse, isCourseStaff } from "../../../utils/courseAccess";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
@@ -23,9 +23,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   let conn;
   try {
     conn = await pool.getConnection();
-    const rows = await conn.query("SELECT id, course_id, is_public, is_deleted FROM tasks WHERE id = ? LIMIT 1", [
-      taskId,
-    ]);
+    const rows = await conn.query(
+      "SELECT id, user_id, course_id, is_public, is_deleted, share_scope FROM tasks WHERE id = ? LIMIT 1",
+      [taskId]
+    );
     const task = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
     if (!task || Number(task.is_deleted) === 1) {
       return res.status(404).json({ message: "Question not found" });
@@ -36,6 +37,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
     if (!(await canAccessCourse(userId, Number(task.course_id)))) {
       return res.status(403).json({ message: "No access to this course" });
+    }
+    // Nur an Lehrende/Tutor:innen gerichtete Fragen sind für Mitstudierende
+    // unsichtbar - also auch nicht abstimmbar.
+    if (
+      task.share_scope === "staff" &&
+      Number(task.user_id) !== userId &&
+      !(await isCourseStaff(userId, Number(task.course_id)))
+    ) {
+      return res.status(403).json({ message: "This question is not visible to you" });
     }
 
     // Toggle: vorhandene Stimme entfernen, sonst eintragen

@@ -6,7 +6,7 @@
 // selbst stammt (is_mine) sowie die Upvotes.
 import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
-import { requireUserApi, getAccessibleCourseIds } from "../../../utils/courseAccess";
+import { requireUserApi, getAccessibleCourseIds, getStaffCourseIds } from "../../../utils/courseAccess";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "GET") {
@@ -33,17 +33,22 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     conn = await pool.getConnection();
     const placeholders = courseIds.map(() => "?").join(",");
+    // share_scope = 'staff': nur Lehrende/Tutor:innen des Kurses sehen die Frage,
+    // dazu die Autorin selbst. Für alle anderen bleibt sie unsichtbar.
+    const staffCourseIds = (await getStaffCourseIds(userId)).filter((id) => courseIds.includes(id));
+    const staffPlaceholders = staffCourseIds.length > 0 ? staffCourseIds.map(() => "?").join(",") : "NULL";
     const rows = await conn.query(
-      `SELECT t.id, t.text, t.created_at, t.completed, t.course_id, c.title AS course_title,
+      `SELECT t.id, t.text, t.created_at, t.completed, t.course_id, c.title AS course_title, t.share_scope,
               (t.user_id = ?) AS is_mine,
               (SELECT COUNT(*) FROM task_vote v WHERE v.task_id = t.id) AS vote_count,
               (SELECT COUNT(*) FROM task_vote v WHERE v.task_id = t.id AND v.user_id = ?) AS has_voted
          FROM tasks t
          JOIN course c ON c.id = t.course_id
         WHERE t.is_public = 1 AND t.is_deleted = 0 AND t.course_id IN (${placeholders})
+          AND (t.share_scope = 'course' OR t.user_id = ? OR t.course_id IN (${staffPlaceholders}))
         ORDER BY vote_count DESC, t.created_at DESC
         LIMIT 100`,
-      [userId, userId, ...courseIds]
+      [userId, userId, ...courseIds, userId, ...staffCourseIds]
     );
 
     const questions = (Array.isArray(rows) ? rows : []).map((r: any) => ({
@@ -54,6 +59,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       course_id: r.course_id != null ? Number(r.course_id) : null,
       course_title: r.course_title ?? null,
       is_mine: Number(r.is_mine) === 1,
+      share_scope: r.share_scope === "staff" ? "staff" : "course",
       vote_count: Number(r.vote_count ?? 0),
       has_voted: Number(r.has_voted ?? 0) > 0,
     }));

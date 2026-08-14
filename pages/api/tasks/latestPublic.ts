@@ -4,7 +4,7 @@
 // Sichtbarkeit).
 import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../../utils/db";
-import { requireUserApi, getAccessibleCourseIds } from "../../../utils/courseAccess";
+import { requireUserApi, getAccessibleCourseIds, getStaffCourseIds } from "../../../utils/courseAccess";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "GET") {
@@ -31,6 +31,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     conn = await pool.getConnection();
     const placeholders = courseIds.map(() => "?").join(",");
+    // Fragen mit share_scope = 'staff' gehen nur an Lehrende/Tutor:innen des Kurses
+    const staffCourseIds = (await getStaffCourseIds(userId)).filter((id) => courseIds.includes(id));
+    const staffPlaceholders = staffCourseIds.length > 0 ? staffCourseIds.map(() => "?").join(",") : "NULL";
     // is_public = oeffentlich, is_deleted/completed = noch verfuegbare/offene Frage
     const rows = await conn.query(
       `SELECT t.id, t.text, t.created_at, t.course_id, c.title AS course_title,
@@ -39,9 +42,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
              JOIN course c ON c.id = t.course_id
              WHERE t.is_public = 1 AND t.is_deleted = 0 AND t.completed = 0
                AND t.course_id IN (${placeholders})
+               AND (t.share_scope = 'course' OR t.user_id = ? OR t.course_id IN (${staffPlaceholders}))
              ORDER BY t.created_at DESC
              LIMIT 1`,
-      courseIds
+      [...courseIds, userId, ...staffCourseIds]
     );
 
     // Bei keiner offenen oeffentlichen Frage: null zurueckgeben (Karte wird dann ausgeblendet)

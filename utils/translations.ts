@@ -656,6 +656,11 @@ export const translations = {
     taskVoteCountTooltip: "Zustimmungen aus dem Kurs",
     taskVoteError: "Zustimmung konnte nicht gespeichert werden.",
     taskVisibilityError: "Sichtbarkeit konnte nicht geändert werden.",
+    taskStaffOnly: "Nur Lehrende",
+    taskVisibilityStaffInfo:
+      "Nur Lehrende: Die Frage geht ausschließlich an die Lehrenden und Tutor:innen von {course}. Mitstudierende sehen sie nicht.",
+    taskMakeStaffOnly: "Nur an Lehrende/Tutor:innen schicken",
+    taskStaffBadge: "nur Lehrende",
     taskYourQuestion: "Deine Frage",
     taskVotesLabel: "Zustimmungen",
     sharedQuestionsTitle: "Fragen aus deinem Kurs",
@@ -668,7 +673,8 @@ export const translations = {
     profileEditPrivacyWhoOnlyYou: "Nur du: Lernzeiten, Selbsteinschätzungen, Lesezeichen, Ziele und private Fragen.",
     profileEditPrivacyWhoCourse:
       "Dein Kurs: nur Fragen, die du ausdrücklich als öffentlich markierst (ohne deinen Namen).",
-    profileEditPrivacyWhoTeaching: "Lehrende und Tutor:innen: die öffentlichen Fragen des Kurses.",
+    profileEditPrivacyWhoTeaching:
+      "Lehrende und Tutor:innen: die Fragen des Kurses - auch die, die du nur an sie schickst.",
     profileEditPrivacyWhoResearch:
       "Studienleitung: deine Lerndaten in pseudonymisierter Form - nur wenn die Freigabe unten aktiv ist.",
     // Blatt-Seitenmenü - components/sheet-sidebar.tsx
@@ -1375,6 +1381,11 @@ export const translations = {
     taskVoteCountTooltip: "Upvotes from the course",
     taskVoteError: "Your vote could not be saved.",
     taskVisibilityError: "The visibility could not be changed.",
+    taskStaffOnly: "Teaching staff",
+    taskVisibilityStaffInfo:
+      "Teaching staff only: the question goes to the teachers and tutors of {course} only. Fellow students do not see it.",
+    taskMakeStaffOnly: "Send to teaching staff and tutors only",
+    taskStaffBadge: "staff only",
     taskYourQuestion: "Your question",
     taskVotesLabel: "upvotes",
     sharedQuestionsTitle: "Questions from your course",
@@ -1385,8 +1396,10 @@ export const translations = {
       "Your own questions. Use the label on the left to switch a question between private and visible to the course at any time.",
     // Privacy card - pages/profile/edit/index.tsx
     profileEditPrivacyWhoOnlyYou: "Only you: study times, self-assessments, bookmarks, goals and private questions.",
-    profileEditPrivacyWhoCourse: "Your course: only questions you explicitly mark as public (without your name).",
-    profileEditPrivacyWhoTeaching: "Teaching staff and tutors: the public questions of the course.",
+    profileEditPrivacyWhoCourse:
+      "Your course: only questions you explicitly share with the whole course (without your name). Questions marked \"teaching staff\" stay hidden from fellow students.",
+    profileEditPrivacyWhoTeaching:
+      "Teaching staff and tutors: the questions of the course - including the ones you send to teaching staff only.",
     profileEditPrivacyWhoResearch:
       "Study coordinators: your learning data in pseudonymised form - only while the setting below is on.",
     // Sheet sidebar - components/sheet-sidebar.tsx

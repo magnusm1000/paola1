@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Button } from "./ui/button";
-import { ChevronDown, ChevronUp, Loader2, ArrowBigUp, Lock, Users } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, ArrowBigUp, Lock, Users, GraduationCap } from "lucide-react";
 import { Input } from "./ui/input";
 import { useTranslation } from "../hooks/useTranslation";
 import { useCourse } from "../contexts/CourseContext";
@@ -20,6 +20,8 @@ interface Task {
   course_title: string | null;
   // Upvotes anderer Studierender (nur bei öffentlichen Fragen möglich)
   vote_count: number;
+  // Reichweite einer geteilten Frage: ganzer Kurs oder nur Lehrende/Tutor:innen
+  share_scope?: ShareScope;
 }
 
 interface NewTaskResponse extends Task {}
@@ -36,10 +38,15 @@ interface SharedQuestion {
   is_mine: boolean;
   vote_count: number;
   has_voted: boolean;
+  share_scope?: ShareScope;
 }
 
-// NEU: Typ für den Sichtbarkeitsmodus
-type Visibility = "private" | "public";
+// Reichweite einer geteilten Frage (siehe tasks.share_scope in der DB)
+type ShareScope = "course" | "staff";
+
+// Sichtbarkeitsmodus im Eingabebereich. "staff" ist ebenfalls geteilt
+// (is_public = 1), aber nur für Lehrende/Tutor:innen des Kurses sichtbar.
+type Visibility = "private" | "staff" | "public";
 
 // --- TaskManager Komponente ---
 
@@ -153,20 +160,26 @@ const TaskManager: React.FC = () => {
 
   // Sichtbarkeit einer bereits gestellten Frage nachträglich ändern
   const changeVisibility = async (task: Task) => {
-    const nextPublic = !task.is_public;
+    // Durchschalten: privat -> für den Kurs -> nur Lehrende/Tutor:innen -> privat
+    const current: Visibility = !task.is_public ? "private" : task.share_scope === "staff" ? "staff" : "public";
+    const next: Visibility = current === "private" ? "public" : current === "public" ? "staff" : "private";
+    const nextPublic = next !== "private";
+    const nextScope: ShareScope = next === "staff" ? "staff" : "course";
     if (nextPublic && task.course_id == null) {
       setError(t.taskPublicNeedsCourse);
       return;
     }
     setError(null);
     const previous = tasks;
-    setTasks((prev) => prev.map((tk) => (tk.id === task.id ? { ...tk, is_public: nextPublic } : tk)));
+    setTasks((prev) =>
+      prev.map((tk) => (tk.id === task.id ? { ...tk, is_public: nextPublic, share_scope: nextScope } : tk))
+    );
     try {
       const res = await fetch("/paola/api/tasks", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ id: task.id, is_public: nextPublic }),
+        body: JSON.stringify({ id: task.id, is_public: nextPublic, share_scope: nextScope }),
       });
       if (!res.ok) throw new Error("visibility update failed");
       fetchSharedQuestions();
@@ -183,7 +196,8 @@ const TaskManager: React.FC = () => {
     const trimmedText = newTaskText.trim();
     if (!trimmedText) return;
 
-    const isPublic = visibility === "public"; // Wert für die Datenbank
+    const isPublic = visibility !== "private"; // Wert für die Datenbank
+    const shareScope: ShareScope = visibility === "staff" ? "staff" : "course";
 
     // Öffentliche Fragen gehen immer an genau einen Kurs; ohne gewählten Kurs
     // gibt es keine Zielgruppe (siehe pages/api/tasks.ts).
@@ -199,7 +213,12 @@ const TaskManager: React.FC = () => {
       const res = await fetch("/paola/api/tasks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: trimmedText, is_public: isPublic, course_id: selectedCourseId }),
+        body: JSON.stringify({
+          text: trimmedText,
+          is_public: isPublic,
+          share_scope: shareScope,
+          course_id: selectedCourseId,
+        }),
       });
 
       if (!res.ok) {
@@ -218,6 +237,7 @@ const TaskManager: React.FC = () => {
         course_id: newTask.course_id ?? selectedCourseId ?? null,
         course_title: newTask.course_title ?? selectedCourse?.title ?? null,
         vote_count: newTask.vote_count ?? 0,
+        share_scope: newTask.share_scope ?? shareScope,
       };
 
       setTasks((prevTasks) => [createdTask, ...prevTasks]);
@@ -369,6 +389,20 @@ const TaskManager: React.FC = () => {
                 <Users className="h-4 w-4" />
                 {t.taskPublic}
               </button>
+              {/* Nur an die Lehrenden/Tutor:innen des Kurses, nicht an Mitstudierende */}
+              <button
+                type="button"
+                onClick={() => setVisibility("staff")}
+                title={t.taskMakeStaffOnly}
+                className={`flex items-center gap-1 rounded px-3 py-1.5 text-sm ${
+                  visibility === "staff"
+                    ? "bg-green-100 font-medium text-green-800"
+                    : "text-gray-600 hover:bg-gray-100"
+                }`}
+              >
+                <GraduationCap className="h-4 w-4" />
+                {t.taskStaffOnly}
+              </button>
             </div>
 
             <Input
@@ -389,9 +423,12 @@ const TaskManager: React.FC = () => {
           <p className="mt-3 text-xs text-gray-600">
             {visibility === "private"
               ? t.taskVisibilityPrivateInfo
-              : t.taskVisibilityPublicInfo.replace("{course}", selectedCourse?.title ?? t.taskNoCourseSelected)}
+              : (visibility === "staff" ? t.taskVisibilityStaffInfo : t.taskVisibilityPublicInfo).replace(
+                  "{course}",
+                  selectedCourse?.title ?? t.taskNoCourseSelected
+                )}
           </p>
-          {visibility === "public" && selectedCourseId == null && (
+          {visibility !== "private" && selectedCourseId == null && (
             <p className="mt-1 text-xs text-red-600">{t.taskPublicNeedsCourse}</p>
           )}
         </div>
@@ -438,6 +475,13 @@ const TaskManager: React.FC = () => {
                   >
                     {q.text}
                   </span>
+                  {/* Kennzeichnet Fragen, die nur an die Lehrenden/Tutor:innen gingen */}
+                  {q.share_scope === "staff" && (
+                    <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">
+                      <GraduationCap className="h-3 w-3" />
+                      {t.taskStaffBadge}
+                    </span>
+                  )}
                   {q.is_mine && (
                     <span className="whitespace-nowrap rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
                       {t.taskYourQuestion}
@@ -478,10 +522,16 @@ const TaskManager: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => changeVisibility(task)}
-                      title={task.is_public ? t.taskMakePrivate : t.taskMakePublic}
+                      title={
+                        !task.is_public
+                          ? t.taskMakePublic
+                          : task.share_scope === "staff"
+                            ? t.taskMakePrivate
+                            : t.taskMakeStaffOnly
+                      }
                       className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${task.is_public ? "bg-green-600 text-white" : "bg-yellow-100 text-yellow-800"}`}
                     >
-                      {task.is_public ? t.taskPublic : t.taskPrivate}
+                      {!task.is_public ? t.taskPrivate : task.share_scope === "staff" ? t.taskStaffOnly : t.taskPublic}
                     </button>
                     {/* Zustimmung anderer Studierender zur eigenen öffentlichen Frage */}
                     {task.is_public && (

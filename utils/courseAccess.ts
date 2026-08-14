@@ -69,6 +69,36 @@ export async function canAccessCourse(userId: number, courseId: number): Promise
   }
 }
 
+// Kurse, in denen der Nutzer zum Lehrpersonal gehört (Rolle prof/forsch/tutor
+// oder Besitzer des Kurses). Grundlage für offene Fragen, die nur an die
+// Lehrenden/Tutor:innen und nicht an die Mitstudierenden gehen sollen.
+export async function getStaffCourseIds(userId: number): Promise<number[]> {
+  const pool = getPool();
+  let conn;
+  try {
+    conn = await pool.getConnection();
+    const rows = await conn.query(
+      `SELECT course_id AS id FROM course_membership
+        WHERE user_id = ? AND role IN ('prof', 'forsch', 'tutor')
+        UNION
+       SELECT id FROM course WHERE owner_id = ?`,
+      [userId, userId]
+    );
+    return Array.isArray(rows) ? rows.map((r: any) => Number(r.id)) : [];
+  } catch (err) {
+    console.error("Lehrenden-Rolle konnte nicht ermittelt werden:", err);
+    return [];
+  } finally {
+    if (conn) conn.release();
+  }
+}
+
+// Gehört der Nutzer im gegebenen Kurs zum Lehrpersonal?
+export async function isCourseStaff(userId: number, courseId: number): Promise<boolean> {
+  const staffCourses = await getStaffCourseIds(userId);
+  return staffCourses.includes(courseId);
+}
+
 // Kurs-ID eines Blattes, oder null wenn es das Blatt nicht gibt.
 export async function getSheetCourseId(sheetId: number): Promise<number | null> {
   const pool = getPool();
