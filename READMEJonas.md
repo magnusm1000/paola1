@@ -313,26 +313,52 @@ tests:
 - [ ] bei daten löschen -> popup wo man gründe angeben kann (mit liste von gründen und freitext zur ergänzung)
   - [x] daten momentan in deletion_reason tabelle gespeichert
   - [ ] bei homepage nachricht dass löschung der daten beanfragt wurde als info + hilfe button zum rückgängig machen mit email
+
 - [ ] leave course und delete data nach unten -> inhaltlich aufteilen der einstellungen
-- [ ] privacy anpassen, klar machen mit wem man teilt
+- [x] privacy anpassen, klar machen mit wem man teilt
       -> upvotes einbauen (wenn für andere studis sichtbar) für offene fragen und privacy anpassen
-- [ ] über url nicht auf blätter zugreifen können bei dem man nicht im kurs ist
-- [ ] vereinfachen zugriff auf alte blätter -> unterscheidung vl zeit und klausur vorbereitungszeit (wiederholung einplanen)
-- [ ] kleine hilfe readmes für die jeweiligen seiten
+      -> neue tabelle task_vote (+ migration), api/tasks/public.ts (nur eigene kurse, anonym) und api/tasks/vote.ts (toggle)
+      -> taskmanager: sichtbarkeit wird explizit gewählt + erklärt, etikett schaltet nachträglich um, karte "fragen aus deinem kurs" mit upvotes
+      -> öffentliche fragen brauchen einen kurs; zurück auf privat löscht die stimmen
+      -> latestPublic ist jetzt auf die eigenen kurse begrenzt (siehe "checken ob die public frage auf kurs begrenzt sind")
+      -> datenschutz-karte in profile/edit listet auf, wer was sieht
+      -> api/tasks.ts nutzt jetzt session-cookie statt nur sso-fallback (sonst gehörten fragen bei cookie-login dem fallback-user)
+- [x] über url nicht auf blätter zugreifen können bei dem man nicht im kurs ist
+      -> utils/courseAccess.ts (mitgliedschaft oder kursbesitz)
+      -> getServerSideProps in self_assessment/sheet/[id].tsx + apis sheet/[id], sheet/byCourse, exercise/withLogs, exercise/bySheet (GET)
+
+- [x] vereinfachen zugriff auf alte blätter -> unterscheidung vl zeit und klausur vorbereitungszeit (wiederholung einplanen)
+    - [x] an der linken seite ein menu mit den alten blaettern
+      -> components/sheet-sidebar.tsx mit modus "vorlesung" (aktuell + frühere) und "klausur" (wiederholungsliste), gesperrte blätter ausgegraut
+- [x] kleine hilfe readmes für die jeweiligen seiten
+      -> components/page-help.tsx (fragezeichen unten rechts) + utils/pageHelp.ts, texte in translations; README_STUDENT.md ergänzt
+
 - [ ] auf login seite oben rechts ein fragezeichen was zur student readme führt
 - [ ] student readme weekly view fehlt + reihenfolge anpassen
-- [ ] email bei beantragen von löschung der Daten, oder Kontakt banne
+
+- [/] email bei beantragen von löschung der Daten, oder Kontakt banne
       -> beim beantragen der löschung der daten halt die gründe als liste und freitext
-- [ ] caendar doppelte wochen in zwei monate ansicht
-- [ ] checken ob die public frage auf kurs begrenzt sind
+- [x] caendar doppelte wochen in zwei monate ansicht
+- [x] checken ob die public frage auf kurs begrenzt sind
+      -> waren sie nicht (latestPublic über alle nutzer); jetzt kursgebunden, siehe oben
 
 
 - [ ] meldefunktion bei den offenen Fragen
 
 
 
+### Feedback Studie
 
+The error messages were in German.
+there are other options written in Dutch/German on this App which makes it difficult to test it.
+; there are actions I cannot press or do where I am shown a red circle icon when I press them (Hier fehlte wohl die Einführung... wobei ich nicht sicher bin, auf was sich das bezieht)
+Maybe change format to more familiar 3/8 - 9/8 (Wochenformat ist noch Tag/Monat)
 
+This was most confusion. Can switch it on or off but couldnt press play until I added a task - ie wasnt clear. The task added was for 6 minutes but the 15mins did not change. Unsure about the relation.
+![alt text](images/1786695742006.png)
+
+For this study, can public questions be restricted to designated tutors/teachers rather than being visible to all students in the course?
+Mir ist noch aufgefallen, dass ich die Daten von einer anderen Person sehen kann, wenn ich eingeloggt bin... hier scheint es eine andere ID zu nehmen. Könntest du das nochmals prüfen?
 
 
 
@@ -355,3 +381,24 @@ tests:
 <!---->
 <!-- - A study gives membership but does not auto-enroll into any course; the richer in-study experience and seeding demo analytics data are deliberate follow-ups. -->
 <!-- The demo course shows the real (empty) milestones/tasks UI plus the seeded sheet/exercises so the structure is visible. -->
+
+### Umsetzung Feedback Studie
+
+- [x] fremde Daten trotz Login sichtbar
+      -> getAuthenticatedUser fiel bei Cookie-Login immer auf Nutzer armin5e zurück;
+      jetzt erst Session-Cookie, dann SSO-Header, kein stiller Fallback mehr (DEV_FALLBACK_SSO_ID nur lokal)
+      -> betraf alle Lern-APIs
+- [x] deutsche Fehlermeldungen
+      -> alle in pages/api auf Englisch
+- [x] deutsche Beschriftungen
+- [x] Wochenformat
+- [x] rotes Verbots-Icon ohne Erklärung
+      -> Wochen ohne Daten im Dropdown nicht mehr `disabled` (nur noch grau + „(no data)“)
+      -> deaktivierte Timer-Buttons (Play/Erledigt/Hinweis) haben jetzt Tooltips „erst eine Aktivität auswählen“
+- [x] Pomodoro-Verwirrung (Play erst nach Aufgabenwahl, 15 min ändern sich nicht)
+      -> Timer sagt statt „Start a task!“ jetzt „Pick an activity from the list below, then you can start the timer.“
+      -> bei aktivem Pomodoro: Zeile „Pomodoro block: X min · Studied so far: mm:ss“ + Erklärung, dass der Block rückwärts läuft und am Ende automatisch speichert
+- [x] öffentliche Fragen nur an Tutor:innen/Lehrende
+      -> neue Spalte `tasks.share_scope` ('course' | 'staff')
+      -> dritte Sichtbarkeitsstufe „Teaching staff“ im Taskmanager (Etikett schaltet privat -> Kurs -> nur Lehrende durch)
+      -> `getStaffCourseIds`/`isCourseStaff` in utils/courseAccess.ts; tasks/public, tasks/latestPublic und tasks/vote filtern entsprechend
