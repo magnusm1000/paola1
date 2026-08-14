@@ -5,7 +5,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../..
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import { Button } from "../../../components/ui/button";
-import { ArrowLeft, UserRound, ShieldCheck, Palette, Moon, Save, GraduationCap, LogOut, Trash2, Mail } from "lucide-react";
+import {
+  ArrowLeft,
+  UserRound,
+  ShieldCheck,
+  Palette,
+  Moon,
+  Save,
+  GraduationCap,
+  LogOut,
+  Trash2,
+  Mail,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { User } from "../../../types/db";
 import { useTranslation } from "../../../hooks/useTranslation";
@@ -382,7 +393,14 @@ export default function EditProfilePage() {
                 </div>
                 <CardDescription>{t.profileEditPrivacyDesc}</CardDescription>
               </CardHeader>
-              <CardContent className="flex-1">
+              <CardContent className="flex-1 space-y-4">
+                {/* Klarstellung, wer welche Daten zu sehen bekommt */}
+                <ul className="space-y-1 text-sm text-gray-600">
+                  <li>{t.profileEditPrivacyWhoOnlyYou}</li>
+                  <li>{t.profileEditPrivacyWhoCourse}</li>
+                  <li>{t.profileEditPrivacyWhoTeaching}</li>
+                  <li>{t.profileEditPrivacyWhoResearch}</li>
+                </ul>
                 <div className="flex items-start justify-between gap-4">
                   <label htmlFor="data-sharing" className="flex flex-col space-y-1 pr-4">
                     <span className="text-sm font-medium">{t.profileEditDataSharingLabel}</span>

@@ -181,6 +181,18 @@ Table tasks {
   deleted_at timestamp [null]
 }
 
+// Upvotes auf öffentliche offene Fragen, eine Stimme pro Nutzer und Frage
+Table task_vote {
+  id int [pk, increment]
+  task_id int [not null, ref: > tasks.id]
+  user_id int [not null, ref: > user.id]
+  created_at timestamp [not null, default: `current_timestamp()`]
+
+  indexes {
+    (task_id, user_id) [unique]
+  }
+}
+
 Table bookmark {
   id int [pk, increment]
   user_id int [not null, ref: > user.id]

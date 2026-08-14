@@ -1,19 +1,19 @@
 // pages/api/tasks.ts
 import { NextApiRequest, NextApiResponse } from "next";
 import { getPool } from "../../utils/db"; // Passt Ihren Pfad an
-import { getAuthenticatedUser } from "../../utils/auth";
+import { getCurrentUserId, canAccessCourseWithConn } from "../../utils/courseAccess";
 
 // Der API-Handler wird für alle Methoden verwendet.
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const user = await getAuthenticatedUser(req);
-  console.log("User in TASK.ts", user?.sso_id);
+  // Identität wie in den Kurs-APIs bestimmen: erst Session-Cookie, dann SSO.
+  // (Vorher nur SSO -> bei Cookie-Login wurden Fragen dem Fallback-Nutzer
+  // zugeordnet, womit "privat" nicht mehr privat gewesen wäre.)
+  const userId = await getCurrentUserId(req);
 
-  // **Authentifizierung beibehalten**
-  if (!user) {
+  if (userId == null) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
-  const userId = user.id;
   let conn;
 
   try {
@@ -24,14 +24,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       case "GET":
         // DIESE ABFRAGE RUFT ALLE TASKS DES AKTUELLEM BENUTZERS AB
         const tasks = await conn.execute(
-          `SELECT t.id, t.text, t.completed, t.created_at, t.is_public, t.course_id, c.title AS course_title
+          `SELECT t.id, t.text, t.completed, t.created_at, t.is_public, t.course_id, c.title AS course_title,
+                  (SELECT COUNT(*) FROM task_vote v WHERE v.task_id = t.id) AS vote_count
              FROM tasks t
              LEFT JOIN course c ON c.id = t.course_id
             WHERE t.user_id = ? AND t.is_deleted = 0
             ORDER BY t.created_at DESC`,
           [userId]
         );
-        return res.status(200).json(tasks);
+        // COUNT(*) liefert über den MariaDB-Connector ein BigInt, das sich nicht
+        // als JSON serialisieren lässt -> hier auf number normalisieren.
+        const tasksWithVotes = (Array.isArray(tasks) ? tasks : []).map((t: any) => ({
+          ...t,
+          vote_count: Number(t.vote_count ?? 0),
+        }));
+        return res.status(200).json(tasksWithVotes);
 
       case "POST": {
         // Task hinzufügen
@@ -41,7 +48,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         const publicStatus = is_public ? 1 : 0;
         // Kurszuordnung der offenen Frage
-        const courseId = course_id != null && course_id !== "" ? course_id : null;
+        const courseId = course_id != null && course_id !== "" ? Number(course_id) : null;
+
+        // Öffentliche Fragen sind genau für die Mitglieder EINES Kurses sichtbar.
+        // Ohne Kursbezug gäbe es keine definierte Zielgruppe -> nicht erlaubt.
+        if (publicStatus === 1 && courseId == null) {
+          return res.status(400).json({ message: "Öffentliche Fragen brauchen einen Kurs" });
+        }
+        // Nur in eigene Kurse posten
+        if (courseId != null && !(await canAccessCourseWithConn(conn, userId, courseId))) {
+          return res.status(403).json({ message: "Kein Zugriff auf diesen Kurs" });
+        }
 
         // 1. Führe den INSERT aus
         const insertResult: any = await conn.execute(
@@ -77,14 +94,46 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
 
       case "PATCH": {
-        // Task aktualisieren (z.B. completed Status)
-        const { id, completed } = req.body;
-        if (typeof id === "undefined" || typeof completed === "undefined") {
-          return res.status(400).json({ message: "ID oder Status fehlt" });
+        // Task aktualisieren: erledigt-Status und/oder Sichtbarkeit
+        const { id, completed, is_public } = req.body;
+        if (typeof id === "undefined") {
+          return res.status(400).json({ message: "ID fehlt" });
+        }
+        if (typeof completed === "undefined" && typeof is_public === "undefined") {
+          return res.status(400).json({ message: "Kein zu änderndes Feld angegeben" });
         }
 
-        await conn.execute("UPDATE tasks SET completed = ? WHERE id = ? AND user_id = ?", [completed, id, userId]);
-        return res.status(200).json({ message: "Task updated" });
+        if (typeof completed !== "undefined") {
+          await conn.execute("UPDATE tasks SET completed = ? WHERE id = ? AND user_id = ?", [completed, id, userId]);
+        }
+
+        if (typeof is_public !== "undefined") {
+          // Sichtbarkeit nachträglich ändern (privat <-> für den Kurs sichtbar).
+          // Öffentlich geht nur mit Kursbezug, sonst gäbe es keine Zielgruppe.
+          const rows: any = await conn.execute("SELECT course_id FROM tasks WHERE id = ? AND user_id = ?", [
+            id,
+            userId,
+          ]);
+          const task = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+          if (!task) {
+            return res.status(404).json({ message: "Frage nicht gefunden" });
+          }
+          if (is_public && task.course_id == null) {
+            return res.status(400).json({ message: "Öffentliche Fragen brauchen einen Kurs" });
+          }
+          await conn.execute("UPDATE tasks SET is_public = ? WHERE id = ? AND user_id = ?", [
+            is_public ? 1 : 0,
+            id,
+            userId,
+          ]);
+          // Beim Zurückschalten auf privat die Stimmen entfernen: die Frage ist
+          // dann für niemanden mehr sichtbar.
+          if (!is_public) {
+            await conn.execute("DELETE FROM task_vote WHERE task_id = ?", [id]);
+          }
+        }
+
+        return res.status(200).json({ message: "Aufgabe aktualisiert" });
       }
 
       case "DELETE": {

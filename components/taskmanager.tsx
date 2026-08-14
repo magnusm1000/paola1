@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Button } from "./ui/button";
-import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, ArrowBigUp, Lock, Users } from "lucide-react";
 import { Input } from "./ui/input";
 import { useTranslation } from "../hooks/useTranslation";
 import { useCourse } from "../contexts/CourseContext";
@@ -18,9 +18,25 @@ interface Task {
   // Kurszuordnung
   course_id: number | null;
   course_title: string | null;
+  // Upvotes anderer Studierender (nur bei öffentlichen Fragen möglich)
+  vote_count: number;
 }
 
 interface NewTaskResponse extends Task {}
+
+// Öffentliche Frage aus dem eigenen Kurs (auch von anderen Studierenden).
+// Die Autor:innen bleiben anonym, nur is_mine kennzeichnet die eigenen Fragen.
+interface SharedQuestion {
+  id: number;
+  text: string;
+  created_at: string;
+  completed: boolean;
+  course_id: number | null;
+  course_title: string | null;
+  is_mine: boolean;
+  vote_count: number;
+  has_voted: boolean;
+}
 
 // NEU: Typ für den Sichtbarkeitsmodus
 type Visibility = "private" | "public";
@@ -38,6 +54,9 @@ const TaskManager: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   // NEU: State für den Standard-Tag/Sichtbarkeit (Standard ist 'private')
   const [visibility, setVisibility] = useState<Visibility>("private");
+  // Öffentliche Fragen des aktuell gewählten Kurses (inkl. eigener)
+  const [sharedQuestions, setSharedQuestions] = useState<SharedQuestion[]>([]);
+  const [sharedLoading, setSharedLoading] = useState(false);
 
   // --- API Kommunikation: Lesen ---
 
@@ -79,16 +98,102 @@ const TaskManager: React.FC = () => {
     fetchTasks();
   }, [fetchTasks]);
 
+  // --- API Kommunikation: öffentliche Fragen des Kurses ---
+
+  const fetchSharedQuestions = useCallback(async () => {
+    if (selectedCourseId == null) {
+      setSharedQuestions([]);
+      return;
+    }
+    setSharedLoading(true);
+    try {
+      const res = await fetch(`/paola/api/tasks/public?course_id=${selectedCourseId}`, { credentials: "include" });
+      if (!res.ok) throw new Error("shared questions request failed");
+      const data = await res.json();
+      setSharedQuestions(Array.isArray(data.questions) ? data.questions : []);
+    } catch (err) {
+      console.error("Fehler beim Laden der öffentlichen Fragen:", err);
+      setSharedQuestions([]);
+    } finally {
+      setSharedLoading(false);
+    }
+  }, [selectedCourseId]);
+
+  useEffect(() => {
+    fetchSharedQuestions();
+  }, [fetchSharedQuestions]);
+
+  // Upvote setzen/zurücknehmen. Optimistisch, mit Rollback bei Fehler.
+  const toggleVote = async (question: SharedQuestion) => {
+    const optimistic = (list: SharedQuestion[], voted: boolean) =>
+      list.map((q) =>
+        q.id === question.id ? { ...q, has_voted: voted, vote_count: q.vote_count + (voted ? 1 : -1) } : q
+      );
+    setSharedQuestions((prev) => optimistic(prev, !question.has_voted));
+    try {
+      const res = await fetch("/paola/api/tasks/vote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ task_id: question.id }),
+      });
+      if (!res.ok) throw new Error("vote failed");
+      const data = await res.json();
+      setSharedQuestions((prev) =>
+        prev.map((q) => (q.id === question.id ? { ...q, has_voted: data.has_voted, vote_count: data.vote_count } : q))
+      );
+      // eigene Frage: Zähler in der eigenen Liste mitziehen
+      setTasks((prev) => prev.map((t) => (t.id === question.id ? { ...t, vote_count: data.vote_count } : t)));
+    } catch (err) {
+      console.error(err);
+      setSharedQuestions((prev) => optimistic(prev, question.has_voted));
+      setError(t.taskVoteError);
+    }
+  };
+
+  // Sichtbarkeit einer bereits gestellten Frage nachträglich ändern
+  const changeVisibility = async (task: Task) => {
+    const nextPublic = !task.is_public;
+    if (nextPublic && task.course_id == null) {
+      setError(t.taskPublicNeedsCourse);
+      return;
+    }
+    setError(null);
+    const previous = tasks;
+    setTasks((prev) => prev.map((tk) => (tk.id === task.id ? { ...tk, is_public: nextPublic } : tk)));
+    try {
+      const res = await fetch("/paola/api/tasks", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ id: task.id, is_public: nextPublic }),
+      });
+      if (!res.ok) throw new Error("visibility update failed");
+      fetchSharedQuestions();
+    } catch (err) {
+      console.error(err);
+      setTasks(previous);
+      setError(t.taskVisibilityError);
+    }
+  };
+
   // --- API Kommunikation: Task hinzufügen (Optimistisch) ---
 
   const addTask = useCallback(async () => {
     const trimmedText = newTaskText.trim();
     if (!trimmedText) return;
 
+    const isPublic = visibility === "public"; // Wert für die Datenbank
+
+    // Öffentliche Fragen gehen immer an genau einen Kurs; ohne gewählten Kurs
+    // gibt es keine Zielgruppe (siehe pages/api/tasks.ts).
+    if (isPublic && selectedCourseId == null) {
+      setError(t.taskPublicNeedsCourse);
+      return;
+    }
+
     setIsAdding(true);
     setError(null);
-
-    const isPublic = visibility === "public"; // Wert für die Datenbank
 
     try {
       const res = await fetch("/paola/api/tasks", {
@@ -112,17 +217,20 @@ const TaskManager: React.FC = () => {
         is_public: newTask.is_public ?? isPublic, // is_public aus Antwort oder lokalem State
         course_id: newTask.course_id ?? selectedCourseId ?? null,
         course_title: newTask.course_title ?? selectedCourse?.title ?? null,
+        vote_count: newTask.vote_count ?? 0,
       };
 
       setTasks((prevTasks) => [createdTask, ...prevTasks]);
       setNewTaskText("");
+      // Öffentliche Frage erscheint sofort in der Kursliste
+      if (isPublic) fetchSharedQuestions();
     } catch (error) {
       console.error(error);
       setError(error instanceof Error ? error.message : "Fehler beim Hinzufügen des Tasks.");
     } finally {
       setIsAdding(false);
     }
-  }, [newTaskText, visibility, selectedCourseId, selectedCourse]);
+  }, [newTaskText, visibility, selectedCourseId, selectedCourse, fetchSharedQuestions, t]);
 
   // --- API Kommunikation: Status ändern ---
   // ... (toggleTaskCompletion bleibt unverändert, da es den is_public Status nicht ändert)
@@ -184,6 +292,8 @@ const TaskManager: React.FC = () => {
         setTasks(originalTasks);
         throw new Error("Löschen fehlgeschlagen");
       }
+      // gelöschte öffentliche Frage aus der Kursliste nehmen
+      fetchSharedQuestions();
     } catch (error) {
       console.error(error);
       setError(error instanceof Error ? error.message : "Fehler beim Löschen.");
@@ -230,32 +340,116 @@ const TaskManager: React.FC = () => {
           </div>
         )}
 
-        {/* Eingabebereich mit neuem Button */}
-        <div className="add-task-section flex gap-3 p-4 border rounded-lg mb-6 bg-white shadow-md">
-          {/* NEU: Toggle Button für private/public */}
-          <div className="flex-shrink-0">
-            <Button
-              onClick={() => setVisibility((prev) => (prev === "private" ? "public" : "private"))}
-              variant={visibility === "private" ? "default" : "outline"}
-              size="sm"
-              className={`min-w-[80px] ${visibility === "public" ? "bg-gray-200 hover:bg-gray-300 text-gray-800" : "bg-gray-200 hover:bg-gray-300 text-gray-800"}`}
-            >
-              {visibility === "private" ? t.taskPrivate : t.taskPublic}
+        {/* Eingabebereich: Sichtbarkeit wird explizit gewählt und erklärt */}
+        <div className="add-task-section p-4 border rounded-lg mb-6 bg-white shadow-md">
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Auswahl der Sichtbarkeit: privat oder für den Kurs sichtbar */}
+            <div className="flex flex-shrink-0 rounded-md border p-0.5">
+              <button
+                type="button"
+                onClick={() => setVisibility("private")}
+                className={`flex items-center gap-1 rounded px-3 py-1.5 text-sm ${
+                  visibility === "private"
+                    ? "bg-green-100 font-medium text-green-800"
+                    : "text-gray-600 hover:bg-gray-100"
+                }`}
+              >
+                <Lock className="h-4 w-4" />
+                {t.taskPrivate}
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibility("public")}
+                className={`flex items-center gap-1 rounded px-3 py-1.5 text-sm ${
+                  visibility === "public"
+                    ? "bg-green-100 font-medium text-green-800"
+                    : "text-gray-600 hover:bg-gray-100"
+                }`}
+              >
+                <Users className="h-4 w-4" />
+                {t.taskPublic}
+              </button>
+            </div>
+
+            <Input
+              type="text"
+              value={newTaskText}
+              onChange={(e) => setNewTaskText(e.target.value)}
+              placeholder={t.addTasksPlaceholder}
+              onKeyDown={(e) => e.key === "Enter" && addTask()}
+              className="flex-1 min-w-[200px]"
+              disabled={isAdding}
+            />
+            <Button onClick={addTask} disabled={!newTaskText.trim() || isAdding} variant="outline" size="sm">
+              {isAdding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : t.addTaskButton}
             </Button>
           </div>
 
-          <Input
-            type="text"
-            value={newTaskText}
-            onChange={(e) => setNewTaskText(e.target.value)}
-            placeholder={t.addTasksPlaceholder}
-            onKeyDown={(e) => e.key === "Enter" && addTask()}
-            className="flex-1"
-            disabled={isAdding}
-          />
-          <Button onClick={addTask} disabled={!newTaskText.trim() || isAdding} variant="outline" size="sm">
-            {isAdding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : t.addTaskButton}
-          </Button>
+          {/* Klarstellung, wer die Frage zu sehen bekommt */}
+          <p className="mt-3 text-xs text-gray-600">
+            {visibility === "private"
+              ? t.taskVisibilityPrivateInfo
+              : t.taskVisibilityPublicInfo.replace("{course}", selectedCourse?.title ?? t.taskNoCourseSelected)}
+          </p>
+          {visibility === "public" && selectedCourseId == null && (
+            <p className="mt-1 text-xs text-red-600">{t.taskPublicNeedsCourse}</p>
+          )}
+        </div>
+
+        {/* Öffentliche Fragen des Kurses mit Upvotes */}
+        <div className="mb-8 border rounded-lg bg-white shadow-sm p-4">
+          <h3 className="text-xl font-semibold">{t.sharedQuestionsTitle}</h3>
+          <p className="mt-1 mb-3 text-xs text-gray-600">
+            {t.sharedQuestionsDesc.replace("{course}", selectedCourse?.title ?? t.taskNoCourseSelected)}
+          </p>
+          {sharedLoading ? (
+            <p className="flex items-center text-sm text-gray-500">
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t.taksLoading}
+            </p>
+          ) : sharedQuestions.length === 0 ? (
+            <p className="text-sm text-gray-500">{t.sharedQuestionsEmpty}</p>
+          ) : (
+            <ul className="space-y-2">
+              {sharedQuestions.map((q) => (
+                <li
+                  key={q.id}
+                  className={`flex items-center gap-3 rounded-lg border p-3 ${q.completed ? "bg-gray-50 opacity-70" : "bg-white"}`}
+                >
+                  {/* Upvote: eigene Fragen kann man nicht selbst hochstufen */}
+                  <button
+                    type="button"
+                    onClick={() => toggleVote(q)}
+                    disabled={q.is_mine}
+                    title={q.is_mine ? t.taskVoteOwnQuestion : t.taskVoteTooltip}
+                    aria-label={t.taskVoteTooltip}
+                    className={`flex w-12 flex-shrink-0 flex-col items-center rounded-md border px-1 py-1 text-xs ${
+                      q.is_mine
+                        ? "cursor-not-allowed border-gray-200 text-gray-400"
+                        : q.has_voted
+                          ? "border-green-600 bg-green-50 text-green-700"
+                          : "border-gray-300 text-gray-600 hover:bg-gray-50"
+                    }`}
+                  >
+                    <ArrowBigUp className="h-4 w-4" fill={q.has_voted ? "currentColor" : "none"} />
+                    <span className="font-medium">{q.vote_count}</span>
+                  </button>
+                  <span
+                    className={`flex-1 min-w-0 text-base ${q.completed ? "text-gray-500 line-through" : "text-gray-900"}`}
+                  >
+                    {q.text}
+                  </span>
+                  {q.is_mine && (
+                    <span className="whitespace-nowrap rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
+                      {t.taskYourQuestion}
+                    </span>
+                  )}
+                  <span className="hidden whitespace-nowrap text-xs text-gray-400 md:inline">
+                    {new Date(q.created_at).toLocaleDateString()}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div className="task-list-section">
@@ -263,7 +457,7 @@ const TaskManager: React.FC = () => {
           <h3 className="text-xl font-semibold mb-3">
             {t.currentTasksOpen} ({currentTasks.length})
           </h3>
-          <a className="text-xs mb-3"></a>
+          <p className="mb-3 text-xs text-gray-600">{t.myQuestionsPrivacyNote}</p>
           <ul className="task-list space-y-3">
             {currentTasks.length === 0 && oldTasks.length === 0 && !loading ? (
               <p className="p-4 text-center text-gray-500 bg-gray-50 rounded-lg">{t.noCurrentTasks}</p>
@@ -280,12 +474,25 @@ const TaskManager: React.FC = () => {
                       onChange={() => toggleTaskCompletion(task.id, task.completed)}
                       className="h-5 w-5 accent-green-600 border-gray-500 rounded focus:ring-green-500 cursor-pointer"
                     />
-                    {/* NEU: Tag-Anzeige vor dem Text */}
-                    <span
+                    {/* Sichtbarkeits-Tag, per Klick umschaltbar */}
+                    <button
+                      type="button"
+                      onClick={() => changeVisibility(task)}
+                      title={task.is_public ? t.taskMakePrivate : t.taskMakePublic}
                       className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${task.is_public ? "bg-green-600 text-white" : "bg-yellow-100 text-yellow-800"}`}
                     >
                       {task.is_public ? t.taskPublic : t.taskPrivate}
-                    </span>
+                    </button>
+                    {/* Zustimmung anderer Studierender zur eigenen öffentlichen Frage */}
+                    {task.is_public && (
+                      <span
+                        className="flex items-center gap-0.5 text-xs text-gray-500 whitespace-nowrap"
+                        title={t.taskVoteCountTooltip}
+                      >
+                        <ArrowBigUp className="h-4 w-4" />
+                        {task.vote_count ?? 0}
+                      </span>
+                    )}
                     {/* Kurs-Tag zur Unterscheidung der offenen Fragen nach Kurs */}
                     {task.course_title && (
                       <span className="text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap bg-green-100 text-green-800">
@@ -359,12 +566,24 @@ const TaskManager: React.FC = () => {
                           onChange={() => toggleTaskCompletion(task.id, task.completed)}
                           className="h-4 w-4 accent-green-600 border-gray-300 rounded cursor-pointer"
                         />
-                        {/* NEU: Tag-Anzeige vor dem Text (kleiner) */}
-                        <span
+                        {/* Sichtbarkeits-Tag (kleiner), per Klick umschaltbar */}
+                        <button
+                          type="button"
+                          onClick={() => changeVisibility(task)}
+                          title={task.is_public ? t.taskMakePrivate : t.taskMakePublic}
                           className={`text-xs font-medium px-1.5 py-0 rounded-full whitespace-nowrap ${task.is_public ? "bg-green-600 text-white" : "bg-yellow-100 text-yellow-800"}`}
                         >
                           {task.is_public ? t.taskPublic : t.taskPrivate}
-                        </span>
+                        </button>
+                        {task.is_public && (
+                          <span
+                            className="flex items-center gap-0.5 text-xs text-gray-500 whitespace-nowrap"
+                            title={t.taskVoteCountTooltip}
+                          >
+                            <ArrowBigUp className="h-4 w-4" />
+                            {task.vote_count ?? 0}
+                          </span>
+                        )}
                         {/* Kurs-Tag zur Unterscheidung der offenen Fragen nach Kurs */}
                         {task.course_title && (
                           <span className="text-xs font-medium px-1.5 py-0 rounded-full whitespace-nowrap bg-green-100 text-green-800">

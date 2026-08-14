@@ -159,7 +159,6 @@ export const translations = {
     timerTooltipPause: "Pausieren",
     timerTooltipStop: "Zeit beenden",
     timerTooltipHints: "Hinweise anzeigen",
-
     // Mood Barometer - utils/moodBarometer.tsx
     moodQuestion: "Wie würdest du deine Leistung bei dieser Aktivität einschätzen?",
     moodThoughtsPlaceholder: "Teile deine Gedanken hierzu ...",
@@ -624,8 +623,34 @@ export const translations = {
     dashCodeDeactivate: "Deaktivieren",
     dashCodeCopy: "Code kopieren",
     dashCodeCopied: "Kopiert!",
-  },
-  EN: {
+    // Offene Fragen: Sichtbarkeit & Upvotes - components/taskmanager.tsx
+    taskVisibilityPrivateInfo: "Privat: Nur du siehst diese Frage. Sie wird niemandem im Kurs angezeigt.",
+    taskVisibilityPublicInfo:
+      "Öffentlich: Alle Mitglieder von {course} (Studierende, Tutor:innen und Lehrende) sehen die Frage und können dafür stimmen. Dein Name wird dabei nicht angezeigt.",
+    taskNoCourseSelected: "kein Kurs ausgewählt",
+    taskPublicNeedsCourse: "Öffentliche Fragen brauchen einen Kurs. Wähle oben einen Kurs aus.",
+    taskMakePublic: "Für den Kurs sichtbar machen",
+    taskMakePrivate: "Wieder auf privat setzen",
+    taskVoteTooltip: "Gleiche Frage? Dann hier zustimmen",
+    taskVoteOwnQuestion: "Für eigene Fragen kann man nicht stimmen",
+    taskVoteCountTooltip: "Zustimmungen aus dem Kurs",
+    taskVoteError: "Zustimmung konnte nicht gespeichert werden.",
+    taskVisibilityError: "Sichtbarkeit konnte nicht geändert werden.",
+    taskYourQuestion: "Deine Frage",
+    taskVotesLabel: "Zustimmungen",
+    sharedQuestionsTitle: "Fragen aus deinem Kurs",
+    sharedQuestionsDesc:
+      "Öffentliche Fragen aus {course}, anonym und nach Zustimmungen sortiert. Stimme Fragen zu, die dich auch beschäftigen - so sehen die Lehrenden, was am dringendsten ist.",
+    sharedQuestionsEmpty: "Noch keine öffentlichen Fragen in diesem Kurs.",
+    myQuestionsPrivacyNote:
+      "Deine eigenen Fragen. Über das Etikett links kannst du jederzeit zwischen privat und für den Kurs sichtbar wechseln.",
+    // Datenschutz-Karte - pages/profile/edit/index.tsx
+    profileEditPrivacyWhoOnlyYou: "Nur du: Lernzeiten, Selbsteinschätzungen, Lesezeichen, Ziele und private Fragen.",
+    profileEditPrivacyWhoCourse:
+      "Dein Kurs: nur Fragen, die du ausdrücklich als öffentlich markierst (ohne deinen Namen).",
+    profileEditPrivacyWhoTeaching: "Lehrende und Tutor:innen: die öffentlichen Fragen des Kurses.",
+    profileEditPrivacyWhoResearch:
+      "Studienleitung: deine Lerndaten in pseudonymisierter Form - nur wenn die Freigabe unten aktiv ist.",
     // general
     titelTool: "PAOLA - Development Environment",
     start: "Start",
@@ -778,7 +803,6 @@ export const translations = {
     timerTooltipPause: "Pause",
     timerTooltipStop: "End time",
     timerTooltipHints: "Show hints",
-
     // Mood Barometer
     moodQuestion: "How would you rate your performance on this activity?",
     moodThoughtsPlaceholder: "Share your thoughts here ...",
@@ -1241,5 +1265,30 @@ export const translations = {
     dashCodeDeactivate: "Deactivate",
     dashCodeCopy: "Copy code",
     dashCodeCopied: "Copied!",
-  },
-};
+    // Open questions: visibility & upvotes - components/taskmanager.tsx
+    taskVisibilityPrivateInfo: "Private: only you can see this question. Nobody in the course is shown it.",
+    taskVisibilityPublicInfo:
+      "Public: everyone in {course} (students, tutors and teaching staff) can see the question and upvote it. Your name is not shown.",
+    taskNoCourseSelected: "no course selected",
+    taskPublicNeedsCourse: "Public questions need a course. Please select a course above.",
+    taskMakePublic: "Make visible to the course",
+    taskMakePrivate: "Switch back to private",
+    taskVoteTooltip: "Upvote the question here",
+    taskVoteOwnQuestion: "You cannot upvote your own question",
+    taskVoteCountTooltip: "Upvotes from the course",
+    taskVoteError: "Your vote could not be saved.",
+    taskVisibilityError: "The visibility could not be changed.",
+    taskYourQuestion: "Your question",
+    taskVotesLabel: "upvotes",
+    sharedQuestionsTitle: "Questions from your course",
+    sharedQuestionsDesc:
+      "Public questions from {course}, anonymous and sorted by upvotes. Upvote what you are wondering about too - that shows the teaching staff what is most urgent.",
+    sharedQuestionsEmpty: "No public questions in this course yet.",
+    myQuestionsPrivacyNote:
+      "Your own questions. Use the label on the left to switch a question between private and visible to the course at any time.",
+    // Privacy card - pages/profile/edit/index.tsx
+    profileEditPrivacyWhoOnlyYou: "Only you: study times, self-assessments, bookmarks, goals and private questions.",
+    profileEditPrivacyWhoCourse: "Your course: only questions you explicitly mark as public (without your name).",
+    profileEditPrivacyWhoTeaching: "Teaching staff and tutors: the public questions of the course.",
+    profileEditPrivacyWhoResearch:
+      "Study coordinators: your learning data in pseudonymised form - only while the setting below is on.",

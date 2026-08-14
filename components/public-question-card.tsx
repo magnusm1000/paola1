@@ -10,6 +10,8 @@ interface PublicQuestion {
   id: number;
   text: string;
   created_at: string;
+  course_title: string | null;
+  vote_count: number;
 }
 
 export function PublicQuestionCard() {
@@ -49,6 +51,8 @@ export function PublicQuestionCard() {
           <p className="text-base text-gray-900">{question.text}</p>
           <p className="text-xs text-gray-400 mt-1">
             {t.createAt}: {new Date(question.created_at).toLocaleDateString()}
+            {question.course_title ? ` · ${question.course_title}` : ""}
+            {question.vote_count > 0 ? ` · ${question.vote_count} ${t.taskVotesLabel}` : ""}
           </p>
         </div>
         <Link href="/tasks" className="flex-shrink-0">
