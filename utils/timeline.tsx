@@ -90,8 +90,10 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
       return t.thisWeek;
     }
     const weekEnd = getWeekEnd(weekStart);
-    const startStr = `${weekStart.getDate()}.${weekStart.getMonth() + 1}`;
-    const endStr = `${weekEnd.getDate()}.${weekEnd.getMonth() + 1}`;
+    // Tag/Monat mit Schrägstrich (3/8 - 9/8): im Studien-Feedback als das
+    // vertrautere Format gewünscht, das deutsche "3.8." war irritierend.
+    const startStr = `${weekStart.getDate()}/${weekStart.getMonth() + 1}`;
+    const endStr = `${weekEnd.getDate()}/${weekEnd.getMonth() + 1}`;
     return `${startStr} - ${endStr}`;
   };
 
@@ -131,7 +133,7 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
 
   const lastSevenDays = useMemo(() => daysToToday.map((days) => selectedWeekEnd - days * oneDay), [selectedWeekEnd]);
   const lastSevenWeekdays = lastSevenDays.map((d) => {
-    return new Date(d).toLocaleDateString("de-DE", { weekday: "short" });
+    return new Date(d).toLocaleDateString("en-GB", { weekday: "short" });
   });
 
   const values = useMemo(() => {
@@ -154,13 +156,11 @@ const Timeline = ({ logs, mock = false }: TimelineProps) => {
           onChange={(e) => setSelectedWeekOffset(parseInt(e.target.value))}
           className="border border-gray-300 rounded-md px-6 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 cursor-pointer"
         >
+          {/* Wochen ohne Daten bleiben auswählbar (zeigen dann eine leere Woche).
+              Vorher waren sie disabled, was im Browser nur einen "verboten"-Cursor
+              ohne jede Erklärung ergab. */}
           {weekOptions.map((option) => (
-            <option
-              key={option.value}
-              value={option.value}
-              disabled={!option.hasData}
-              style={!option.hasData ? { color: "#9ca3af" } : {}}
-            >
+            <option key={option.value} value={option.value} style={!option.hasData ? { color: "#9ca3af" } : {}}>
               {option.label}
               {!option.hasData ? ` (${t.noDataWeek})` : ""}
             </option>
