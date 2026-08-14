@@ -10,7 +10,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const { code } = req.body ?? {};
   if (!code || typeof code !== "string") {
-    return res.status(400).json({ error: "Kurscode fehlt" });
+    return res.status(400).json({ error: "Course code is missing" });
   }
 
   // Nutzer ermittelt, zuerst aus der App-Session (Username/Passwort-Login),
@@ -21,7 +21,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     userId = ssoUser ? Number(ssoUser.id) : null;
   }
   if (userId == null) {
-    return res.status(401).json({ error: "Nicht angemeldet" });
+    return res.status(401).json({ error: "Not logged in" });
   }
 
   const pool = getPool();
@@ -36,16 +36,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     );
     if (!rows || rows.length === 0) {
       await conn.rollback();
-      return res.status(404).json({ error: "Kurscode nicht gefunden" });
+      return res.status(404).json({ error: "Course code not found" });
     }
     const c = rows[0];
     if (!c.is_active) {
       await conn.rollback();
-      return res.status(409).json({ error: "Kurscode ist nicht mehr aktiv" });
+      return res.status(409).json({ error: "This course code is no longer active" });
     }
     if (c.expires_at && new Date(c.expires_at).getTime() < Date.now()) {
       await conn.rollback();
-      return res.status(409).json({ error: "Kurscode ist abgelaufen" });
+      return res.status(409).json({ error: "This course code has expired" });
     }
 
     const courseId = Number(c.course_id);
@@ -68,7 +68,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (c.max_uses != null && c.uses_count >= c.max_uses) {
       await conn.rollback();
-      return res.status(409).json({ error: "Kurscode hat das Nutzungslimit erreicht" });
+      return res.status(409).json({ error: "This course code has reached its usage limit" });
     }
 
     await conn.query("INSERT INTO `course_membership` (user_id, course_id, role) VALUES (?, ?, ?)", [

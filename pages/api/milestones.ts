@@ -29,7 +29,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // Sicherstellen, dass das Ziel dem Nutzer gehört
         const owner: any = await conn.execute("SELECT id FROM goal WHERE id = ? AND user_id = ?", [goal_id, userId]);
         if (!Array.isArray(owner) || owner.length === 0) {
-          return res.status(404).json({ message: "Ziel nicht gefunden" });
+          return res.status(404).json({ message: "Goal not found" });
         }
         // Neuen Meilenstein ans Ende der aktuellen Reihenfolge hängen
         const maxRows: any = await conn.execute(
@@ -43,7 +43,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         );
         const newId = (insertResult as any).insertId;
         if (!newId) {
-          return res.status(500).json({ message: "Meilenstein konnte nicht erstellt werden." });
+          return res.status(500).json({ message: "The milestone could not be created." });
         }
         const newRows: any = await conn.execute(
           "SELECT id, goal_id, title, position, completed_at, created_at FROM milestone WHERE id = ?",
@@ -52,7 +52,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (newRows && Array.isArray(newRows) && newRows.length > 0) {
           return res.status(201).json(newRows[0]);
         }
-        return res.status(500).json({ message: "Meilenstein erstellt, aber konnte nicht abgerufen werden." });
+        return res.status(500).json({ message: "The milestone was created but could not be loaded." });
       }
 
       case "PATCH": {

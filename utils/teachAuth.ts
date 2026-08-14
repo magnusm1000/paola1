@@ -75,7 +75,7 @@ export async function ownsSheet(userId: number, sheetId: number): Promise<boolea
 export async function requireProfApi(req: NextApiRequest, res: NextApiResponse): Promise<number | null> {
   const userId = await getCurrentUserId(req);
   if (userId == null) {
-    res.status(401).json({ error: "Nicht angemeldet" });
+    res.status(401).json({ error: "Not logged in" });
     return null;
   }
   if (!(await isProf(userId))) {

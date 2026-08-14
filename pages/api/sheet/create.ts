@@ -30,7 +30,7 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
   const userId = await requireProfApi(req, res);
   if (userId == null) return;
   if (!(await ownsCourse(userId, course_id))) {
-    return res.status(403).json({ error: "Kurs gehört nicht zu diesem Konto" });
+    return res.status(403).json({ error: "This course does not belong to your account" });
   }
 
   const pool = getPool();

@@ -63,7 +63,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   } catch (error) {
     console.error("Fehler beim Speichern der Umfrageergebnisse:", error);
     const errorMessage = error instanceof Error ? error.message : String(error);
-    res.status(500).json({ message: "Fehler beim Speichern.", error: errorMessage });
+    res.status(500).json({ message: "Could not save your answers.", error: errorMessage });
   } finally {
     if (conn) conn.release();
   }

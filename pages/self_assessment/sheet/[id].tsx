@@ -622,7 +622,7 @@ const errorMessage = axios.isAxiosError(err)
                   <table className="w-full text-left text-base">
                     <thead>
                       <tr>
-                        <th>Aktivität</th>
+                        <th>{t.sheetColActivity}</th>
                         <th> </th>
                         <th>Status</th>
                       </tr>

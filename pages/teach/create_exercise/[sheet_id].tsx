@@ -150,7 +150,7 @@ export const getServerSideProps: GetServerSideProps<idProps> = async (context) =
   const sheetExists = await checkSheetExists(id);
   if (!sheetExists) {
     return {
-      notFound: true, // Zeigt eine 404-Seite an, wenn das Blatt nicht gefunden wird
+      notFound: true, // Zeigt eine 404-Seite an, wenn das Worksheet not found wird
     };
   }
 

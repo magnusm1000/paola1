@@ -122,12 +122,12 @@ function SurveyPage() {
             });
             const result = await response.json();
             console.log('API Response:', result);
-            alert("Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.");
+            alert("Thank you for taking part!\nYour answers were submitted successfully.");
 
             router.push('/');
         } catch (error) {
             console.error("Fehler beim Senden der Umfragedaten:", error);
-            alert("Ein Fehler ist aufgetreten. Bitte später erneut versuchen.");
+            alert("Something went wrong. Please try again later.");
         }
     }, [router]);
 

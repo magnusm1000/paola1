@@ -17,7 +17,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const surveyId = Array.isArray(id) ? id[0] : id; // Stellt sicher, dass es ein String ist
 
   if (!surveyId) {
-    return res.status(400).json({ message: "Umfrage ID (id) im Query-Parameter ist erforderlich." });
+    return res.status(400).json({ message: "The survey id query parameter is required." });
   }
 
   let conn;
@@ -34,7 +34,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const questionArray = Array.isArray(questionRows) ? questionRows : [questionRows];
 
     if (questionArray.length === 0 || !questionArray[0]) {
-      return res.status(404).json({ message: "Keine Fragen für diese Umfrage gefunden." });
+      return res.status(404).json({ message: "No questions found for this survey." });
     }
 
     // 2. Parsen und Validieren jedes JSON-Strings im Array
@@ -51,7 +51,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .filter((q) => q !== null); // Ungültige Einträge entfernen
 
     if (parsedQuestions.length === 0) {
-      return res.status(404).json({ message: "Fragen gefunden, aber keine war gültiges JSON." });
+      return res.status(404).json({ message: "Questions found, but none of them was valid JSON." });
     }
 
     // 3. Erstelle das SurveyJS-JSON-Format mit jeder Frage als eigener Seite
@@ -70,7 +70,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.status(200).json({
       // Nutze die dynamisch abgerufenen Metadaten oder Fallbacks
       title: surveyData.survey_name || "Feedback",
-      description: surveyData.description || "Bitte beantworten Sie die folgende Frage.",
+      description: surveyData.description || "Please answer the following question.",
       pages: surveyPages,
       showQuestionNumbers: "off",
       pageNextText: "Weiter",
@@ -81,7 +81,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     console.error("Fehler beim Abrufen der Fragen:", error);
     const errorMessage = error instanceof Error ? error.message : String(error);
     res.status(500).json({
-      message: "Fehler beim Abrufen der Umfragedaten.",
+      message: "Could not load the survey data.",
       error: errorMessage,
     });
   } finally {

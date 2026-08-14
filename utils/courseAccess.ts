@@ -100,7 +100,7 @@ export async function canAccessSheet(userId: number, sheetId: number): Promise<b
 export async function requireUserApi(req: NextApiRequest, res: NextApiResponse): Promise<number | null> {
   const userId = await getCurrentUserId(req);
   if (userId == null) {
-    res.status(401).json({ error: "Nicht angemeldet" });
+    res.status(401).json({ error: "Not logged in" });
     return null;
   }
   return userId;

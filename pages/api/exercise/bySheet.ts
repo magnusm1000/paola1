@@ -15,7 +15,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const userId = await requireUserApi(req, res);
     if (userId == null) return;
     if (!(await canAccessSheet(userId, Number(sheet_id)))) {
-      return res.status(403).json({ error: "Kein Zugriff auf dieses Blatt" });
+      return res.status(403).json({ error: "No access to this worksheet" });
     }
   }
 
@@ -24,7 +24,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const userId = await requireProfApi(req, res);
     if (userId == null) return;
     if (!(await ownsSheet(userId, Number(sheet_id)))) {
-      return res.status(403).json({ error: "Blatt gehört nicht zu diesem Konto" });
+      return res.status(403).json({ error: "This worksheet does not belong to your account" });
     }
   }
 
@@ -51,7 +51,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(400).json({ error: "Beschreibung fehlt" });
       }
       if (!solution || typeof solution !== "string") {
-        return res.status(400).json({ error: "Lösung fehlt" });
+        return res.status(400).json({ error: "Solution is missing" });
       }
       // Neue Aufgabe ans Ende der Blatt-Reihenfolge hängen
       const maxRows = await conn.query(
@@ -64,7 +64,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         [sheet_id, title, description, solution, nextPos]
       );
       if (result.affectedRows !== 1) {
-        return res.status(500).json({ error: "Aufgabe konnte nicht erstellt werden" });
+        return res.status(500).json({ error: "The task could not be created" });
       }
       const newExercise: Exercise[] = await conn.query("SELECT * FROM exercise WHERE id = ?", [result.insertId]);
       return res.status(201).json(newExercise[0]);
@@ -94,7 +94,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(400).json({ error: "Beschreibung fehlt" });
       }
       if (!solution || typeof solution !== "string") {
-        return res.status(400).json({ error: "Lösung fehlt" });
+        return res.status(400).json({ error: "Solution is missing" });
       }
       await conn.query("UPDATE exercise SET title = ?, description = ?, solution = ? WHERE id = ? AND sheet_id = ?", [
         title,
@@ -103,7 +103,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         id,
         sheet_id,
       ]);
-      return res.status(200).json({ message: "Aufgabe aktualisiert" });
+      return res.status(200).json({ message: "Task updated" });
     }
 
     if (req.method === "DELETE") {
@@ -112,7 +112,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(400).json({ error: "id fehlt" });
       }
       await conn.query("DELETE FROM exercise WHERE id = ? AND sheet_id = ?", [id, sheet_id]);
-      return res.status(200).json({ message: "Aufgabe gelöscht" });
+      return res.status(200).json({ message: "Task deleted" });
     }
 
     res.setHeader("Allow", ["GET", "POST", "PUT", "PATCH", "DELETE"]);

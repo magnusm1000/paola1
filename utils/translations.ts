@@ -159,6 +159,17 @@ export const translations = {
     timerTooltipPause: "Pausieren",
     timerTooltipStop: "Zeit beenden",
     timerTooltipHints: "Hinweise anzeigen",
+    // Rating Barometer - utils/ratingBarometer.tsx
+    ratingQuestion: "Wie schwer ist dir diese Aktivität gefallen?",
+    ratingThoughtsPlaceholder: "Details ergänzen ...",
+
+    // Taskmanager / QR
+    taskAddError: "Die Frage konnte nicht hinzugefügt werden.",
+    taskDeleteError: "Die Frage konnte nicht gelöscht werden.",
+    qrCameraUnavailable: "Kamerazugriff nicht möglich.",
+    qrCameraRequiredTitle: "Kamerazugriff erforderlich",
+    qrCameraRequiredDesc: "Bitte erlaube den Kamerazugriff, um diese Funktion zu nutzen.",
+
     // Mood Barometer - utils/moodBarometer.tsx
     moodQuestion: "Wie würdest du deine Leistung bei dieser Aktivität einschätzen?",
     moodThoughtsPlaceholder: "Teile deine Gedanken hierzu ...",
@@ -861,6 +872,17 @@ export const translations = {
     timerTooltipPause: "Pause",
     timerTooltipStop: "End time",
     timerTooltipHints: "Show hints",
+    // Rating Barometer
+    ratingQuestion: "How difficult did you find this activity?",
+    ratingThoughtsPlaceholder: "Add details ...",
+
+    // Taskmanager / QR
+    taskAddError: "The question could not be added.",
+    taskDeleteError: "The question could not be deleted.",
+    qrCameraUnavailable: "Camera not available.",
+    qrCameraRequiredTitle: "Camera access required",
+    qrCameraRequiredDesc: "Please allow camera access to use this feature.",
+
     // Mood Barometer
     moodQuestion: "How would you rate your performance on this activity?",
     moodThoughtsPlaceholder: "Share your thoughts here ...",

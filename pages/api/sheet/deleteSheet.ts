@@ -20,7 +20,7 @@ export default async function DELETE(req: NextApiRequest, res: NextApiResponse) 
   const userId = await requireProfApi(req, res);
   if (userId == null) return;
   if (!(await ownsSheet(userId, sheet_id))) {
-    return res.status(403).json({ error: "Blatt gehört nicht zu diesem Konto" });
+    return res.status(403).json({ error: "This worksheet does not belong to your account" });
   }
 
   const pool = getPool();

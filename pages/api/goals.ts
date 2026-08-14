@@ -64,7 +64,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         );
         const newId = (insertResult as any).insertId;
         if (!newId) {
-          return res.status(500).json({ message: "Ziel konnte nicht erstellt werden." });
+          return res.status(500).json({ message: "The goal could not be created." });
         }
         // Optional gleich mit Meilensteinen anlegen (Generator-Dialog)
         if (Array.isArray(milestones)) {
@@ -95,7 +95,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             .status(201)
             .json({ ...newRows[0], milestones: Array.isArray(createdMilestones) ? createdMilestones : [] });
         }
-        return res.status(500).json({ message: "Ziel erstellt, aber konnte nicht abgerufen werden." });
+        return res.status(500).json({ message: "The goal was created but could not be loaded." });
       }
 
       case "PATCH": {

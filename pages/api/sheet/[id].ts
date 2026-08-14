@@ -15,7 +15,7 @@ export default async function getSheetByID(req: NextApiRequest, res: NextApiResp
   // Prüfung vor dem Verbindungsaufbau, damit nie zwei Pool-Verbindungen
   // gleichzeitig gehalten werden (der Pool hat nur 5).
   if (!(await canAccessSheet(userId, Number(id)))) {
-    return res.status(403).json({ sheet: false, error: "Kein Zugriff auf dieses Blatt" });
+    return res.status(403).json({ sheet: false, error: "No access to this worksheet" });
   }
 
   let conn;
@@ -26,7 +26,7 @@ export default async function getSheetByID(req: NextApiRequest, res: NextApiResp
     const rows = await conn.query("SELECT * FROM exercise_sheet WHERE id = ?", [id]);
     const sheet = rows[0] ? rows[0] : false;
     if (!sheet) {
-      return res.status(404).json({ sheet: false, error: "Blatt nicht gefunden" });
+      return res.status(404).json({ sheet: false, error: "Worksheet not found" });
     }
     res.status(200).json({ sheet: sheet });
   } catch (err) {

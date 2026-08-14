@@ -53,11 +53,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // Öffentliche Fragen sind genau für die Mitglieder EINES Kurses sichtbar.
         // Ohne Kursbezug gäbe es keine definierte Zielgruppe -> nicht erlaubt.
         if (publicStatus === 1 && courseId == null) {
-          return res.status(400).json({ message: "Öffentliche Fragen brauchen einen Kurs" });
+          return res.status(400).json({ message: "Public questions must belong to a course" });
         }
         // Nur in eigene Kurse posten
         if (courseId != null && !(await canAccessCourseWithConn(conn, userId, courseId))) {
-          return res.status(403).json({ message: "Kein Zugriff auf diesen Kurs" });
+          return res.status(403).json({ message: "No access to this course" });
         }
 
         // 1. Führe den INSERT aus
@@ -73,7 +73,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         //  }
         if (!newId) {
           console.error("Datenbank hat keine InsertId zurückgegeben!");
-          return res.status(500).json({ message: "Task konnte nicht finalisiert werden." });
+          return res.status(500).json({ message: "The question could not be saved." });
         }
         console.log("Neuer Task erstellt mit ID:", newId);
         // 2. Ruft den erstellten Task mit allen Feldern (inkl. is_public) zurück
@@ -89,7 +89,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           return res.status(201).json(newTaskRows[0]);
         } else {
           console.error("Konnte den neu erstellten Task nicht finden:", newId);
-          return res.status(500).json({ message: "Task erstellt, aber konnte nicht abgerufen werden." });
+          return res.status(500).json({ message: "The question was created but could not be loaded." });
         }
       }
 
@@ -100,7 +100,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           return res.status(400).json({ message: "ID fehlt" });
         }
         if (typeof completed === "undefined" && typeof is_public === "undefined") {
-          return res.status(400).json({ message: "Kein zu änderndes Feld angegeben" });
+          return res.status(400).json({ message: "No field to update was provided" });
         }
 
         if (typeof completed !== "undefined") {
@@ -116,10 +116,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           ]);
           const task = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
           if (!task) {
-            return res.status(404).json({ message: "Frage nicht gefunden" });
+            return res.status(404).json({ message: "Question not found" });
           }
           if (is_public && task.course_id == null) {
-            return res.status(400).json({ message: "Öffentliche Fragen brauchen einen Kurs" });
+            return res.status(400).json({ message: "Public questions must belong to a course" });
           }
           await conn.execute("UPDATE tasks SET is_public = ? WHERE id = ? AND user_id = ?", [
             is_public ? 1 : 0,
@@ -133,7 +133,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           }
         }
 
-        return res.status(200).json({ message: "Aufgabe aktualisiert" });
+        return res.status(200).json({ message: "Task updated" });
       }
 
       case "DELETE": {

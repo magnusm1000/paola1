@@ -16,7 +16,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // 1. Tutor authentifizieren
     const user = await getAuthenticatedUser(req);
     if (!user || !user.is_tutor) {
-      return res.status(403).json({ error: "Zugriff verweigert. Nur für Tutoren." });
+      return res.status(403).json({ error: "Access denied. Tutors only." });
     }
 
     // 2. Datenbank-Abfrage
@@ -53,6 +53,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
   } catch (error) {
     console.error("Fehler in getTutorTasks API:", error);
-    return res.status(500).json({ error: "Interner Server-Fehler" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 }

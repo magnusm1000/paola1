@@ -37,7 +37,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     );
 
     if (!rows || rows.length === 0) {
-      return res.status(404).json({ message: "Noch keine Ergebnisse für Ihre Umfragen vorhanden." });
+      return res.status(404).json({ message: "No survey results available yet." });
     }
     console.log("Letzte aktive Umfrage für Tutor gefunden:", rows.survey_id);
     // Rückgabe der ID der letzten Umfrage mit echten Daten

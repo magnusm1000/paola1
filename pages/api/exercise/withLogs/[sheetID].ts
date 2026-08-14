@@ -50,10 +50,10 @@ export default async function GetExercisesWithLogsBySheet(req: NextApiRequest, r
   // (sonst käme man per URL an die Aufgaben fremder Kurse).
   const currentUserId = await getCurrentUserId(req);
   if (currentUserId == null) {
-    return res.status(401).json({ fullExerciseLogs: false, error: "Nicht angemeldet" });
+    return res.status(401).json({ fullExerciseLogs: false, error: "Not logged in" });
   }
   if (!(await canAccessSheet(currentUserId, Number(sheetID)))) {
-    return res.status(403).json({ fullExerciseLogs: false, error: "Kein Zugriff auf dieses Blatt" });
+    return res.status(403).json({ fullExerciseLogs: false, error: "No access to this worksheet" });
   }
 
   const pool = getPool();

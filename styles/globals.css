@@ -87,6 +87,12 @@ body.dark [class*="bg-green-50"] {
   background-color: #166534 !important;
 }
 
+/* gelbes "privat"-etikett bei den offenen fragen */
+body.dark [class*="bg-yellow-100"] {
+  background-color: #78350f !important;
+  color: #fde68a !important;
+}
+
 /* trend pill auf homepage */
 body.dark .analysis-card .rounded-full[style] {
   background-color: #166534 !important;

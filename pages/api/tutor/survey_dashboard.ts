@@ -49,14 +49,14 @@ export default async function handler(
   const user = await getAuthenticatedUser(req);
   // Prüfen, ob der User eingeloggt ist und ein Tutor ist
   if (!user || !user.is_tutor) {
-    return res.status(403).json({ message: "Nur Tutoren können diese Ergebnisse einsehen." });
+    return res.status(403).json({ message: "Only tutors can view these results." });
   }
 
   const tutorId = user.id; // Die ID des Tutors aus dem Auth-Objekt
   const sId = parseInt(surveyId as string);
 
   if (isNaN(sId)) {
-    return res.status(400).json({ message: "Ungültige surveyId." });
+    return res.status(400).json({ message: "Invalid survey ID." });
   }
 
   let conn;
@@ -100,7 +100,7 @@ export default async function handler(
     }
 
     if (questions.length === 0) {
-      return res.status(404).json({ message: "Keine gültigen Fragen für diese Umfrage gefunden." });
+      return res.status(404).json({ message: "No valid questions found for this survey." });
     }
 
     // C. Ergebnisse abrufen - JETZT GEFILTERT NACH TUTOR-CODE

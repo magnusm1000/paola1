@@ -20,7 +20,7 @@ export default async function GET(req: NextApiRequest, res: NextApiResponse) {
     return res.status(400).json({ sheets: false, error: "course_id fehlt" });
   }
   if (!(await canAccessCourse(userId, courseId))) {
-    return res.status(403).json({ sheets: false, error: "Kein Zugriff auf diesen Kurs" });
+    return res.status(403).json({ sheets: false, error: "No access to this course" });
   }
 
   try {

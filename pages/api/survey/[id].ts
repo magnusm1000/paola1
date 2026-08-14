@@ -26,14 +26,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
   const userId = user.id;
 
-  if (!user) return res.status(401).json({ error: "Nicht eingeloggt" });
+  if (!user) return res.status(401).json({ error: "Not logged in" });
 
   const { id } = req.query;
   const pool = getPool();
   let conn;
 
   const surveyId = parseInt(id as string, 10);
-  if (isNaN(surveyId)) return res.status(400).json({ error: "Ungültige Umfrage-ID" });
+  if (isNaN(surveyId)) return res.status(400).json({ error: "Invalid survey ID" });
 
   try {
     console.log("SurveyID angefragt in [id]:", surveyId);
@@ -44,7 +44,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     ]);
     // console.log(surveyRows)
     if (!Array.isArray(surveyRows) || surveyRows.length === 0) {
-      return res.status(404).json({ error: "Umfrage nicht gefunden" });
+      return res.status(404).json({ error: "Survey not found" });
     }
 
     const survey = surveyRows[0];
@@ -63,7 +63,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
   } catch (error) {
     console.error("Fehler in /api/survey/[id]:", error);
-    return res.status(500).json({ error: "Serverfehler beim Laden der Umfrage" });
+    return res.status(500).json({ error: "Server error while loading the survey" });
   } finally {
     if (conn) conn.release();
   }
@@ -82,7 +82,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const surveyId = parseInt(id as string, 10);
   console.log("SurveyID", surveyId)
   if (isNaN(surveyId)) {
-    return res.status(400).json({ error: 'Ungültige Umfrage-ID' });
+    return res.status(400).json({ error: 'Invalid survey ID' });
   }
 
   try {
@@ -131,7 +131,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     
             res.status(200).json({
                 title: surveys[0].survey_name ||"Feedback zur Anwendung",
-                description: surveys[0].description||"Bitte beantworten Sie die folgende Frage.",
+                description: surveys[0].description||"Please answer the following question.",
                 pages: surveyPages,
                 showQuestionNumbers: "off",
                 pageNextText: "Weiter",
@@ -151,7 +151,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   } catch (error) {
     console.error('Fehler in /api/survey/[id]:', error);
-    return res.status(500).json({ error: 'Serverfehler beim Laden der Umfrage' });
+    return res.status(500).json({ error: 'Server error while loading the survey' });
   } finally {
     if (conn) conn.release();
   }

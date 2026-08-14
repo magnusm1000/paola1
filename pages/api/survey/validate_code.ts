@@ -18,7 +18,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const { code } = req.body;
 
   if (!code || code.length !== 6) {
-    return res.status(400).json({ error: "Ungültiger Code" });
+    return res.status(400).json({ error: "Invalid code" });
   }
   try {
     conn = await pool.getConnection();
@@ -30,7 +30,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // rows ist bei vielen Treibern ein Array der Ergebnisse
     if (!rows || rows.length === 0) {
       console.log("Kein Tutor-Code gefunden:", code);
-      return res.status(404).json({ valid: false, message: "Code nicht gefunden" });
+      return res.status(404).json({ valid: false, message: "Code not found" });
     }
 
     const result = rows[0];

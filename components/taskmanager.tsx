@@ -226,7 +226,7 @@ const TaskManager: React.FC = () => {
       if (isPublic) fetchSharedQuestions();
     } catch (error) {
       console.error(error);
-      setError(error instanceof Error ? error.message : "Fehler beim Hinzufügen des Tasks.");
+      setError(error instanceof Error ? error.message : t.taskAddError);
     } finally {
       setIsAdding(false);
     }
@@ -290,13 +290,13 @@ const TaskManager: React.FC = () => {
       if (!res.ok) {
         // Bei Fehler: Rollback des lokalen States
         setTasks(originalTasks);
-        throw new Error("Löschen fehlgeschlagen");
+        throw new Error(t.taskDeleteError);
       }
       // gelöschte öffentliche Frage aus der Kursliste nehmen
       fetchSharedQuestions();
     } catch (error) {
       console.error(error);
-      setError(error instanceof Error ? error.message : "Fehler beim Löschen.");
+      setError(error instanceof Error ? error.message : t.taskDeleteError);
     }
   };
 

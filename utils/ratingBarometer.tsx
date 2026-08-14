@@ -2,6 +2,7 @@ import axios from "axios";
 import { Dispatch, FormEvent, SetStateAction, useEffect, useState } from "react";
 import { X } from "react-feather";
 import { Check, ThumbsUp, ThumbsDown, Minus } from "lucide-react";
+import { useTranslation } from "../hooks/useTranslation";
 
 interface RatingBarometerProps {
   exerciseID: number;
@@ -56,6 +57,7 @@ const RatingControl = ({ rating, onRate }: { rating: Rating; onRate: (newRating:
 };
 
 const RatingBarometer = ({ exerciseID, endAction }: RatingBarometerProps) => {
+  const { t } = useTranslation();
   const rootURL = process.env.NEXT_PUBLIC_ROOT_URL;
   const [selectedRating, setSelectedRating] = useState<Rating>(null);
   const [thoughts, setThoughts] = useState("");
@@ -114,7 +116,7 @@ const RatingBarometer = ({ exerciseID, endAction }: RatingBarometerProps) => {
       <X size={64} onClick={() => endAction(0)} color="white" className="absolute top-5 left-0" />
 
       <form className="col-span-2 grid grid-cols-1 gap-5" onSubmit={handleSubmit}>
-        <p className="col-span-2 text-center text-3xl text-white">Wie schwer ist Ihnen die Aktivität gefallen?</p>
+        <p className="col-span-2 text-center text-3xl text-white">{t.ratingQuestion}</p>
 
         {/* Rating Control */}
         <RatingControl rating={selectedRating} onRate={setSelectedRating} />
@@ -123,7 +125,7 @@ const RatingBarometer = ({ exerciseID, endAction }: RatingBarometerProps) => {
           className="col-span-2 bg-green-200 text-green-700 text-lg"
           rows={5}
           name="comment"
-          placeholder="Ergänzen Sie Details..."
+          placeholder={t.ratingThoughtsPlaceholder}
           value={thoughts}
           onChange={(e) => {
             setThoughts(e.target.value);

@@ -24,18 +24,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (courseRows && courseRows.length > 0) {
       const c = courseRows[0];
       if (!c.is_active) {
-        return res.status(409).json({ valid: false, message: "Kurscode ist nicht mehr aktiv" });
+        return res.status(409).json({ valid: false, message: "This course code is no longer active" });
       }
       if (c.expires_at && new Date(c.expires_at).getTime() < Date.now()) {
-        return res.status(409).json({ valid: false, message: "Kurscode ist abgelaufen" });
+        return res.status(409).json({ valid: false, message: "This course code has expired" });
       }
       if (c.max_uses != null && c.uses_count >= c.max_uses) {
-        return res.status(409).json({ valid: false, message: "Kurscode hat das Nutzungslimit erreicht" });
+        return res.status(409).json({ valid: false, message: "This course code has reached its usage limit" });
       }
       return res.status(200).json({ valid: true, type: "course", courseId: Number(c.course_id) });
     }
 
-    return res.status(404).json({ valid: false, message: "Kurscode nicht gefunden" });
+    return res.status(404).json({ valid: false, message: "Course code not found" });
   } catch (err) {
     console.error("validate_code error:", err);
     return res.status(500).json({ valid: false, error: "Serverfehler" });

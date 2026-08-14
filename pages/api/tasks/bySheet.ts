@@ -36,7 +36,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         [sheet_id, title, text]
       );
       if (result.affectedRows !== 1) {
-        return res.status(500).json({ error: "Task konnte nicht erstellt werden" });
+        return res.status(500).json({ error: "The task could not be created" });
       }
       const newTask: Task[] = await conn.query("SELECT * FROM tasks WHERE id = ?", [result.insertId]);
       return res.status(201).json(newTask[0]);
@@ -71,7 +71,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         id,
         sheet_id,
       ]);
-      return res.status(200).json({ message: "Task gelöscht" });
+      return res.status(200).json({ message: "Task deleted" });
     }
 
     res.setHeader("Allow", ["GET", "POST", "PATCH", "DELETE"]);

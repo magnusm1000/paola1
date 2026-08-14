@@ -24,7 +24,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     userId = ssoUser ? Number(ssoUser.id) : null;
   }
   if (userId == null) {
-    return res.status(401).json({ error: "Nicht angemeldet" });
+    return res.status(401).json({ error: "Not logged in" });
   }
 
   const pool = getPool();
@@ -36,7 +36,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       id,
     ]);
     if (!result || result.affectedRows === 0) {
-      return res.status(404).json({ error: "Keine Mitgliedschaft in diesem Kurs gefunden" });
+      return res.status(404).json({ error: "You are not a member of this course" });
     }
     return res.status(200).json({ success: true, courseId: id });
   } catch (err) {

@@ -85,9 +85,9 @@ function SurveyPage() {
             elements: [questionObject], // questionObject ist jetzt ein geparstes JS-Objekt
           })),
           showQuestionNumbers: "off",
-          pageNextText: "Weiter",
-          pagePrevText: "Zurück",
-          completeText: "Umfrage abschließen",
+          pageNextText: "Next",
+          pagePrevText: "Back",
+          completeText: "Finish survey",
         };
 
         setSurveyModel(new Model(surveyJSON));
@@ -126,10 +126,10 @@ function SurveyPage() {
           localStorage.removeItem(CODE_STORAGE_KEY);
         }
 
-        alert("Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.");
+        alert("Thank you for taking part!\nYour answers were submitted successfully.");
         router.push("/");
       } catch {
-        alert("Ein Fehler ist aufgetreten. Bitte später erneut versuchen.");
+        alert("Something went wrong. Please try again later.");
       }
     },
     [router, surveyId]
@@ -150,8 +150,8 @@ function SurveyPage() {
     return (
       <Layout>
         <div className="p-4">
-          <p>Keine Umfrage oder Fragen gefunden.</p>
-          <button onClick={() => router.push("/")}>Zurück zur Startseite</button>
+          <p>No survey or questions found.</p>
+          <button onClick={() => router.push("/")}>Back to the start page</button>
         </div>
       </Layout>
     );
@@ -233,9 +233,9 @@ const surveyJSON = {
     
     // ... restliche Einstellungen bleiben gleich
     showQuestionNumbers: 'off',
-    pageNextText: 'Weiter',
-    pagePrevText: 'Zurück',
-    completeText: 'Umfrage abschließen',
+    pageNextText: 'Next',
+    pagePrevText: 'Back',
+    completeText: 'Finish survey',
 };
 
         const model = new Model(surveyJSON);
@@ -266,11 +266,11 @@ const surveyJSON = {
         });
         const result = await response.json();
         console.log('API Response:', result);
-        alert('Vielen Dank für die Teilnahme!\nDie Ergebnisse wurden erfolgreich übermittelt.');
+        alert('Thank you for taking part!\nYour answers were submitted successfully.');
         router.push('/');
       } catch (error) {
         console.error('Fehler beim Senden der Umfragedaten:', error);
-        alert('Ein Fehler ist aufgetreten. Bitte später erneut versuchen.');
+        alert('Something went wrong. Please try again later.');
       }
     },
     [router, surveyId]
@@ -299,8 +299,8 @@ const surveyJSON = {
     return (
       <Layout>
         <div className="p-4">
-          <p>Keine Umfrage oder Fragen gefunden.</p>
-          <button onClick={() => router.push('/')}>Zurück zur Startseite</button>
+          <p>No survey or questions found.</p>
+          <button onClick={() => router.push('/')}>Back to the start page</button>
         </div>
       </Layout>
     );

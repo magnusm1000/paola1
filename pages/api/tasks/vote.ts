@@ -28,14 +28,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     ]);
     const task = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
     if (!task || Number(task.is_deleted) === 1) {
-      return res.status(404).json({ message: "Frage nicht gefunden" });
+      return res.status(404).json({ message: "Question not found" });
     }
     // Private Fragen sind für niemanden sonst sichtbar und damit auch nicht abstimmbar
     if (Number(task.is_public) !== 1 || task.course_id == null) {
-      return res.status(403).json({ message: "Diese Frage ist nicht öffentlich" });
+      return res.status(403).json({ message: "This question is not public" });
     }
     if (!(await canAccessCourse(userId, Number(task.course_id)))) {
-      return res.status(403).json({ message: "Kein Zugriff auf diesen Kurs" });
+      return res.status(403).json({ message: "No access to this course" });
     }
 
     // Toggle: vorhandene Stimme entfernen, sonst eintragen

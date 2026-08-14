@@ -20,12 +20,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const rows: any = await conn.query("SELECT id, password_hash FROM `user` WHERE username = ?", [username]);
 
     if (!rows || rows.length === 0 || !rows[0].password_hash) {
-      return res.status(401).json({ error: "Ungültige Zugangsdaten" });
+      return res.status(401).json({ error: "Invalid username or password" });
     }
 
     const ok = await verifyPassword(password, rows[0].password_hash);
     if (!ok) {
-      return res.status(401).json({ error: "Ungültige Zugangsdaten" });
+      return res.status(401).json({ error: "Invalid username or password" });
     }
 
     const userId = Number(rows[0].id);

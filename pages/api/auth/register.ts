@@ -13,7 +13,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // Registrierung erfolgt ausschließlich über einen Kurs-Aktivierungscode.
   const { code, username, password } = req.body ?? {};
   if (!code || typeof code !== "string") {
-    return res.status(400).json({ error: "Kurscode ist erforderlich" });
+    return res.status(400).json({ error: "A course code is required" });
   }
   if (!username || !password) {
     return res.status(400).json({ error: "Benutzername und Passwort sind erforderlich" });
@@ -49,15 +49,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const c = courseRows[0];
       if (!c.is_active) {
         await conn.rollback();
-        return res.status(409).json({ error: "Kurscode ist nicht mehr aktiv" });
+        return res.status(409).json({ error: "This course code is no longer active" });
       }
       if (c.expires_at && new Date(c.expires_at).getTime() < Date.now()) {
         await conn.rollback();
-        return res.status(409).json({ error: "Kurscode ist abgelaufen" });
+        return res.status(409).json({ error: "This course code has expired" });
       }
       if (c.max_uses != null && c.uses_count >= c.max_uses) {
         await conn.rollback();
-        return res.status(409).json({ error: "Kurscode hat das Nutzungslimit erreicht" });
+        return res.status(409).json({ error: "This course code has reached its usage limit" });
       }
 
       const role: CourseRole = c.role;
@@ -81,7 +81,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     await conn.rollback();
-    return res.status(404).json({ error: "Kurscode nicht gefunden" });
+    return res.status(404).json({ error: "Course code not found" });
   } catch (err) {
     if (conn) {
       try {

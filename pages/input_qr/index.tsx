@@ -168,18 +168,14 @@ export default function InputPage() {
                     />
                     {hasCameraPermission === false && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                        <p className="text-center text-white">
-                          Kamerazugriff nicht möglich.
-                        </p>
+                        <p className="text-center text-white">{t.qrCameraUnavailable}</p>
                       </div>
                     )}
                   </div>
                   {hasCameraPermission === false && (
                     <Alert variant="destructive">
-                      <AlertTitle>Kamerazugriff erforderlich</AlertTitle>
-                      <AlertDescription>
-                        Bitte erlauben Sie den Kamerazugriff, um diese Funktion zu nutzen.
-                      </AlertDescription>
+                      <AlertTitle>{t.qrCameraRequiredTitle}</AlertTitle>
+                      <AlertDescription>{t.qrCameraRequiredDesc}</AlertDescription>
                     </Alert>
                   )}
                   <Button
