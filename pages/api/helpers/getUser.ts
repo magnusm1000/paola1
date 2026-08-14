@@ -44,6 +44,22 @@ async function createUser(ssoLogin: string): Promise<User | null> {
   }
   return null;
 }
+// Nutzer über die interne id laden (Session-Cookie-Pfad). Legt nichts an:
+// wer eine gültige Session hat, existiert bereits.
+export async function getUserById(id: number): Promise<User | null> {
+  let conn;
+  try {
+    conn = await pool.getConnection();
+    const rows = await conn.query("SELECT id, sso_id, nickname, is_tutor FROM `user` WHERE id = ?", [id]);
+    return rows[0] ? rows[0] : null;
+  } catch (err) {
+    console.log("ERROR: ", err);
+    return null;
+  } finally {
+    if (conn) conn.release();
+  }
+}
+
 async function getUser(ssoLogin: string) {
   let user = await getUserBySSO(ssoLogin);
   if (!user) {

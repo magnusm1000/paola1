@@ -31,7 +31,8 @@ export default function Home() {
 
           // Name setzen: localStorage hat Vorrang, sonst DB-Wert
           const savedName = localStorage.getItem("userName");
-          setName(savedName || data.user.nickname || "Nutzer");
+          // data.user kann null sein (API antwortet auch ohne erkannten Nutzer mit 200)
+          setName(savedName || data.user?.nickname || "Nutzer");
         }
       } catch (error) {
         console.error("Fehler beim Laden der User-Daten:", error);

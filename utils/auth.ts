@@ -1,19 +1,56 @@
 // utils/auth.ts
 
 import { IncomingMessage } from "http";
-import getUser from "../pages/api/helpers/getUser";
+import getUser, { getUserById } from "../pages/api/helpers/getUser";
 import { User } from "../types/db";
+import { SESSION_COOKIE, verifySessionToken } from "./session";
+
+// Session-Cookie aus dem Request lesen. In API-Routen stellt Next req.cookies
+// bereit, bei einem rohen IncomingMessage muss der Header selbst geparst werden.
+function readSessionCookie(req: IncomingMessage): string | undefined {
+  const parsed = (req as any).cookies as Record<string, string> | undefined;
+  if (parsed && typeof parsed[SESSION_COOKIE] === "string") return parsed[SESSION_COOKIE];
+
+  const header = req.headers.cookie;
+  if (!header) return undefined;
+  for (const part of header.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    if (part.slice(0, idx).trim() === SESSION_COOKIE) return decodeURIComponent(part.slice(idx + 1).trim());
+  }
+  return undefined;
+}
+
+// Identität des Requests bestimmen. Reihenfolge wie in utils/session.ts bzw.
+// utils/courseAccess.ts:
+//   1. Session-Cookie (der Login-Weg dieser App)
+//   2. eppn-Header des vorgelagerten SSO-Proxys
+// Es gibt bewusst KEINEN stillen Fallback auf einen festen Nutzer mehr: der
+// hat bei Cookie-Login jedem eingeloggten Nutzer dieselbe Identität gegeben,
+// sodass man die Lerndaten einer fremden Person gesehen hat. Für lokales
+// Arbeiten ohne Login kann DEV_FALLBACK_SSO_ID gesetzt werden.
 export async function getAuthenticatedUser(req: IncomingMessage): Promise<User | null> {
   let user: User | null = null;
   try {
-    const remoteUser = req.headers["eppn"];
+    const token = readSessionCookie(req);
+    if (token) {
+      const payload = await verifySessionToken(token);
+      if (payload) {
+        user = await getUserById(payload.userId);
+        if (user) return user;
+      }
+    }
 
+    const remoteUser = req.headers["eppn"];
     if (remoteUser && typeof remoteUser === "string") {
       user = await getUser(remoteUser);
       console.log(`AUTH User (${JSON.stringify(user?.sso_id)}) requested ${req.url}`);
-    } else {
-      // Fallback for local development
-      user = await getUser("armin5e");
+      return user;
+    }
+
+    const devFallback = process.env.DEV_FALLBACK_SSO_ID;
+    if (devFallback && process.env.NODE_ENV !== "production") {
+      user = await getUser(devFallback);
     }
   } catch (error) {
     console.error("Authentication error in getAuthenticatedUser/ Error parsing user header set by middleware:", error);
