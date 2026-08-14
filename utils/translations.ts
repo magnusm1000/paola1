@@ -159,6 +159,14 @@ export const translations = {
     timerTooltipPause: "Pausieren",
     timerTooltipStop: "Zeit beenden",
     timerTooltipHints: "Hinweise anzeigen",
+    timerSelectTaskHint: "Wähle unten eine Aktivität aus, dann kannst du die Zeit starten.",
+    timerTooltipStartDisabled: "Erst eine Aktivität in der Liste unten auswählen",
+    timerTooltipDoneDisabled: "Erst eine Aktivität in der Liste unten auswählen",
+    timerTooltipHintsDisabled: "Erst eine Aktivität in der Liste unten auswählen",
+    timerPomodoroExplain: "Pomodoro zählt von {minutes} Min. rückwärts und speichert die Zeit automatisch, wenn der Block endet.",
+    timerElapsedLabel: "Bereits gelernt",
+    timerPomodoroBlockLabel: "Pomodoro-Block",
+
     // Rating Barometer - utils/ratingBarometer.tsx
     ratingQuestion: "Wie schwer ist dir diese Aktivität gefallen?",
     ratingThoughtsPlaceholder: "Details ergänzen ...",
@@ -872,6 +880,15 @@ export const translations = {
     timerTooltipPause: "Pause",
     timerTooltipStop: "End time",
     timerTooltipHints: "Show hints",
+    timerSelectTaskHint: "Pick an activity from the list below, then you can start the timer.",
+    timerTooltipStartDisabled: "Select an activity from the list below first",
+    timerTooltipDoneDisabled: "Select an activity from the list below first",
+    timerTooltipHintsDisabled: "Select an activity from the list below first",
+    timerPomodoroExplain:
+      "The pomodoro timer counts down from {minutes} min and saves your time automatically when the block ends.",
+    timerElapsedLabel: "Studied so far",
+    timerPomodoroBlockLabel: "Pomodoro block",
+
     // Rating Barometer
     ratingQuestion: "How difficult did you find this activity?",
     ratingThoughtsPlaceholder: "Add details ...",

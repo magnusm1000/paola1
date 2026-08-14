@@ -330,6 +330,10 @@ const Timer = ({
 
   const canAdjustPomodoro = !takingTime; // Nur anpassen wenn Timer nicht läuft
 
+  // Tatsächlich in dieser Sitzung gelernte Zeit (unabhängig vom Pomodoro-Countdown)
+  const elapsedTotalSeconds = Math.floor(currentTotalTimeMs / 1000);
+  const elapsedLabel = `${Math.floor(elapsedTotalSeconds / 60)}:${String(elapsedTotalSeconds % 60).padStart(2, "0")}`;
+
   return (
     <div className="col-span-2 text-center border-stone-600 border-2 rounded-full p-3 gap-3">
       <div className={`font-mono text-xl ${pomodoroEnabled ? "text-red-600" : ""}`}>
@@ -337,13 +341,21 @@ const Timer = ({
         {displayMinutes >= 10 ? displayMinutes : "0" + displayMinutes}:
         {displaySeconds >= 10 ? displaySeconds : "0" + displaySeconds}
       </div>
+      {/* Bei aktivem Pomodoro zeigt die große Zahl den Countdown des Blocks.
+          Damit klar ist, was da runterläuft (und dass die eigene Lernzeit
+          getrennt weiterläuft), beides beschriftet darunter anzeigen. */}
+      {pomodoroEnabled && (
+        <div className="text-xs font-normal text-gray-500">
+          {t.timerPomodoroBlockLabel}: {pomodoroMinutes} min · {t.timerElapsedLabel}: {elapsedLabel}
+        </div>
+      )}
       <div className="text-lg flex items-center justify-center">
         <span className="flex-1 text-center">
           {takingTime
             ? `${t.timerRunningFor} ${takingTime.exercise.title}`
             : selectedLog
               ? selectedLog.exercise.title
-              : t.timerStartTask}
+              : t.timerSelectTaskHint}
         </span>
         {/* Pomodoro Toggle — far right */}
         <button
@@ -378,7 +390,11 @@ const Timer = ({
               <Play color="green" size={48} onClick={() => handleStartClick(selectedLog)} className="cursor-pointer" />
             </span>
           ) : (
-            <span className="inline-flex" title={t.timerTooltipStart} aria-label={t.timerTooltipStart}>
+            <span
+              className="inline-flex"
+              title={t.timerTooltipStartDisabled}
+              aria-label={t.timerTooltipStartDisabled}
+            >
               <Play className="cursor-not-allowed" color="gray" size={48} />
             </span>
           )
@@ -432,7 +448,13 @@ const Timer = ({
           )
         ) : (
           // Deaktiviert, da keine Aufgabe ausgewählt ist
-          <Check color="gray" size={48} className="cursor-not-allowed ml-4" />
+          <span
+            className="inline-flex"
+            title={t.timerTooltipDoneDisabled}
+            aria-label={t.timerTooltipDoneDisabled}
+          >
+            <Check color="gray" size={48} className="cursor-not-allowed ml-4" />
+          </span>
         )}
 
         {/* 4. HelpCircle (Hinweis) */}
@@ -457,7 +479,11 @@ const Timer = ({
           </span>
         ) : (
           // Deaktiviert: Zeit nicht erreicht oder keine Aufgabe ausgewählt
-          <span className="inline-flex ml-2" title={t.timerTooltipHints} aria-label={t.timerTooltipHints}>
+          <span
+            className="inline-flex ml-2"
+            title={t.timerTooltipHintsDisabled}
+            aria-label={t.timerTooltipHintsDisabled}
+          >
             <HelpCircle color="gray" onClick={() => setDenied(true)} size={48} className="cursor-not-allowed" />
           </span>
         )}
@@ -495,6 +521,12 @@ const Timer = ({
           </div>
         )}
       </div>
+
+      {pomodoroEnabled && (
+        <div className="mt-2 text-xs font-normal text-gray-500">
+          {t.timerPomodoroExplain.replace("{minutes}", String(pomodoroMinutes))}
+        </div>
+      )}
 
       {/* Hinweise anzeigen */}
       {hint && (
